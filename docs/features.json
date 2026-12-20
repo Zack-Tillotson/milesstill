@@ -1,6 +1,6 @@
 {
   "phase": "design",
-  "epic_name": "long walk",
+  "epic_name": "miles still",
   "summary": "A platform for endurance coaches to create, manage, and sell their training services to athletes. Athletes can follow training plans, log activities, import completed activities from Garmin, and communicate with their coach.",
   "features": [
     {

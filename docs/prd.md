@@ -1,12 +1,12 @@
-# Product Requirements Document: Long Walk (working name)
+# Product Requirements Document: Miles Still
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.12. Product decisions applied. Pending final review. |
-| **Version** | 0.12 |
+| **Status** | Draft v0.16. Product decisions applied. Pending final review. |
+| **Version** | 0.16 |
 | **Date** | 2026-12-20 |
 | **Owner** | Product owner |
-| **Product name** | "Long Walk" is the working name (OQ-24, OQ-25). Brand is TBD. The GitHub repository is `longwalk`, renamed from `lastseen` (OQ-27). |
+| **Product name** | "Miles Still", chosen 2026-12-20. Trademark, domain, and app-store checks are open (OQ-24). The GitHub repository is `longwalk`, renamed from `lastseen` (OQ-27). |
 | **Sources** | `docs/app-prompt.md` (project brief), `docs/features.json` (feature inventory), product owner decisions (section 14) |
 | **Next document** | System design: `docs/high-level-design.md` |
 
@@ -16,7 +16,7 @@
 
 ## 1. Overview
 
-Long Walk is a web platform for distance-running coaches (marathon and ultramarathon). Coaches run their coaching business on it, and athletes follow the training plans their coaches give them. Coaches create and assign plans, monitor client progress, and message their clients. Athletes see what is scheduled, log what they did, track progress, and talk to their coach. Platform admins manage users, roles, coach approvals, and a library of plan templates.
+Miles Still is a web platform for distance-running coaches (marathon and ultramarathon). Coaches run their coaching business on it, and athletes follow the training plans their coaches give them. Coaches create and assign plans, monitor client progress, and message their clients. Athletes see what is scheduled, log what they did, track progress, and talk to their coach. Platform admins manage users, roles, coach approvals, and a library of plan templates.
 
 Athletes can also connect their Garmin account so completed runs import automatically instead of being logged by hand. Race Day pages let an athlete share a race with friends and family.
 
@@ -227,7 +227,7 @@ The project brief asks to integrate with Garmin's personal APIs to automate trac
 
 **FR-014 Connect Garmin account** (Proposed, user_input)
 *As an athlete, I want to link my Garmin account, so that my runs import without manual entry.*
-- An athlete can connect Garmin by creating a Personal API key in Garmin Connect and entering it in Long Walk. The product does not use a Garmin login screen. *(Garmin's Personal API uses a key the athlete creates, not an OAuth sign-in.)*
+- An athlete can connect Garmin by creating a Personal API key in Garmin Connect and entering it in Miles Still. The product does not use a Garmin login screen. *(Garmin's Personal API uses a key the athlete creates, not an OAuth sign-in.)*
 - The key is stored encrypted and is never shown again after it is entered.
 - An athlete can disconnect Garmin at any time. Disconnecting deletes the stored key and stops imports. The athlete is told to also delete the key in Garmin Connect.
 - The athlete sees the connection status and the date of the last successful import.
@@ -265,7 +265,7 @@ The project brief asks to integrate with Garmin's personal APIs to automate trac
 
 These notes come from Garmin's own Personal API documentation (the Program FAQ and the Swagger documentation). The contract we build against is `docs/garmin/personal-api.openapi.json`, with source notes in `docs/garmin/README.md`. Garmin's open-source Python client was used as a cross-check. They describe FR-014 to FR-019.
 
-> **Scope condition (RISK-003, OQ-17, OQ-19).** Garmin's FAQ says the Personal API "is intended for individual Garmin users who want programmatic access to their own data. It is not intended for commercial applications serving multiple end users", and that Garmin's Terms of Use prohibit commercial use of it. The MVP is the product owner's personal app, and the product owner is both the coach and the athlete. FEAT-005 is permitted on that basis. Before any other person uses Garmin through Long Walk, or the app is used commercially, the product needs a Garmin Connect Developer Program business license. That transition is planned for later development (section 11, Phase 4).
+> **Scope condition (RISK-003, OQ-17, OQ-19).** Garmin's FAQ says the Personal API "is intended for individual Garmin users who want programmatic access to their own data. It is not intended for commercial applications serving multiple end users", and that Garmin's Terms of Use prohibit commercial use of it. The MVP is the product owner's personal app, and the product owner is both the coach and the athlete. FEAT-005 is permitted on that basis. Before any other person uses Garmin through Miles Still, or the app is used commercially, the product needs a Garmin Connect Developer Program business license. That transition is planned for later development (section 11, Phase 4).
 >
 > **Proposed for the MVP:** only the product owner's athlete account connects Garmin. This needs enforcing in code, and it should be confirmed.
 
@@ -338,7 +338,7 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. FEAT-005
 
 | ID | Question |
 | --- | --- |
-| OQ-24 | **Brand.** "Long Walk" is the working name (OQ-25). The brand needs brainstorming before development (RISK-005). |
+| OQ-24 | **Brand identity and clearance.** The name is Miles Still. Direction D and light and dark modes are chosen. Palette, type, logo, and voice are in `docs/brand/identity.md`, for review. Trademark, domain, and app-store checks for "Miles Still" are still open. The brand must be settled before development (RISK-005). |
 
 **Resolved in this version** (answers in section 14): OQ-02 (delegated access removed), OQ-03, OQ-05 to OQ-12, OQ-14 to OQ-23, OQ-25, OQ-26.
 
@@ -372,8 +372,11 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. FEAT-005
 | 2026-12-20 | **Invitation links** are valid for one day, can be used once, and the coach can revoke them before they are accepted (OQ-20). | Product owner |
 | 2026-12-20 | **Units.** The athlete picks kilometres or miles (OQ-21). **Heart-rate zones** use Garmin's zones (OQ-21). | Product owner |
 | 2026-12-20 | **Race Day comments** are not anonymous. The athlete can hide comments or turn commenting off. Spam is handled manually, comment by comment (OQ-23). | Product owner |
-| 2026-12-20 | **Working name.** "Long Walk" is used across the docs (OQ-25). The GitHub repository was renamed to `longwalk` (OQ-27). | Product owner |
+| 2026-12-20 | **Brand direction D, long and quiet**, with light and dark modes. The name "Long Walk" is to be replaced, because of its association with the 1864 Navajo forced march (OQ-24). Options are in `docs/brand/brainstorm.md`. | Product owner |
+| 2026-12-20 | **Working name.** "Long Walk" is used across the docs until the rename (OQ-25). The GitHub repository was renamed to `longwalk` (OQ-27). | Product owner |
 | 2026-12-20 | **Two roles on one account** have separate views (OQ-26). | Product owner |
+| 2026-12-20 | **Name: Miles Still.** Chosen over Long Walk (the 1864 Navajo association), Long March, Unhurried, and Still Miles. The name references Frost's "miles to go before I sleep". Trademark, domain, and app-store checks are still needed (OQ-24). | Product owner |
+| 2026-12-20 | **Brand identity v0.1 proposed** (`docs/brand/identity.md`, tokens in `docs/brand/tokens.json`): direction D, Source Sans 3, sage and stone palette, light and dark modes, WCAG AA checked. Treated as a pre-session draft: the identity is being re-derived step by step in the brand working session (`docs/brand/decisions.md`). Clearance is still open (OQ-24). | Product owner |
 
 ## 15. Glossary
 
@@ -387,7 +390,7 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. FEAT-005
 - **Feeling score:** the athlete's 1 to 10 rating of how a run felt.
 - **Race Day link:** a short-lived UUID link to a race page, shared offline by the athlete.
 - **Adherence:** the share of planned work the athlete actually completed.
-- **Personal API key:** a key the athlete creates in Garmin Connect to let Long Walk read their Garmin data.
+- **Personal API key:** a key the athlete creates in Garmin Connect to let Miles Still read their Garmin data.
 
 ## 16. Change log
 
@@ -405,3 +408,7 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. FEAT-005
 | 2026-12-20 | 0.10 | Answered OQ-16, OQ-20, OQ-21, OQ-23, OQ-25, OQ-26, OQ-27. Invitation links: one day, single-use, revocable. Units: athlete picks. Heart-rate zones: Garmin's. Race Day comments are named; the athlete hides them or turns commenting off. Live events: the Garmin contract has no live endpoint, so the import rate is unchanged. Repository rename left open (OQ-27). |
 | 2026-12-20 | 0.11 | GitHub repository renamed to `longwalk` (OQ-27 resolved). |
 | 2026-12-20 | 0.12 | Delegated access removed for the MVP (overkill). Section 4.1, the delegated-athlete requirements, OQ-02, and the related glossary entry are removed. |
+| 2026-12-20 | 0.13 | Brand brainstorm started (`docs/brand/brainstorm.md`). Direction D, light and dark modes, rename decided. Name options listed; shortlist pending. |
+| 2026-12-20 | 0.14 | Name chosen: Miles Still (replaces Long Walk). OQ-24 now covers brand identity and clearance. |
+| 2026-12-20 | 0.15 | Brand identity v0.1 proposed: palette, type, spacing, logo concept, voice, and Storybook components (`docs/brand/identity.md`, `docs/brand/tokens.json`). |
+| 2026-12-20 | 0.16 | Brand identity v0.1 relabelled as a pre-session draft. Brand working session started (`docs/brand/decisions.md`): story, personality, visual identity and communication style, logo. |

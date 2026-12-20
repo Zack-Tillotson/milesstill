@@ -1,6 +1,6 @@
-# Garmin Personal API: contract for Long Walk
+# Garmin Personal API: contract for Miles Still
 
-`personal-api.openapi.json` is the OpenAPI 3.0 contract that the Long Walk Garmin integration (FEAT-005) is built against. Treat it as the contract. Change it only when Garmin changes its API, or when we change which endpoints we use.
+`personal-api.openapi.json` is the OpenAPI 3.0 contract that the Miles Still Garmin integration (FEAT-005) is built against. Treat it as the contract. Change it only when Garmin changes its API, or when we change which endpoints we use.
 
 ## Source
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | Endpoint and schema definitions | Garmin Connect Personal API 1.0.0 (OAS 3.0.1), from the Swagger documentation at https://developer.garmin.com/gc-developer-program/personal/swagger-docs/ . Retrieved 2026-12-20. |
 | Token endpoint and FAQ constraints | Garmin Connect Developer Program, Personal API FAQ (the page titled "Program FAQ | Garmin Connect Developer Program" on developer.garmin.com). Retrieved 2026-12-20. The token endpoint is not in Garmin's Swagger file. |
-| Scope | The 4 endpoints and 29 schemas that Long Walk uses. Everything else in Garmin's spec is left out. |
+| Scope | The 4 endpoints and 29 schemas that Miles Still uses. Everything else in Garmin's spec is left out. |
 
 Definitions are copied unchanged from Garmin's spec, except for the `info` block and the security schemes, which are added. The token endpoint and its `x-source` field are our additions.
 
@@ -18,7 +18,7 @@ Garmin's documentation, and the Personal API itself, are subject to Garmin's Ter
 
 These limit how the integration can be used. They come from Garmin's FAQ, not from the Swagger spec.
 
-- **Personal, non-commercial use only.** The Personal API "is not intended for commercial applications serving multiple end users", and Garmin's Terms of Use prohibit commercial use of it. Long Walk is permitted only as the owner's personal app. Any other use, including other users connecting Garmin, needs a review (PRD OQ-19).
+- **Personal, non-commercial use only.** The Personal API "is not intended for commercial applications serving multiple end users", and Garmin's Terms of Use prohibit commercial use of it. Miles Still is permitted only as the owner's personal app. Any other use, including other users connecting Garmin, needs a review (PRD OQ-19).
 - **Access token.** Valid for 24 hours or until the key expires, whichever is first. There are no refresh tokens. To renew, call the token endpoint again with the key.
 - **Personal API key.** Created in Garmin Connect. Expires after 30, 90, 180 days, or one year. Shown only once. Deleting it revokes it and every token issued from it.
 - **Rate limits.** Exist, may change, and are not published. Clients must handle rate-limit responses and adjust their request rate.

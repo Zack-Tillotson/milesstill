@@ -1,4 +1,4 @@
-# High-Level Design: Long Walk (working name)
+# High-Level Design: Miles Still
 
 | | |
 | --- | --- |
@@ -12,7 +12,7 @@
 
 ## 1. Purpose and scope
 
-This document describes how Long Walk is built: the containers, how they talk to each other and to external services, how data is stored and protected, and the decisions behind those choices. It covers the whole application at a conceptual level. Field-level data, API contracts, and security rules belong in the detailed design.
+This document describes how Miles Still is built: the containers, how they talk to each other and to external services, how data is stored and protected, and the decisions behind those choices. It covers the whole application at a conceptual level. Field-level data, API contracts, and security rules belong in the detailed design.
 
 It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) refer to the PRD.
 
@@ -23,7 +23,7 @@ It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) re
           │ browser (phone or desktop)
           ▼
  ┌──────────────────────────────────────────────┐
- │ Long Walk                                    │
+ │ Miles Still                                  │
  │  Static web app ── Firebase Hosting          │
  │  Server functions ── Cloud Functions         │
  │  Data ── Realtime Database                   │
