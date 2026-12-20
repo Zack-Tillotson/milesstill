@@ -1,0 +1,30 @@
+{
+  "name": "milestill",
+  "private": true,
+  "scripts": {
+    "dev": "turbo run dev --filter=@milestill/web --filter=@milestill/storybook",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "storybook": "turbo run storybook --filter=@milestill/storybook",
+    "build-storybook": "turbo run build-storybook --filter=@milestill/storybook",
+    "dev:web": "turbo run dev --filter=@milestill/web",
+    "dev:storybook": "turbo run dev --filter=@milestill/storybook",
+    "build:hosting": "STORYBOOK_BASE=/brand/ turbo run build-storybook --filter=@milestill/storybook && turbo run build --filter=@milestill/web && node scripts/assemble-hosting.mjs",
+    "deploy": "pnpm run build:hosting && firebase deploy --only hosting"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "turbo": "^2.11.17",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.28.0"
+    }
+  }
+}

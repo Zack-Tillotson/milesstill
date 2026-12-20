@@ -1,0 +1,80 @@
+// The app's icon set. Every icon in the product is imported from here, so a change of icon is one edit.
+// Library: Phosphor, duotone weight (D-054). Each icon takes the colour of its context, and the
+// tint comes from the library. See docs/brand/identity.md section 4.
+import {
+  ArrowLeft, ArrowRight, ArrowUUpLeft, ArrowsClockwise, CalendarBlank, CalendarCheck, CalendarDots,
+  CalendarX, Camera, CaretDown, ChalkboardTeacher, ChartLine, Check, CheckCircle, ChatCircle, ChatCircleText,
+  Bell, DotsThree, DownloadSimple, Eye, EyeSlash, Flag, FlagCheckered, Funnel, Gauge, Gear, GoogleLogo,
+  Heartbeat, HandsClapping, Info, Key, Lightning, MagnifyingGlass, MapPin, Moon, Mountains, Notebook,
+  NotePencil, PencilSimple, PersonSimpleRun, PlugsConnected, Plus, ShareNetwork, SignOut, Smiley, Sun,
+  Timer, Trash, Trophy, User, UserPlus, Users, Warning, WarningCircle, Watch, X, Ruler,
+} from "@phosphor-icons/react";
+
+export const icons = {
+  // Training: the things an athlete records about a run
+  run: PersonSimpleRun,
+  distance: Ruler,
+  time: Timer,
+  heartRate: Heartbeat,
+  zone: Gauge,
+  elevation: Mountains,
+  feeling: Smiley,
+  // Plans and schedule
+  week: CalendarBlank,
+  plannedRun: CalendarDots,
+  plan: CalendarCheck,
+  missedRun: CalendarX,
+  template: Notebook,
+  log: NotePencil,
+  progress: ChartLine,
+  // People and coaching
+  coach: ChalkboardTeacher,
+  athlete: User,
+  athletes: Users,
+  invite: UserPlus,
+  message: ChatCircle,
+  comment: ChatCircleText,
+  notification: Bell,
+  encourage: HandsClapping,
+  // Race Day
+  race: Flag,
+  raceFinish: FlagCheckered,
+  milestone: Trophy,
+  location: MapPin,
+  checkIn: Camera,
+  shareLink: ShareNetwork,
+  // Devices and sync
+  garmin: Watch,
+  sync: ArrowsClockwise,
+  connect: PlugsConnected,
+  key: Key,
+  // Actions
+  add: Plus,
+  edit: PencilSimple,
+  remove: Trash,
+  done: Check,
+  close: X,
+  search: MagnifyingGlass,
+  filter: Funnel,
+  more: DotsThree,
+  back: ArrowLeft,
+  forward: ArrowRight,
+  expand: CaretDown,
+  download: DownloadSimple,
+  settings: Gear,
+  signOut: SignOut,
+  show: Eye,
+  hide: EyeSlash,
+  undo: ArrowUUpLeft,
+  // Status: the four status colours (D-025)
+  success: CheckCircle,
+  warning: Warning,
+  error: WarningCircle,
+  info: Info,
+  // Appearance and sign-in
+  lightMode: Sun,
+  darkMode: Moon,
+  googleSignIn: GoogleLogo,
+} as const;
+
+export type IconName = keyof typeof icons;

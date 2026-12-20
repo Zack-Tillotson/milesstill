@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.8. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
-| **Version** | 0.8 |
+| **Status** | Draft v0.9. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
+| **Version** | 0.9 |
 | **Date** | 2026-12-20 |
 | **Requirements** | `docs/prd.md` (v0.2), `docs/features.json` |
 | **Detailed design** | `docs/detailed-design.md` (not yet written) |
@@ -60,11 +60,15 @@ It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) re
 | Data | Firebase Realtime Database | Accepted | Brief |
 | Static hosting | Firebase Hosting, serving the built web app | Accepted | Owner decision |
 | Server functions | Cloud Functions for Firebase: database triggers, scheduled jobs, callable functions, and HTTP endpoints via Hosting rewrites. Firebase App Hosting is not used. | Accepted (ADR-013) | Owner decision, on engineering recommendation |
-| Web framework | Next.js, built as a static export | Accepted (see ADR-003) | Brief |
-| Monorepo | Turborepo | Accepted | Brief |
+| Web framework | Next.js 16, built as a static export | Accepted (see ADR-003, D-055) | Brief |
+| Monorepo | Turborepo, with pnpm workspaces (`pnpm-workspace.yaml`) | Accepted (D-055, D-059) | Brief |
 | UI | Mantine component library | Accepted | Brief |
 | Component workshop | Storybook, local app with a brand demonstration page | Accepted | Brief |
-| Language | TypeScript throughout | Proposed | Garmin client is Python; re-implemented in TypeScript (ADR-004) |
+| Language | TypeScript 5.9 throughout (not 7: the Next.js and Storybook tooling uses the TypeScript API) | Accepted (D-055) | Garmin client is Python; re-implemented in TypeScript (ADR-004) |
+| Component library | Mantine 9 (theme generated from `docs/brand/tokens.json`), icons from Phosphor (duotone, MIT) | Accepted (D-024 to D-054, D-057) |
+| Showcase and workshop | Storybook 11, with the accessibility addon. Stories live in `packages/core`. Served at `/brand/`. | Accepted (D-064) |
+| Fonts | Manrope, self-hosted through `@fontsource-variable/manrope` (SIL OFL) | Accepted (D-042, D-056) |
+| Firebase client SDK | `firebase` 13, in `packages/firebase`. Config from `apps/web/.env.local` at build time. | Accepted (D-060) |
 | Garmin client | Typed client generated from the Garmin contract (`docs/garmin/personal-api.openapi.json`) | Accepted, personal use only (ADR-004) | Review of Garmin's documentation |
 | Key encryption | Cloud KMS, envelope encryption | Proposed (ADR-007) | — |
 | Background work | Cloud Scheduler and Cloud Tasks | Proposed (ADR-009) | — |
@@ -76,21 +80,25 @@ It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) re
 A Turborepo monorepo. The Next.js app is a thin shell. Business logic lives in packages (brief).
 
 ```
-longwalk/
+milestill/
 ├── apps/
-│   ├── web/                  Next.js. Routes and composition only. Static export.
-│   ├── storybook/            Storybook. Brand demonstration page and components.
-│   └── functions/            Cloud Functions: triggers, schedules, callables, HTTP.
+│   ├── web/                  Next.js 16 (static export). Routes and views only.
+│   ├── storybook/            Storybook 11. Runs and builds the stories in packages/core.
+│   └── functions/            (not yet) Cloud Functions: triggers, schedules, callables.
 ├── packages/
-│   ├── core/                 Mantine theme, brand tokens, shared UI, utilities.
-│   ├── identity/             Sign-in, roles, approval, suspension.
-│   ├── coaching/             Coaches, athletes, invitations, templates.
-│   ├── training/             Plans, planned workouts, logs, adherence, calendar, progress.
-│   ├── messaging/            Messages, comments, notification rules.
-│   ├── garmin/               Personal API client, import, matching, key handling.
-│   ├── race-day/             Race events, follower pages, check-ins.
-│   └── firebase/             Firebase adapters: Auth, Realtime Database, KMS, scheduling.
-└── docs/                     Source of truth. See §15.
+│   ├── core/                 Mantine theme, brand tokens, shared components, icons, formatters, showcase.
+│   ├── firebase/             Firebase config reader and app start (browser SDK).
+│   ├── identity/             (not yet) Sign-in, roles, approval, suspension.
+│   ├── coaching/             (not yet) Coaches, athletes, invitations, templates.
+│   ├── training/             (not yet) Plans, planned runs, logs, adherence, progress.
+│   ├── messaging/            (not yet) Messages, comments, notification rules.
+│   ├── garmin/               (not yet) Personal API client, import, matching.
+│   └── race-day/             (not yet) Race events, follower pages, check-ins.
+├── scripts/
+│   └── assemble-hosting.mjs  Combines the app and Storybook into dist/hosting.
+├── docs/                     Source of truth. See §15.
+├── firebase.json, .firebaserc
+└── turbo.json, pnpm-workspace.yaml
 ```
 
 **Dependency rule.** Domain packages (`identity`, `coaching`, `training`, `messaging`, `garmin`, `race-day`) do not import Firebase or Next.js. They depend on interfaces (for example, `ActivityRepository`, `KeyVault`) that `packages/firebase` implements. This keeps the business rules testable without the emulator and lets the same logic run in `apps/web` and `apps/functions`.
@@ -108,7 +116,7 @@ longwalk/
 
 **Why most reads go straight to the database.** Athletes need quick logging and live messages. Reads that the signed-in user is allowed to make are cheap and fast this way. Writes that cross roles or touch secrets go through functions, so the server enforces the rules.
 
-**Hosting paths.** The static app and the functions share one domain. Hosting rewrites `/api/**` to an HTTP function (Firebase Hosting rewrites to Cloud Functions). That avoids CORS and keeps one origin for cookies, tokens, and the Race Day links.
+**Hosting paths.** Firebase Hosting serves `dist/hosting`, built by `pnpm build:hosting`. The app is at `/`, and Storybook at `/brand/` (D-065). `cleanUrls` is off so Storybook's `iframe.html` is served as a file. The static app and the functions share one domain. Hosting rewrites `/api/**` to an HTTP function (Firebase Hosting rewrites to Cloud Functions). That avoids CORS and keeps one origin for cookies, tokens, and the Race Day links.
 
 ## 7. Views and navigation
 
@@ -342,6 +350,17 @@ Answered and removed from this table: invitation expiry and single use (one day,
 | Cost | Realtime Database bandwidth and Garmin polling scale with users. | Date-keyed reads, denormalized dashboards, per-athlete interval. Monitor from the first release. |
 | Lock-in | The design depends on Firebase. | Domain packages depend on interfaces (§5), so the adapter in `packages/firebase` is the only Firebase code in business logic. |
 
+## 14a. Configuration
+
+| Variable | Where | Used by | Notes |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | `apps/web/.env.local` | web build, browser | Public by design. Restrict the key in Google Cloud (HTTP referrer, Firebase APIs). |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `_DATABASE_URL`, `_PROJECT_ID`, `_STORAGE_BUCKET`, `_MESSAGING_SENDER_ID`, `_APP_ID` | `apps/web/.env.local` | web build, browser | Required. The build fails, naming each missing one (`next.config.ts`). |
+| `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | `apps/web/.env.local` | none yet | Optional. Analytics is not used. |
+| `STORYBOOK_BASE` | build environment | `build-storybook` | `/brand/` for the hosting build. Unset for local dev. |
+
+`.env.local` is git-ignored. `apps/web/.env.example` lists the names with blank values.
+
 ## 15. Documentation
 
 This HLD and the detailed design are the source of truth for design. `docs/prd.md` and `docs/features.json` are the source of truth for requirements. Keep them in step with the code, as `.claude/rules/keep-hld-and-dld-current.md` requires.
@@ -358,3 +377,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-20 | 0.6 | Applied the Long Walk decisions. Invitations by UUID link, not email (ADR-015). Roles as a set, so the owner holds coach and athlete (ADR-014). Race Day: UUID link, follower comments through a function, deactivation one month after the event (ADR-010). Email removed for the MVP. Notifications in-app. Distance running only. Open questions updated. |
 | 2026-12-20 | 0.7 | Applied the answers to OQ-16, OQ-20, OQ-21, OQ-23, OQ-25, OQ-26. Invitations: one day, single-use, revocable. Race Day comments are named; the athlete hides them or turns commenting off. Import interval one hour; the Garmin contract has no live endpoint, so race days use the same rate. Separate coach and athlete views. Name: Long Walk. |
 | 2026-12-20 | 0.8 | Delegated access removed for the MVP (ADR-016 supersedes ADR-011). Routes, data model, rules, and key flows updated to a coach working directly with their athletes. |
+| 2026-12-20 | 0.9 | Built the scaffold and first deploy: monorepo (pnpm, Turborepo), Next.js static export, Storybook at `/brand/`, Mantine 9 theme, Phosphor icons, Firebase config from `.env.local`, Firebase Hosting (`miles-still`). Repository tree, technology table, and configuration table updated to what exists (D-055 to D-066). |

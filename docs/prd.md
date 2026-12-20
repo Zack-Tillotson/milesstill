@@ -6,7 +6,7 @@
 | **Version** | 0.16 |
 | **Date** | 2026-12-20 |
 | **Owner** | Product owner |
-| **Product name** | "Miles Still", chosen 2026-12-20. Trademark, domain, and app-store checks are open (OQ-24). The GitHub repository is `longwalk`, renamed from `lastseen` (OQ-27). |
+| **Product name** | "Miles Still", chosen 2026-12-20. Trademark, domain, and app-store checks are open (OQ-24). The GitHub repository is `milestill`, renamed from `lastseen` and then `longwalk` (OQ-27). |
 | **Sources** | `docs/app-prompt.md` (project brief), `docs/features.json` (feature inventory), product owner decisions (section 14) |
 | **Next document** | System design: `docs/high-level-design.md` |
 
@@ -412,3 +412,4 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. FEAT-005
 | 2026-12-20 | 0.14 | Name chosen: Miles Still (replaces Long Walk). OQ-24 now covers brand identity and clearance. |
 | 2026-12-20 | 0.15 | Brand identity v0.1 proposed: palette, type, spacing, logo concept, voice, and Storybook components (`docs/brand/identity.md`, `docs/brand/tokens.json`). |
 | 2026-12-20 | 0.16 | Brand identity v0.1 relabelled as a pre-session draft. Brand working session started (`docs/brand/decisions.md`): story, personality, visual identity and communication style, logo. |
+| 2026-12-20 | 0.16 | Internal name `milestill`. GitHub repository renamed to `milestill` (D-061, D-062). |
