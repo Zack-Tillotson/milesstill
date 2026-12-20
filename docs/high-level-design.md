@@ -1,9 +1,9 @@
-# High-Level Design: Last Seen (working title)
+# High-Level Design: Long Walk (working name)
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.5. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
-| **Version** | 0.5 |
+| **Status** | Draft v0.8. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
+| **Version** | 0.8 |
 | **Date** | 2026-12-20 |
 | **Requirements** | `docs/prd.md` (v0.2), `docs/features.json` |
 | **Detailed design** | `docs/detailed-design.md` (not yet written) |
@@ -12,7 +12,7 @@
 
 ## 1. Purpose and scope
 
-This document describes how Last Seen is built: the containers, how they talk to each other and to external services, how data is stored and protected, and the decisions behind those choices. It covers the whole application at a conceptual level. Field-level data, API contracts, and security rules belong in the detailed design.
+This document describes how Long Walk is built: the containers, how they talk to each other and to external services, how data is stored and protected, and the decisions behind those choices. It covers the whole application at a conceptual level. Field-level data, API contracts, and security rules belong in the detailed design.
 
 It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) refer to the PRD.
 
@@ -23,24 +23,23 @@ It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) re
           │ browser (phone or desktop)
           ▼
  ┌──────────────────────────────────────────────┐
- │ Last Seen                                    │
+ │ Long Walk                                    │
  │  Static web app ── Firebase Hosting          │
- │  Server functions ── Firebase Functions      │
+ │  Server functions ── Cloud Functions         │
  │  Data ── Realtime Database                   │
  └──────────────────────────────────────────────┘
-     │ Google sign-in        │ Garmin Personal API     │ Email delivery (DEP-002)
-     ▼                       ▼                         ▼
- Firebase Auth         connect.garmin / personal    Transactional email provider
- (Google)              .connectapi.garmin.com       (to be chosen)
+     │ Google sign-in                 │ Garmin Personal API (athlete role only)
+     ▼                                ▼
+ Firebase Auth (Google)          connect.garmin / personal.connectapi.garmin.com
 ```
 
 | Actor / system | Interaction |
 | --- | --- |
 | Athlete, Coach, Admin | Use the web app in a browser. Mobile-first for athletes (NFR-006). |
-| Race follower | Opens a public Race Day link. No account. (FR-011) |
+| Race follower | Opens a Race Day link (a UUID, shared offline by the athlete). No account. Can comment. (FR-011) |
 | Google (via Firebase Auth) | Verifies identity. Only sign-in method. (Accepted, ADR-005) |
 | Garmin Personal API | Source of completed activities. Pull only. Authenticated with the athlete's Personal API key. Permitted for personal, non-commercial use only, which is how the app is operated (FEAT-005, RISK-003, OQ-17). |
-| Email provider | Coach invitations and approval notices. (DEP-002) |
+| Coach (outside the app) | Creates an invitation link and sends it to the athlete by any means. The app sends no email for the MVP. (FR-004, OQ-03) |
 
 ## 3. Quality attributes and drivers
 
@@ -69,7 +68,7 @@ It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) re
 | Garmin client | Typed client generated from the Garmin contract (`docs/garmin/personal-api.openapi.json`) | Accepted, personal use only (ADR-004) | Review of Garmin's documentation |
 | Key encryption | Cloud KMS, envelope encryption | Proposed (ADR-007) | — |
 | Background work | Cloud Scheduler and Cloud Tasks | Proposed (ADR-009) | — |
-| Email | Provider to be chosen (DEP-002) | Open | PRD DEP-002 |
+| Email | Not needed for the MVP. Invitation links are sent by the coach, and notifications are in-app (OQ-03, OQ-07). | Accepted for MVP | PRD §14 |
 | Payments | None. Handled separately. | Accepted (out of scope) | PRD §14 |
 
 ## 5. Repository structure
@@ -85,7 +84,7 @@ longwalk/
 ├── packages/
 │   ├── core/                 Mantine theme, brand tokens, shared UI, utilities.
 │   ├── identity/             Sign-in, roles, approval, suspension.
-│   ├── coaching/             Coaches, clients, invitations, delegated access, templates.
+│   ├── coaching/             Coaches, athletes, invitations, templates.
 │   ├── training/             Plans, planned workouts, logs, adherence, calendar, progress.
 │   ├── messaging/            Messages, comments, notification rules.
 │   ├── garmin/               Personal API client, import, matching, key handling.
@@ -103,7 +102,7 @@ longwalk/
 | Container | Runs on | Responsibility |
 | --- | --- | --- |
 | **Web app** (`apps/web`) | Firebase Hosting (static files) | Renders every screen. Signs users in with the Firebase client SDK. Reads data directly from Realtime Database under rules (§8). Calls functions for privileged operations. |
-| **Functions** (`apps/functions`) | Cloud Functions for Firebase | Privileged writes (role changes, approvals, invitations, Garmin connect, delegated access). Garmin sync. Race Day public endpoint. Notification triggers. |
+| **Functions** (`apps/functions`) | Cloud Functions for Firebase | Privileged writes (role changes, approvals, invitations, Garmin connect). Garmin sync. Race Day public endpoint. Notification triggers. |
 | **Realtime Database** | Firebase | Application data. Clients subscribe to conversations, calendars, and logs for live updates. |
 | **Storybook** (`apps/storybook`) | Run locally. Not deployed to end users. | Component library, brand demonstration page, and accessibility checks. (NFR-007) |
 
@@ -121,20 +120,21 @@ The app is a static export, so each route is a shell that loads its data on the 
 | --- | --- | --- | --- |
 | Public | `/` | Landing page | Anyone |
 | Public | `/sign-in` | Google sign-in | Anyone |
-| Public | `/race?t=` | Race Day follower page | Anyone with the link (FR-011) |
+| Public | `/race?t=` | Race Day follower page: read, and comment (FR-011). `t` is the link UUID. | Anyone with the link |
+| Onboarding | `/invite?i=` | Accept a coach's invitation (FR-004). `i` is the invitation UUID. Signs in with Google first. | Anyone with the link |
 | Onboarding | `/onboarding` | Choose athlete account or apply as coach | Signed-in, no role yet |
 | Onboarding | `/onboarding/coach-application` | Coach application | Signed-in, no role yet |
 | Onboarding | `/onboarding/pending` | Waiting for approval, or suspended notice | Coach applicant, suspended |
 | Athlete | `/athlete` | This week's planned workouts (calendar) | Athlete |
 | Athlete | `/athlete/log?w=` | Log a workout (FR-009) | Athlete |
 | Athlete | `/athlete/progress` | Progress and volume (FR-010) | Athlete |
-| Athlete | `/athlete/messages` | Conversation with coach and delegates (FR-008) | Athlete |
+| Athlete | `/athlete/messages` | Conversation with coach (FR-008) | Athlete |
 | Athlete | `/athlete/garmin` | Connect, status, disconnect Garmin (FR-014, FR-019) | Athlete |
 | Athlete | `/athlete/race-day?e=` | Create and manage race event; check-ins (FR-011) | Athlete |
-| Coach | `/coach` | Client dashboard (FR-004) | Coach, delegated athlete |
-| Coach | `/coach/clients?c=` | Client calendar, progress, messages, comments (FR-006, FR-007) | Coach, delegated athlete for assigned client |
-| Coach | `/coach/plans?p=` | Create, edit, assign plans (FR-005) | Coach, delegated athlete for assigned client |
-| Coach | `/coach/profile` | Profile, pricing, delegated access (FR-003) | Coach |
+| Coach | `/coach` | Athlete dashboard (FR-004) | Coach |
+| Coach | `/coach/clients?c=` | Client calendar, progress, messages, comments (FR-006, FR-007) | Coach |
+| Coach | `/coach/plans?p=` | Create, edit, assign plans (FR-005) | Coach |
+| Coach | `/coach/profile` | Profile and pricing (FR-003) | Coach |
 | Admin | `/admin/users` | Users, roles, suspension (FR-002) | Admin |
 | Admin | `/admin/applications` | Coach applications (FR-002) | Admin |
 | Admin | `/admin/templates?t=` | Plan templates (FR-001) | Admin |
@@ -143,7 +143,8 @@ Routes are enforced twice: the shell hides routes a role can't use, and the data
 
 ### 7.2 Navigation
 
-- **Header.** Logo, the role's primary navigation, and an account menu with sign-out. Athletes see Week, Log, Progress, Messages, Garmin, Race Day. Coaches see Clients, Plans, Profile. Admins see Users, Applications, Templates. A delegated athlete sees the coach navigation, limited to assigned clients.
+- **Header.** Logo, the role's primary navigation, and an account menu with sign-out. Athletes see Week, Log, Progress, Messages, Garmin, Race Day. Coaches see Clients, Plans, Profile. Admins see Users, Applications, Templates.
+- **Separate views.** An account with both roles reaches the coach area and the athlete area through separate routes. Each area has its own navigation (OQ-26).
 - **Athlete bottom bar.** On phones, the four most-used athlete destinations sit in a bottom bar (Week, Log, Messages, Progress). This supports NFR-006.
 - **Footer.** Terms of Service, Privacy, accessibility statement, support contact. Required for the dispute process (RISK-001) and for NFR-004.
 
@@ -151,11 +152,9 @@ Routes are enforced twice: the shell hides routes a role can't use, and the data
 
 Three layers. Each one is necessary.
 
-1. **Identity claims.** Firebase custom claims set by a function: `role` (`admin`, `coach`, `athlete`), `status` (`active`, `suspended`), and `pending` (coach application). Claims are small (under 1000 bytes) and are the only role source the rules trust.
-2. **Database rules.** Realtime Database rules allow reads and writes according to `auth.token.role`, the user's own UID, and relationship records (client relationship, delegated grant). Rules are tested against the emulator (RISK-004).
-3. **Function checks.** Every privileged operation is a function that re-checks the caller's role and relationship before it writes. Functions are the only writers for role, approval, invitation, delegation, and Garmin key data.
-
-**Delegated access.** A delegated athlete is a regular athlete account with a grant from a coach (`delegations/{coachId}/{athleteId}`) and per-client assignments (`clientAssignments/{coachId}/{clientId}/delegateId`). The rules check both, so a delegate reaches only assigned clients (NFR-005).
+1. **Identity claims.** Firebase custom claims set by a function: `roles`, a set that may contain `admin`, `coach`, and `athlete` (one account can hold more than one; the owner holds `coach` and `athlete`, ADR-014), `status` (`active`, `suspended`), and `pending` (coach application). Claims are small (under 1000 bytes) and are the only role source the rules trust.
+2. **Database rules.** Realtime Database rules allow reads and writes according to `auth.token.roles`, the user's own UID, and relationship records (coach–athlete relationship). Rules are tested against the emulator (RISK-004).
+3. **Function checks.** Every privileged operation is a function that re-checks the caller's role and relationship before it writes. Functions are the only writers for role, approval, invitation, and Garmin key data.
 
 **Suspension.** A suspended account is refused at sign-in by the functions that issue a session, and its claims are set to `status: suspended`, which the rules check on every read and write.
 
@@ -167,19 +166,20 @@ Realtime Database is a single JSON tree. Data is organized by who reads it:
 
 | Top-level path | Contents | Read by | Written by |
 | --- | --- | --- | --- |
-| `users/{uid}` | Profile, display name, role mirror | Owner. Coach for own clients. | Owner (profile). Functions (role, status). |
+| `users/{uid}` | Profile, display name, roles mirror | Owner. Coach for own clients. | Owner (profile). Functions (role, status). |
 | `coachProfiles/{coachId}` | Public profile, bio, pricing, qualifications | Anyone signed in. Public profile fields only. | Coach |
 | `applications/{uid}` | Coach application | Owner, Admin | Owner (create). Functions (decision). |
-| `relationships/{coachId}/{clientId}` | Coach–athlete relationship, status | Coach, delegates for assigned clients, client | Functions |
-| `delegations/{coachId}/{athleteId}` | Delegated access grant | Coach, that athlete | Functions |
-| `plans/{clientId}` | Assigned plans and planned workouts keyed by date | Client, coach, delegate for assigned client | Coach, delegate (via function for assignment) |
-| `logs/{clientId}/{logId}` | Workout logs (manual and imported), corrections | Client, coach, delegate for assigned client | Client (manual). Functions (import). |
-| `comments/{clientId}/{logId}` | Comments on logs | Client, coach, delegate | Client, coach, delegate |
-| `conversations/{convId}` | Messages between a client and their coach or delegates | Participants | Participants |
-| `templates/{templateId}` | Plan templates | Coach, delegates, admin | Admin (via function) |
-| `raceEvents/{clientId}/{eventId}` | Race Day event, check-ins | Client, coach, delegate. Followers via function only. | Client. Coach and delegate (comments only). |
+| `relationships/{coachId}/{clientId}` | Coach–athlete relationship, status | Coach, athlete | Functions |
+| `plans/{clientId}` | Assigned plans and planned workouts keyed by date | Athlete, coach | Coach (via function for assignment) |
+| `logs/{clientId}/{logId}` | Workout logs (manual and imported), corrections | Athlete, coach | Athlete (manual). Functions (import). |
+| `comments/{clientId}/{logId}` | Comments on logs | Athlete, coach | Athlete, coach |
+| `conversations/{convId}` | Messages between an athlete and their coach | Participants | Participants |
+| `templates/{templateId}` | Plan templates | Coach, admin | Admin (via function) |
+| `invitations/{inviteId}` | Athlete invitation: coach, UUID, status (pending, accepted, revoked, expired), one-day expiry, single use (OQ-20) | Coach who created it. Invitee through a function, by UUID only. | Functions |
+| `raceEvents/{clientId}/{eventId}` | Race Day event, check-ins, link UUID, active flag | Athlete. Coach for their athletes. Followers through a function only. | Athlete (event, check-ins). Functions (deactivation one month after the event). |
+| `raceComments/{eventId}/{commentId}` | Follower comments: named, rate-limited (OQ-23) | Athlete, coach. Followers through a function. | Followers through a function. Athlete can hide comments or turn commenting off. |
 | `private/garmin/{clientId}` | Encrypted Garmin key and sync state | **Nobody on the client.** Functions only. | Functions |
-| `raceLinks/{token}` | Race link to event mapping | Functions only | Functions |
+| `raceLinks/{uuid}` | Race link UUID to event mapping | Functions only | Functions |
 
 **Date keys.** Calendar data is keyed by ISO date (`2026-12-20`). Realtime Database sorts by key, so a date range is a single ordered read.
 
@@ -189,33 +189,36 @@ Realtime Database is a single JSON tree. Data is organized by who reads it:
 
 | Entity | Key attributes | Relationships |
 | --- | --- | --- |
-| User | uid, role, status, email (verified via Google) | Has one or no coach profile (coach). |
+| User | uid, roles (a set), status, email (verified via Google) | Holds one or more roles. A coach has a coach profile. |
 | Coach profile | bio, photo, qualifications, offerings (display-only pricing) | Owned by one coach. |
 | Coach application | status (pending, approved, rejected), reason | One per user. |
-| Client relationship | coach, client, status (invited, active, ended) | Coach to client, one or more delegates via assignments. |
-| Delegated access | coach, athlete, status | Athlete may hold many coach grants (one per coach). |
-| Client assignment | coach, client, delegate | A delegate works on assigned clients only. |
+| Client relationship | coach, athlete, status (active, ended) | One coach per athlete. |
 | Template | name, description, duration, weekly structure | Created by admin. Copied, never linked, into plans. |
 | Plan | athlete, source (scratch or template), start and end dates | Contains planned workouts. |
 | Planned workout | date, sport, type, target metrics | Belongs to one plan. Matched by logs. |
 | Log | source (manual or garmin), planned workout (optional), actual metrics, comment, feeling, original values | Belongs to one athlete. Imported logs keep original values (FR-017). |
 | Garmin connection | status (connected, needs reconnect, disconnected), last successful import, key reference | One per athlete. |
-| Race event | name, date, coach notes, public token, visibility settings | Belongs to one athlete. |
+| Race event | name, date, coach notes, link UUID, active flag, deactivation date (event date + 1 month) | Belongs to one athlete. |
 | Race check-in | time, position or manual note, source (manual or live) | Belongs to a race event. |
-| Conversation | participants, messages | Between a client and coach or delegates. |
+| Conversation | participants, messages | Between an athlete and their coach. |
+| Invitation | coach, UUID, status (pending, accepted, revoked, expired), one-day expiry, single use (OQ-20), accepted by | Created by a coach for one athlete. Accepted once, by the Google account that opens it. The coach can revoke it before then. |
+| Race comment | event, author display name (named, not anonymous, OQ-23), text, status (visible, hidden, deleted) | Belongs to a race event. Written by followers. |
 
 A copied template is independent of the template after it's copied. Editing or deleting a template doesn't change plans already assigned (FR-001, FR-005).
 
-Matching an import to a planned workout (FR-016) uses the sport and the date. An athlete can always change the match. The matching result never overwrites the original import.
+Matching an import to a planned workout (FR-016) uses the date. The product is distance running only, so sport is not a matching key. An athlete can always change the match. The matching result never overwrites the original import.
 
 ## 10. Key flows
 
-### 10.1 Coach invites an athlete (FR-004)
+### 10.1 Coach invites an athlete (FR-004, OQ-03)
 
-1. Coach calls `inviteClient(email)` (function). The function checks the caller's role and the coach's status.
-2. The function writes a pending relationship with the normalized email and sends the invitation (DEP-002).
-3. The athlete signs in with Google. The function `claimInvitations` runs on first sign-in. It matches the verified Google email to pending invitations and activates the relationship.
-4. An invitation to an email with no account stays pending until that address signs in. It expires after a set period (OQ-H5).
+1. The coach calls `createInvitation()` (function). The function checks the caller's `coach` role and that the coach is approved. It writes `invitations/{uuid}` with status `pending`, an expiry one day after creation, and a single-use flag (OQ-20).
+2. The coach gets the link `/invite?i={uuid}` and sends it to the athlete outside the app. The app sends no email.
+3. The athlete opens the link and signs in with Google, or creates an account, which is the same step. The page calls `acceptInvitation(uuid)` (function).
+4. The function checks that the invitation is pending and unexpired, and that the athlete has no coach. It creates the coaching relationship, adds the `athlete` role to the account if it is not already there, and marks the invitation accepted.
+5. A revoked, expired, or already-used invitation returns a clear message. An athlete who already has a coach can't accept a second invitation.
+
+Invitation links are not listed anywhere. The coach can see only their own invitations (RISK-009). The coach can revoke a pending invitation before it is accepted (OQ-20).
 
 ### 10.2 Athlete connects Garmin (FR-014)
 
@@ -232,10 +235,10 @@ Disconnect deletes the ciphertext, sets the status to `disconnected`, and stops 
 2. For each due athlete, it enqueues one Cloud Task. The queue limits concurrency so Garmin is not called in bursts (OQ-H3).
 3. The task decrypts the key, gets a bearer token (no token is stored), and searches activities from the last successful import minus a two-day overlap. The overlap catches activities that Garmin finished after the last run.
 4. For each activity, the task upserts a log by Garmin activity ID. A repeated import updates the same log and creates no duplicate (FR-015).
-5. Matching runs against the plan for that date and sport (FR-016). An unmatched activity is stored as unplanned.
+5. Matching runs against the plan for that date (FR-016). An unmatched activity is stored as unplanned.
 6. On success, the task records the last successful import time. On `401`, it sets the status to `needs reconnect` and stops. On other errors, it retries with backoff and records the error (FR-019).
 
-The activity search response already carries distance, duration, heart rate, training effect, training stress, and time in heart-rate zones, so no per-activity detail call is needed for the fields in FR-015. A Personal API token lasts 24 hours and cannot be refreshed, so each task requests a new one (ADR-004). This flow applies to personal use only (ADR-004).
+The activity search response already carries distance, duration, heart rate, training effect, training stress, and time in heart-rate zones, so no per-activity detail call is needed for the fields in FR-015. A Personal API token lasts 24 hours and cannot be refreshed, so each task requests a new one (ADR-004). This flow applies to personal use only (ADR-004). The import runs once an hour (OQ-16). Garmin's contract has no live endpoint, so race days use the same rate. `LIVE_EVENT_SPLIT` is a split type on completed activities, which appears only after upload.
 
 ### 10.4 Athlete logs a workout (FR-009, NFR-001)
 
@@ -243,24 +246,27 @@ The athlete taps a planned workout in the week view, enters the actual metrics, 
 
 ### 10.5 Coach messages an athlete (FR-007, FR-008)
 
-Messages are written directly to `conversations`. The rules limit participants to the client and assigned coach or delegate. A notification function fires on each new message and sends a notification according to the channel decision (OQ-07).
+Messages are written directly to `conversations`. The rules limit participants to the athlete and their coach. A notification function writes an in-app notification for the recipient (OQ-07). Other channels are later.
 
-### 10.6 Race Day follower (FR-011)
+### 10.6 Race Day follower (FR-011, OQ-09, OQ-22)
 
-1. The athlete creates a race event. The function creates a random token (at least 128 bits) and a `raceLinks/{token}` entry.
-2. The follower opens `/race?t=...`. The page calls `GET /api/race/{token}` (a function). The function returns only the fields the athlete chose to share. Nothing is readable from the database without the token.
-3. The athlete posts check-ins directly. Followers never write (NFR-005). Expiry and revocation are set on the link (OQ-09).
+1. The athlete creates a race event. The function creates a UUID v4 link (122 random bits), stores it as `raceLinks/{uuid}`, and sets the event active.
+2. The athlete shares the link offline, for example by text message.
+3. The follower opens `/race?t={uuid}`. The page calls `GET /api/race/{uuid}` (a function), which returns only the fields the athlete chose to share, plus the event's check-ins. Nothing is readable from the database without the UUID.
+4. Followers comment through `POST /api/race/{uuid}/comments`. The function checks that the link is active, applies rate limits, and writes to `raceComments`. Followers never write to any other path. Each comment carries the display name the follower enters. Followers are not anonymous (OQ-23).
+5. The athlete can deactivate the link at any time, and can hide comments or turn commenting off (OQ-23). Spam is handled manually, comment by comment.
+6. A scheduled function deactivates the link one month after the event. Deactivation and revocation are one event: the link returns "not found", and comments are no longer shown.
 
 ### 10.7 Admin approves a coach (FR-002, FR-012)
 
-The admin's approval runs `decideApplication` (function). The function checks the admin claim, sets the role and status claims on the applicant, writes the decision, and emails the applicant. The applicant's next sign-in (or token refresh) picks up the new claims.
+The admin's approval runs `decideApplication` (function). The function checks the admin claim, adds the `coach` role and status claims to the applicant, writes the decision, and notifies the applicant in-app (OQ-07). The applicant's next sign-in (or token refresh) picks up the new claims.
 
 ## 11. Operations and observability
 
 - **Environments.** Three Firebase projects: `dev`, `staging`, `prod`. Local development uses the Firebase Emulator Suite (Auth, Realtime Database, Functions), with rule tests running there (RISK-004).
 - **Logging.** Functions log structured events: sync start, sync end with counts, errors. Key values, tokens, and personal health data are never logged. A log filter test checks this (NFR-008).
 - **Alerting.** The brief says nothing about alerting. Proposed: alert on sync failure rate per hour and on any function error rate above a threshold. Thresholds are TBD (OQ-H6).
-- **Backups.** Daily export of Realtime Database to a separate bucket, with retention set by OQ-11.
+- **Backups.** Daily export of Realtime Database to a separate bucket. Retention is set before other users (OQ-11).
 - **Performance.** Targets are TBD (OQ-12). The design's main cost is Garmin polling. It scales with the number of connected athletes and the interval.
 
 ## 12. Architecture decisions
@@ -280,7 +286,7 @@ Each decision is listed with its status. Accepted decisions are not edited in pl
 **Status:** Accepted, for personal, non-commercial use only (PRD §14). Garmin's FAQ says the Personal API is not for commercial applications serving multiple end users (PRD §8), so this ADR must be revisited if the app is opened to other people or used commercially (OQ-17). **Context:** The Personal API uses a user-created key, exchanged for an OAuth2 token valid for 24 hours or until the key expires. It is pull-only. The Garmin contract (`docs/garmin/personal-api.openapi.json`, with `docs/garmin/README.md`) is the API reference. **Decision:** Generate a typed TypeScript client from the Swagger spec into `packages/garmin`. Don't run the Python package. Don't use its file-based token cache, which is written for one user's machine. Request a new token for each import run, because there are no refresh tokens. **Scope:** Only the athlete role calls Garmin. Coach and Admin roles read the imported data from the database. **Consequences:** Import code is isolated behind an `ActivitySource` interface in `packages/garmin`, so a different source (Developer Program, uploaded files) can replace it without touching other packages.
 
 ### ADR-005 Google sign-in only
-**Status:** Accepted. **Context:** Owner decision (PRD §14). **Decision:** Firebase Auth with the Google provider only. **Consequences:** No password storage or reset flows. Invitations match the verified Google email (FR-004).
+**Status:** Accepted. **Context:** Owner decision (PRD §14). **Decision:** Firebase Auth with the Google provider only. **Consequences:** No password storage or reset flows. An invitation is accepted by the Google account that opens it (FR-004).
 
 ### ADR-006 No payment processing
 **Status:** Accepted. **Context:** Owner decision. **Decision:** No payment provider integration. Pricing is display text. **Consequences:** No payment data is stored. Disputes (RISK-001) cover services only.
@@ -294,11 +300,11 @@ Each decision is listed with its status. Accepted decisions are not edited in pl
 ### ADR-009 Scheduled import with per-athlete tasks
 **Status:** Proposed. **Context:** Garmin is pull-only. Its rate limits exist but are unpublished (PRD §8). A single long job would time out and burst requests. **Decision:** A scheduler enqueues one Cloud Task per due athlete, with a queue concurrency limit. **Consequences:** Import latency is at least the scheduler interval. Garmin's limits are unknown, so the concurrency value is a tuning parameter.
 
-### ADR-010 Race Day through a tokenized function
-**Status:** Proposed. **Context:** FR-011 needs a public page with no account. **Decision:** Public reads go through `GET /api/race/{token}`, which returns a projection. The database is never readable by public users. **Consequences:** One more function. Strong control over what followers see.
+### ADR-010 Race Day through a UUID link and a function
+**Status:** Accepted, for the MVP (PRD FR-011, OQ-09). **Context:** FR-011 needs a public page with no account, and followers who can comment. **Decision:** The link is a UUID v4. It is active from creation until one month after the event, and the athlete can deactivate it earlier. Public reads and follower comments go through functions (`GET /api/race/{uuid}`, `POST /api/race/{uuid}/comments`). The database is never readable by public users. **Consequences:** Two public endpoints to protect with rate limits and moderation (RISK-008). Strong control over what followers see.
 
 ### ADR-011 Delegated access as grants
-**Status:** Accepted. **Context:** Owner decision: "trainer means athlete" (PRD §4.1, confirmed). **Decision:** A coach grants an athlete account delegated access, and assigns clients to that delegate. Rules check the grant and the assignment. **Consequences:** No separate role. Changing the model later needs a new ADR that supersedes this one.
+**Status:** Superseded by ADR-016. **Context:** Owner decision: "trainer means athlete" (PRD §4.1, confirmed). **Decision:** A coach grants an athlete account delegated access, and assigns clients to that delegate. Rules check the grant and the assignment. **Consequences:** No separate role. Changing the model later needs a new ADR that supersedes this one.
 
 ### ADR-012 Client-rendered views in place of server components
 **Status:** Proposed. **Context:** The repo rule "use-the-react-view-component-pattern" recommends React Server Components for data fetching. A static export can't use them. The rule permits client-only views "when server fetched data is not available", and that's the case here. **Decision:** Keep the view-folder structure (`views/[name]/` with `queries.ts`, `actions.ts`, `use*.ts`). Data fetching happens in client hooks that call the database or functions. **Consequences:** More work on the client during first load. Use Mantine skeletons and cached data to keep it fast.
@@ -306,16 +312,23 @@ Each decision is listed with its status. Accepted decisions are not edited in pl
 ### ADR-013 Cloud Functions for Firebase for server functions
 **Status:** Accepted. **Context:** The brief named App Hosting for functions. App Hosting runs a containerized server-rendered app built from Git. It does not host Realtime Database triggers or scheduled jobs, and both are needed for Garmin import (ADR-009) and notifications (§10.5). Cloud Functions for Firebase supports triggers, schedules, callable functions, and HTTP endpoints behind Hosting rewrites. **Decision:** Use Cloud Functions for Firebase for everything in `apps/functions`. App Hosting is not used. **Consequences:** Functions deploy with the Firebase CLI alongside Hosting. The static export (ADR-003) needs no server runtime of its own.
 
+### ADR-014 Roles as a set on one account
+**Status:** Accepted. **Context:** The owner is both coach and athlete, and the product keeps separate roles (PRD §4, §14). A single `role` claim can't express that. **Decision:** Store roles as a set in the `roles` claim and in `users/{uid}`. Rules check membership, not equality. A coach's role does not grant the athlete role or the reverse; each view is limited to what its role may do. **Consequences:** The coach and athlete views are separate areas, with no switch control (OQ-26). Rules tests must cover accounts with both roles.
+
+### ADR-015 Athlete invitations by UUID link
+**Status:** Accepted. **Context:** Owner decision (PRD §14, OQ-03): the coach creates a personal link, sends it outside the app, and the athlete signs in and accepts. Each athlete has one coach. **Decision:** `invitations/{uuid}` holds each invitation. Functions create, accept, and revoke it. The invitee reads it only through a function, by UUID. **Consequences:** No email provider is needed for the MVP. Links are valid for one day and single-use (OQ-20). Forwarded links are a risk (RISK-009).
+
+### ADR-016 Delegated access removed for the MVP
+**Status:** Accepted. **Context:** The owner judged delegated access overkill for the MVP (PRD §14). It supersedes ADR-011. **Decision:** No delegated access. A coach works directly with their athletes. Remove the `delegations` path, the client-assignment entity, and delegate checks from the rules and functions. **Consequences:** Rules are simpler, and only the athlete and their coach can reach an athlete's data.
+
 ## 13. Open questions and technical items
 
 | ID | Question | Owner |
 | --- | --- | --- |
-| OQ-H2 | Which email provider for invitations and notices (DEP-002)? | Owner |
-| OQ-H3 | Garmin concurrency and interval limits. Garmin's limits are unpublished. Start conservative and tune. | Owner, then engineering |
-| OQ-H5 | Invitation expiry. Proposed: 30 days. | Owner |
+| OQ-H3 | Garmin concurrency limits. Garmin's limits are unpublished. The import interval is agreed at one hour (PRD OQ-16). Start conservative and tune. | Owner, then engineering |
 | OQ-H6 | Alert thresholds for sync failures and function errors. | Engineering |
-| OQ-H7 | Notification channels (OQ-07). Affects whether FCM is needed. | Owner |
-| OQ-H8 | Is the Race Day link's expiry set by the athlete or fixed at creation? (OQ-09) | Owner |
+
+Answered and removed from this table: invitation expiry and single use (one day, single use, OQ-20), follower comment moderation (named, hide or disable, manual spam handling, OQ-23), units and heart-rate zones (athlete picks, Garmin's zones, OQ-21), and the separate-views question (OQ-26). Earlier: email provider (not needed for the MVP), notification channel (in-app, OQ-07), and Race Day link expiry (one month after the event, OQ-09 and OQ-22).
 
 ## 14. Risks
 
@@ -324,6 +337,8 @@ Each decision is listed with its status. Accepted decisions are not edited in pl
 | RISK-003 (PRD) | Garmin's FAQ limits the Personal API to personal, non-commercial use. FEAT-005 is acceptable only while the app stays personal. | Keep the import behind an `ActivitySource` interface. Revisit before any other person or commercial use (OQ-17). Manual logging does not depend on Garmin. |
 | RISK-004 (PRD) | Rules errors expose data across clients. | Rule tests in the emulator for every role and relationship (NFR-005). Writes that cross roles go through functions (ADR-008). |
 | RISK-007 (PRD) | Garmin key leak. | ADR-007. No key in logs, client state, or responses. |
+| RISK-008 (PRD) | Race Day followers comment without an account, which invites spam and abuse. | Rate-limit `POST /api/race/{uuid}/comments`. Followers are named. The athlete can hide comments or turn commenting off. Spam is handled manually, comment by comment (OQ-23). Links expire one month after the event. |
+| RISK-009 (PRD) | An invitation link is forwarded to someone else. | The coach can revoke an invitation. Links are valid for one day and single-use (OQ-20). The invitee's Google account is the identity. |
 | Cost | Realtime Database bandwidth and Garmin polling scale with users. | Date-keyed reads, denormalized dashboards, per-athlete interval. Monitor from the first release. |
 | Lock-in | The design depends on Firebase. | Domain packages depend on interfaces (§5), so the adapter in `packages/firebase` is the only Firebase code in business logic. |
 
@@ -340,3 +355,6 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-20 | 0.3 | Reviewed the local Garmin documentation. ADR-004 put on hold because the Personal API is not for multi-user commercial use. Activity fields confirmed from the Swagger spec (OQ-H4 closed). Token behaviour recorded: 24-hour tokens, no refresh. |
 | 2026-12-20 | 0.4 | ADR-004 accepted for personal, non-commercial use, following the owner's confirmation that Last Seen is their personal app and they are both coach and athlete. FEAT-005 unblocked. |
 | 2026-12-20 | 0.5 | Garmin contract added at `docs/garmin/`, replacing the downloaded Garmin site. Only the athlete role calls Garmin (ADR-004). |
+| 2026-12-20 | 0.6 | Applied the Long Walk decisions. Invitations by UUID link, not email (ADR-015). Roles as a set, so the owner holds coach and athlete (ADR-014). Race Day: UUID link, follower comments through a function, deactivation one month after the event (ADR-010). Email removed for the MVP. Notifications in-app. Distance running only. Open questions updated. |
+| 2026-12-20 | 0.7 | Applied the answers to OQ-16, OQ-20, OQ-21, OQ-23, OQ-25, OQ-26. Invitations: one day, single-use, revocable. Race Day comments are named; the athlete hides them or turns commenting off. Import interval one hour; the Garmin contract has no live endpoint, so race days use the same rate. Separate coach and athlete views. Name: Long Walk. |
+| 2026-12-20 | 0.8 | Delegated access removed for the MVP (ADR-016 supersedes ADR-011). Routes, data model, rules, and key flows updated to a coach working directly with their athletes. |

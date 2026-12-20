@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "Garmin Connect Personal API (subset used by Last Seen)",
+    "title": "Garmin Connect Personal API (subset used by Long Walk)",
     "version": "1.0.0",
-    "description": "The parts of Garmin's published Personal API that Last Seen depends on. Endpoint and schema definitions are copied unchanged from Garmin's Swagger documentation (https://developer.garmin.com/gc-developer-program/personal/swagger-docs/). The token endpoint is not in Garmin's Swagger; it is documented in Garmin's Personal API FAQ and added here. See README.md for source, scope, and terms."
+    "description": "The parts of Garmin's published Personal API that Long Walk depends on. Endpoint and schema definitions are copied unchanged from Garmin's Swagger documentation (https://developer.garmin.com/gc-developer-program/personal/swagger-docs/). The token endpoint is not in Garmin's Swagger; it is documented in Garmin's Personal API FAQ and added here. See README.md for source, scope, and terms."
   },
   "servers": [
     {

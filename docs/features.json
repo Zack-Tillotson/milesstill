@@ -1,6 +1,6 @@
 {
   "phase": "design",
-  "epic_name": "last seen",
+  "epic_name": "long walk",
   "summary": "A platform for endurance coaches to create, manage, and sell their training services to athletes. Athletes can follow training plans, log activities, import completed activities from Garmin, and communicate with their coach.",
   "features": [
     {
@@ -56,49 +56,52 @@
         {
           "id": "FR-003",
           "title": "Coach Profile Management",
-          "description": "A coach can create and manage their public profile to attract athletes. A coach can grant athletes delegated access to their business.",
+          "description": "A coach can create and manage their public profile to attract athletes.",
           "priority": "high",
           "acceptance_criteria": [
             "A coach can set up a profile with a bio, photo, and list of qualifications.",
-            "A coach can define their service offerings and pricing. Pricing is displayed only; no payments are processed.",
-            "A coach can grant an athlete delegated access to their business, and revoke it.",
-            "A delegated athlete's account is associated with the coach's business."
+            "The profile is reachable by direct link only. It is not listed in any directory.",
+            "A coach can define their service offerings and pricing. Pricing is displayed only; no payments are processed."
           ],
           "source": "inferred"
         },
         {
           "id": "FR-004",
-          "title": "Client Management",
-          "description": "Coaches can manage their roster of athletes (clients).",
+          "title": "Athlete Invitations and Client Management",
+          "description": "A coach invites athletes with a personal link, and manages the athletes they coach.",
           "priority": "high",
           "acceptance_criteria": [
-            "A coach can invite an athlete to be their client via email. The invitation is accepted by signing in with the invited Google account.",
-            "A coach can view a dashboard of all their current clients.",
-            "A coach can assign a delegated athlete to a specific client.",
-            "A coach can end a coaching relationship with a client."
+            "A coach can create a personalized invitation for one athlete, with a unique URL (UUID).",
+            "The coach sends the link to the athlete outside the app.",
+            "The athlete opens the link, signs in with Google (or creates an account), and accepts. Accepting creates the coaching relationship.",
+            "An athlete has exactly one coach. An athlete who already has a coach cannot accept a second invitation.",
+            "A coach can view a dashboard of all their current athletes.",
+            "A coach can end a coaching relationship with an athlete.",
+            "The invitation link is valid for one day and can be used once. The coach can revoke it before it is accepted (OQ-20)."
           ],
           "source": "inferred"
         },
         {
           "id": "FR-005",
           "title": "Create and Assign Training Plans",
-          "description": "Coaches, or delegated athletes for an assigned client, can create, customize, and assign training plans to clients.",
+          "description": "Coaches can create, customize, and assign training plans to their athletes.",
           "priority": "high",
           "acceptance_criteria": [
-            "A coach, or a delegated athlete for an assigned client, can create a new training plan from scratch.",
-            "A coach, or a delegated athlete for an assigned client, can use a system-provided template (created by an Admin) to start a new plan.",
+            "A coach can create a new training plan from scratch.",
+            "A coach can use a system-provided template (created by an Admin) to start a new plan.",
             "The plan can be customized for an individual athlete.",
-            "The assigned plan becomes the athlete's active training plan."
+            "The assigned plan becomes the athlete's active training plan.",
+            "Workouts are distance-running workouts. Intensity targets use heart-rate zones."
           ],
           "source": "inferred"
         },
         {
           "id": "FR-006",
           "title": "Monitor Client Progress",
-          "description": "Coaches, and delegated athletes for an assigned client, can view clients' logged activities and progress against their assigned plan.",
+          "description": "Coaches can view their athletes' logged activities and progress against their assigned plan.",
           "priority": "high",
           "acceptance_criteria": [
-            "A coach, or a delegated athlete for an assigned client, can view a client's calendar of logged workouts.",
+            "A coach can view an athlete's calendar of logged runs.",
             "A coach can see a client's progress metrics (e.g., volume over time, plan adherence).",
             "The system highlights missed or incomplete workouts."
           ],
@@ -107,12 +110,12 @@
         {
           "id": "FR-007",
           "title": "Coach-Athlete Communication",
-          "description": "Coaches, and delegated athletes for an assigned client, can communicate with their clients through the platform.",
+          "description": "Coaches can communicate with their athletes through the platform.",
           "priority": "high",
           "acceptance_criteria": [
-            "A coach, or a delegated athlete for an assigned client, can send direct messages to a client.",
-            "A coach, or a delegated athlete for an assigned client, can leave comments on a client's logged workouts.",
-            "The coach, or the delegated athlete, receives notifications for new messages or comments from their clients. The notification channel is open."
+            "A coach can send direct messages to an athlete.",
+            "A coach can leave comments on an athlete's logged runs.",
+            "The coach gets an in-app notification of new messages or comments from athletes. Other channels are later (OQ-07)."
           ],
           "source": "inferred"
         }
@@ -120,20 +123,28 @@
       "non_functional_requirements": [],
       "dependencies": [],
       "assumptions": [
-        "A Coach is a business owner who can grant delegated access to athletes. A delegated athlete works with clients on behalf of the Coach.",
-        "Coaches are responsible for their own client acquisition, though the platform may offer a public directory."
+        "A Coach is a business owner who coaches their athletes directly.",
+        "Coaches are responsible for their own athlete acquisition. There is no public directory; coach profiles are reached by direct link (OQ-08).",
+        "Athletes join only through a coach's invitation link, and each athlete has exactly one coach (OQ-03)."
       ],
       "constraints": [],
       "out_of_scope": [
         "Payment processing and invoicing. These are handled separately, outside this product.",
-        "Marketing tools for coaches."
+        "Marketing tools for coaches.",
+        "A public coach directory."
       ],
       "risks": [
         {
           "id": "RISK-001",
           "description": "Disputes between coaches and athletes over services could create liability for the platform.",
-          "severity": "high",
-          "mitigation": "Establish a clear Terms of Service. Implement a rating and review system. Provide a clear dispute resolution process."
+          "severity": "medium",
+          "mitigation": "Accepted for the personal MVP. Ratings, reviews, and a dispute process are out of scope (OQ-05). Revisit, with Terms of Service, before other users."
+        },
+        {
+          "id": "RISK-009",
+          "description": "An invitation link is forwarded to someone other than the intended athlete.",
+          "severity": "medium",
+          "mitigation": "The coach can revoke an invitation. Links are valid for one day and single-use (OQ-20)."
         }
       ],
       "user_stories": []
@@ -152,8 +163,8 @@
           "priority": "high",
           "acceptance_criteria": [
             "An athlete can view their daily and weekly scheduled workouts.",
-            "An athlete can send messages to their coach, and to delegated athletes working for their coach.",
-            "An athlete can receive messages and feedback from their coach and delegated athletes."
+            "An athlete can send messages to their coach.",
+            "An athlete can receive messages and feedback from their coach."
           ],
           "source": "user_input"
         },
@@ -163,9 +174,9 @@
           "description": "Athletes can log completed training events, recording metrics and subjective feedback.",
           "priority": "high",
           "acceptance_criteria": [
-            "An athlete can select a planned activity and mark it as complete.",
-            "When logging, the athlete can record actual metrics (distance, time, intensity).",
-            "The athlete can optionally add a comment or a subjective 'feeling' score for the workout."
+            "An athlete can select a planned workout and mark it as complete.",
+            "When logging, the athlete can record actual metrics: distance (kilometres or miles, the athlete chooses; OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).",
+            "The athlete can optionally add a comment and a feeling score from 1 to 10: 1 \"I'm quitting\", 3 \"I want to quit\", 5 \"doing OK\", 7 \"this is fun\", 10 \"best day of my life\". Whole numbers between the anchors are assumed to be valid."
           ],
           "source": "user_input"
         },
@@ -187,9 +198,12 @@
           "description": "Allows athletes to share race information and progress during an event, as a feature provided through their coaching service.",
           "priority": "medium",
           "acceptance_criteria": [
-            "An athlete can create a 'Race Day' event page with details provided by their coach.",
-            "The athlete can share a public link with friends and family to follow their progress.",
-            "The athlete can post check-ins (manual or live-tracked) during the race for followers and their coach to see."
+            "An athlete can create a Race Day event page with details provided by their coach.",
+            "The athlete creates a short-lived unique link (a UUID) and shares it offline, for example by text message.",
+            "The athlete chooses when the page is active, and can deactivate it at any time.",
+            "The link deactivates automatically one month after the event. Deactivation and revocation are the same event.",
+            "Followers can comment without an account. Followers enter a name; comments are not anonymous. The athlete can hide any comment, or turn commenting off (OQ-23).",
+            "The athlete can post manual check-ins for followers and their coach to see. Garmin's contract has no live endpoint, so check-ins are manual (OQ-10)."
           ],
           "source": "user_input"
         }
@@ -210,13 +224,22 @@
       ],
       "dependencies": [],
       "assumptions": [
-        "Athletes are clients of a coach on the platform."
+        "Athletes are clients of exactly one coach on the platform.",
+        "Sport scope is distance running only: marathon and ultramarathon (OQ-06)."
       ],
       "constraints": [],
       "out_of_scope": [
-        "Athletes cannot create their own training plans from scratch; they must be assigned a plan by a coach."
+        "Athletes cannot create their own training plans from scratch; they must be assigned a plan by a coach.",
+        "Sports other than distance running."
       ],
-      "risks": [],
+      "risks": [
+        {
+          "id": "RISK-008",
+          "description": "Race Day followers comment without an account, which invites spam and abusive content.",
+          "severity": "medium",
+          "mitigation": "Rate limit comments. Followers are named. The athlete can hide comments or turn commenting off. Spam is handled manually, comment by comment (OQ-23)."
+        }
+      ],
       "user_stories": []
     },
     {
@@ -229,12 +252,13 @@
         {
           "id": "FR-012",
           "title": "User Registration and Onboarding",
-          "description": "Users register with their Google account, with different paths for athletes and coaches.",
+          "description": "Athletes join through a coach's invitation. Prospective coaches apply and are approved by an Admin.",
           "priority": "high",
           "acceptance_criteria": [
-            "A user can sign up for an 'Athlete' account by signing in with Google.",
+            "An athlete account is created only when the athlete accepts a coach's invitation link and signs in with Google.",
             "A prospective coach can sign in with Google and apply for a 'Coach' account, which must be approved by an Admin.",
-            "The account email is the verified email on the Google account. Only a verified Google email can receive invitations."
+            "The account email is the verified email on the Google account.",
+            "The first Admin account is set up manually (proposed)."
           ],
           "source": "inferred"
         },
@@ -281,7 +305,7 @@
       "id": "FEAT-005",
       "jira_key": "",
       "title": "Garmin Activity Import",
-      "description": "Imports completed activities from an athlete's Garmin account so they do not have to log them by hand. Only the athlete role connects Garmin, and imported data is uploaded to the app for coaches to see. Uses Garmin's Personal API, which Garmin's FAQ limits to personal, non-commercial use. Last Seen is the owner's personal app, so this applies. Revisit if the app is opened to other people or used commercially.",
+      "description": "Imports completed runs from an athlete's Garmin account so they do not have to log them by hand. Only the athlete role connects Garmin. Uses Garmin's Personal API, which Garmin's FAQ limits to personal, non-commercial use. The MVP is the owner's personal app. Other users need a Garmin business license first.",
       "priority": "medium",
       "functional_requirements": [
         {
@@ -303,8 +327,8 @@
           "description": "Completed Garmin activities appear in the athlete's calendar without manual entry.",
           "priority": "medium",
           "acceptance_criteria": [
-            "Completed Garmin activities appear on the athlete's calendar within the import interval (proposed: one hour).",
-            "Imported records include distance, duration, and intensity where Garmin provides them.",
+            "Completed Garmin runs appear on the athlete's calendar within one hour (OQ-16).",
+            "Imported records include distance, duration, and heart-rate zone time, which gives intensity, using Garmin's zones (OQ-06, OQ-21).",
             "Re-running an import, or importing the same activity twice, does not create duplicates."
           ],
           "source": "user_input"
@@ -315,9 +339,9 @@
           "description": "Imported activities are matched to the athlete's planned workouts.",
           "priority": "medium",
           "acceptance_criteria": [
-            "An imported activity is matched to the planned workout for that day and sport.",
+            "An imported run is matched to the planned workout for that day.",
             "The athlete can confirm, change, or remove the match.",
-            "An unmatched activity appears as unplanned."
+            "An unmatched run appears as unplanned."
           ],
           "source": "user_input"
         },
@@ -335,11 +359,11 @@
         {
           "id": "FR-018",
           "title": "Coach Visibility of Imports",
-          "description": "Imported activities count toward clients' progress as seen by their coach.",
+          "description": "Imported runs count toward athletes' progress as seen by their coach.",
           "priority": "medium",
           "acceptance_criteria": [
-            "Imported activities appear in the coach's and delegated athletes' views.",
-            "Imported activities count toward adherence and volume (FR-006, FR-010)."
+            "Imported runs appear in the coach's view.",
+            "Imported runs count toward adherence and volume (FR-006, FR-010)."
           ],
           "source": "inferred"
         },
@@ -373,22 +397,22 @@
         }
       ],
       "assumptions": [
-        "Only the athlete role connects to Garmin. Coach and Admin roles read the imported data and do not call Garmin.",
-        "Last Seen is the owner's personal, non-commercial app. The owner is both coach and athlete.",
+        "The MVP is the owner's personal, non-commercial app. The owner is both coach and athlete.",
+        "Proposed for the MVP: only the owner's athlete account connects Garmin.",
         "Garmin's Personal API is pull-only. Imports poll for activities on a schedule.",
         "A Personal API token is valid for 24 hours or until the key expires (30, 90, 180 days or one year). There are no refresh tokens.",
-        "A typed client can be generated from Garmin's Swagger spec. The Python client is not needed."
+        "A typed client can be generated from Garmin's Swagger spec (docs/garmin/personal-api.openapi.json). The Python client is not needed."
       ],
       "constraints": [],
       "out_of_scope": [
-        "Live tracking during events is not part of the import feature. It is covered by FR-011 and its open questions."
+        "Live race tracking through Garmin. Garmin's contract has no live endpoint (FR-011, OQ-10)."
       ],
       "risks": [
         {
           "id": "RISK-003",
-          "description": "Garmin's FAQ states the Personal API is not for commercial applications serving multiple end users, and that Garmin's Terms of Use prohibit commercial use of it. The feature is acceptable only while Last Seen stays the owner's personal, non-commercial app. Rate limits are unpublished.",
+          "description": "Garmin's FAQ says the Personal API is not for commercial applications serving multiple end users, and its Terms of Use prohibit commercial use. This feature is permitted only for personal use. Rate limits are unpublished.",
           "severity": "medium",
-          "mitigation": "Keep the import behind an ActivitySource interface so another source can replace it. Revisit before any other person or commercial use (PRD OQ-17). Keep manual logging as the fallback."
+          "mitigation": "Keep the import behind an ActivitySource interface. Restrict Garmin to the owner's athlete account in the MVP (proposed). Obtain a Garmin business license before other users connect (PRD section 11, Phase 4). Keep manual logging as the fallback."
         },
         {
           "id": "RISK-007",
