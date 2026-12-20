@@ -1,0 +1,403 @@
+{
+  "phase": "design",
+  "epic_name": "last seen",
+  "summary": "A platform for endurance coaches to create, manage, and sell their training services to athletes. Athletes can follow training plans, log activities, import completed activities from Garmin, and communicate with their coach.",
+  "features": [
+    {
+      "id": "FEAT-001",
+      "jira_key": "",
+      "title": "Platform Administration",
+      "description": "Provides administrative tools for managing the platform, its users, and content templates. These features are accessible only to Admin users.",
+      "priority": "high",
+      "functional_requirements": [
+        {
+          "id": "FR-001",
+          "title": "Generate and Manage Training Plan Templates",
+          "description": "An admin user can create and manage a library of training plan templates that coaches can then use as a starting point for their clients.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "An admin can create a new training plan template.",
+            "A template includes a name, description, duration, and a structured set of activities (e.g., weekly patterns).",
+            "Admins can modify or delete existing templates."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-002",
+          "title": "User and Role Management",
+          "description": "An admin user can manage users and their roles on the platform.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "An admin can view a list of all users.",
+            "An admin can assign or change a user's role (Admin, Coach, Athlete).",
+            "An admin can approve or reject new coach applications.",
+            "An admin can deactivate or suspend user accounts."
+          ],
+          "source": "inferred"
+        }
+      ],
+      "non_functional_requirements": [],
+      "dependencies": [],
+      "assumptions": [],
+      "constraints": [
+        "Admin functionality is not accessible to Coach or Athlete roles."
+      ],
+      "out_of_scope": [],
+      "risks": [],
+      "user_stories": []
+    },
+    {
+      "id": "FEAT-002",
+      "jira_key": "",
+      "title": "Coach Portal",
+      "description": "Provides coaches with the tools to manage their business, including client management, service offerings, and training plan delivery.",
+      "priority": "high",
+      "functional_requirements": [
+        {
+          "id": "FR-003",
+          "title": "Coach Profile Management",
+          "description": "A coach can create and manage their public profile to attract athletes. A coach can grant athletes delegated access to their business.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A coach can set up a profile with a bio, photo, and list of qualifications.",
+            "A coach can define their service offerings and pricing. Pricing is displayed only; no payments are processed.",
+            "A coach can grant an athlete delegated access to their business, and revoke it.",
+            "A delegated athlete's account is associated with the coach's business."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-004",
+          "title": "Client Management",
+          "description": "Coaches can manage their roster of athletes (clients).",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A coach can invite an athlete to be their client via email. The invitation is accepted by signing in with the invited Google account.",
+            "A coach can view a dashboard of all their current clients.",
+            "A coach can assign a delegated athlete to a specific client.",
+            "A coach can end a coaching relationship with a client."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-005",
+          "title": "Create and Assign Training Plans",
+          "description": "Coaches, or delegated athletes for an assigned client, can create, customize, and assign training plans to clients.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A coach, or a delegated athlete for an assigned client, can create a new training plan from scratch.",
+            "A coach, or a delegated athlete for an assigned client, can use a system-provided template (created by an Admin) to start a new plan.",
+            "The plan can be customized for an individual athlete.",
+            "The assigned plan becomes the athlete's active training plan."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-006",
+          "title": "Monitor Client Progress",
+          "description": "Coaches, and delegated athletes for an assigned client, can view clients' logged activities and progress against their assigned plan.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A coach, or a delegated athlete for an assigned client, can view a client's calendar of logged workouts.",
+            "A coach can see a client's progress metrics (e.g., volume over time, plan adherence).",
+            "The system highlights missed or incomplete workouts."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-007",
+          "title": "Coach-Athlete Communication",
+          "description": "Coaches, and delegated athletes for an assigned client, can communicate with their clients through the platform.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A coach, or a delegated athlete for an assigned client, can send direct messages to a client.",
+            "A coach, or a delegated athlete for an assigned client, can leave comments on a client's logged workouts.",
+            "The coach, or the delegated athlete, receives notifications for new messages or comments from their clients. The notification channel is open."
+          ],
+          "source": "inferred"
+        }
+      ],
+      "non_functional_requirements": [],
+      "dependencies": [],
+      "assumptions": [
+        "A Coach is a business owner who can grant delegated access to athletes. A delegated athlete works with clients on behalf of the Coach.",
+        "Coaches are responsible for their own client acquisition, though the platform may offer a public directory."
+      ],
+      "constraints": [],
+      "out_of_scope": [
+        "Payment processing and invoicing. These are handled separately, outside this product.",
+        "Marketing tools for coaches."
+      ],
+      "risks": [
+        {
+          "id": "RISK-001",
+          "description": "Disputes between coaches and athletes over services could create liability for the platform.",
+          "severity": "high",
+          "mitigation": "Establish a clear Terms of Service. Implement a rating and review system. Provide a clear dispute resolution process."
+        }
+      ],
+      "user_stories": []
+    },
+    {
+      "id": "FEAT-003",
+      "jira_key": "",
+      "title": "Athlete Training Hub",
+      "description": "Provides the core experience for athletes to follow their coach's plan, log their activities, and track their progress.",
+      "priority": "high",
+      "functional_requirements": [
+        {
+          "id": "FR-008",
+          "title": "View Assigned Plan and Communicate",
+          "description": "An athlete can view their training plan assigned by their coach and communicate with them.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "An athlete can view their daily and weekly scheduled workouts.",
+            "An athlete can send messages to their coach, and to delegated athletes working for their coach.",
+            "An athlete can receive messages and feedback from their coach and delegated athletes."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-009",
+          "title": "Log Training Events",
+          "description": "Athletes can log completed training events, recording metrics and subjective feedback.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "An athlete can select a planned activity and mark it as complete.",
+            "When logging, the athlete can record actual metrics (distance, time, intensity).",
+            "The athlete can optionally add a comment or a subjective 'feeling' score for the workout."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-010",
+          "title": "View Training Progress and Volume",
+          "description": "Athletes can view their progress and training volume over time.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "The system displays progress against the plan as a percentage.",
+            "The system displays a graph showing planned vs. actual training volume over time.",
+            "The athlete can share their progress view with their coach."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-011",
+          "title": "Race Day Experience",
+          "description": "Allows athletes to share race information and progress during an event, as a feature provided through their coaching service.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "An athlete can create a 'Race Day' event page with details provided by their coach.",
+            "The athlete can share a public link with friends and family to follow their progress.",
+            "The athlete can post check-ins (manual or live-tracked) during the race for followers and their coach to see."
+          ],
+          "source": "user_input"
+        }
+      ],
+      "non_functional_requirements": [
+        {
+          "id": "NFR-001",
+          "category": "usability",
+          "description": "The athlete's interface for logging workouts must be quick and simple to encourage daily use.",
+          "acceptance_criteria": "An athlete can log a standard workout in under 60 seconds."
+        },
+        {
+          "id": "NFR-002",
+          "category": "accessibility",
+          "description": "The user interface must be compliant with accessibility standards.",
+          "acceptance_criteria": "All user-facing components must meet WCAG 2.1 AA standards."
+        }
+      ],
+      "dependencies": [],
+      "assumptions": [
+        "Athletes are clients of a coach on the platform."
+      ],
+      "constraints": [],
+      "out_of_scope": [
+        "Athletes cannot create their own training plans from scratch; they must be assigned a plan by a coach."
+      ],
+      "risks": [],
+      "user_stories": []
+    },
+    {
+      "id": "FEAT-004",
+      "jira_key": "",
+      "title": "User Account Management",
+      "description": "Provides core functionality for user sign-in and profile management across different roles. All sign-in uses Google.",
+      "priority": "high",
+      "functional_requirements": [
+        {
+          "id": "FR-012",
+          "title": "User Registration and Onboarding",
+          "description": "Users register with their Google account, with different paths for athletes and coaches.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A user can sign up for an 'Athlete' account by signing in with Google.",
+            "A prospective coach can sign in with Google and apply for a 'Coach' account, which must be approved by an Admin.",
+            "The account email is the verified email on the Google account. Only a verified Google email can receive invitations."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-013",
+          "title": "User Sign-In and Sign-Out",
+          "description": "Users must be able to sign in to access their role-specific dashboard and sign out.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A registered user can sign in with their Google account.",
+            "A signed-in user can sign out of the application.",
+            "A suspended account is refused at sign-in, and the user sees a clear message."
+          ],
+          "source": "inferred"
+        }
+      ],
+      "non_functional_requirements": [
+        {
+          "id": "NFR-003",
+          "category": "security",
+          "description": "User data and connected-service credentials must be stored and transmitted securely.",
+          "acceptance_criteria": "All endpoints use HTTPS. The product stores no passwords, because sign-in is by Google only. Garmin Personal API keys are encrypted at rest and readable only by server code. Role-based access control is enforced by server and database rules."
+        }
+      ],
+      "dependencies": [],
+      "assumptions": [],
+      "constraints": [
+        "Sign-in is by Google only."
+      ],
+      "out_of_scope": [
+        "Sign-in providers other than Google (e.g., 'Sign in with Apple', email and password)."
+      ],
+      "risks": [
+        {
+          "id": "RISK-002",
+          "description": "A security breach could expose sensitive athlete data and coach business information.",
+          "severity": "high",
+          "mitigation": "Follow security best practices (OWASP Top 10), conduct regular security audits, and implement rate limiting on sign-in and API endpoints."
+        }
+      ],
+      "user_stories": []
+    },
+    {
+      "id": "FEAT-005",
+      "jira_key": "",
+      "title": "Garmin Activity Import",
+      "description": "Imports completed activities from an athlete's Garmin account so they do not have to log them by hand. Only the athlete role connects Garmin, and imported data is uploaded to the app for coaches to see. Uses Garmin's Personal API, which Garmin's FAQ limits to personal, non-commercial use. Last Seen is the owner's personal app, so this applies. Revisit if the app is opened to other people or used commercially.",
+      "priority": "medium",
+      "functional_requirements": [
+        {
+          "id": "FR-014",
+          "title": "Connect Garmin Account",
+          "description": "An athlete can link their Garmin account to receive imported activities.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "An athlete can connect Garmin by entering a Personal API key created in Garmin Connect. The product does not use a Garmin sign-in screen.",
+            "The key is stored encrypted and is never shown again after it is entered.",
+            "An athlete can disconnect Garmin at any time. Disconnecting deletes the stored key and stops imports. The athlete is told to also delete the key in Garmin Connect.",
+            "The athlete sees the connection status and the date of the last successful import."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-015",
+          "title": "Automatic Activity Import",
+          "description": "Completed Garmin activities appear in the athlete's calendar without manual entry.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "Completed Garmin activities appear on the athlete's calendar within the import interval (proposed: one hour).",
+            "Imported records include distance, duration, and intensity where Garmin provides them.",
+            "Re-running an import, or importing the same activity twice, does not create duplicates."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-016",
+          "title": "Match Imports to the Plan",
+          "description": "Imported activities are matched to the athlete's planned workouts.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "An imported activity is matched to the planned workout for that day and sport.",
+            "The athlete can confirm, change, or remove the match.",
+            "An unmatched activity appears as unplanned."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-017",
+          "title": "Edit Imported Activities",
+          "description": "Athletes can correct and annotate imported activities.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "The athlete can correct imported values and add a comment or feeling score (FR-009).",
+            "The originally imported values are kept, so a correction can be undone."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-018",
+          "title": "Coach Visibility of Imports",
+          "description": "Imported activities count toward clients' progress as seen by their coach.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "Imported activities appear in the coach's and delegated athletes' views.",
+            "Imported activities count toward adherence and volume (FR-006, FR-010)."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-019",
+          "title": "Import Status and Failures",
+          "description": "Athletes are told when the import is not working, and can still log manually.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "When the import fails, the athlete sees a clear message and the action to take.",
+            "Manual logging always works when the import is unavailable.",
+            "An expired or revoked key stops the import, and the athlete is asked to reconnect."
+          ],
+          "source": "inferred"
+        }
+      ],
+      "non_functional_requirements": [
+        {
+          "id": "NFR-004",
+          "category": "privacy",
+          "description": "Garmin data is personal and may be health-related. Collection and sharing need consent.",
+          "acceptance_criteria": "Athletes can see what is shared and with whom, can disconnect Garmin, and can request export or deletion of their data. Applicable jurisdictions are to be confirmed."
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "DEP-001",
+          "type": "external",
+          "name": "Garmin Connect Personal API",
+          "description": "Garmin's Personal API, accessed with a key the user creates in Garmin Connect. Permitted for personal, non-commercial use only. Rate limits are unpublished."
+        }
+      ],
+      "assumptions": [
+        "Only the athlete role connects to Garmin. Coach and Admin roles read the imported data and do not call Garmin.",
+        "Last Seen is the owner's personal, non-commercial app. The owner is both coach and athlete.",
+        "Garmin's Personal API is pull-only. Imports poll for activities on a schedule.",
+        "A Personal API token is valid for 24 hours or until the key expires (30, 90, 180 days or one year). There are no refresh tokens.",
+        "A typed client can be generated from Garmin's Swagger spec. The Python client is not needed."
+      ],
+      "constraints": [],
+      "out_of_scope": [
+        "Live tracking during events is not part of the import feature. It is covered by FR-011 and its open questions."
+      ],
+      "risks": [
+        {
+          "id": "RISK-003",
+          "description": "Garmin's FAQ states the Personal API is not for commercial applications serving multiple end users, and that Garmin's Terms of Use prohibit commercial use of it. The feature is acceptable only while Last Seen stays the owner's personal, non-commercial app. Rate limits are unpublished.",
+          "severity": "medium",
+          "mitigation": "Keep the import behind an ActivitySource interface so another source can replace it. Revisit before any other person or commercial use (PRD OQ-17). Keep manual logging as the fallback."
+        },
+        {
+          "id": "RISK-007",
+          "description": "Garmin keys are personal credentials. A leak would let someone read an athlete's Garmin data.",
+          "severity": "high",
+          "mitigation": "Encrypt at rest, keep keys out of client-readable data, never log key values, and delete keys on disconnect."
+        }
+      ],
+      "user_stories": []
+    }
+  ]
+}
