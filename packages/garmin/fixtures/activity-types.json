@@ -1,0 +1,18 @@
+[
+  {
+    "key": "running",
+    "parent": null
+  },
+  {
+    "key": "trail_running",
+    "parent": "running"
+  },
+  {
+    "key": "cycling",
+    "parent": null
+  },
+  {
+    "key": "lap_swimming",
+    "parent": "swimming"
+  }
+]

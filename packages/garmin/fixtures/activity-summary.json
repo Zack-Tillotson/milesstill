@@ -1,0 +1,47 @@
+{
+  "activityId": 21000000001,
+  "activityUUID": {
+    "uuid": "9d4f2c1e-3b6a-4f7e-8a12-5c0d7e9b1a34"
+  },
+  "activityName": "Morning run",
+  "userProfileId": 4455667,
+  "isMultiSportParent": false,
+  "activityTypeDTO": {
+    "typeId": 1,
+    "typeKey": "running",
+    "parentTypeId": 17
+  },
+  "eventTypeDTO": {
+    "typeId": 9,
+    "typeKey": "uncategorized"
+  },
+  "accessControlRuleDTO": {
+    "typeId": 2,
+    "typeKey": "private"
+  },
+  "timeZoneUnitDTO": {
+    "unitId": 152,
+    "unitKey": "Europe/London",
+    "timeZone": "Europe/London"
+  },
+  "metadataDTO": {
+    "isOriginal": true,
+    "manufacturer": "GARMIN",
+    "lapCount": 10,
+    "fileFormat": {
+      "formatId": 7,
+      "formatKey": "fit"
+    },
+    "manualActivity": false
+  },
+  "summaryDTO": {
+    "startTimeLocal": "2026-12-18T07:05:12.0",
+    "startTimeGMT": "2026-12-18T07:05:12.0",
+    "distance": 10234.56,
+    "duration": 3012.4,
+    "averageHR": 148.0,
+    "maxHR": 171.0,
+    "trainingEffect": 3.4
+  },
+  "locationName": "London"
+}
