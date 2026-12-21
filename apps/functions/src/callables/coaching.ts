@@ -14,6 +14,7 @@ import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath }
 import type { Role } from "@milestill/identity/roles";
 import type { UserStatus } from "@milestill/identity/model/records";
 import { syncClaims } from "../lib/claims";
+import { transactFrom } from "../lib/transactions";
 import { callableDefiner } from "../lib/callable";
 import { clean, displayNameOf, readAccountState, uidOf, writeAccountState } from "../lib/accounts";
 import type { RefLike } from "../lib/deps";
@@ -74,9 +75,9 @@ export const revokeInvitation = define("revokeInvitation", {
 
     // The status check and the write are one transaction, so a revoke and an accept cannot both succeed.
     const now = deps.now();
-    const result = await ref.transaction((current: Invitation | null) => {
+    const result = await transactFrom(ref, existing, (current: Invitation | null) => {
       if (!current || !canRevokeInvitation(current, now)) return undefined;
-      return { ...current, status: "revoked" };
+      return { ...current, status: "revoked" as const };
     });
     if (!result.committed) {
       if (!result.snapshot.exists()) throw notFound("This invitation was not found.");
@@ -104,17 +105,15 @@ export const getInvitationPreview = define("getInvitationPreview", {
 
 /** Releases a claim this call made, so a failed accept can be retried. Errors are ignored: the original error is the one to report. */
 async function releaseCoachClaim(ref: RefLike, coachId: string): Promise<void> {
-  await ref.transaction((current) => (current === coachId ? null : undefined)).catch(() => undefined);
+  await transactFrom(ref, coachId, (current) => (current === coachId ? null : undefined)).catch(() => undefined);
 }
 
 async function releaseInvitationClaim(ref: RefLike, athleteId: string): Promise<void> {
-  await ref
-    .transaction((current: Invitation | null) => {
-      if (!current || current.acceptedBy !== athleteId) return undefined;
-      const { acceptedBy: _by, acceptedAt: _at, ...pending } = current;
-      return { ...pending, status: "pending" };
-    })
-    .catch(() => undefined);
+  await transactFrom(ref, null, (current: Invitation | null) => {
+    if (!current || current.acceptedBy !== athleteId) return undefined;
+    const { acceptedBy: _by, acceptedAt: _at, ...pending } = current;
+    return { ...pending, status: "pending" as const };
+  }).catch(() => undefined);
 }
 
 export const acceptInvitation = define("acceptInvitation", {
@@ -147,7 +146,7 @@ export const acceptInvitation = define("acceptInvitation", {
     );
     if (!coachClaim.committed) throw acceptBlockError("already-has-coach");
 
-    const invitationClaim = await invitationRef.transaction((current: Invitation | null) => {
+    const invitationClaim = await transactFrom(invitationRef, invitation, (current: Invitation | null) => {
       if (!current || invitationAcceptBlock(current, now, false) !== null) return undefined;
       return clean({ ...current, status: "accepted", acceptedBy: athleteId, acceptedAt: now });
     });

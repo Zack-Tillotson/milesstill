@@ -10,6 +10,7 @@ import type { PlannedWorkout, RunLog, DateRange } from "@milestill/training/mode
 import * as logger from "firebase-functions/logger";
 import { clean, readPath } from "../lib/accounts";
 import type { Deps } from "../lib/deps";
+import { transactFrom } from "../lib/transactions";
 import { openGarminKey, type SealedKey } from "../lib/garminCrypto";
 import { notifyImported } from "../notifications/handlers";
 import { failureKindOf, StoredKeyError, errorNameOf, type FailureKind } from "./failure";
@@ -47,7 +48,7 @@ export async function importAthleteRuns(deps: Deps, athleteId: string, options: 
     const plan = planImportWrites({ athleteId, activities, known, workoutsByDate, now, newId: deps.newId });
 
     if (Object.keys(plan.writes).length > 0) await deps.db.ref().update(cleanAll(plan.writes));
-    const recorded = await markImportSucceeded(deps, athleteId, now);
+    const recorded = await markImportSucceeded(deps, athleteId, now, status);
     if (!recorded) logger.warn("garmin import finished after the connection changed", { athleteId });
 
     if (plan.created.length > 0) {
@@ -59,7 +60,7 @@ export async function importAthleteRuns(deps: Deps, athleteId: string, options: 
     }
     return { result: "imported", created: plan.created.length, updated: plan.updated };
   } catch (error) {
-    return recordFailure(deps, athleteId, error, now);
+    return recordFailure(deps, athleteId, error, now, status);
   }
 }
 
@@ -104,8 +105,8 @@ function cleanAll(writes: Record<string, RunLog>): Record<string, RunLog> {
  * Sets lastImportAt and clears the last failure, only while the connection is still connected. A disconnect that
  * happened during the run wins, and no status is created for an account that has none.
  */
-async function markImportSucceeded(deps: Deps, athleteId: string, now: number): Promise<boolean> {
-  const result = await deps.db.ref(garminStatusPath(athleteId)).transaction((current: GarminStatus | null) => {
+async function markImportSucceeded(deps: Deps, athleteId: string, now: number, known: GarminStatus | null): Promise<boolean> {
+  const result = await transactFrom(deps.db.ref(garminStatusPath(athleteId)), known, (current: GarminStatus | null) => {
     if (!current || current.state !== "connected") return undefined;
     const { lastFailureAt: _a, lastFailureReason: _r, ...rest } = current;
     return clean({ ...rest, lastImportAt: now });
@@ -113,7 +114,7 @@ async function markImportSucceeded(deps: Deps, athleteId: string, now: number): 
   return result.committed;
 }
 
-async function recordFailure(deps: Deps, athleteId: string, error: unknown, now: number): Promise<ImportResult> {
+async function recordFailure(deps: Deps, athleteId: string, error: unknown, now: number, known: GarminStatus | null): Promise<ImportResult> {
   const kind: FailureKind = failureKindOf(error);
   const code = error instanceof Error ? error.name : "unknown";
   if (kind.action === "rate-limited") {
@@ -125,7 +126,7 @@ async function recordFailure(deps: Deps, athleteId: string, error: unknown, now:
   const logCode = kind.action === "record" ? kind.logCode : "auth";
   logger.error("garmin import failed", { athleteId, code, detail: logCode });
 
-  await deps.db.ref(garminStatusPath(athleteId)).transaction((current: GarminStatus | null) => {
+  await transactFrom(deps.db.ref(garminStatusPath(athleteId)), known, (current: GarminStatus | null) => {
     if (!current || current.state !== "connected") return undefined;
     const next: GarminStatus = {
       ...current,

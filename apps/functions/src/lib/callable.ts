@@ -32,7 +32,15 @@ export function callableDefiner<C extends CallableContract>() {
   return function define<N extends keyof C & string>(name: N, options: CallableOptions<C, N>) {
     // `handle` is the same callable without the Functions wrapper, so tests can call it with fake deps.
     const handle = (request: CallRequest, deps: Deps = productionDeps()): Promise<C[N]["output"]> =>
-      invoke(options, request, deps);
+      invoke(options, request, deps).catch((error: unknown) => {
+        // Refusals are expected, so they are not logged as errors. The log line names the callable and the error code,
+        // with the first 8 characters of an invitation id: enough to match a record, not enough to use an invitation link.
+        const data = request.data as { invitationId?: unknown } | null | undefined;
+        const invitation = typeof data?.invitationId === "string" ? data.invitationId.slice(0, 8) : undefined;
+        const code = (error as { code?: unknown } | null)?.code;
+        console.warn(JSON.stringify({ callable: name, refused: typeof code === "string" ? code : "unknown", invitation }));
+        throw error;
+      });
     return Object.assign(
       onCall((request) => handle(request)),
       { contractName: name, handle },

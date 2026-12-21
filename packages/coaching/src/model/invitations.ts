@@ -46,3 +46,11 @@ export function acceptErrorMessage(error: unknown): string {
   const refusal = typeof code === "string" && REFUSAL_CODE.test(code);
   return refusal && typeof message === "string" && message.trim() !== "" ? message : ACCEPT_GENERIC_ERROR;
 }
+
+/** The message for a failed coach action. A deliberate refusal from the server is shown as it is; anything else gets `fallback`. */
+export function actionErrorMessage(error: unknown, fallback: string): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  const message = (error as { message?: unknown } | null)?.message;
+  const refusal = typeof code === "string" && REFUSAL_CODE.test(code);
+  return refusal && typeof message === "string" && message.trim() !== "" ? message : fallback;
+}

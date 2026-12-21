@@ -5,7 +5,7 @@ import { Alert, Button, Card, Container, Group, Stack, Text, TextInput } from "@
 import { ConfirmButton, CopyLinkField, EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge } from "@milestill/core";
 import { useCoachingPorts } from "../../CoachingProvider";
 import { formatInstant } from "../../format";
-import { ATHLETE_LABEL_MAX, cleanAthleteLabel, invitationRows, type InvitationRow } from "../../model/invitations";
+import { ATHLETE_LABEL_MAX, actionErrorMessage, cleanAthleteLabel, invitationRows, type InvitationRow } from "../../model/invitations";
 import type { Invitation, InvitationStatus } from "../../model/records";
 import { useLive } from "../../hooks";
 
@@ -50,8 +50,8 @@ export function CoachInvitationsView({ coachId, inviteUrlFor }: CoachInvitations
       const result = await ports.invitations.create({ athleteLabel: cleanAthleteLabel(label) });
       setCreated({ ...result, url: inviteUrlFor(result.invitationId) });
       setLabel("");
-    } catch {
-      setError("We could not create the invitation. Try again.");
+    } catch (err) {
+      setError(actionErrorMessage(err, "We could not create the invitation. Try again."));
     } finally {
       setCreating(false);
     }
@@ -61,8 +61,8 @@ export function CoachInvitationsView({ coachId, inviteUrlFor }: CoachInvitations
     setError(null);
     try {
       await ports.invitations.revoke(invitationId);
-    } catch {
-      setError("We could not revoke that invitation. Refresh and try again.");
+    } catch (err) {
+      setError(actionErrorMessage(err, "We could not revoke that invitation. Refresh and try again."));
     }
   }
 

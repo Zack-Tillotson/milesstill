@@ -5,6 +5,7 @@ import { wouldLeaveNoActiveAdmin } from "@milestill/identity/model/users";
 import { ROLES } from "@milestill/identity/roles";
 import { applicationPath } from "@milestill/firebase/paths";
 import { callableDefiner } from "../lib/callable";
+import { transactFrom } from "../lib/transactions";
 import { commitAccount, authUser, clean, readAccountState, readUserSummaries, uidOf } from "../lib/accounts";
 import { withAdminLock } from "../lib/adminLock";
 import { failedPrecondition, notFound } from "../lib/errors";
@@ -73,7 +74,7 @@ export const decideApplication = define("decideApplication", {
 
     // The decision is recorded first, in a transaction, so two admins cannot both decide it.
     const decidedAt = deps.now();
-    const gate = await deps.db.ref(applicationPath(target)).transaction((current: CoachApplication | null) => {
+    const gate = await transactFrom(deps.db.ref(applicationPath(target)), application, (current: CoachApplication | null) => {
       if (!current || !canDecideApplication(current.status)) return undefined;
       return clean({ ...current, status: decision, decidedAt, decidedBy: admin, note });
     });
