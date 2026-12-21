@@ -19,6 +19,25 @@ export const brand = {
   noteDark: "#1E1B2E",
 } as const;
 
+// Muted text (Mantine's "dimmed"). The Mantine default is too light for AA on white; see theme.ts.
+export const textMuted = { light: "#4F585B", dark: "#B6C0CC" } as const;
+
+// Colours that change in dark mode (docs/brand/tokens.json, color.dark). theme.ts uses these where Mantine's
+// defaults fail contrast: the interactive fill, its text, and status text on the dark background.
+export const darkMode = {
+  interactive: "#8AB4FF",
+  interactiveHover: "#A8C7FF",
+  onInteractive: "#0B1B3A",
+  success: "#5CC98A",
+  warning: "#F2B84B",
+  error: "#FF8A80",
+  info: "#5AB8E8",
+} as const;
+
+export const lightMode = {
+  onInteractive: "#FFFFFF",
+} as const;
+
 export const fontFamily = 'Manrope, system-ui, -apple-system, "Segoe UI", sans-serif';
 
 export const radius = { xs: 2, sm: 2, md: 4, lg: 6 } as const;

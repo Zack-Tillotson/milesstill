@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { MantineProvider, type MantineColorScheme } from "@mantine/core";
-import { theme } from "./theme";
+import { cssVariablesResolver, theme } from "./theme";
 
 type Props = {
   children: ReactNode;
@@ -13,7 +13,12 @@ type Props = {
 // One provider for the app and for Storybook, so both render the same theme.
 export function MilesStillProvider({ children, forceColorScheme }: Props) {
   return (
-    <MantineProvider theme={theme} defaultColorScheme="auto" forceColorScheme={forceColorScheme}>
+    <MantineProvider
+      theme={theme}
+      cssVariablesResolver={cssVariablesResolver}
+      defaultColorScheme="auto"
+      forceColorScheme={forceColorScheme}
+    >
       {children}
     </MantineProvider>
   );

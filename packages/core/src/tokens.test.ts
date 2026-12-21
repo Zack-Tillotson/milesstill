@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { brand, shades } from "./tokens";
+import { brand, darkMode, lightMode, shades, textMuted } from "./tokens";
 
 // The spec file is the source of truth. This test fails if the code drifts from it.
 const spec = JSON.parse(
@@ -26,6 +26,22 @@ describe("brand tokens match docs/brand/tokens.json", () => {
     expect(shades.warning[6]).toBe(light.warning);
     expect(shades.error[6]).toBe(light.error);
     expect(shades.info[6]).toBe(light.info);
+  });
+
+  it("muted text", () => {
+    expect(textMuted.light).toBe(light.textMuted);
+    expect(textMuted.dark).toBe(dark.textMuted);
+  });
+
+  it("dark-mode interactive and status colours", () => {
+    expect(darkMode.interactive).toBe(dark.interactive);
+    expect(darkMode.interactiveHover).toBe(dark.interactiveHover);
+    expect(darkMode.onInteractive).toBe(dark.onInteractive);
+    expect(darkMode.success).toBe(dark.success);
+    expect(darkMode.warning).toBe(dark.warning);
+    expect(darkMode.error).toBe(dark.error);
+    expect(darkMode.info).toBe(dark.info);
+    expect(lightMode.onInteractive).toBe(light.onInteractive);
   });
 
   it("every ramp has ten shades", () => {
