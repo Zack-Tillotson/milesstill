@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
-import { readFirebaseConfig } from "@milestill/firebase";
+// The config subpath has no React or domain code, so the config loader can read it.
+import { readFirebaseConfig } from "@milestill/firebase/config";
 
 // Fail the build before anything is compiled if the Firebase config is missing or blank.
 // Next.js loads .env.local before it reads this file, so the values are already set here.
