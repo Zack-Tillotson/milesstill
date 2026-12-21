@@ -43,36 +43,36 @@ Views need these, so the lead builds them before the work packages start. They a
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-01 | `SignInView` | `/sign-in/` | FR-012, FR-013 | `AuthSession` | none | 1 | Built in `apps/web`; move here |
-| V-02 | `AccountView` | `/app/account/` | FR-013 | `ProfileRepository` | none | 1 | Placeholder |
-| V-03 | `AccountStatusView` | shown in the shell for pending or suspended users | FR-012 | `ProfileRepository` | none | 1 | Not started |
-| V-04 | `ApplyCoachView` | `/app/apply/` | FR-012 | `ApplicationRepository` | `submitApplication` | 1 | Placeholder |
-| V-05 | `AdminApplicationsView` | `/app/admin/applications/` | FR-002, FR-012 | `ApplicationAdminRepository` | `decideApplication` | 1 | Placeholder |
-| V-06 | `AdminUsersView` | `/app/admin/users/` | FR-002 | `UserAdminRepository` | `setRoles`, `setStatus` | 1 | Placeholder |
+| V-01 | `SignInView` | `/sign-in/` | FR-012, FR-013 | `AuthSession` | none | 1 | Built |
+| V-02 | `AccountView` | `/app/account/` | FR-013 | `ProfileRepository` | none | 1 | Built |
+| V-03 | `AccountStatusView` | shown in the shell for pending or suspended users | FR-012 | `ProfileRepository` | none | 1 | Built |
+| V-04 | `ApplyCoachView` | `/app/apply/` | FR-012 | `ApplicationRepository` | `submitApplication` | 1 | Built |
+| V-05 | `AdminApplicationsView` | `/app/admin/applications/` | FR-002, FR-012 | `ApplicationAdminRepository` | `decideApplication` | 1 | Built |
+| V-06 | `AdminUsersView` | `/app/admin/users/` | FR-002 | `UserAdminRepository` | `setRoles`, `setStatus` | 1 | Built |
 
 ### Coaching (`@milestill/coaching`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-07 | `InviteAcceptView` | `/invite/?i=` | FR-004, FR-012 | `InvitationRepository`, `AuthSession` | `acceptInvitation` | 1 | Placeholder |
-| V-08 | `CoachInvitationsView` | `/app/coach/invitations/` | FR-004 | `InvitationRepository` | `createInvitation`, `revokeInvitation` | 1 | Placeholder |
-| V-09 | `CoachAthletesView` | `/app/coach/` | FR-004, FR-006 | `ClientSummaryRepository` | none (summaries written by functions) | 1 | Placeholder |
-| V-10 | `CoachProfileEditorView` | `/app/coach/profile/` | FR-003 | `CoachProfileRepository` | none | 1 | Placeholder |
-| V-11 | `PublicCoachProfileView` | `/coaches/?c=` | FR-003 | `CoachProfileRepository` (public read) | none | 1 | Placeholder |
+| V-07 | `InviteAcceptView` | `/invite/?i=` | FR-004, FR-012 | `InvitationRepository`, `AuthSession` | `acceptInvitation` | 1 | Built |
+| V-08 | `CoachInvitationsView` | `/app/coach/invitations/` | FR-004 | `InvitationRepository` | `createInvitation`, `revokeInvitation` | 1 | Built |
+| V-09 | `CoachAthletesView` | `/app/coach/` | FR-004, FR-006 | `ClientSummaryRepository` | none (summaries written by functions) | 1 | Built |
+| V-10 | `CoachProfileEditorView` | `/app/coach/profile/` | FR-003 | `CoachProfileRepository` | none | 1 | Built |
+| V-11 | `PublicCoachProfileView` | `/coaches/?c=` | FR-003 | `CoachProfileRepository` (public read) | none | 1 | Built |
 
 ### Training (`@milestill/training`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-12 | `WeekPlanView` | `/app/` (athlete); also inside C-01 with an `athleteId` | FR-008 | `PlanRepository`, `LogRepository` (read) | none | 1 | Placeholder |
-| V-13 | `LogRunView` | `/app/log/?w=` | FR-009, NFR-001 | `LogRepository`, `PlanRepository` | none (athlete writes own logs under rules) | 1 | Placeholder |
-| V-14 | `ImportedRunView` | `/app/log/?l=` (new parameter, see below) | FR-016, FR-017 | `LogRepository` | none (match stored on the athlete's log) | 2 | Not started |
-| V-15 | `ProgressView` | `/app/progress/` | FR-010 | `LogRepository`, `PlanRepository` (ranges) | none | 2 | Placeholder |
-| V-16 | `CoachPlansView` | `/app/coach/plans/` (list and assign) | FR-005 | `PlanRepository`, `ClientSummaryRepository` (from coaching) | `assignPlan` | 1 | Placeholder |
-| V-17 | `PlanEditorView` | `/app/coach/plans/?p=` | FR-005 | `PlanRepository` | `savePlan`, `assignPlan` | 1 | Placeholder |
+| V-12 | `WeekPlanView` | `/app/` (athlete); also inside C-01 with an `athleteId` | FR-008 | `PlanRepository`, `LogRepository` (read) | none | 1 | Built |
+| V-13 | `LogRunView` | `/app/log/?w=` | FR-009, NFR-001 | `LogRepository`, `PlanRepository` | none (athlete writes own logs under rules) | 1 | Built |
+| V-14 | `ImportedRunView` | `/app/log/?l=` (new parameter, see below) | FR-016, FR-017 | `LogRepository` | none (match stored on the athlete's log) | 2 | Built |
+| V-15 | `ProgressView` | `/app/progress/` | FR-010 | `LogRepository`, `PlanRepository` (ranges) | none | 2 | Built |
+| V-16 | `CoachPlansView` | `/app/coach/plans/` (list and assign) | FR-005 | `PlanRepository`, `ClientSummaryRepository` (from coaching) | `assignPlan` | 1 | Built |
+| V-17 | `PlanEditorView` | `/app/coach/plans/?p=` | FR-005 | `PlanRepository` | `savePlan`, `assignPlan` | 1 | Built |
 | V-18 | `TemplateLibraryView` | `/app/admin/templates/` | FR-001 | `TemplateRepository` | `saveTemplate`, `deleteTemplate` | Deferred | Placeholder. Not built (D-075) |
 | V-19 | `TemplateEditorView` | `/app/admin/templates/?t=` | FR-001 | `TemplateRepository` | `saveTemplate` | Deferred | Placeholder. Not built (D-075) |
-| V-26 | `RunListView` | used by C-01 and V-14 (read-only, with match status) | FR-018 | `LogRepository` | none | 2 | Not started |
+| V-26 | `RunListView` | used by C-01 and V-14 (read-only, with match status) | FR-018 | `LogRepository` | none | 2 | Built |
 
 `WeekStructureEditor` is a component inside V-17 and V-19. It is not a view. `RunListView` is a view because two screens use it.
 
@@ -80,23 +80,23 @@ Views need these, so the lead builds them before the work packages start. They a
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-20 | `ConversationView` | `/app/messages/` (athlete); also inside C-01 | FR-007, FR-008 | `ConversationRepository` (live) | none. Sending is a database write under rules (D-076) | 1 | Placeholder |
-| V-21 | `CommentThreadView` | inside C-01 and C-02 | FR-007 | `CommentRepository` (live) | `postComment` (if rules cannot allow it) | 1 | Not started |
-| V-22 | `NotificationsView` | the bell in the shell header | OQ-07 | `NotificationRepository` (live) | none | 2 | Not started |
+| V-20 | `ConversationView` | `/app/messages/` (athlete); also inside C-01 | FR-007, FR-008 | `ConversationRepository` (live) | none. Sending is a database write under rules (D-076) | 1 | Built |
+| V-21 | `CommentThreadView` | inside C-01 and C-02 | FR-007 | `CommentRepository` (live) | `postComment` (if rules cannot allow it) | 1 | Built |
+| V-22 | `NotificationsView` | the bell in the shell header | OQ-07 | `NotificationRepository` (live) | none | 2 | Built |
 
 ### Garmin (`@milestill/garmin`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-23 | `GarminView` (athlete only: connect form, status, disconnect, last import, failures) | `/app/garmin/` | FR-014, FR-015, FR-019 | `GarminConnectionRepository`, `GarminStatusRepository` (own) | `connectGarmin`, `disconnectGarmin`, scheduled import | 2 | Placeholder |
-| V-27 | `GarminStatusView` (read-only: connection state, last import, failures; no key, no controls) | used by C-01 | FR-018, FR-019 | `GarminStatusRepository` (read) | none | 2 | Not started |
+| V-23 | `GarminView` (athlete only: connect form, status, disconnect, last import, failures) | `/app/garmin/` | FR-014, FR-015, FR-019 | `GarminConnectionRepository`, `GarminStatusRepository` (own) | `connectGarmin`, `disconnectGarmin`, scheduled import | 2 | Built |
+| V-27 | `GarminStatusView` (read-only: connection state, last import, failures; no key, no controls) | used by C-01 | FR-018, FR-019 | `GarminStatusRepository` (read) | none | 2 | Built |
 
 ### Race Day (`@milestill/race-day`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-24 | `RaceEventEditorView` (event, link and sharing, check-ins, comment moderation) | `/app/race-day/?e=` | FR-011 | `RaceRepository`, `RaceCommentAdmin` | `saveRaceEvent`, `setCommenting`, `hideComment` | 3 | Placeholder |
-| V-25 | `RaceFollowerView` (read, check in, comment, public by link) | `/race/?t=` | FR-011 | `RaceFollowerGateway` | `GET /api/race/{uuid}`, `postRaceComment` | 3 | Placeholder |
+| V-24 | `RaceEventEditorView` (event, link and sharing, check-ins, comment moderation) | `/app/race-day/?e=` | FR-011 | `RaceRepository`, `RaceCommentAdmin` | `saveRaceEvent`, `setCommenting`, `hideComment` | 3 | Built |
+| V-25 | `RaceFollowerView` (read, check in, comment, public by link) | `/race/?t=` | FR-011 | `RaceFollowerGateway` | `GET /api/race/{uuid}`, `postRaceComment` | 3 | Built |
 
 ### Core (`@milestill/core`)
 
@@ -106,8 +106,8 @@ Shared UI only, listed above. No views.
 
 | ID | View | Route | Combines | Requirements | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | `CoachAthleteView` (one athlete: week, progress, messages, imports, Garmin status, comments) | `/app/coach/athlete/?a=` | V-12 (with `athleteId`), V-15, V-20, V-26, V-27, V-21 | FR-006, FR-007, FR-018 | 1 | Not started |
-| C-02 | `LogEntryView` (routes `?w=` to V-13, `?l=` to V-14, with comments) | `/app/log/` | V-13, V-14, V-21 | FR-009, FR-016, FR-017 | 1 | Not started |
+| C-01 | `CoachAthleteView` (one athlete: week, progress, messages, imports, Garmin status, comments) | `/app/coach/athlete/?a=` | V-12 (with `athleteId`), V-15, V-20, V-26, V-27, V-21 | FR-006, FR-007, FR-018 | 1 | Built |
+| C-02 | `LogEntryView` (routes `?w=` to V-13, `?l=` to V-14, with comments) | `/app/log/` | V-13, V-14, V-21 | FR-009, FR-016, FR-017 | 1 | Built |
 | C-03 | `ShellView` and `NotAvailableView` | the `/app/` shell | V-22 in the header | FR-013 | 1 | Built |
 | C-04 | `LandingView`, `SiteHeader`, footer | `/` and the public header | none | NFR-007 | 1 | Landing built; footer not started |
 

@@ -93,7 +93,7 @@ These run on events and on a schedule. None is a callable, so none has an access
 
 - The build bundles the workspace packages into one file. The domain packages are TypeScript source (`main` points at `src/index.ts`), so Node cannot run them unbundled.
 - `firebase-admin` and `firebase-functions` are left external, and are the only runtime dependencies. The `@milestill/*` packages are in `devDependencies` because the bundle contains them.
-- This package imports `@milestill/identity` through its `./roles` and `./model/*` subpaths, never the index. The index pulls in the views, and the bundle must not carry React or Mantine. `@milestill/training`, `@milestill/garmin`, and `@milestill/messaging` are imported through subpaths too (`/model`, `/client`, `/source`, `/contracts`). The rest of the bundle still carries React and Mantine through `@milestill/coaching` and `@milestill/race-day` (see `docs/development/notes/functions2.md`).
+- This package imports `@milestill/identity` through its `./roles` and `./model/*` subpaths, never the index. The index pulls in the views, and the bundle must not carry React or Mantine. `@milestill/training`, `@milestill/garmin`, and `@milestill/messaging` are imported through subpaths too (`/model`, `/client`, `/source`, `/contracts`). `@milestill/coaching` and `@milestill/race-day` are imported through `/model` and `/contracts` as well, so the bundle carries no React or Mantine (checked by searching `lib/index.js`).
 - Deploying is not set up. Before the first deploy, the deployed folder needs its own `package.json` without `workspace:` dependencies, because the Firebase CLI installs dependencies from it. Nothing has been deployed.
 
 ## Rules for this package
