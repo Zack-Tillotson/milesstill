@@ -63,6 +63,26 @@ pnpm dev:web          # the app only
 pnpm storybook        # Storybook only
 ```
 
+## Trying the app
+
+`pnpm dev` starts the app on http://localhost:3100 and Storybook on http://localhost:6006. Open the app as a role with the demo mode, which needs no backend:
+
+| Address | Who | What to look at |
+| --- | --- | --- |
+| `http://localhost:3100/app/?demo=athlete` | Alex Chen, an athlete | The week, logging a run, messages, progress, Garmin, Race Day. |
+| `http://localhost:3100/app/coach/?demo=coach` | Sam Rivera, a coach | The athlete list, one athlete at `/app/coach/athlete/?a=athlete-alex`, invitations, profile. |
+| `http://localhost:3100/app/admin/users/?demo=admin` | Sam Rivera, as coach and admin | Users, coach applications. |
+
+Demo mode uses in-memory data and never touches Firebase. It is for development only: a production build ignores it. The role is remembered for the browser tab. The "Demo" badge in the header switches role, and `?demo=off` leaves demo mode. To start in demo mode without the address, set `NEXT_PUBLIC_DEMO=athlete` (or `coach`, or `admin`) in `apps/web/.env.local`. See `apps/web/README.md`.
+
+A real sign-in uses Google at `/sign-in/`. A new account has no roles and no status yet. It sees its account page and "Become a coach", and nothing else. The owner gives roles to an account that has signed in once with the grant script, then the app shows the new roles as soon as they are written:
+
+```bash
+pnpm --filter @milestill/functions grant-role -- <email> admin,coach,athlete
+```
+
+See `apps/functions/README.md`. A coach application is reviewed by an admin on `/app/admin/applications/`.
+
 ## Commands
 
 | Command | What it does |

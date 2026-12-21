@@ -212,4 +212,4 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
 }
 
 /** The demo seed for the day the module loads. */
-export const demoTraining = demoTrainingSeed(dateKeyOf(new Date()));
+export const demoTraining = /* @__PURE__ */ demoTrainingSeed(dateKeyOf(new Date()));

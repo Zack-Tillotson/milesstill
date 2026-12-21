@@ -16,13 +16,14 @@ describe("toUserSummary", () => {
     expect(toUserSummary("x", { profile: {}, roles: ["coach", "owner", "coach", 3], status: "active" }).roles).toEqual(["coach"]);
   });
 
-  it("treats a missing or unknown status as pending, so it grants nothing", () => {
-    expect(toUserSummary("x", { profile: {}, roles: ["admin"] }).status).toBe("pending");
-    expect(toUserSummary("x", { profile: {}, roles: [], status: "superuser" }).status).toBe("pending");
+  it("reads a missing status as a new account (null), not as pending", () => {
+    expect(toUserSummary("x", { profile: {}, roles: ["admin"] }).status).toBeNull();
+    expect(toUserSummary("x", { profile: {}, roles: [], status: "superuser" }).status).toBeNull();
+    expect(toUserSummary("x", { profile: {}, roles: [], status: "pending" }).status).toBe("pending");
   });
 
   it("leaves the name and email empty when the profile is missing", () => {
-    expect(toUserSummary("x", null)).toEqual({ uid: "x", displayName: "", email: "", roles: [], status: "pending" });
+    expect(toUserSummary("x", null)).toEqual({ uid: "x", displayName: "", email: "", roles: [], status: null });
   });
 });
 

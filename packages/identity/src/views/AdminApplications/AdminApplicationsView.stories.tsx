@@ -3,7 +3,7 @@ import { withIdentity } from "../../memory/withIdentity";
 import { AdminApplicationsView } from "./AdminApplicationsView";
 
 const asAdmin = (overrides: Partial<IdentitySeed> = {}) =>
-  createMemoryIdentityPorts({ ...demoIdentity, currentUid: "sam", ...overrides });
+  createMemoryIdentityPorts({ ...demoIdentity, currentUid: "coach-sam", ...overrides });
 
 const decided: IdentitySeed["applications"] = [
   {
@@ -14,7 +14,7 @@ const decided: IdentitySeed["applications"] = [
     status: "approved",
     createdAt: Date.UTC(2026, 10, 20, 10),
     decidedAt: Date.UTC(2026, 10, 24, 15),
-    decidedBy: "sam",
+    decidedBy: "coach-sam",
     note: "Confirmed the club record.",
   },
 ];
@@ -27,14 +27,14 @@ export default {
 
 // An admin with one pending application: approve and reject are offered.
 export const PendingApplication = {
-  decorators: [withIdentity({ uid: "sam", roles: ["coach", "admin"], ports: asAdmin() })],
+  decorators: [withIdentity({ uid: "coach-sam", roles: ["coach", "admin"], ports: asAdmin() })],
 };
 
 // Pending first, then decided ones.
 export const PendingAndDecided = {
   decorators: [
     withIdentity({
-      uid: "sam",
+      uid: "coach-sam",
       roles: ["coach", "admin"],
       ports: asAdmin({ applications: [...demoIdentity.applications, ...decided] }),
     }),
@@ -42,13 +42,13 @@ export const PendingAndDecided = {
 };
 
 export const Empty = {
-  decorators: [withIdentity({ uid: "sam", roles: ["coach", "admin"], ports: asAdmin({ applications: [] }) })],
+  decorators: [withIdentity({ uid: "coach-sam", roles: ["coach", "admin"], ports: asAdmin({ applications: [] }) })],
 };
 
 export const Loading = {
   decorators: [
     withIdentity({
-      uid: "sam",
+      uid: "coach-sam",
       roles: ["coach", "admin"],
       ports: { ...asAdmin(), applications: { ...asAdmin().applications, subscribe: () => () => undefined } },
     }),
@@ -58,7 +58,7 @@ export const Loading = {
 export const LoadError = {
   decorators: [
     withIdentity({
-      uid: "sam",
+      uid: "coach-sam",
       roles: ["coach", "admin"],
       ports: {
         ...asAdmin(),
@@ -76,5 +76,5 @@ export const LoadError = {
 
 // Not an admin: the view refuses, whatever the route says.
 export const NotAdmin = {
-  decorators: [withIdentity({ uid: "alex", roles: ["athlete"], ports: asAdmin() })],
+  decorators: [withIdentity({ uid: "athlete-alex", roles: ["athlete"], ports: asAdmin() })],
 };

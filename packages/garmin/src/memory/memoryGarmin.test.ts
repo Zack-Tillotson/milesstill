@@ -6,17 +6,17 @@ import type { GarminStatus } from "../model/records";
 describe("createMemoryGarminPorts", () => {
   it("reports no record for an athlete who has not connected", () => {
     const seen: Array<GarminStatus | null> = [];
-    createMemoryGarminPorts().status.subscribeStatus("alex-chen", (s) => seen.push(s));
+    createMemoryGarminPorts().status.subscribeStatus("athlete-alex", (s) => seen.push(s));
     expect(seen).toEqual([null]);
   });
 
   it("connects, tells subscribers, and never keeps the key", async () => {
     const ports = createMemoryGarminPorts();
     const seen: Array<GarminStatus | null> = [];
-    ports.status.subscribeStatus("alex-chen", (s) => seen.push(s));
+    ports.status.subscribeStatus("athlete-alex", (s) => seen.push(s));
 
     const status = await ports.connection.connect("  my-key  ");
-    expect(status).toMatchObject({ athleteId: "alex-chen", state: "connected" });
+    expect(status).toMatchObject({ athleteId: "athlete-alex", state: "connected" });
     expect(seen.at(-1)?.state).toBe("connected");
     expect(JSON.stringify(seen) + JSON.stringify(status)).not.toContain("my-key");
   });
@@ -46,7 +46,7 @@ describe("createMemoryGarminPorts", () => {
   it("sends an error to a subscriber when the seed says the read fails", () => {
     const onError = vi.fn();
     const onStatus = vi.fn();
-    createMemoryGarminPorts({ statusError: "denied" }).status.subscribeStatus("alex-chen", onStatus, onError);
+    createMemoryGarminPorts({ statusError: "denied" }).status.subscribeStatus("athlete-alex", onStatus, onError);
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: "denied" }));
     expect(onStatus).not.toHaveBeenCalled();
   });
@@ -54,7 +54,7 @@ describe("createMemoryGarminPorts", () => {
   it("stops telling a subscriber after it unsubscribes", async () => {
     const ports = createMemoryGarminPorts();
     const onStatus = vi.fn();
-    const stop = ports.status.subscribeStatus("alex-chen", onStatus);
+    const stop = ports.status.subscribeStatus("athlete-alex", onStatus);
     stop();
     await ports.connection.connect("k");
     expect(onStatus).toHaveBeenCalledTimes(1);
