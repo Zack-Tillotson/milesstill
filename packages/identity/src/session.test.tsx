@@ -11,7 +11,7 @@ function Show() {
 describe("session", () => {
   it("gives views the signed-in user", () => {
     const html = renderToStaticMarkup(
-      createElement(SessionProvider, { session: { uid: "u1", roles: ["coach", "athlete"] as const } }, createElement(Show)),
+      createElement(SessionProvider, { session: { uid: "u1", roles: ["coach", "athlete"] }, children: createElement(Show) }),
     );
     expect(html).toContain("u1:coach,athlete");
   });
