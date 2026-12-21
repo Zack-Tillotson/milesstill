@@ -1,0 +1,114 @@
+// The training ports over the database and the training callables. Every rule that decides what a stored record
+// means is in @milestill/training (model/); this file only reads, writes and calls.
+import { dateKeyOf, type DateKey } from "@milestill/shared";
+import {
+  activePlanFor,
+  editRunLog,
+  newRunLog,
+  type AssignResult,
+  type CreateLogInput,
+  type LogPatch,
+  type Plan,
+  type SaveDraftInput,
+  type SaveDraftResult,
+  type TrainingPorts,
+  type Unsubscribe,
+} from "@milestill/training";
+import {
+  logPath,
+  logsDayPath,
+  logsPath,
+  planDraftPath,
+  planDraftsPath,
+  plansPath,
+  workoutsPath,
+} from "../paths";
+import type { TrainingStore } from "./store";
+import { toDrafts, toDraft, toLog, toLogs, toPlans, toWorkouts } from "./mapping";
+
+/** What the adapter needs: the store, the two callables, and the clock (injected so tests can fix it). */
+export type TrainingBackend = {
+  store: TrainingStore;
+  savePlan: (input: SaveDraftInput) => Promise<SaveDraftResult>;
+  assignPlan: (input: { planId: string; athleteId: string }) => Promise<AssignResult>;
+  /** The calendar day today, used to pick the active plan. */
+  today?: () => DateKey;
+  /** Epoch milliseconds, for createdAt and updatedAt. */
+  now?: () => number;
+};
+
+const noop = () => undefined;
+
+export function buildTrainingPorts(backend: TrainingBackend): TrainingPorts {
+  const { store } = backend;
+  const today = backend.today ?? (() => dateKeyOf(new Date()));
+  const now = backend.now ?? (() => Date.now());
+
+  async function plansOf(athleteId: string): Promise<Plan[]> {
+    const plans = toPlans(await store.read(plansPath(athleteId)), athleteId);
+    return plans.sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  return {
+    plans: {
+      subscribeWorkouts(athleteId, from, to, onData, onError = noop): Unsubscribe {
+        return store.subscribeRange(workoutsPath(athleteId), from, to, (value) => onData(toWorkouts(value, athleteId)), onError);
+      },
+      async getWorkout(athleteId, workoutId) {
+        const workouts = toWorkouts(await store.read(workoutsPath(athleteId)), athleteId);
+        return workouts.find((workout) => workout.id === workoutId) ?? null;
+      },
+      async getActivePlan(athleteId) {
+        return activePlanFor(await plansOf(athleteId), today());
+      },
+      listPlans(athleteId) {
+        return plansOf(athleteId);
+      },
+    },
+
+    logs: {
+      subscribeLogs(athleteId, from, to, onData, onError = noop): Unsubscribe {
+        return store.subscribeRange(logsPath(athleteId), from, to, (value) => onData(toLogs(value, athleteId)), onError);
+      },
+      async getLog(athleteId, date, id) {
+        return toLog(await store.read(logPath(athleteId, date, id)), { athleteId, date, id });
+      },
+      async createLog(input: CreateLogInput) {
+        const id = store.newKey(logsDayPath(input.athleteId, input.date));
+        const log = newRunLog(input, id, now());
+        await store.write(logPath(input.athleteId, input.date, id), log);
+        return log;
+      },
+      async updateLog(athleteId, date, id, patch: LogPatch) {
+        const path = logPath(athleteId, date, id);
+        const current = toLog(await store.read(path), { athleteId, date, id });
+        if (!current) throw new Error("That run was not found.");
+        // editRunLog keeps `original`, so an import can always be reset (FR-017).
+        const next = editRunLog(current, patch, now());
+        await store.write(path, next);
+        return next;
+      },
+      async deleteLog(athleteId, date, id) {
+        await store.write(logPath(athleteId, date, id), null);
+      },
+    },
+
+    authoring: {
+      async listDrafts(coachId) {
+        return toDrafts(await store.read(planDraftsPath(coachId)));
+      },
+      async getDraft(coachId, planId) {
+        return toDraft(await store.read(planDraftPath(coachId, planId)), planId);
+      },
+      saveDraft(input) {
+        return backend.savePlan(input);
+      },
+      assign(planId, athleteId) {
+        return backend.assignPlan({ planId, athleteId });
+      },
+      listAssigned(athleteId) {
+        return plansOf(athleteId);
+      },
+    },
+  };
+}

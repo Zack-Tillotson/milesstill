@@ -1,0 +1,71 @@
+// The data the training views need, as interfaces. `packages/firebase/src/training` implements them with the
+// database and the callables; `memory/` implements them in memory for tests and Storybook.
+//
+// Every read of a person's data takes the athlete id (or the coach id) explicitly. The database rules decide
+// access; these ports only say what to ask for.
+import type { DateKey } from "@milestill/shared";
+import type { TrainingCallables } from "./contracts";
+import type { CreateLogInput, LogPatch } from "./model/runLog";
+import type { Plan, PlanDraft, PlannedWorkout, RunLog } from "./model/records";
+
+/** Stops a live subscription. Safe to call more than once. */
+export type Unsubscribe = () => void;
+
+export type SaveDraftInput = TrainingCallables["savePlan"]["input"];
+export type SaveDraftResult = TrainingCallables["savePlan"]["output"];
+export type AssignResult = TrainingCallables["assignPlan"]["output"];
+
+/** Plans and planned workouts, as an athlete sees them. */
+export interface PlanReadPort {
+  /** Live. Calls `onData` with the workouts dated from `from` to `to` (both inclusive), in date order, now and on every change. */
+  subscribeWorkouts(
+    athleteId: string,
+    from: DateKey,
+    to: DateKey,
+    onData: (workouts: PlannedWorkout[]) => void,
+    onError?: (error: Error) => void,
+  ): Unsubscribe;
+  /** One workout by id, whatever its date. Null when there is none. */
+  getWorkout(athleteId: string, workoutId: string): Promise<PlannedWorkout | null>;
+  /** The plan the athlete is following today (api.md A2). Null when no plan is assigned. */
+  getActivePlan(athleteId: string): Promise<Plan | null>;
+  /** Every plan assigned to the athlete, newest first. */
+  listPlans(athleteId: string): Promise<Plan[]>;
+}
+
+/** Run logs: manual logs and Garmin imports. */
+export interface LogPort {
+  /** Live. Calls `onData` with the logs dated from `from` to `to` (both inclusive), in date order, now and on every change. */
+  subscribeLogs(
+    athleteId: string,
+    from: DateKey,
+    to: DateKey,
+    onData: (logs: RunLog[]) => void,
+    onError?: (error: Error) => void,
+  ): Unsubscribe;
+  getLog(athleteId: string, date: DateKey, id: string): Promise<RunLog | null>;
+  /** Creates a manual log under the signed-in athlete. Resolves with the stored log. */
+  createLog(input: CreateLogInput): Promise<RunLog>;
+  /** Edits a log. Keeps `original` on an import, so the import can be reset (FR-017). Resolves with the stored log. */
+  updateLog(athleteId: string, date: DateKey, id: string, patch: LogPatch): Promise<RunLog>;
+  deleteLog(athleteId: string, date: DateKey, id: string): Promise<void>;
+}
+
+/** A coach's plans: drafts they are writing, and plans assigned to athletes (FR-005). Used by the coach views. */
+export interface PlanAuthoringPort {
+  /** The coach's own drafts. Drafts never reach the athlete (api.md A1). */
+  listDrafts(coachId: string): Promise<PlanDraft[]>;
+  getDraft(coachId: string, planId: string): Promise<PlanDraft | null>;
+  /** Saves a draft (the `savePlan` callable). */
+  saveDraft(input: SaveDraftInput): Promise<SaveDraftResult>;
+  /** Publishes a saved draft to an athlete (the `assignPlan` callable). */
+  assign(planId: string, athleteId: string): Promise<AssignResult>;
+  /** The plans assigned to one athlete. */
+  listAssigned(athleteId: string): Promise<Plan[]>;
+}
+
+export type TrainingPorts = {
+  plans: PlanReadPort;
+  logs: LogPort;
+  authoring: PlanAuthoringPort;
+};

@@ -26,3 +26,4 @@ export { createIdentityPorts } from "./identity";
 export { createCoachingPorts, createCoachingPublicPorts } from "./coaching";
 export { createMessagingPorts } from "./messaging";
 export { createGarminPorts } from "./garmin";
+export { createTrainingPorts } from "./training";

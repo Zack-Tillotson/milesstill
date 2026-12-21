@@ -1,5 +1,8 @@
-import { PlaceholderView } from "../../../src/views/Placeholder/PlaceholderView";
+"use client";
 
+import { ProgressView } from "@milestill/training";
+
+// Progress and volume over the last twelve weeks (FR-010).
 export default function Page() {
-  return <PlaceholderView routeId="progress" />;
+  return <ProgressView />;
 }

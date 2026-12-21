@@ -1,4 +1,19 @@
 // Public API of @milestill/training. See README.md for what this package owns.
+
+// Ports, the provider, and the in-memory implementation and demo data.
+export { TrainingProvider, useTrainingPorts } from "./TrainingProvider";
+export type { AssignResult, LogPort, PlanAuthoringPort, PlanReadPort, SaveDraftInput, SaveDraftResult, TrainingPorts, Unsubscribe } from "./ports";
+export { createMemoryTrainingPorts, type TrainingSeed } from "./memory/memoryTraining";
+export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory/demo";
+
+// Views. One line each (see docs/development/views-plan.md).
+export { WeekPlanView, type WeekPlanViewProps } from "./views/WeekPlan/WeekPlanView";
+export { LogRunView, type LogRunViewProps } from "./views/LogRun/LogRunView";
+export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/ImportedRunView";
+export { ProgressView, type ProgressViewProps } from "./views/Progress/ProgressView";
+export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
+
+// Pure rules.
 export {
   HEART_RATE_ZONES,
   LOG_SOURCES,
@@ -26,3 +41,33 @@ export {
   type WorkoutType,
 } from "./model/records";
 export { trainingCallableNames, type PlanInput, type PlannedWorkoutInput, type TrainingCallables } from "./contracts";
+export { DAY_STATUSES, dayStatusFor, weekStatusFor, type DayStatus } from "./model/status";
+export { adherencePercent, progressSummary, weeklyVolume, type ProgressSummary, type WeekVolume } from "./model/volume";
+export { formatPace, paceSecondsPerUnit, type PaceUnit } from "./model/pace";
+export { matchActivityToWorkout, type MatchResult } from "./model/matching";
+export {
+  applyImport,
+  editRunLog,
+  isEdited,
+  newRunLog,
+  resetPatch,
+  type CreateLogInput,
+  type LogPatch,
+} from "./model/runLog";
+export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./model/logValidation";
+export { MAX_WORKOUTS_PER_PLAN, activePlanFor, buildPlanDraft, type SavePlanInput } from "./model/plan";
+export { logRef, parseLogRef } from "./model/logRef";
+export {
+  formatDayMonth,
+  formatLongDate,
+  formatWeekRange,
+  inRange,
+  recentWeekStarts,
+  shiftWeek,
+  weekDays,
+  weekRange,
+  weekStartOf,
+  weekdayIndex,
+  weekdayLabel,
+} from "./model/week";
+export { LOG_SOURCE_LABELS, WORKOUT_TYPE_LABELS, zoneLabel } from "./model/labels";
