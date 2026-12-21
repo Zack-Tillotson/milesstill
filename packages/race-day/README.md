@@ -21,16 +21,17 @@ Race Day experience (FR-011).
 
 ## Status
 
-Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.
+Built: V-24 `RaceEventEditorView` (`/app/race-day/`, athlete) and V-25 `RaceFollowerView` (`/race/`, public). Ports, the in-memory implementation with demo data, the provider, the Firebase adapter (`packages/firebase/src/race-day/`), and stories under `Race Day/Views/`. Notes and the rules and functions this needs: `docs/development/notes/race-day.md`.
 
-## Structure (planned)
+## Structure
 
 ```text
 src/
   index.ts                      The public API. Export only what other packages or the app need.
-  model/                        Types and pure rules. No React, no I/O, no Firebase.
+  model/                        Types and pure rules (deactivation, forms, check-in times, sorting). No React, no I/O.
   ports.ts                      Interfaces the package needs implemented. `packages/firebase` implements them.
-  memory/                       In-memory implementations of the ports, for tests and stories.
+  memory/                       In-memory implementations of the ports, and `demoRaceDay`.
+  RaceDayProvider.tsx           The provider and `useRaceDayPorts()` / `useRaceFollowerPort()`.
   views/<Name>/<Name>View.tsx   View components. Each view folder holds its components/ and hooks/.
 ```
 

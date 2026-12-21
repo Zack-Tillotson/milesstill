@@ -106,3 +106,11 @@ describe("projectPublicRace", () => {
     expect(view.checkIns[0]).toEqual({ id: "c2", time: 2, note: "ok" });
   });
 });
+
+describe("projectPublicRace check-in position text", () => {
+  it("shows the place the athlete typed, and leaves it out when there is none", () => {
+    const view = projectPublicRace(event, [{ id: "c3", time: 3, note: "Half way", place: "Mile 13", source: "manual" }], []);
+    expect(view.checkIns).toEqual([{ id: "c3", time: 3, note: "Half way", place: "Mile 13" }]);
+    expect(projectPublicRace(event, [{ id: "c4", time: 4, note: "ok", source: "manual" }], []).checkIns[0]).not.toHaveProperty("place");
+  });
+});

@@ -26,9 +26,14 @@ export type CheckIn = {
   /** Epoch milliseconds. */
   time: number;
   note: string;
+  /** Where the athlete is, in their own words, for example "Mile 18". Optional. */
+  place?: string;
   position?: { lat: number; lng: number };
   source: "manual";
 };
+
+/** What the athlete types for a check-in. The database adds the id and the source. */
+export type CheckInInput = Pick<CheckIn, "time" | "note" | "place">;
 
 export const RACE_COMMENT_STATUSES = ["visible", "hidden", "deleted"] as const;
 export type RaceCommentStatus = (typeof RACE_COMMENT_STATUSES)[number];
@@ -47,7 +52,7 @@ export type RaceComment = {
 export type RaceLink = { athleteId: string; eventId: string };
 
 /** What a follower sees. Built only by `projectPublicRace`, so no other field can leak. */
-export type PublicRaceCheckIn = Pick<CheckIn, "id" | "time" | "note"> & { position?: CheckIn["position"] };
+export type PublicRaceCheckIn = Pick<CheckIn, "id" | "time" | "note" | "place"> & { position?: CheckIn["position"] };
 export type PublicRaceComment = Pick<RaceComment, "id" | "authorName" | "text" | "createdAt">;
 export type PublicRace = {
   name: string;
@@ -72,7 +77,13 @@ export function projectPublicRace(event: RaceEvent, checkIns: readonly CheckIn[]
     ...(event.shareFields.notes && event.coachNotes ? { coachNotes: event.coachNotes } : {}),
     commentsEnabled: event.commentsEnabled,
     checkIns: event.shareFields.checkIns
-      ? checkIns.map((c) => ({ id: c.id, time: c.time, note: c.note, ...(c.position ? { position: c.position } : {}) }))
+      ? checkIns.map((c) => ({
+          id: c.id,
+          time: c.time,
+          note: c.note,
+          ...(c.place ? { place: c.place } : {}),
+          ...(c.position ? { position: c.position } : {}),
+        }))
       : [],
     comments: comments
       .filter((c) => c.status === "visible")
