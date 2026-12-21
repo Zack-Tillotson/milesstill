@@ -1,0 +1,116 @@
+"use client";
+
+import { Anchor, Button, Group, Paper, Stack, Text } from "@mantine/core";
+import { CoachNote, Num, StatusBadge, formatDistance, formatDuration } from "@milestill/core";
+import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
+import { RunFigures } from "../../../components/RunFigures/RunFigures";
+import { WorkoutTypeIcon } from "../../../components/WorkoutTypeIcon/WorkoutTypeIcon";
+import { WORKOUT_TYPE_LABELS, zoneLabel } from "../../../model/labels";
+import { logRef } from "../../../model/logRef";
+import type { PlannedWorkout } from "../../../model/records";
+import { isEdited } from "../../../model/runLog";
+import type { DayStatus } from "../../../model/status";
+import { formatDayMonth, weekdayLabel } from "../../../model/week";
+import type { WeekEntry } from "../../../model/weekList";
+
+const STATUS_BADGE: Record<DayStatus, { status: "success" | "warning" | "error" | "info" | "neutral"; label: string }> = {
+  done: { status: "success", label: "Done" },
+  missed: { status: "error", label: "Missed" },
+  today: { status: "info", label: "Today" },
+  planned: { status: "neutral", label: "Planned" },
+  rest: { status: "neutral", label: "Rest" },
+};
+
+type Props = {
+  entry: WeekEntry;
+  readOnly: boolean;
+  logHref?: (workoutId: string) => string;
+  editLogHref?: (logRef: string) => string;
+};
+
+// What the coach planned, in one line, for a workout that has only some of the figures (cross training may have none).
+function plannedFigures(workout: PlannedWorkout): string[] {
+  const figures: string[] = [];
+  if (workout.distanceMetres !== undefined) figures.push(formatDistance(workout.distanceMetres, "km"));
+  if (workout.durationSeconds !== undefined) figures.push(formatDuration(workout.durationSeconds));
+  if (workout.zone) figures.push(zoneLabel(workout.zone));
+  return figures;
+}
+
+// One workout in the week: the day it falls on, its type and title, what was planned, the coach's note, and the run
+// logged against it. The athlete can log it from here when it has not been done.
+export function WeekEntryCard({ entry, readOnly, logHref, editLogHref }: Props) {
+  const { workout, logs, date, status } = entry;
+  const badge = STATUS_BADGE[status];
+  const dateLabel = `${weekdayLabel(date)} ${formatDayMonth(date)}`;
+  const isRest = workout?.type === "rest";
+  const canLog = !readOnly && workout !== null && !isRest && logs.length === 0 && Boolean(logHref);
+  const title = workout?.title ?? "Your run";
+
+  return (
+    <Paper component="article" withBorder p="md" radius="md" aria-label={`${dateLabel}, ${title}, ${badge.label}`}>
+      <Stack gap="sm">
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <Stack gap={2} style={{ minWidth: 0 }}>
+            <Text size="sm" c="dimmed" fw={600}>
+              {dateLabel}
+            </Text>
+            <Group gap={8} wrap="nowrap" align="center">
+              {workout ? <WorkoutTypeIcon type={workout.type} size={24} /> : null}
+              <Text fw={700} component="h3" m={0} style={{ fontSize: "var(--mantine-font-size-lg)" }}>
+                {title}
+              </Text>
+            </Group>
+            {workout ? (
+              <Text size="sm" c="dimmed">
+                {WORKOUT_TYPE_LABELS[workout.type]}
+              </Text>
+            ) : null}
+          </Stack>
+          <StatusBadge status={badge.status}>{badge.label}</StatusBadge>
+        </Group>
+
+        {workout && !isRest ? (
+          workout.distanceMetres !== undefined && workout.durationSeconds !== undefined ? (
+            <RunFigures distanceMetres={workout.distanceMetres} durationSeconds={workout.durationSeconds} zone={workout.zone} />
+          ) : plannedFigures(workout).length > 0 ? (
+            <Text fw={700}>
+              <Num>{plannedFigures(workout).join(", ")}</Num>
+            </Text>
+          ) : null
+        ) : null}
+
+        {workout?.notes ? <CoachNote context={workout.title}>{workout.notes}</CoachNote> : null}
+
+        {logs.map((log) => (
+          <Stack key={log.id} gap="xs" style={{ borderTop: "1px solid var(--milestill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
+            <Group justify="space-between" wrap="wrap" gap="sm">
+              <Text fw={600}>Your run</Text>
+              <LogSourceBadge source={log.source} edited={isEdited(log)} />
+            </Group>
+            <RunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} />
+            {log.feeling !== undefined ? (
+              <Text size="sm">
+                How it felt: <Num fw={700}>{log.feeling}</Num> of 10
+              </Text>
+            ) : null}
+            {log.comment ? <Text size="sm">{log.comment}</Text> : null}
+            {editLogHref && !readOnly ? (
+              <Anchor href={editLogHref(logRef(log.date, log.id))} size="sm">
+                Edit this run
+              </Anchor>
+            ) : null}
+          </Stack>
+        ))}
+
+        {canLog && workout && logHref ? (
+          <Group>
+            <Button component="a" href={logHref(workout.id)} size="md">
+              Log this run
+            </Button>
+          </Group>
+        ) : null}
+      </Stack>
+    </Paper>
+  );
+}

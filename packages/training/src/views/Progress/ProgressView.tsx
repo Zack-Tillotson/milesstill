@@ -16,13 +16,15 @@ import { VolumeTable } from "./components/VolumeTable";
 export type ProgressViewProps = {
   /** The athlete. Defaults to the signed-in user. */
   athleteId?: string;
+  /** Shown inside another page's section: no page header, and the chart's heading is one level down. */
+  embedded?: boolean;
 };
 
 const WEEKS = 12;
 
 // Progress over the last twelve weeks (FR-010): this week's figures, runs done against planned, adherence, the
 // longest run, and planned against actual distance by week, with the table beside the chart.
-export function ProgressView({ athleteId: athleteIdProp }: ProgressViewProps) {
+export function ProgressView({ athleteId: athleteIdProp, embedded = false }: ProgressViewProps) {
   const ports = useTrainingPorts();
   const session = useSession();
   const athleteId = athleteIdProp ?? session.uid;
@@ -44,7 +46,7 @@ export function ProgressView({ athleteId: athleteIdProp }: ProgressViewProps) {
   if (workouts.error || logs.error) {
     return (
       <Stack gap="md">
-        <PageHeader title="Progress" description="Planned and actual distance over the last 12 weeks." />
+        {embedded ? null : <PageHeader title="Progress" description="Planned and actual distance over the last 12 weeks." />}
         <ErrorState
           message="Your progress could not be loaded. Check your connection and try again."
           onRetry={() => {
@@ -58,7 +60,7 @@ export function ProgressView({ athleteId: athleteIdProp }: ProgressViewProps) {
 
   const planned = workouts.data ?? [];
   const actual = logs.data ?? [];
-  const header = <PageHeader title="Progress" description="Planned and actual distance over the last 12 weeks." />;
+  const header = embedded ? null : <PageHeader title="Progress" description="Planned and actual distance over the last 12 weeks." />;
 
   if (planned.length === 0 && actual.length === 0) {
     return (
@@ -89,7 +91,7 @@ export function ProgressView({ athleteId: athleteIdProp }: ProgressViewProps) {
       </SimpleGrid>
 
       <Stack gap="sm">
-        <Text component="h2" fw={700} size="lg" m={0}>
+        <Text component={embedded ? "h3" : "h2"} fw={700} size="lg" m={0}>
           Planned and actual by week
         </Text>
         <VolumeChart weeks={weeks} />

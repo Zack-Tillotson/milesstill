@@ -62,7 +62,7 @@ describe("canAccess and routeForPath", () => {
 
 describe("activeRouteId", () => {
   it("highlights the home route only on the home page", () => {
-    expect(activeRouteId("/app/")).toBe("week");
+    expect(activeRouteId("/app/")).toBe("training");
     expect(activeRouteId("/app/log/")).toBe("log");
   });
 

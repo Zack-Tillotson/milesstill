@@ -1,11 +1,12 @@
 "use client";
 
-import { WeekPlanView } from "@milestill/training";
+import { TrainingView } from "@milestill/training";
 
-// The athlete's week (FR-008). Links carry the planned workout id (`w`) or a log reference (`l`).
+// The athlete's training (FR-008, FR-010): this week's workouts, then progress. Links carry the planned workout id (`w`)
+// or a log reference (`l`).
 export default function Page() {
   return (
-    <WeekPlanView
+    <TrainingView
       logHref={(workoutId) => `/app/log/?w=${encodeURIComponent(workoutId)}`}
       editLogHref={(logRef) => `/app/log/?l=${encodeURIComponent(logRef)}`}
     />

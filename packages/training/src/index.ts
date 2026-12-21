@@ -11,6 +11,7 @@ export { WeekPlanView, type WeekPlanViewProps } from "./views/WeekPlan/WeekPlanV
 export { LogRunView, type LogRunViewProps } from "./views/LogRun/LogRunView";
 export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/ImportedRunView";
 export { ProgressView, type ProgressViewProps } from "./views/Progress/ProgressView";
+export { TrainingView, type TrainingViewProps } from "./views/Training/TrainingView";
 export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
 export { CoachPlansView, type CoachPlansViewProps } from "./views/CoachPlans/CoachPlansView";
 export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";

@@ -151,10 +151,9 @@ The route registry (`apps/web/src/navigation/routes.ts`) is the one list of page
 | Public | `/invite/?i=` | Accept a coach's invitation (FR-004). `i` is the invitation UUID. | Anyone with the link | 1 | Built |
 | Public | `/race/?t=` | Race Day follower page: read, and comment (FR-011). `t` is the link UUID. | Anyone with the link | 3 | Built |
 | Public | `/coaches/?c=` | A coach's public profile, reached by direct link only (FR-003). | Anyone with the link | 1 | Built |
-| Athlete | `/app/` | This week's planned workouts (FR-008). | Athlete | 1 | Built |
+| Athlete | `/app/` | Training: this week's workouts as a list, then progress over the last twelve weeks (FR-008, FR-010). One page, two sections (D-109). | Athlete | 1 | Built |
 | Athlete | `/app/log/?w=` and `?l=` | Log a run (FR-009). `w` is the planned workout. `l` is an existing or imported log, `<date>_<logId>` (FR-016, FR-017). | Athlete | 1 | Built |
 | Athlete | `/app/messages/` | Conversation with the coach (FR-008). | Athlete | 1 | Built |
-| Athlete | `/app/progress/` | Progress and volume (FR-010). | Athlete | 2 | Built |
 | Athlete | `/app/garmin/` | Connect, status, disconnect Garmin (FR-014, FR-019). | Athlete | 2 | Built |
 | Athlete | `/app/race-day/?e=` | Race event, check-ins, follower comments (FR-011). `e` is the event. | Athlete | 3 | Built |
 | Coach | `/app/coach/` | Athletes and who needs attention (FR-004, FR-006). | Coach | 1 | Built |

@@ -1,0 +1,115 @@
+"use client";
+
+import { useState } from "react";
+import { ActionIcon, Button, Group, Stack, Text, Title } from "@mantine/core";
+import { EmptyState, ErrorState, LoadingState, icons } from "@milestill/core";
+import { useSession } from "@milestill/identity";
+import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { useLiveValue } from "../../../hooks/useData";
+import { useTrainingPorts } from "../../../TrainingProvider";
+import type { PlannedWorkout, RunLog } from "../../../model/records";
+import { formatWeekRange, shiftWeek, weekDays, weekRange, weekStartOf } from "../../../model/week";
+import { weekEntries } from "../../../model/weekList";
+import { WeekEntryCard } from "./WeekEntryCard";
+
+export type ThisWeekSectionProps = {
+  athleteId?: string;
+  readOnly?: boolean;
+  logHref?: (workoutId: string) => string;
+  editLogHref?: (logRef: string) => string;
+  /** The day to open on. Defaults to today. */
+  initialDate?: DateKey;
+  /** Whether the athlete has a plan at all. A week with nothing in it reads differently without one. */
+  hasPlan: boolean;
+};
+
+// The week's workouts as a list, in date order, with the week before and after (FR-008). Live, so a run logged on
+// another device appears here. Days with nothing planned are not listed.
+export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, logHref, editLogHref, initialDate, hasPlan }: ThisWeekSectionProps) {
+  const ports = useTrainingPorts();
+  const session = useSession();
+  const athleteId = athleteIdProp ?? session.uid;
+  const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
+  const [anchor, setAnchor] = useState<DateKey>(initialDate ?? today);
+  const weekStart = weekStartOf(anchor);
+  const range = weekRange(weekStart);
+  const isCurrentWeek = weekStart === weekStartOf(today);
+
+  const workouts = useLiveValue<PlannedWorkout[]>(
+    (onData, onError) => ports.plans.subscribeWorkouts(athleteId, range.from, range.to, onData, onError),
+    `workouts|${athleteId}|${range.from}`,
+  );
+  const logs = useLiveValue<RunLog[]>(
+    (onData, onError) => ports.logs.subscribeLogs(athleteId, range.from, range.to, onData, onError),
+    `logs|${athleteId}|${range.from}`,
+  );
+
+  const heading = (
+    <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+      <Title order={2} id="this-week-heading" size="h2">
+        This week
+      </Title>
+      <Group gap="xs" wrap="nowrap">
+        <ActionIcon variant="default" size="lg" aria-label="Previous week" onClick={() => setAnchor((day) => shiftWeek(day, -1))}>
+          <icons.back aria-hidden="true" size={18} weight="bold" />
+        </ActionIcon>
+        <Text fw={600} size="sm" style={{ minWidth: 96, textAlign: "center" }}>
+          {formatWeekRange(weekStart)}
+        </Text>
+        <ActionIcon variant="default" size="lg" aria-label="Next week" onClick={() => setAnchor((day) => shiftWeek(day, 1))}>
+          <icons.forward aria-hidden="true" size={18} weight="bold" />
+        </ActionIcon>
+        {!isCurrentWeek ? (
+          <Button variant="subtle" size="sm" onClick={() => setAnchor(today)}>
+            Back to this week
+          </Button>
+        ) : null}
+      </Group>
+    </Group>
+  );
+
+  let body;
+  if (workouts.loading || logs.loading) {
+    body = <LoadingState label="Loading your week" />;
+  } else if (workouts.error || logs.error) {
+    body = (
+      <ErrorState
+        message="Your week could not be loaded. Check your connection and try again."
+        onRetry={() => {
+          workouts.retry();
+          logs.retry();
+        }}
+      />
+    );
+  } else {
+    const entries = weekEntries(workouts.data ?? [], logs.data ?? [], weekDays(weekStart), today);
+    if (entries.length === 0) {
+      body = hasPlan ? (
+        <Text c="dimmed">Nothing is planned for this week.</Text>
+      ) : (
+        <EmptyState
+          icon={<icons.plan size={40} weight="duotone" />}
+          title="No plan assigned yet"
+          description="Your coach has not assigned a plan. Runs you log still appear here."
+        />
+      );
+    } else {
+      body = (
+        <Stack component="ul" gap="md" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+          {entries.map((entry) => (
+            <li key={entry.key}>
+              <WeekEntryCard entry={entry} readOnly={readOnly} logHref={logHref} editLogHref={editLogHref} />
+            </li>
+          ))}
+        </Stack>
+      );
+    }
+  }
+
+  return (
+    <Stack component="section" gap="md" aria-labelledby="this-week-heading">
+      {heading}
+      {body}
+    </Stack>
+  );
+}

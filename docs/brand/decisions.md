@@ -124,6 +124,7 @@ How we are working: one step at a time, in order. For each step I produce concep
 | D-106 | 2026-12-20 | 6 Features | **Race sharing starts off.** A new race shares no coach notes and no check-ins. The athlete opts in to each. | Race notes, assumption 1. FR-011, "the athlete chooses". |
 | D-107 | 2026-12-21 | 6 Features | **The front page follows the Frame layout.** An ink band opens the page with the dusk ridge hero and one lime point of light. The rest is white, Type layout: the story, how it works, the beliefs, the coach's note, followers, and a closing ink band. Copy is from `story.md`. | identity.md sections 5 and 5a. Lime appears once, in the hero. |
 | D-108 | 2026-12-21 | 6 Features | **The logo comes from its SVG files.** The wordmark and icon outlines are generated from `docs/brand/logo/*.svg` into `packages/core/src/brand/logoData.ts`, and a test fails if they drift. The favicon is the `mi` icon; the Apple icon is a 180 px render of it. | logo.md. The open items (clearance, social share image) are unchanged. |
+| D-109 | 2026-12-21 | 6 Features | **One Training page for the athlete.** `/app/` is Training: a This week section that lists the week's workouts (not days, since a day rarely has more than one), then a Progress section. The separate progress route is removed from the navigation. | HLD 7.1. The coach's athlete page keeps the week view. |
 
 ## Superseded drafts
 

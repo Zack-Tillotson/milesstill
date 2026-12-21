@@ -35,10 +35,9 @@ export type AppRoute = {
 
 export const appRoutes: AppRoute[] = [
   // Athlete: follow the plan, log runs, talk to the coach.
-  { id: "week", path: "/app/", label: "This week", icon: "week", section: "athlete", roles: ["athlete"], requirements: ["FR-008"], phase: 1, nav: true, mobileTab: true, summary: "The athlete's planned runs for the day and the week." },
+  { id: "training", path: "/app/", label: "Training", icon: "week", section: "athlete", roles: ["athlete"], requirements: ["FR-008", "FR-010"], phase: 1, nav: true, mobileTab: true, summary: "This week's workouts as a list, and progress over the last twelve weeks." },
   { id: "log", path: "/app/log/", label: "Log a run", icon: "log", section: "athlete", roles: ["athlete"], requirements: ["FR-009"], phase: 1, nav: true, mobileTab: true, query: ["w", "l"], summary: "Record distance, time, heart-rate zone, how it felt, and a comment (NFR-001). `w` is a planned workout; `l` is an existing or imported log." },
   { id: "messages", path: "/app/messages/", label: "Messages", icon: "message", section: "athlete", roles: ["athlete"], requirements: ["FR-008"], phase: 1, nav: true, mobileTab: true, summary: "The conversation with the athlete's coach." },
-  { id: "progress", path: "/app/progress/", label: "Progress", icon: "progress", section: "athlete", roles: ["athlete"], requirements: ["FR-010"], phase: 2, nav: true, mobileTab: true, summary: "Progress against the plan, and planned against actual volume." },
   { id: "garmin", path: "/app/garmin/", label: "Garmin", icon: "garmin", section: "athlete", roles: ["athlete"], requirements: ["FR-014", "FR-015", "FR-016", "FR-017", "FR-018", "FR-019"], phase: 2, nav: true, summary: "Connect a Garmin account and import runs." },
   { id: "race-day", path: "/app/race-day/", label: "Race Day", icon: "race", section: "athlete", roles: ["athlete"], requirements: ["FR-011"], phase: 3, nav: true, query: ["e"], summary: "Create a race page, share the link, post check-ins, and hide follower comments." },
 
