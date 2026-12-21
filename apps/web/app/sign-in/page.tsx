@@ -1,5 +1,11 @@
-import { SignInView } from "../../src/views/SignIn/SignInView";
+import { SiteHeader } from "../../src/views/Shared/SiteHeader";
+import { SignInRoute } from "./SignInRoute";
 
 export default function Page() {
-  return <SignInView />;
+  return (
+    <>
+      <SiteHeader />
+      <SignInRoute />
+    </>
+  );
 }

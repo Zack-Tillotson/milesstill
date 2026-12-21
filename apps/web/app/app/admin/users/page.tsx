@@ -1,5 +1,5 @@
-import { PlaceholderView } from "../../../../src/views/Placeholder/PlaceholderView";
+import { AdminUsersView } from "@milestill/identity";
 
 export default function Page() {
-  return <PlaceholderView routeId="admin-users" />;
+  return <AdminUsersView />;
 }

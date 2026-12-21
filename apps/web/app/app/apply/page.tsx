@@ -1,5 +1,5 @@
-import { PlaceholderView } from "../../../src/views/Placeholder/PlaceholderView";
+import { ApplyCoachView } from "@milestill/identity";
 
 export default function Page() {
-  return <PlaceholderView routeId="apply" />;
+  return <ApplyCoachView />;
 }
