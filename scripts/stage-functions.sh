@@ -26,4 +26,13 @@ manifest = {
 json.dump(manifest, open(sys.argv[2], "w"), indent=2)
 open(sys.argv[2], "a").write("\n")
 PY
+# Deploy-time environment for the functions (GARMIN_ALLOWED_UIDS, GARMIN_KEY_ENCRYPTION_KEY). The Firebase CLI reads
+# a .env.<project> file from the deploy folder. It is git-ignored, so the values never enter the repository.
+ENV_FILE="$ROOT/apps/functions/.env.miles-still"
+if [ -f "$ENV_FILE" ]; then
+  cp "$ENV_FILE" "$TARGET/.env.miles-still"
+  echo "Staged the deploy environment from apps/functions/.env.miles-still."
+else
+  echo "No apps/functions/.env.miles-still: Garmin stays disabled in production until it exists."
+fi
 echo "Staged dist/functions (index.js and package.json)."
