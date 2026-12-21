@@ -27,14 +27,17 @@ Each build has its own git worktree and branch, for example `../milestill-wt/tra
 | `*.stories.tsx` | One story per view with in-memory ports, plus a story for each state that matters (empty, loading, error). Title `<Package display name>/Views/<Name>`. A shared component also gets `<Package>/Components/<Name>`. |
 | `packages/firebase/src/<domain>/` | `createXPorts(deps: DataDeps): XPorts`: the real database implementation. Use the path builders in `paths.ts` and `callFunction`/the typed callable wrappers. Add tests with a fake database where the logic is not trivial. |
 | `database.rules.json` + `packages/firebase/rules/<domain>.rules.test.ts` | The rules your data needs, and tests for each role (owner, coach of the athlete, other coach, other athlete, anonymous). Run `pnpm test:rules`. |
-| `apps/web/app/.../page.tsx` | Replace the placeholder with your view, for the routes you own. Query parameters are read in the route file (client, in `Suspense`). |
-| `apps/web/src/data/DataProviders.tsx` | Add one line that mounts `XProvider` with `createXPorts(deps)`. |
+| `apps/web/app/.../page.tsx` | Replace the placeholder with your view, for the routes you own. Query parameters are read in the route file (client, in `Suspense`). Delete any app-level view file you moved into your package. |
 | `docs/development/notes/<package>.md` | Your notes: what you built, the data it reads and writes, rules added, functions called, every assumption, and anything you want the lead to fold into the HLD or DLD. Do not edit the HLD or DLD yourself. |
 
 ## Do not touch
 
-- `apps/web/src/navigation/routes.ts`, the shell (`ShellView`, `AuthProvider`), `packages/core`, `packages/shared`, `scripts/`, or another domain's package. If you need a change there, put it in your notes under "Requested changes".
+- `apps/web/src/navigation/routes.ts`, `apps/web/src/data/DataProviders.tsx` (the lead mounts providers; put the line you need in your notes under "Wiring"), the shell (`ShellView`, `AuthProvider`), `packages/core`, `packages/shared`, `database.rules.json` and `packages/firebase/rules/` (the rules agent owns them; list what you need in your notes), `apps/functions` (the functions agent owns them; list the behaviour you need), `packages/*/src/contracts.ts` and `packages/*/src/model/records.ts` (extend in your package only if essential; say so in your notes), `scripts/`, or another domain's package. If you need a change there, put it in your notes under "Requested changes".
 - Dependencies. Do not add any (`pnpm add`). Use Mantine, React and the packages already installed.
+
+## Pure props for views
+
+A view takes its data and callbacks as props, or reads ports from its own provider. It never reads the app's auth state directly. The app passes `useAuth()` values into the route file.
 
 ## Make assumptions and keep moving
 
