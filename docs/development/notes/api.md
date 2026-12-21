@@ -42,6 +42,7 @@ Realtime Database paths. "Athlete" is the athlete's uid, "coach" the coach's uid
 | `raceEvents/{athleteId}/{eventId}/checkIns/{checkInId}` | `CheckIn` (race-day) | athlete, coach, followers through `getRacePublic` | athlete, under rules (manual check-ins only) |
 | `raceLinks/{uuid}` | `RaceLink` (race-day) | functions only | functions |
 | `raceComments/{eventId}/{commentId}` | `RaceComment` (race-day) | athlete, coach, followers through `getRacePublic` (visible only) | functions (`postRaceComment`, `hideComment`) |
+| `raceEventOwner/{eventId}` | string: the athlete id (addition, see `rules.md`). The rules need it to find the athlete of a race comment's event | athlete (the one named in it) | functions (`saveRaceEvent`) |
 
 Date-keyed paths (`workouts`, `logs`) use `DateKey` (`YYYY-MM-DD`). All timestamps are epoch milliseconds, distances metres, durations seconds, zones 1 to 5, feelings 1 to 10.
 
