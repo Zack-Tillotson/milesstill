@@ -1,5 +1,5 @@
-import { PlaceholderView } from "../../../src/views/Placeholder/PlaceholderView";
+import { GarminView } from "@milestill/garmin";
 
 export default function Page() {
-  return <PlaceholderView routeId="garmin" />;
+  return <GarminView />;
 }
