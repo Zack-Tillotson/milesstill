@@ -1,5 +1,12 @@
-import { PlaceholderView } from "../../../../src/views/Placeholder/PlaceholderView";
+"use client";
 
+import { CoachProfileEditorView } from "@milestill/coaching";
+import { useSession } from "@milestill/identity";
+import { useOrigin } from "../../../../src/data/useOrigin";
+
+// The coach's own profile editor. The public link is built from this site's origin.
 export default function Page() {
-  return <PlaceholderView routeId="coach-profile" />;
+  const { uid } = useSession();
+  const origin = useOrigin();
+  return <CoachProfileEditorView coachId={uid} profileUrlFor={(coachId) => `${origin}/coaches/?c=${coachId}`} />;
 }

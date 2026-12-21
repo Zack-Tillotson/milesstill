@@ -1,5 +1,12 @@
-import { PlaceholderView } from "../../../../src/views/Placeholder/PlaceholderView";
+"use client";
 
+import { CoachInvitationsView } from "@milestill/coaching";
+import { useSession } from "@milestill/identity";
+import { useOrigin } from "../../../../src/data/useOrigin";
+
+// The coach's invitations. The link is built from this site's origin.
 export default function Page() {
-  return <PlaceholderView routeId="coach-invitations" />;
+  const { uid } = useSession();
+  const origin = useOrigin();
+  return <CoachInvitationsView coachId={uid} inviteUrlFor={(invitationId) => `${origin}/invite/?i=${invitationId}`} />;
 }

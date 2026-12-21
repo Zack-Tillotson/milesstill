@@ -21,20 +21,23 @@ Coach profile and pricing display (FR-003), invitations and client management (F
 
 ## Status
 
-Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.
+Built: the five coaching views (V-07 to V-11) with their ports, in-memory implementations, Firebase adapter (`packages/firebase/src/coaching/`), and stories under `Coaching/Views/`. The athlete-list rules (`needsAttention`), invitation helpers, and profile validation are in `src/model/`, with tests.
 
-## Structure (planned)
+Open: ending a relationship (needs a callable), and the list query on `invitations` needs the rule in `docs/development/notes/coaching.md`.
+
+## Structure
 
 ```text
 src/
-  index.ts                      The public API. Export only what other packages or the app need.
-  model/                        Types and pure rules. No React, no I/O, no Firebase.
-  ports.ts                      Interfaces the package needs implemented. `packages/firebase` implements them.
-  memory/                       In-memory implementations of the ports, for tests and stories.
-  views/<Name>/<Name>View.tsx   View components. Each view folder holds its components/ and hooks/.
+  index.ts                      The public API.
+  ports.ts                      The interfaces (InvitationPort, ClientSummaryPort, CoachProfilePort, CoachingPorts).
+  CoachingProvider.tsx          CoachingProvider and useCoachingPorts.
+  memory/                       createMemoryCoachingPorts, demoCoaching, and PortsFrame for stories.
+  model/                        Records and pure rules (records.ts), athlete list, invitations, profile editing, parsers.
+  views/<Name>/<Name>View.tsx   The views. Each has a .stories.tsx beside it.
 ```
 
-Views take links and callbacks as props. They read data through a port from React context, so they run with the in-memory implementation in Storybook and with the Firebase one in the app. They do not import `next/link` or `firebase`.
+Views take links and ids as props and read data through a port from context. They do not import `next/link` or `firebase`.
 
 ## May depend on
 
