@@ -21,6 +21,7 @@ node_modules/
 out/
 dist/
 storybook-static/
+apps/functions/lib/
 .turbo/
 *.tsbuildinfo
 

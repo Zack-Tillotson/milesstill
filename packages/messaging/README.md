@@ -14,6 +14,11 @@ Coach-athlete communication (FR-007), the athlete's side of messages (FR-008).
 
 `/app/messages/`. The coach's conversation view is composed on the client detail page in the app. The route registry is `apps/web/src/navigation/routes.ts`; the pages are one-line files in `apps/web/app/`.
 
+## Records and contracts
+
+- `src/model/records.ts`: the conversation, message, log comment, and notification records, and the text and participant rules. Tested in `src/model/records.test.ts`.
+- No contract: messages, comments, and reads are direct database writes under the rules (D-076).
+
 ## Status
 
 Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.

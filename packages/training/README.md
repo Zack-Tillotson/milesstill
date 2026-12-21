@@ -14,6 +14,11 @@ Plan templates (FR-001), create and assign plans (FR-005), the assigned plan (FR
 
 `/app/`, `/app/log/`, `/app/progress/`, `/app/coach/plans/`, `/app/admin/templates/`. The route registry is `apps/web/src/navigation/routes.ts`; the pages are one-line files in `apps/web/app/`.
 
+## Records and contracts
+
+- `src/model/records.ts`: the plan, draft, planned workout, run log, and imported activity records, the `ActivitySource` port, and the guards and rules on them (zones, feeling, plan dates, dominant zone). Tested in `src/model/records.test.ts`.
+- `src/contracts.ts`: the callables `savePlan` (coach, writes a draft) and `assignPlan` (coach, publishes it to the athlete). Input types for the plan editor are here too.
+
 ## Status
 
 Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.

@@ -8,7 +8,16 @@ export {
   signOutUser,
   subscribeToAuth,
 } from "./auth";
-export { ensureUserProfile, profileFromUser, userProfilePath, type AuthUserInfo, type ProfileStore, type UserProfile } from "./profile";
+export {
+  ensureUserProfile,
+  profileFromUser,
+  userProfilePath,
+  type AuthUserInfo,
+  type ProfileStore,
+  type UserProfile,
+} from "./profile";
 export { userRolesPath } from "./roles";
 export { subscribeToRoles } from "./rolesSubscription";
 export { dataDeps, callFunction, type DataDeps } from "./data";
+export * from "./paths";
+export { callContract, callCoaching, callGarmin, callIdentity, callRaceDay, callTraining } from "./callables";

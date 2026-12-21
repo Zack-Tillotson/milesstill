@@ -24,7 +24,7 @@ The docs are the source of truth for design. This README only says where things 
 apps/
   web/           The Next.js app (static export). Routes, the signed-in shell, page composition.
   storybook/     Storybook. Runs and builds the stories in packages. Served at /brand/ when hosted.
-  functions/     Not built yet. Cloud Functions: triggers, schedules, privileged writes.
+  functions/     Cloud Functions: the callables (contracts wired, bodies not built yet), triggers, schedules. See its README.
 packages/
   core/          Mantine theme, brand tokens, shared UI components, icons, formatters.
   firebase/      Firebase config, SDK start, auth, and the adapters that implement domain ports.
