@@ -1,0 +1,190 @@
+# Views plan
+
+The list of views that build out Miles Still, each assigned to the package that owns it. It is the plan for fanning out work: each work package below can be built by one agent or person without touching another's files.
+
+It implements the layering rule in `docs/high-level-design.md` section 5 (ADR-017) and the view pattern in `.claude/rules/este-web-react-nextjs/use-the-react-view-component-pattern.md`. Requirements are in `docs/features.json`. Routes are in `apps/web/src/navigation/routes.ts`.
+
+## How to read the tables
+
+- **ID.** `V-` is a view in a domain package. `C-` is a composition view in `apps/web/src/views/`, because it combines views from more than one domain.
+- **Phase** follows the route registry. 1 is needed for the MVP, 2 and 3 come later.
+- **Ports** are the data a view needs, as interfaces. `packages/firebase` implements them. Storybook implements them in memory.
+- **Needs** lists functions (`apps/functions`) that a view calls for a privileged write. Read-only views need none.
+
+## The layering rule, applied
+
+A domain package may depend only on the packages listed for it in `scripts/check-boundaries.mjs`. So a view can use another domain's view only when that domain sits below it. Where a screen needs several domains (for example, the coach's view of one athlete uses plans, messages and imports), the screen is a composition view in `apps/web`. The app owns that composition and holds no business logic.
+
+Consequences for the plan:
+
+- The coach's athlete dashboard counts (missed runs, last log) are read from the denormalised `coachDashboards` summaries, written by a function that uses `training`. `coaching` never imports `training`.
+- Log comments live in `messaging`, and a log view lives in `training`. The log page is a composition (C-02), so `training` never imports `messaging`.
+
+## Shared UI first (`packages/core`)
+
+Views need these, so the lead builds them before the work packages start. They are generic, with stories.
+
+| Component | Used by |
+| --- | --- |
+| `PageHeader` (title, optional back link, actions) | Every page |
+| `EmptyState`, `LoadingState`, `ErrorState` (wraps `Alert`) | Every list and detail |
+| `ConfirmButton` (two-step, for revoke, delete, suspend) | V-08, V-06, V-24 |
+| `CopyLinkField` (read-only field with copy) | V-08, V-24 |
+| `DistanceField`, `DurationField` (validated, metric or imperial by setting) | V-13, V-14 |
+| `FeelingScale` (1 to 10, labelled) | V-13, V-14 |
+| `HeartRateZonePicker` (Garmin's five zones, in the brand's zone colours) | V-13, V-14 |
+| `WeekStrip` (seven days, selectable, with status marks) | V-12, V-16 |
+| `StatusBadge` (the four status colours, D-025) | V-05, V-06, V-23 |
+| `NotificationBell` (count and menu, no data) | Shell header, V-22 |
+
+## Views
+
+### Identity (`@milestill/identity`)
+
+| ID | View | Route | Requirements | Ports | Needs | Phase | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V-01 | `SignInView` | `/sign-in/` | FR-012, FR-013 | `AuthSession` | none | 1 | Built in `apps/web`; move here |
+| V-02 | `AccountView` | `/app/account/` | FR-013 | `ProfileRepository` | none | 1 | Placeholder |
+| V-03 | `AccountStatusView` | shown in the shell for pending or suspended users | FR-012 | `ProfileRepository` | none | 1 | Not started |
+| V-04 | `ApplyCoachView` | `/app/apply/` | FR-012 | `ApplicationRepository` | `submitApplication` | 1 | Placeholder |
+| V-05 | `AdminApplicationsView` | `/app/admin/applications/` | FR-002, FR-012 | `ApplicationAdminRepository` | `decideApplication` | 1 | Placeholder |
+| V-06 | `AdminUsersView` | `/app/admin/users/` | FR-002 | `UserAdminRepository` | `setRoles`, `setStatus` | 1 | Placeholder |
+
+### Coaching (`@milestill/coaching`)
+
+| ID | View | Route | Requirements | Ports | Needs | Phase | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V-07 | `InviteAcceptView` | `/invite/?i=` | FR-004, FR-012 | `InvitationRepository`, `AuthSession` | `acceptInvitation` | 1 | Placeholder |
+| V-08 | `CoachInvitationsView` | `/app/coach/invitations/` | FR-004 | `InvitationRepository` | `createInvitation`, `revokeInvitation` | 1 | Placeholder |
+| V-09 | `CoachAthletesView` | `/app/coach/` | FR-004, FR-006 | `ClientSummaryRepository` | none (summaries written by functions) | 1 | Placeholder |
+| V-10 | `CoachProfileEditorView` | `/app/coach/profile/` | FR-003 | `CoachProfileRepository` | none | 1 | Placeholder |
+| V-11 | `PublicCoachProfileView` | `/coaches/?c=` | FR-003 | `CoachProfileRepository` (public read) | none | 1 | Placeholder |
+
+### Training (`@milestill/training`)
+
+| ID | View | Route | Requirements | Ports | Needs | Phase | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V-12 | `WeekPlanView` | `/app/` (athlete); also inside C-01 with an `athleteId` | FR-008 | `PlanRepository`, `LogRepository` (read) | none | 1 | Placeholder |
+| V-13 | `LogRunView` | `/app/log/?w=` | FR-009, NFR-001 | `LogRepository`, `PlanRepository` | none (athlete writes own logs under rules) | 1 | Placeholder |
+| V-14 | `ImportedRunView` | `/app/log/?l=` (new parameter, see below) | FR-016, FR-017 | `LogRepository` | none (match stored on the athlete's log) | 2 | Not started |
+| V-15 | `ProgressView` | `/app/progress/` | FR-010 | `LogRepository`, `PlanRepository` (ranges) | none | 2 | Placeholder |
+| V-16 | `CoachPlansView` | `/app/coach/plans/` (list and assign) | FR-005 | `PlanRepository`, `TemplateRepository`, `ClientSummaryRepository` (from coaching) | `assignPlan` | 1 | Placeholder |
+| V-17 | `PlanEditorView` | `/app/coach/plans/?p=` | FR-005 | `PlanRepository`, `TemplateRepository` | `savePlan`, `assignPlan` | 1 | Placeholder |
+| V-18 | `TemplateLibraryView` | `/app/admin/templates/` | FR-001 | `TemplateRepository` | `saveTemplate`, `deleteTemplate` | 2 | Placeholder |
+| V-19 | `TemplateEditorView` | `/app/admin/templates/?t=` | FR-001 | `TemplateRepository` | `saveTemplate` | 2 | Placeholder |
+| V-26 | `RunListView` | used by C-01 and V-14 (read-only, with match status) | FR-018 | `LogRepository` | none | 2 | Not started |
+
+`WeekStructureEditor` is a component inside V-17 and V-19. It is not a view. `RunListView` is a view because two screens use it.
+
+### Messaging (`@milestill/messaging`)
+
+| ID | View | Route | Requirements | Ports | Needs | Phase | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V-20 | `ConversationView` | `/app/messages/` (athlete); also inside C-01 | FR-007, FR-008 | `ConversationRepository` (live) | `sendMessage` (or a rule, see below) | 1 | Placeholder |
+| V-21 | `CommentThreadView` | inside C-01 and C-02 | FR-007 | `CommentRepository` (live) | `postComment` (if rules cannot allow it) | 1 | Not started |
+| V-22 | `NotificationsView` | the bell in the shell header | OQ-07 | `NotificationRepository` (live) | none | 2 | Not started |
+
+### Garmin (`@milestill/garmin`)
+
+| ID | View | Route | Requirements | Ports | Needs | Phase | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V-23 | `GarminView` (connect form, status, disconnect, last import, failures) | `/app/garmin/` | FR-014, FR-015, FR-019 | `GarminConnectionRepository`, `ImportStatusRepository` | `connectGarmin`, `disconnectGarmin`, scheduled import | 2 | Placeholder |
+
+### Race Day (`@milestill/race-day`)
+
+| ID | View | Route | Requirements | Ports | Needs | Phase | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V-24 | `RaceEventEditorView` (event, link and sharing, check-ins, comment moderation) | `/app/race-day/?e=` | FR-011 | `RaceRepository`, `RaceCommentAdmin` | `saveRaceEvent`, `setCommenting`, `hideComment` | 3 | Placeholder |
+| V-25 | `RaceFollowerView` (read, check in, comment, public by link) | `/race/?t=` | FR-011 | `RaceFollowerGateway` | `GET /api/race/{uuid}`, `postRaceComment` | 3 | Placeholder |
+
+### Core (`@milestill/core`)
+
+Shared UI only, listed above. No views.
+
+## Composition views (`apps/web/src/views/`)
+
+| ID | View | Route | Combines | Requirements | Phase | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-01 | `CoachAthleteView` (one athlete: week, progress, messages, imports, comments) | `/app/coach/athlete/?a=` | V-12 (with `athleteId`), V-15, V-20, V-26, V-21 | FR-006, FR-007, FR-018 | 1 | Not started |
+| C-02 | `LogEntryView` (routes `?w=` to V-13, `?l=` to V-14, with comments) | `/app/log/` | V-13, V-14, V-21 | FR-009, FR-016, FR-017 | 1 | Not started |
+| C-03 | `ShellView` and `NotAvailableView` | the `/app/` shell | V-22 in the header | FR-013 | 1 | Built |
+| C-04 | `LandingView`, `SiteHeader`, footer | `/` and the public header | none | NFR-007 | 1 | Landing built; footer not started |
+
+`PlaceholderView` and `Home/HomeView.tsx` are removed when the last placeholder is replaced. Nothing else uses them.
+
+## Route changes this plan needs
+
+These go in `routes.ts` in the lead's change, because it is a shared file.
+
+- `/app/log/` gains `?l=` for an existing or imported log (V-14). Registry `query` becomes `"w"` for planned workouts, with `l` added. The route test allows one letter; extend it to a list.
+- `/app/coach/plans/` already takes `?p=`. Its list (V-16) and editor (V-17) share the route. No change.
+
+## Functions this plan needs (`apps/functions`, not built)
+
+Writes that cross roles or touch secrets go through functions (HLD section 8). The first functions to build, because several views wait on them:
+
+| Function | Used by | Purpose |
+| --- | --- | --- |
+| `acceptInvitation` | V-07 | Checks the UUID, is unexpired, is unused and is for this user; sets the relationship; marks it accepted. |
+| `createInvitation`, `revokeInvitation` | V-08 | One day, single use. |
+| `submitApplication`, `decideApplication` | V-04, V-05 | Sets the `pending` claim, then the role. |
+| `setRoles`, `setStatus` | V-06 | Admin only. Writes claims and `users/{uid}/roles`. |
+| `assignPlan`, `savePlan`, `saveTemplate`, `deleteTemplate` | V-16 to V-19 | Copies a template into a plan. A copy is independent. |
+| `connectGarmin`, `disconnectGarmin` | V-23 | Encrypts the key (ADR-007). |
+| Scheduled import | V-23, V-26 | Hourly per athlete (ADR-009). |
+| `saveRaceEvent`, `setCommenting`, `hideComment`, `GET /api/race/{uuid}`, `postRaceComment` | V-24, V-25 | Rate-limited comments; deactivation one month after the event. |
+| `updateClientSummary` (trigger) | V-09 | Keeps `coachDashboards` current. |
+
+## Work packages for fan-out
+
+Each package owns its files. Packages marked "after" wait for a listed package. Work package 0 is the lead's and comes first.
+
+| WP | Scope | Owns (files) | Depends on |
+| --- | --- | --- | --- |
+| **WP-0** | Foundations (lead). Shared UI in core. Port interfaces (`ports.ts`) for every package. In-memory fakes. Route registry change. Move `SignInView` to identity. Functions skeleton and the first callables' contracts. | `packages/core`, each `ports.ts`, `routes.ts`, `apps/functions` skeleton | none |
+| **WP-1** | Identity: V-01 to V-06 and adapters. | `packages/identity`, `packages/firebase/src/identity/`, their route files | WP-0 |
+| **WP-2** | Coaching: V-07 to V-11 and adapters. | `packages/coaching`, `packages/firebase/src/coaching/`, their route files | WP-0 |
+| **WP-3** | Training, athlete side: V-12, V-13, V-15, and V-14 and V-26 (phase 2). | `packages/training/src/views/{WeekPlan,LogRun,Progress,ImportedRun,RunList}`, `packages/firebase/src/training/` (log and plan read and write) | WP-0 |
+| **WP-4** | Training, coach side: V-16 to V-19. | `packages/training/src/views/{CoachPlans,PlanEditor,TemplateLibrary,TemplateEditor}`, `WeekStructureEditor` | WP-0. Shares `packages/training/src/ports.ts` and `packages/firebase/src/training/` with WP-3, so the lead merges the ports first |
+| **WP-5** | Messaging: V-20, V-21, V-22. | `packages/messaging`, `packages/firebase/src/messaging/` | WP-0 |
+| **WP-6** | Garmin: V-23, the client generated from the OpenAPI file, the import pipeline. | `packages/garmin`, `packages/firebase/src/garmin/`, `apps/functions` (import) | WP-0, WP-3 (`ActivitySource` port) |
+| **WP-7** | Race Day: V-24, V-25 and the public function. | `packages/race-day`, `packages/firebase/src/raceDay/`, `apps/functions` (race) | WP-0 |
+| **WP-8** | Compositions: C-01, C-02, the footer in C-04. | `apps/web/src/views/{CoachAthlete,LogEntry}`, their route files | WP-3, WP-4 (for C-01 plans link), WP-5 |
+| **WP-F** | Functions: the callables in the table above and the triggers. Can run from the start, alongside WP-0. | `apps/functions/` | WP-0 contracts |
+
+**Rules for every package.** Business rules get tests in the package. Each view gets a story (with the in-memory port). A route change is a separate change to `routes.ts`. A rules change goes with a test in `packages/firebase/rules/`. The design documents change in the same pull request, as the repo rule requires.
+
+**Collision points.** `packages/firebase/src/index.ts` and each package's `index.ts` are shared within a package. Keep exports to one line per view. `pnpm-lock.yaml` changes only through `pnpm add --filter`. See `docs/development/feature-guide.md` section 4.
+
+## Coverage
+
+Every requirement in `docs/features.json` has at least one view.
+
+| Requirement | Views |
+| --- | --- |
+| FR-001 Templates | V-18, V-19 |
+| FR-002 Users and roles | V-05, V-06 |
+| FR-003 Coach profile and pricing | V-10, V-11 |
+| FR-004 Invitations and client management | V-07, V-08, V-09, C-01 |
+| FR-005 Create and assign plans | V-16, V-17 |
+| FR-006 Monitor client progress | V-09, C-01 |
+| FR-007 Coach-athlete communication | V-20, V-21, C-01 |
+| FR-008 View plan and communicate | V-12, V-20 |
+| FR-009 Log training events | V-13, C-02 |
+| FR-010 Progress and volume | V-15 |
+| FR-011 Race Day | V-24, V-25 |
+| FR-012 Registration and onboarding | V-01, V-04, V-05, V-07, V-03 |
+| FR-013 Sign-in and sign-out | V-01, V-02, C-03 |
+| FR-014 Connect Garmin | V-23 |
+| FR-015 Automatic import | V-23 |
+| FR-016 Match imports to the plan | V-14 |
+| FR-017 Edit imported activities | V-14 |
+| FR-018 Coach visibility of imports | V-26, C-01 |
+| FR-019 Import status and failures | V-23 |
+
+## Open points
+
+- **Message sending.** Whether `sendMessage` is a database write under rules or a function. The HLD says the database for most reads and writes, so the default is a rule, with the relationship check in the rule.
+- **Imports are athlete data.** Whether coaches may edit a match (V-14) or only see it (V-26). The default is that only the athlete edits, as FR-016 says the athlete can always change a match.
+- **Route parameter for logs.** `?l=` is proposed above. The alternative is `/app/log/imported/`. The parameter keeps one log page.
+- **Phase 1 scope.** Templates (V-18, V-19) are phase 2 in the registry, though FR-001 is high priority. Confirm before WP-4 starts.
