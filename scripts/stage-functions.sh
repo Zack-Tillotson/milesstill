@@ -3,10 +3,11 @@
 # standalone package.json with the two runtime dependencies, so the cloud build never sees workspace links.
 # Run after the functions build (the predeploy step in firebase.json does both). This is a shell script on
 # purpose: the Firebase CLI puts its own packaged binary first on PATH, so `node` is not a usable runtime here.
+# Pass --install to also install the runtime packages (npm). The root deploy script does this before the Firebase CLI
+# runs: the CLI's packaged Node cannot run npm, so the predeploy step only copies the bundle and keeps what is installed.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="$ROOT/dist/functions"
-rm -rf "$TARGET"
 mkdir -p "$TARGET"
 cp "$ROOT/apps/functions/lib/index.js" "$TARGET/index.js"
 python3 - "$ROOT/apps/functions/package.json" "$TARGET/package.json" <<'PY'
@@ -22,6 +23,9 @@ manifest = {
         "firebase-admin": source["dependencies"]["firebase-admin"],
         "firebase-functions": source["dependencies"]["firebase-functions"],
     },
+    # firebase-admin reaches jose through jwks-rsa. jose v6 is ES-module only, which the Firebase CLI's analysis
+    # (it runs on Node 20) cannot load. jose v5 still ships CommonJS, and the functions run on Node 24 either way.
+    "overrides": {"jose": "^5.10.0"},
 }
 json.dump(manifest, open(sys.argv[2], "w"), indent=2)
 open(sys.argv[2], "a").write("\n")
@@ -35,4 +39,12 @@ if [ -f "$ENV_FILE" ]; then
 else
   echo "No apps/functions/.env.miles-still: Garmin stays disabled in production until it exists."
 fi
-echo "Staged dist/functions (index.js and package.json)."
+# Firebase loads the functions from this folder to find them, so it needs its runtime packages installed.
+if [ "$1" = "--install" ]; then
+  (cd "$TARGET" && npm install --omit=dev --no-audit --no-fund --registry=https://registry.npmjs.org/)
+fi
+if [ ! -d "$TARGET/node_modules" ]; then
+  echo "dist/functions has no node_modules. Run: sh scripts/stage-functions.sh --install" >&2
+  exit 1
+fi
+echo "Staged dist/functions (index.js, package.json and its runtime packages)."
