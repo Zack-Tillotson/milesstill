@@ -3,7 +3,7 @@ import { withIdentity } from "../../memory/withIdentity";
 import { AdminUsersView } from "./AdminUsersView";
 
 const asAdmin = (overrides: Partial<IdentitySeed> = {}) =>
-  createMemoryIdentityPorts({ ...demoIdentity, currentUid: "sam", ...overrides });
+  createMemoryIdentityPorts({ ...demoIdentity, currentUid: "coach-sam", ...overrides });
 
 export default {
   title: "Identity/Views/AdminUsers",
@@ -13,17 +13,17 @@ export default {
 
 // Three accounts: an admin and coach, an athlete, and a pending applicant.
 export const Default = {
-  decorators: [withIdentity({ uid: "sam", roles: ["coach", "admin"], ports: asAdmin() })],
+  decorators: [withIdentity({ uid: "coach-sam", roles: ["coach", "admin"], ports: asAdmin() })],
 };
 
 // A suspended account shows Reinstate instead of Suspend.
 export const WithSuspended = {
   decorators: [
     withIdentity({
-      uid: "sam",
+      uid: "coach-sam",
       roles: ["coach", "admin"],
       ports: asAdmin({
-        users: demoIdentity.users.map((u) => (u.uid === "alex" ? { ...u, status: "suspended" as const } : u)),
+        users: demoIdentity.users.map((u) => (u.uid === "athlete-alex" ? { ...u, status: "suspended" as const } : u)),
       }),
     }),
   ],
@@ -33,21 +33,21 @@ export const WithSuspended = {
 export const LastActiveAdmin = {
   decorators: [
     withIdentity({
-      uid: "sam",
+      uid: "coach-sam",
       roles: ["coach", "admin"],
-      ports: asAdmin({ users: demoIdentity.users.filter((u) => u.uid !== "jo") }),
+      ports: asAdmin({ users: demoIdentity.users.filter((u) => u.uid !== "athlete-jo") }),
     }),
   ],
 };
 
 export const Empty = {
-  decorators: [withIdentity({ uid: "sam", roles: ["coach", "admin"], ports: asAdmin({ users: [] }) })],
+  decorators: [withIdentity({ uid: "coach-sam", roles: ["coach", "admin"], ports: asAdmin({ users: [] }) })],
 };
 
 export const Loading = {
   decorators: [
     withIdentity({
-      uid: "sam",
+      uid: "coach-sam",
       roles: ["coach", "admin"],
       ports: { ...asAdmin(), admin: { ...asAdmin().admin, subscribeUsers: () => () => undefined } },
     }),
@@ -57,7 +57,7 @@ export const Loading = {
 export const LoadError = {
   decorators: [
     withIdentity({
-      uid: "sam",
+      uid: "coach-sam",
       roles: ["coach", "admin"],
       ports: {
         ...asAdmin(),
@@ -74,5 +74,5 @@ export const LoadError = {
 };
 
 export const NotAdmin = {
-  decorators: [withIdentity({ uid: "alex", roles: ["athlete"], ports: asAdmin() })],
+  decorators: [withIdentity({ uid: "athlete-alex", roles: ["athlete"], ports: asAdmin() })],
 };

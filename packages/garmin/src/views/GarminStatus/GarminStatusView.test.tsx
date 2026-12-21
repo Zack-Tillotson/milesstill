@@ -11,7 +11,7 @@ const render = (status: Parameters<typeof GarminStatusCard>[0]["status"]) =>
 describe("GarminStatusCard (V-27)", () => {
   it("shows the state, the last import and the last failure", () => {
     const html = render({
-      athleteId: "alex-chen",
+      athleteId: "athlete-alex",
       state: "needs-reconnect",
       lastImportAt: Date.UTC(2026, 11, 17, 12, 0),
       lastFailureAt: Date.UTC(2026, 11, 19, 12, 0),
@@ -23,7 +23,7 @@ describe("GarminStatusCard (V-27)", () => {
   });
 
   it("has no key, no form and no controls", () => {
-    const html = render({ athleteId: "alex-chen", state: "connected" });
+    const html = render({ athleteId: "athlete-alex", state: "connected" });
     expect(html).not.toContain("<input");
     expect(html).not.toContain("<button");
     expect(html).not.toContain("password");

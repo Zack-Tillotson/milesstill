@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDecideApplication, canSetUserStatus, isUserStatus, ROLE_GRANTED_ON_APPROVAL } from "./records";
+import { canDecideApplication, canSetUserStatus, isUserStatus, parseUserStatus, ROLE_GRANTED_ON_APPROVAL } from "./records";
 
 describe("isUserStatus", () => {
   it("accepts the three statuses", () => {
@@ -10,6 +10,15 @@ describe("isUserStatus", () => {
     expect(isUserStatus("deleted")).toBe(false);
     expect(isUserStatus(undefined)).toBe(false);
     expect(isUserStatus(1)).toBe(false);
+  });
+});
+
+describe("parseUserStatus", () => {
+  it("returns a status as it is, and null for a missing or unknown value", () => {
+    expect(parseUserStatus("suspended")).toBe("suspended");
+    expect(parseUserStatus(undefined)).toBeNull();
+    expect(parseUserStatus(null)).toBeNull();
+    expect(parseUserStatus("superuser")).toBeNull();
   });
 });
 
@@ -34,6 +43,11 @@ describe("canSetUserStatus", () => {
   it("refuses to bypass the application decision for a pending account", () => {
     expect(canSetUserStatus("pending", "active")).toBe(false);
     expect(canSetUserStatus("pending", "suspended")).toBe(false);
+  });
+
+  it("refuses a status change for a new account with no status", () => {
+    expect(canSetUserStatus(null, "active")).toBe(false);
+    expect(canSetUserStatus(null, "suspended")).toBe(false);
   });
 });
 

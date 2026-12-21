@@ -2,7 +2,7 @@
 export { MessagingProvider, useMessagingPorts } from "./MessagingProvider";
 export type { CommentPort, ConversationPort, MessagingPorts, NotificationPort, Unsubscribe } from "./ports";
 export { createMemoryMessagingPorts } from "./memory/createMemoryMessagingPorts";
-export { demoMessaging, buildDemoMessaging, demoIds, demoNames, type MessagingSeed, type MemoryBehaviour } from "./memory/demo";
+export { demoMessaging, buildDemoMessaging, demoIds, demoNames, type DemoLog, type MessagingSeed, type MemoryBehaviour } from "./memory/demo";
 export { ConversationView } from "./views/Conversation/ConversationView";
 export { CommentThreadView } from "./views/CommentThread/CommentThreadView";
 export { NotificationsView } from "./views/Notifications/NotificationsView";

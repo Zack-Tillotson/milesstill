@@ -1,4 +1,5 @@
-// Sample accounts for Storybook, tests and demo mode. The coach and admin is Sam Rivera.
+// Sample accounts for Storybook, tests and demo mode. The coach and admin is Sam Rivera. The ids match the other
+// domains' demo data: coach-sam, athlete-alex and athlete-jo (see apps/web/src/demo).
 import type { CoachApplication, UserStatus } from "../model/records";
 import type { UserSummary } from "../ports";
 import type { Role } from "../roles";
@@ -19,15 +20,15 @@ const user = (uid: string, displayName: string, roles: Role[], status: UserStatu
 });
 
 export const demoIdentity: IdentitySeed = {
-  currentUid: "sam",
+  currentUid: "coach-sam",
   users: [
-    user("sam", "Sam Rivera", ["coach", "admin"], "active"),
-    user("alex", "Alex Chen", ["athlete"], "active"),
-    user("jo", "Jo Park", [], "pending"),
+    /* @__PURE__ */ user("coach-sam", "Sam Rivera", ["coach", "admin"], "active"),
+    /* @__PURE__ */ user("athlete-alex", "Alex Chen", ["athlete"], "active"),
+    /* @__PURE__ */ user("athlete-jo", "Jo Park", [], "pending"),
   ],
   applications: [
     {
-      uid: "jo",
+      uid: "athlete-jo",
       displayName: "Jo Park",
       email: "jo.park@example.com",
       reason:

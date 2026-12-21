@@ -14,7 +14,7 @@ export type GarminMemorySeed = {
   statusError?: string;
 };
 
-export const DEMO_ATHLETE_ID = "alex-chen";
+export const DEMO_ATHLETE_ID = "athlete-alex";
 
 type Listener = {
   athleteId: string;

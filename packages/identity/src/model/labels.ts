@@ -18,15 +18,17 @@ export const USER_STATUS_LABELS: Record<UserStatus, string> = {
   pending: "Pending",
 };
 
-export function userStatusLabel(status: UserStatus): string {
-  return USER_STATUS_LABELS[status];
+/** A new account (no status stored yet) reads as "New account", not as pending. */
+export function userStatusLabel(status: UserStatus | null): string {
+  return status === null ? "New account" : USER_STATUS_LABELS[status];
 }
 
 /** The colour of a status badge. The label carries the meaning too, so colour is never the only cue (NFR-002). */
-export function userStatusTone(status: UserStatus): "success" | "error" | "warning" {
+export function userStatusTone(status: UserStatus | null): "success" | "error" | "warning" | "neutral" {
   if (status === "active") return "success";
   if (status === "suspended") return "error";
-  return "warning";
+  if (status === "pending") return "warning";
+  return "neutral";
 }
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {

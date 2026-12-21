@@ -8,6 +8,7 @@ export {
   canDecideApplication,
   canSetUserStatus,
   isUserStatus,
+  parseUserStatus,
   type ApplicationDecision,
   type ApplicationStatus,
   type CoachApplication,
