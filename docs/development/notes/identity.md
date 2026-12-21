@@ -136,3 +136,5 @@ Run in the worktree on `wp/identity`:
 Storybook was also loaded in headless Chromium for all 36 identity stories (no console errors, the expected text on each), and two of the dense views were checked at 360px width.
 
 Not run: `next build`, `pnpm build:hosting` (the lead runs them). The Storybook a11y addon runs in the browser, not in the build; the stories use labelled inputs, labelled switches, and status badges with text, but the addon was not run.
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

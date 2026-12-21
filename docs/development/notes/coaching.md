@@ -125,3 +125,5 @@ No change to `database.rules.json`, `packages/firebase/rules/`, `packages/*/src/
 5. **`getInvitationPreview`** must return `not-found` (not another code) for an unknown id.
 6. **HLD and DLD**: a new coaching route list (invite, coaches, the three coach pages), the public profile read, the invitation list query, and the `coachProfiles` write rule. `features.json` FR-003, FR-004 (and FR-006 partly) are now built pending the functions. The lead updates these, not this branch.
 7. **Storybook a11y**: run the addon test runner (`a11y: test: "error"`) on the `Coaching/Views/*` stories.
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

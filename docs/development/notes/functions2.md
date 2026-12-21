@@ -94,3 +94,5 @@ The database emulator starts with the JDK discovery from `scripts/test-rules.mjs
 
 - `pnpm --filter @milestill/functions typecheck`, `test` (282 tests), `build`: pass. The bundle check above is not met.
 - `pnpm typecheck` (12 packages), `pnpm -r test` (all packages pass; functions 282), `node scripts/check-boundaries.mjs` (passes), `pnpm test:rules` (116 pass; no rules changed).
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

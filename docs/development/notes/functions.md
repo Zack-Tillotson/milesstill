@@ -106,3 +106,5 @@ It is a sliding window. The state is `raceCommentLimits/{linkId}` = `{ times: [e
 - **HLD 10.6**: the rate limit numbers (5 per 10 minutes, 20 per day, sliding, per link).
 - **HLD 10.2 and ADR-007**: the local key stopgap and the KMS follow-up described above.
 - **Decisions to confirm**: a new account with no status becomes `active` when it accepts an invitation (deviation 6); `commentsEnabled` defaults to off on a new race event (deviation 11); the re-assign rule (deviation 9).
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

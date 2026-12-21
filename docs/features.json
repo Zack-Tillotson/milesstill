@@ -35,7 +35,8 @@
             "An admin can approve or reject new coach applications.",
             "An admin can deactivate or suspend user accounts."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         }
       ],
       "non_functional_requirements": [],
@@ -65,7 +66,8 @@
             "The profile is reachable by direct link only. It is not listed in any directory.",
             "A coach can define their service offerings and pricing. Pricing is displayed only; no payments are processed."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         },
         {
           "id": "FR-004",
@@ -81,7 +83,8 @@
             "A coach can end a coaching relationship with an athlete.",
             "The invitation link is valid for one day and can be used once. The coach can revoke it before it is accepted (OQ-20)."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         },
         {
           "id": "FR-005",
@@ -95,7 +98,9 @@
             "The assigned plan becomes the athlete's active training plan.",
             "Workouts are distance-running workouts. Intensity targets use heart-rate zones."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "partial",
+          "status_note": "Plans from scratch, per-athlete drafts, editing and assignment are built. Starting a plan from an admin template is not built, because FR-001 is deferred (D-075)."
         },
         {
           "id": "FR-006",
@@ -107,7 +112,8 @@
             "A coach can see a client's progress metrics (e.g., volume over time, plan adherence).",
             "The system highlights missed or incomplete workouts."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         },
         {
           "id": "FR-007",
@@ -119,7 +125,8 @@
             "A coach can leave comments on an athlete's logged runs.",
             "The coach gets an in-app notification of new messages or comments from athletes. Other channels are later (OQ-07)."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         }
       ],
       "non_functional_requirements": [],
@@ -168,7 +175,8 @@
             "An athlete can send messages to their coach.",
             "An athlete can receive messages and feedback from their coach."
           ],
-          "source": "user_input"
+          "source": "user_input",
+          "status": "built"
         },
         {
           "id": "FR-009",
@@ -180,7 +188,8 @@
             "When logging, the athlete can record actual metrics: distance (kilometres or miles, the athlete chooses; OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).",
             "The athlete can optionally add a comment and a feeling score from 1 to 10: 1 \"I'm quitting\", 3 \"I want to quit\", 5 \"doing OK\", 7 \"this is fun\", 10 \"best day of my life\". Whole numbers between the anchors are assumed to be valid."
           ],
-          "source": "user_input"
+          "source": "user_input",
+          "status": "built"
         },
         {
           "id": "FR-010",
@@ -192,7 +201,8 @@
             "The system displays a graph showing planned vs. actual training volume over time.",
             "The athlete can share their progress view with their coach."
           ],
-          "source": "user_input"
+          "source": "user_input",
+          "status": "built"
         },
         {
           "id": "FR-011",
@@ -207,7 +217,8 @@
             "Followers can comment without an account. Followers enter a name; comments are not anonymous. The athlete can hide any comment, or turn commenting off (OQ-23).",
             "The athlete can post manual check-ins for followers and their coach to see. Garmin's contract has no live endpoint, so check-ins are manual (OQ-10)."
           ],
-          "source": "user_input"
+          "source": "user_input",
+          "status": "built"
         }
       ],
       "non_functional_requirements": [
@@ -262,7 +273,8 @@
             "The account email is the verified email on the Google account.",
             "The first Admin account is set up manually (proposed)."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         },
         {
           "id": "FR-013",
@@ -274,7 +286,9 @@
             "A signed-in user can sign out of the application.",
             "A suspended account is refused at sign-in, and the user sees a clear message."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built",
+          "status_note": "A suspended account can still complete Google sign-in. The shell then shows the suspended message, and every role callable and role rule refuses it. Refresh tokens are revoked on suspension."
         }
       ],
       "non_functional_requirements": [
@@ -321,7 +335,9 @@
             "An athlete can disconnect Garmin at any time. Disconnecting deletes the stored key and stops imports. The athlete is told to also delete the key in Garmin Connect.",
             "The athlete sees the connection status and the date of the last successful import."
           ],
-          "source": "user_input"
+          "source": "user_input",
+          "status": "built",
+          "status_note": "The key is encrypted with a data key from an environment variable until Cloud KMS is in place (ADR-007, HLD section 13)."
         },
         {
           "id": "FR-015",
@@ -333,7 +349,9 @@
             "Imported records include distance, duration, and heart-rate zone time, which gives intensity, using Garmin's zones (OQ-06, OQ-21).",
             "Re-running an import, or importing the same activity twice, does not create duplicates."
           ],
-          "source": "user_input"
+          "source": "user_input",
+          "status": "partial",
+          "status_note": "The import runs hourly and stores the dominant heart-rate zone only. The time in each of the five zones is not stored on the log (OQ-06, HLD section 13)."
         },
         {
           "id": "FR-016",
@@ -345,7 +363,8 @@
             "The athlete can confirm, change, or remove the match.",
             "An unmatched run appears as unplanned."
           ],
-          "source": "user_input"
+          "source": "user_input",
+          "status": "built"
         },
         {
           "id": "FR-017",
@@ -356,7 +375,8 @@
             "The athlete can correct imported values and add a comment or feeling score (FR-009).",
             "The originally imported values are kept, so a correction can be undone."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         },
         {
           "id": "FR-018",
@@ -367,7 +387,8 @@
             "Imported runs appear in the coach's view.",
             "Imported runs count toward adherence and volume (FR-006, FR-010)."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         },
         {
           "id": "FR-019",
@@ -379,7 +400,8 @@
             "Manual logging always works when the import is unavailable.",
             "An expired or revoked key stops the import, and the athlete is asked to reconnect."
           ],
-          "source": "inferred"
+          "source": "inferred",
+          "status": "built"
         }
       ],
       "non_functional_requirements": [

@@ -104,3 +104,5 @@ Nothing in `database.rules.json` was changed here. The composition needs these, 
 | `next dev --port 3200`, curl | all 23 routes return 200, including `/app/?demo=athlete` and `/app/coach/athlete/?a=athlete-alex&demo=coach`. The dev log has no errors after the layout fix |
 
 Not run: a browser walk-through of demo mode. The server renders every route, but the client flows (the demo sign-in, the tabs, the confirm button, the bell) have not been clicked through.
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

@@ -140,3 +140,5 @@ These are what the lead must confirm or change.
 | `functions` | 6 | 46 | access rules, validators, errors, grant helpers, policy coverage, exports |
 
 The rules tests (`pnpm test:rules`) were not run: nothing in `database.rules.json` changed.
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

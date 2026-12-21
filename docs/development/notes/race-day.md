@@ -131,3 +131,5 @@ apps/web/src/data/DataProviders.tsx   <RaceDayProvider ports={racePorts}> inside
 packages/firebase/src/index.ts         export { createRaceDayPorts, createRaceDayPublicPorts } from "./race-day";
 apps/web/src/navigation/routes.ts      no change needed (race-day query "e", race query "t")
 ```
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

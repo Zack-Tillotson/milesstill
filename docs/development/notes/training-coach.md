@@ -98,3 +98,5 @@ The training test count rose from 98 to 155 (the athlete side's notes list 98 fo
 - `pnpm --filter @milestill/storybook build-storybook`: builds. The titles are in `index.json` as listed above.
 - Browser check (headless Chromium, the built Storybook, not part of the repo): each story's expected text is in the rendered DOM, and the `play` steps reach their states (validation messages appear after Save, the assign confirmation runs, the dialog opens from "Add workout"). The phone layout (390px) was checked by screenshot for the editor, the list and the workout dialog. The accessibility addon was not run in a browser, so the stories still need one pass in Storybook.
 - `pnpm test:rules`: not run; no rules changed.
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

@@ -145,3 +145,5 @@ The brief's "Training/Views/<Name> for each view and state" is read as one title
 - `pnpm --filter @milestill/storybook build-storybook`: builds. The Training titles are in `index.json` as listed above.
 - The accessibility addon runs in the browser, not at build time. It was not run here, so the stories still need one pass in Storybook.
 - `pnpm test:rules`: see the run log in the report.
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

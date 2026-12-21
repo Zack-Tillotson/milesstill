@@ -153,3 +153,5 @@ For the functions agent (`apps/functions`):
 - Realtime Database rejects `undefined` values. `planImport` leaves optional fields out rather than setting them to `undefined`.
 - The access token is never stored. Each import run requests a new one (ADR-004).
 - The Garmin key appears only in `connectGarmin`'s input, and in the `ApiKey` header of the token call.
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

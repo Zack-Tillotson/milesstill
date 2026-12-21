@@ -102,3 +102,5 @@ Read and write columns follow api.md. "Functions" means `.write: false`, because
 ## Lead change after merge
 
 `users/{uid}/profile` writes are now refused for a suspended owner (`auth.token.status !== 'suspended'`), as the brief requires. A test covers it. First sign-in still works, because a new account has no status claim yet.
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

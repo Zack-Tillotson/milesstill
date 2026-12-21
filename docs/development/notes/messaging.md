@@ -104,3 +104,5 @@ No changes to `records.ts` or `contracts.ts`. New files only: `model/text.ts`, `
 ## Wiring
 
 DataProviders: `<MessagingProvider ports={createMessagingPorts(deps)}>` inside `SessionProvider`, with `createMessagingPorts` exported from `packages/firebase/src/index.ts` (request 1).
+
+_Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._
