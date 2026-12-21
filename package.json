@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "turbo run dev --filter=@milestill/web --filter=@milestill/storybook",
     "build": "turbo run build",
-    "test": "turbo run test",
+    "test": "turbo run test && node scripts/check-boundaries.mjs",
     "typecheck": "turbo run typecheck",
     "storybook": "turbo run storybook --filter=@milestill/storybook",
     "build-storybook": "turbo run build-storybook --filter=@milestill/storybook",
@@ -12,7 +12,8 @@
     "dev:storybook": "turbo run dev --filter=@milestill/storybook",
     "build:hosting": "STORYBOOK_BASE=/brand/ turbo run build-storybook --filter=@milestill/storybook && turbo run build --filter=@milestill/web && node scripts/assemble-hosting.mjs",
     "deploy": "pnpm run build:hosting && firebase deploy --only hosting",
-    "test:rules": "node scripts/test-rules.mjs"
+    "test:rules": "node scripts/test-rules.mjs",
+    "check:boundaries": "node scripts/check-boundaries.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

@@ -240,12 +240,36 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/hooks':
+        specifier: ^9.9.1
+        version: 9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/coaching':
+        specifier: workspace:*
+        version: link:../../packages/coaching
       '@milestill/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@milestill/firebase':
         specifier: workspace:*
         version: link:../../packages/firebase
+      '@milestill/garmin':
+        specifier: workspace:*
+        version: link:../../packages/garmin
+      '@milestill/identity':
+        specifier: workspace:*
+        version: link:../../packages/identity
+      '@milestill/messaging':
+        specifier: workspace:*
+        version: link:../../packages/messaging
+      '@milestill/race-day':
+        specifier: workspace:*
+        version: link:../../packages/race-day
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@milestill/training':
+        specifier: workspace:*
+        version: link:../../packages/training
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -268,6 +292,43 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.0
         version: 19.3.0(@types/react@19.3.4)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
+
+  packages/coaching:
+    dependencies:
+      '@mantine/core':
+        specifier: ^9.9.1
+        version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/core':
+        specifier: workspace:*
+        version: link:../core
+      '@milestill/identity':
+        specifier: workspace:*
+        version: link:../identity
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
 
   packages/core:
     dependencies:
@@ -308,6 +369,9 @@ importers:
 
   packages/firebase:
     dependencies:
+      '@milestill/identity':
+        specifier: workspace:*
+        version: link:../identity
       firebase:
         specifier: ^13.5.1
         version: 13.5.1(@types/react@19.3.4)(next@16.5.3(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -318,6 +382,194 @@ importers:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
+
+  packages/garmin:
+    dependencies:
+      '@mantine/core':
+        specifier: ^9.9.1
+        version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/core':
+        specifier: workspace:*
+        version: link:../core
+      '@milestill/identity':
+        specifier: workspace:*
+        version: link:../identity
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@milestill/training':
+        specifier: workspace:*
+        version: link:../training
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
+
+  packages/identity:
+    dependencies:
+      '@mantine/core':
+        specifier: ^9.9.1
+        version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/core':
+        specifier: workspace:*
+        version: link:../core
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
+
+  packages/messaging:
+    dependencies:
+      '@mantine/core':
+        specifier: ^9.9.1
+        version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/coaching':
+        specifier: workspace:*
+        version: link:../coaching
+      '@milestill/core':
+        specifier: workspace:*
+        version: link:../core
+      '@milestill/identity':
+        specifier: workspace:*
+        version: link:../identity
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
+
+  packages/race-day:
+    dependencies:
+      '@mantine/core':
+        specifier: ^9.9.1
+        version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/coaching':
+        specifier: workspace:*
+        version: link:../coaching
+      '@milestill/core':
+        specifier: workspace:*
+        version: link:../core
+      '@milestill/identity':
+        specifier: workspace:*
+        version: link:../identity
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
+
+  packages/shared:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
+
+  packages/training:
+    dependencies:
+      '@mantine/core':
+        specifier: ^9.9.1
+        version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/coaching':
+        specifier: workspace:*
+        version: link:../coaching
+      '@milestill/core':
+        specifier: workspace:*
+        version: link:../core
+      '@milestill/identity':
+        specifier: workspace:*
+        version: link:../identity
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))

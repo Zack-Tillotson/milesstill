@@ -1,9 +1,9 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 
-// Stories live beside their components in packages/core. This app only runs and builds them.
+// Stories live beside their components, in packages/core and in each domain package. This app only runs and builds them.
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
-  stories: ["../../../packages/core/src/**/*.stories.@(ts|tsx)"],
+  stories: ["../../../packages/*/src/**/*.stories.@(ts|tsx)"],
   addons: ["@storybook/addon-a11y"],
   // The hosting build serves Storybook under /brand/, so its asset URLs need that prefix.
   // Local dev and the plain build leave STORYBOOK_BASE unset and use "/".

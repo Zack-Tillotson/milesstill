@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.10. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
-| **Version** | 0.10 |
+| **Status** | Draft v0.11. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
+| **Version** | 0.11 |
 | **Date** | 2026-12-20 |
 | **Requirements** | `docs/prd.md` (v0.2), `docs/features.json` |
-| **Detailed design** | `docs/detailed-design.md` (not yet written) |
+| **Detailed design** | `docs/detailed-design.md` (v0.2) |
 
 ---
 
@@ -77,33 +77,49 @@ It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) re
 
 ## 5. Repository structure
 
-A Turborepo monorepo. The Next.js app is a thin shell. Business logic lives in packages (brief).
+A Turborepo monorepo. The Next.js app routes and composes. The business logic and the screens live in domain packages, one per area of the product (D-072). Each folder has a README that says what it is for and how it is laid out.
 
 ```
 milestill/
 ├── apps/
-│   ├── web/                  Next.js 16 (static export). Routes and views only.
-│   ├── storybook/            Storybook 11. Runs and builds the stories in packages/core.
-│   └── functions/            (not yet) Cloud Functions: triggers, schedules, callables.
+│   ├── web/                  Next.js 16 (static export). Routes, the signed-in shell, page composition.
+│   ├── storybook/            Storybook 11. Runs and builds the stories in the packages.
+│   └── functions/            (not yet) Cloud Functions: triggers, schedules, privileged writes.
 ├── packages/
-│   ├── core/                 Mantine theme, brand tokens, shared components, icons, formatters, showcase.
-│   ├── firebase/             Firebase config reader and app start (browser SDK).
-│   ├── identity/             (not yet) Sign-in, roles, approval, suspension.
-│   ├── coaching/             (not yet) Coaches, athletes, invitations, templates.
-│   ├── training/             (not yet) Plans, planned runs, logs, adherence, progress.
-│   ├── messaging/            (not yet) Messages, comments, notification rules.
-│   ├── garmin/               (not yet) Personal API client, import, matching.
-│   └── race-day/             (not yet) Race events, follower pages, check-ins.
-├── scripts/
-│   └── assemble-hosting.mjs  Combines the app and Storybook into dist/hosting.
+│   ├── core/                 Mantine theme, brand tokens, shared UI components, icons, formatters, showcase.
+│   ├── firebase/             Firebase config, SDK start, auth, and the adapters that implement domain ports.
+│   ├── shared/               Identifiers and calendar-date keys. The kernel every domain imports.
+│   ├── identity/             Roles and the role policy. Applications, approval, suspension (not yet).
+│   ├── coaching/             (not yet built) Coaches, athletes, invitations, the relationship.
+│   ├── training/             (not yet built) Plans, templates, planned workouts, logs, matching, progress.
+│   ├── messaging/            (not yet built) Conversations, log comments, notification rules.
+│   ├── garmin/               (not yet built) Personal API client, connection, import.
+│   └── race-day/             (not yet built) Race events, follower page, check-ins, comments.
+├── scripts/                  Hosting build, rules tests, and the package boundary check.
 ├── docs/                     Source of truth. See §15.
 ├── firebase.json, .firebaserc
 └── turbo.json, pnpm-workspace.yaml
 ```
 
-**Dependency rule.** Domain packages (`identity`, `coaching`, `training`, `messaging`, `garmin`, `race-day`) do not import Firebase or Next.js. They depend on interfaces (for example, `ActivityRepository`, `KeyVault`) that `packages/firebase` implements. This keeps the business rules testable without the emulator and lets the same logic run in `apps/web` and `apps/functions`.
+**Dependency rule.** Each package may depend only on the packages listed for it in `scripts/check-boundaries.mjs`, which `pnpm test` runs.
 
-`packages/core` contains no business logic. Domain packages may depend on it. It must not depend on them.
+| Package | May depend on |
+| --- | --- |
+| `shared` | nothing |
+| `core` | nothing (UI only) |
+| `identity` | `shared`, `core` |
+| `coaching` | `shared`, `identity`, `core` |
+| `training` | `shared`, `identity`, `coaching`, `core` |
+| `messaging` | `shared`, `identity`, `coaching`, `core` |
+| `race-day` | `shared`, `identity`, `coaching`, `core` |
+| `garmin` | `shared`, `identity`, `training`, `core` |
+| `firebase` (adapter) | `identity`, and the domain packages it implements ports for |
+
+Domain packages (`identity`, `coaching`, `training`, `messaging`, `garmin`, `race-day`) do not import Firebase, Next.js, or `@milestill/firebase`. They define ports (interfaces for the data they need, for example `PlanRepository` and `ActivitySource`). `packages/firebase` implements them. The same logic runs in `apps/web`, in `apps/functions`, and in Storybook with in-memory data.
+
+**Views in packages.** Every package, and the app, follows the view pattern: `src/views/<Name>/<Name>View.tsx` (repo rule `use-the-react-view-component-pattern`). A domain package exports its view components. The app route is a one-line file that renders one of them (D-072).
+
+`packages/core` contains no business logic. Domain packages may depend on it; it must not depend on them.
 
 ## 6. Containers
 
@@ -124,38 +140,44 @@ The app is a static export, so each route is a shell that loads its data on the 
 
 ### 7.1 Routes
 
-| Area | Route | View | Roles |
-| --- | --- | --- | --- |
-| Public | `/` | Public landing page. Header: Log in, or Open app when signed in (DLD §2). | Anyone |
-| Public | `/sign-in/` | Google sign-in. A signed-in user is sent on to `/app/`. | Anyone |
-| Signed in | `/app/` | The signed-in app. Signed-out visitors are sent to `/sign-in/`. Detail: DLD. | Any signed-in user |
-| Public | `/race?t=` | Race Day follower page: read, and comment (FR-011). `t` is the link UUID. | Anyone with the link |
-| Onboarding | `/invite?i=` | Accept a coach's invitation (FR-004). `i` is the invitation UUID. Signs in with Google first. | Anyone with the link |
-| Onboarding | `/onboarding` | Choose athlete account or apply as coach | Signed-in, no role yet |
-| Onboarding | `/onboarding/coach-application` | Coach application | Signed-in, no role yet |
-| Onboarding | `/onboarding/pending` | Waiting for approval, or suspended notice | Coach applicant, suspended |
-| Athlete | `/athlete` | This week's planned workouts (calendar) | Athlete |
-| Athlete | `/athlete/log?w=` | Log a workout (FR-009) | Athlete |
-| Athlete | `/athlete/progress` | Progress and volume (FR-010) | Athlete |
-| Athlete | `/athlete/messages` | Conversation with coach (FR-008) | Athlete |
-| Athlete | `/athlete/garmin` | Connect, status, disconnect Garmin (FR-014, FR-019) | Athlete |
-| Athlete | `/athlete/race-day?e=` | Create and manage race event; check-ins (FR-011) | Athlete |
-| Coach | `/coach` | Athlete dashboard (FR-004) | Coach |
-| Coach | `/coach/clients?c=` | Client calendar, progress, messages, comments (FR-006, FR-007) | Coach |
-| Coach | `/coach/plans?p=` | Create, edit, assign plans (FR-005) | Coach |
-| Coach | `/coach/profile` | Profile and pricing (FR-003) | Coach |
-| Admin | `/admin/users` | Users, roles, suspension (FR-002) | Admin |
-| Admin | `/admin/applications` | Coach applications (FR-002) | Admin |
-| Admin | `/admin/templates?t=` | Plan templates (FR-001) | Admin |
+The route registry (`apps/web/src/navigation/routes.ts`) is the one list of pages. Navigation, access, and the placeholder pages are built from it, and its tests fail if a page file is missing or unlisted (D-073). The table below is that list.
 
-Routes are enforced twice: the shell hides routes a role can't use, and the database rules and functions refuse the data. Hiding is for usability only. It is not a security control.
+| Area | Route | Feature | Roles | Phase |
+| --- | --- | --- | --- | --- |
+| Public | `/` | Landing page. Header: Log in, or Open app when signed in. | Anyone | 1 |
+| Public | `/sign-in/` | Google sign-in. A signed-in user goes on to `/app/`. | Anyone | 1 |
+| Public | `/invite/?i=` | Accept a coach's invitation (FR-004). `i` is the invitation UUID. | Anyone with the link | 1 |
+| Public | `/race/?t=` | Race Day follower page: read, and comment (FR-011). `t` is the link UUID. | Anyone with the link | 3 |
+| Public | `/coaches/?c=` | A coach's public profile, reached by direct link only (FR-003). | Anyone with the link | 1 |
+| Athlete | `/app/` | This week's planned workouts (FR-008). | Athlete | 1 |
+| Athlete | `/app/log/?w=` | Log a run (FR-009). `w` is the planned workout. | Athlete | 1 |
+| Athlete | `/app/messages/` | Conversation with the coach (FR-008). | Athlete | 1 |
+| Athlete | `/app/progress/` | Progress and volume (FR-010). | Athlete | 2 |
+| Athlete | `/app/garmin/` | Connect, status, disconnect Garmin (FR-014, FR-019). | Athlete | 2 |
+| Athlete | `/app/race-day/?e=` | Race event, check-ins, follower comments (FR-011). `e` is the event. | Athlete | 3 |
+| Coach | `/app/coach/` | Athletes and who needs attention (FR-004, FR-006). | Coach | 1 |
+| Coach | `/app/coach/athlete/?a=` | One athlete: calendar, progress, messages, comments (FR-006, FR-007). `a` is the athlete. | Coach | 1 |
+| Coach | `/app/coach/plans/?p=` | Create, edit, assign plans (FR-005). `p` is the plan. | Coach | 1 |
+| Coach | `/app/coach/invitations/` | Create a one-day, single-use invitation (FR-004). | Coach | 1 |
+| Coach | `/app/coach/profile/` | Profile and pricing (FR-003). | Coach | 1 |
+| Admin | `/app/admin/users/` | Users, roles, suspension (FR-002). | Admin | 1 |
+| Admin | `/app/admin/applications/` | Coach applications (FR-002, FR-012). | Admin | 1 |
+| Admin | `/app/admin/templates/?t=` | Plan templates (FR-001). `t` is the template. | Admin | 2 |
+| Any signed-in | `/app/account/` | Account details and sign-out (FR-013). | Any signed-in user | 1 |
+| Any signed-in | `/app/apply/` | Apply for a coach account (FR-012). | Any signed-in user | 1 |
+
+Routes are enforced twice. The shell hides and refuses the pages a role may not use, and the database rules and functions refuse the data. The shell is for usability only. It is not a security control.
+
+Dynamic records are chosen by query parameter. Each route names its parameter in the registry, and the parameter is one letter. A page that is not built yet shows a placeholder with its requirements.
 
 ### 7.2 Navigation
 
-- **Header.** Logo, the role's primary navigation, and an account menu with sign-out. Athletes see Week, Log, Progress, Messages, Garmin, Race Day. Coaches see Clients, Plans, Profile. Admins see Users, Applications, Templates.
-- **Separate views.** An account with both roles reaches the coach area and the athlete area through separate routes. Each area has its own navigation (OQ-26).
+- **Signed-in shell.** Every `/app/` page sits in one shell: a header with the wordmark and an account menu (Account, Sign out), and a side navigation built from the registry. Only the sections the user's roles allow appear. Under 48em the side navigation opens from a menu button.
+- **Sections.** Each role has its own section (Training, Coaching, Admin), and the account section is always present. A user with several roles sees several sections, and each section's pages stay separate (OQ-26).
 - **Athlete bottom bar.** On phones, the four most-used athlete destinations sit in a bottom bar (Week, Log, Messages, Progress). This supports NFR-006.
-- **Footer.** Terms of Service, Privacy, accessibility statement, support contact. Required for the dispute process (RISK-001) and for NFR-004.
+- **Access.** A page the roles do not allow is replaced by a "not available to your account" view inside the shell. The page itself is not rendered.
+- **Skip link.** The first focusable element moves focus to the main content (NFR-002).
+- **Footer.** Terms of Service, Privacy, accessibility statement, support contact. Required for the dispute process (RISK-001) and for NFR-004. Not built yet.
 
 ## 8. Authorization
 
@@ -231,7 +253,7 @@ Invitation links are not listed anywhere. The coach can see only their own invit
 
 ### 10.2 Athlete connects Garmin (FR-014)
 
-1. The athlete enters a Personal API key on `/athlete/garmin`. The key goes to `connectGarmin(key)`, over HTTPS, and is never stored in client state longer than the form needs.
+1. The athlete enters a Personal API key on `/app/garmin/`. The key goes to `connectGarmin(key)`, over HTTPS, and is never stored in client state longer than the form needs.
 2. The function exchanges the key for a bearer token, which validates the key and the account.
 3. The function encrypts the key with a KMS key (ADR-007) and writes the ciphertext to `private/garmin/{clientId}`. Nothing else is saved, and the key is never logged.
 4. The function returns the connection status. It never returns the key.
@@ -330,6 +352,12 @@ Each decision is listed with its status. Accepted decisions are not edited in pl
 ### ADR-016 Delegated access removed for the MVP
 **Status:** Accepted. **Context:** The owner judged delegated access overkill for the MVP (PRD §14). It supersedes ADR-011. **Decision:** No delegated access. A coach works directly with their athletes. Remove the `delegations` path, the client-assignment entity, and delegate checks from the rules and functions. **Consequences:** Rules are simpler, and only the athlete and their coach can reach an athlete's data.
 
+### ADR-017 Domain packages own their rules and views
+**Status:** Accepted (D-072). **Context:** A single app folder would collect every feature, and parallel work on it would collide. The owner wants business logic and components in packages, split by area of the business, with the app limited to routing and orchestration. **Decision:** One package per domain (`identity`, `coaching`, `training`, `messaging`, `garmin`, `race-day`) and a small `shared` kernel. Each domain package holds its rules, its ports, and its views, in the view pattern. `packages/firebase` implements the ports. `apps/web` routes and composes. Allowed dependencies are fixed in `scripts/check-boundaries.mjs`. **Consequences:** Features can be built in parallel with little shared-file contention. Domain logic is testable without the emulator or the browser. A new package needs a decision and an entry in the checker. Views in a domain package take links and callbacks as props, so they do not import Next.js.
+
+### ADR-018 The route registry drives navigation and access
+**Status:** Accepted (D-073). **Context:** The shell, the access checks, and the placeholder pages each need the list of pages and the roles that open them. Three copies drift apart. **Decision:** One registry, `apps/web/src/navigation/routes.ts`, lists every page with its path, label, icon, section, roles, requirements, and phase. Navigation and access are computed from it by pure functions. Tests fail if a registry entry has no page file, or a page file has no entry. **Consequences:** Adding a page is one registry entry and one page file. The registry is a shared file, so a route change goes in its own change. Access is still enforced by the database rules and functions, as ADR-008 requires.
+
 ## 13. Open questions and technical items
 
 | ID | Question | Owner |
@@ -380,3 +408,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-20 | 0.8 | Delegated access removed for the MVP (ADR-016 supersedes ADR-011). Routes, data model, rules, and key flows updated to a coach working directly with their athletes. |
 | 2026-12-20 | 0.9 | Built the scaffold and first deploy: monorepo (pnpm, Turborepo), Next.js static export, Storybook at `/brand/`, Mantine 9 theme, Phosphor icons, Firebase config from `.env.local`, Firebase Hosting (`miles-still`). Repository tree, technology table, and configuration table updated to what exists (D-055 to D-066). |
 | 2026-12-20 | 0.10 | Routes: `/` is the public landing page, `/sign-in/` the sign-in page, `/app/` the signed-in app (D-069). Detailed design created (`docs/detailed-design.md`), with sign-in, the profile record, and the rules. |
+| 2026-12-20 | 0.11 | Repository split into domain packages (ADR-017, D-072): `shared`, `identity`, `coaching`, `training`, `messaging`, `garmin`, `race-day` skeletons, with the allowed-dependency rule checked by `pnpm check:boundaries`. Role type moved to `identity`. Routes under `/app/` with the route registry and the signed-in shell (ADR-018, D-073). Views and routes updated to match. |

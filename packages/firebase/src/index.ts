@@ -9,3 +9,5 @@ export {
   subscribeToAuth,
 } from "./auth";
 export { ensureUserProfile, profileFromUser, userProfilePath, type AuthUserInfo, type ProfileStore, type UserProfile } from "./profile";
+export { userRolesPath } from "./roles";
+export { subscribeToRoles } from "./rolesSubscription";

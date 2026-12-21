@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.1. First slice: sign-in and the user profile. Other areas are added as they are built. |
-| **Version** | 0.1 |
+| **Status** | Draft v0.2. Sign-in, the user profile, the signed-in shell and routes. Other areas are added as they are built. |
+| **Version** | 0.2 |
 | **Date** | 2026-12-20 |
 | **Requirements** | `docs/prd.md` (FR-012, FR-013), `docs/features.json` |
 | **Architecture** | `docs/high-level-design.md` (sections 7, 8, 9, 14a) |
@@ -23,14 +23,24 @@ Not in this version: coach applications and approval (FR-002, FR-012 coach path)
 
 ## 2. Routes and navigation
 
+The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The table below covers the routes that are built in this version. The full list, with roles, is in HLD section 7.1.
+
 | Route | Who can see it | What it shows | Redirects |
 | --- | --- | --- | --- |
 | `/` | Anyone | Public landing page. Header: **Log in** when signed out, **Open app** when signed in. | None. A signed-in user still sees the landing page. |
 | `/sign-in/` | Anyone | The Google sign-in button. | Signed in: to `/app/`. |
-| `/app/` | Signed-in users | The signed-in app. The first version shows the user's name and a sign-out button. | Signed out: to `/sign-in/`. |
+| `/app/` | Any signed-in user | The athlete's week. A placeholder until the feature is built. | Signed out: to `/sign-in/`. |
+| `/app/account/` | Any signed-in user | Account details and sign-out. Placeholder content. | As `/app/`. |
+| `/app/…` (other pages) | Roles listed in the registry | A placeholder that names the page's requirements, or the view when built. | As `/app/`. A role the user lacks: "not available to your account". |
 | `/brand/` | Anyone | Storybook: the brand and component library. | None. |
 
 Routes are static pages (ADR-003). Each route is pre-rendered, and decides what to show in the browser, after it knows who is signed in.
+
+**Signed-in shell.** Every `/app/` page is wrapped by one shell (`src/views/Shell/ShellView.tsx`). It shows a loader until the user and roles are known, sends a signed-out visitor to `/sign-in/`, builds the side navigation from the registry and the user's roles, shows the athlete bottom bar on phones when the user is an athlete, and replaces a page the roles do not allow with a "not available" view. The header account menu offers Account and Sign out.
+
+**Roles in the browser.** The shell reads `users/{uid}/roles` through a live subscription (`subscribeToRoles`). A read error gives no roles, so a failure never grants access. The database rules allow a user to read only their own roles and never write them (section 5).
+
+**Development role override.** To test an area that the owner's account does not hold, add `?roles=coach,athlete` to a development URL. The choice lasts for the browser tab. `?roles=` clears it. The code is removed from production builds, and the shell shows a "Dev roles" badge while it is active.
 
 **Header states**
 
@@ -142,6 +152,9 @@ The suite was run with a deliberately weakened read rule, and two tests failed a
 | `firebase` | 13.x | The browser SDK for Auth and the Realtime Database. |
 | `@firebase/rules-unit-testing` | 6.x | Runs the rules tests against the emulator. |
 | `@phosphor-icons/react` | 2.1.x | Icons (also in `@milestill/core`). |
+| `vitest` | 5.1.x | Unit tests in `apps/web` (added with the shell and routes). |
+| `@mantine/hooks` | 9.9.x | `useDisclosure` for the shell's navigation toggle. |
+| `@milestill/*` workspace packages | 0.1.0 | Internal. The domain split (HLD section 5). |
 
 **Java 21 or newer** is required to run the database emulator, which the rules tests use (D-068). `pnpm test:rules` finds a JDK 21 and starts the emulator on port 9100.
 
@@ -149,8 +162,9 @@ The suite was run with a deliberately weakened read rule, and two tests failed a
 
 | Command | What it runs | Current result |
 | --- | --- | --- |
-| `pnpm test` | Unit tests across all packages (`core`: 13, `firebase`: 15) | 28 passing |
+| `pnpm test` | Unit tests across all packages: `core` 13, `firebase` 16, `identity` 7, `shared` 7, `web` 22 (registry, navigation, consistency), then the package boundary check | 65 passing |
 | `pnpm test:rules` | Database rules tests against the emulator | 15 passing |
+| `pnpm check:boundaries` | Package dependency rule and the no-Firebase, no-Next.js rule in domain packages | Passing |
 | `pnpm typecheck` | TypeScript across all packages | Passing |
 | `pnpm build:hosting` | Builds Storybook and the app and combines them | Passing |
 
@@ -166,3 +180,4 @@ The suite was run with a deliberately weakened read rule, and two tests failed a
 | Date | Version | Change |
 | --- | --- | --- |
 | 2026-12-20 | 0.1 | First version: sign-in, sign-out, profile creation, routes, security rules and their tests, configuration. |
+| 2026-12-20 | 0.2 | Signed-in shell and routes under `/app/`: a route registry drives navigation, access, and placeholder pages (section 2, HLD 7.1, ADR-018). Roles read live from `users/{uid}/roles`. Development role override with `?roles=`. The Role type moved to `@milestill/identity`. Test counts updated. |

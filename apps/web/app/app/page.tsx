@@ -1,5 +1,5 @@
-import { AppView } from "../../src/views/App/AppView";
+import { PlaceholderView } from "../../src/views/Placeholder/PlaceholderView";
 
 export default function Page() {
-  return <AppView />;
+  return <PlaceholderView routeId="week" />;
 }

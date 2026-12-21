@@ -1,0 +1,63 @@
+/* The skip link is off screen until it takes keyboard focus, then it sits above everything. */
+.skipLink {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 1000;
+  padding: 8px 12px;
+  background: var(--mantine-color-body);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.skipLink:focus {
+  top: 8px;
+}
+
+.wordmark {
+  color: var(--mantine-color-text);
+  text-decoration: none;
+}
+
+.avatarButton {
+  border-radius: 999px;
+}
+
+.mainWithTabs {
+  /* Room for the phone tab bar, so the last item on a page is never hidden behind it. */
+  padding-bottom: calc(72px + var(--mantine-spacing-md));
+}
+
+@media (min-width: 48em) {
+  .mainWithTabs {
+    padding-bottom: var(--mantine-spacing-md);
+  }
+}
+
+/* The phone bottom bar: the athlete's four main destinations. */
+.tabBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  height: 64px;
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-gray-3);
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+}
+
+.tab[data-active] {
+  color: var(--mantine-color-interactive-filled);
+}

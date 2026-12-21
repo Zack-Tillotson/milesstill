@@ -17,7 +17,18 @@ readFirebaseConfig({
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
-  transpilePackages: ["@milestill/core", "@milestill/firebase"],
+  // Every workspace package ships TypeScript source, so Next compiles it.
+  transpilePackages: [
+    "@milestill/core",
+    "@milestill/firebase",
+    "@milestill/shared",
+    "@milestill/identity",
+    "@milestill/coaching",
+    "@milestill/training",
+    "@milestill/messaging",
+    "@milestill/garmin",
+    "@milestill/race-day",
+  ],
   images: { unoptimized: true },
 };
 
