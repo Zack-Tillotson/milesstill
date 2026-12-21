@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { failedPrecondition, invalidArgument, notFound, permissionDenied, unauthenticated, unimplemented } from "./errors";
+import { failedPrecondition, invalidArgument, notFound, permissionDenied, resourceExhausted, unauthenticated } from "./errors";
 
 describe("callable errors", () => {
   it.each([
@@ -8,13 +8,9 @@ describe("callable errors", () => {
     [permissionDenied(), "permission-denied"],
     [notFound(), "not-found"],
     [failedPrecondition("state"), "failed-precondition"],
-    [unimplemented("savePlan"), "unimplemented"],
+    [resourceExhausted("slow down"), "resource-exhausted"],
   ])("uses the matching HttpsError code", (error, code) => {
     expect(error.code).toBe(code);
-  });
-
-  it("names the callable that is not built yet", () => {
-    expect(unimplemented("savePlan").message).toBe("savePlan is not built yet.");
   });
 
   it("has a default message for sign-in and permission", () => {

@@ -21,6 +21,7 @@ export const access = {
   revokeInvitation: ["coach"],
   getInvitationPreview: "public",
   acceptInvitation: "signed-in",
+  endRelationship: ["coach"],
   // training
   savePlan: ["coach"],
   assignPlan: ["coach"],

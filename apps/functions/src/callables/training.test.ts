@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest";
+import { planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milestill/firebase/paths";
+import { asUser, expectCode, seedAccount, testEnv, uuidFor, type TestEnv } from "../lib/testing";
+import { assignPlan, savePlan } from "./training";
+
+/** A coach with an active relationship with an athlete. */
+function rosterEnv(): TestEnv {
+  const env = testEnv();
+  seedAccount(env, "coach1", { roles: ["coach"], status: "active" });
+  seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+  env.db.seed(relationshipPath("coach1", "ath"), { coachId: "coach1", athleteId: "ath", status: "active", startedAt: 1, athleteDisplayName: "A" });
+  return env;
+}
+
+const workout = (overrides: Record<string, unknown> = {}) => ({
+  date: "2027-02-01",
+  title: "Easy 8 km",
+  type: "easy",
+  distanceMetres: 8000,
+  durationSeconds: 2700,
+  zone: 2,
+  ...overrides,
+});
+
+const plan = (overrides: Record<string, unknown> = {}) => ({
+  name: "Spring build",
+  startDate: "2027-02-01",
+  endDate: "2027-02-07",
+  ...overrides,
+});
+
+describe("savePlan", () => {
+  it("refuses an athlete, who cannot write plans", async () => {
+    const env = rosterEnv();
+    await expectCode(savePlan.handle(asUser("ath", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps), "permission-denied");
+  });
+
+  it("refuses a coach with no relationship to the athlete", async () => {
+    const env = rosterEnv();
+    seedAccount(env, "coach2", { roles: ["coach"], status: "active" });
+    await expectCode(savePlan.handle(asUser("coach2", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps), "permission-denied");
+  });
+
+  it("refuses an athlete whose relationship has ended", async () => {
+    const env = rosterEnv();
+    env.db.seed(relationshipPath("coach1", "ath"), { coachId: "coach1", athleteId: "ath", status: "ended", startedAt: 1, endedAt: 2, athleteDisplayName: "A" });
+    await expectCode(savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps), "permission-denied");
+  });
+
+  it("writes a draft with a new plan id, keyed workouts, and the coach as owner", async () => {
+    const env = rosterEnv();
+    const result = await savePlan.handle(
+      asUser("coach1", { athleteId: "ath", plan: plan({ description: "Base" }), workouts: [workout(), workout({ date: "2027-02-03", title: "Tempo", type: "tempo", zone: 4 })] }),
+      env.deps,
+    );
+
+    expect(result).toEqual({ planId: uuidFor(1), updatedAt: env.now(), workoutCount: 2 });
+    const draft = env.db.value(planDraftPath("coach1", result.planId));
+    expect(draft.plan).toMatchObject({ id: result.planId, athleteId: "ath", coachId: "coach1", name: "Spring build", description: "Base", startDate: "2027-02-01", endDate: "2027-02-07", createdAt: env.now() });
+    expect(Object.keys(draft.workouts)).toEqual([uuidFor(2), uuidFor(3)]);
+    expect(draft.workouts[uuidFor(2)]).toMatchObject({ planId: result.planId, athleteId: "ath", date: "2027-02-01", type: "easy" });
+    // The draft is not visible to the athlete: it is not under their plans.
+    expect(env.db.value(planPath("ath", result.planId))).toBeNull();
+  });
+
+  it("updates an existing draft and keeps when it was created", async () => {
+    const env = rosterEnv();
+    const first = await savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [workout()] }), env.deps);
+    const created = env.db.value(planDraftPath("coach1", first.planId)).plan.createdAt;
+    env.advance(5000);
+    const second = await savePlan.handle(
+      asUser("coach1", { athleteId: "ath", planId: first.planId, plan: plan({ name: "Renamed" }), workouts: [] }),
+      env.deps,
+    );
+    expect(second).toEqual({ planId: first.planId, updatedAt: env.now(), workoutCount: 0 });
+    const draft = env.db.value(planDraftPath("coach1", first.planId));
+    expect(draft.plan).toMatchObject({ name: "Renamed", createdAt: created, updatedAt: env.now() });
+    expect(draft.workouts).toBeUndefined();
+  });
+
+  it("refuses a workout outside the plan's dates", async () => {
+    const env = rosterEnv();
+    await expectCode(
+      savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [workout({ date: "2027-03-01" })] }), env.deps),
+      "invalid-argument",
+    );
+  });
+
+  it("refuses two workouts with the same id", async () => {
+    const env = rosterEnv();
+    const id = "11111111-2222-4333-8444-555555555555";
+    await expectCode(
+      savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [workout({ id }), workout({ id })] }), env.deps),
+      "invalid-argument",
+    );
+  });
+
+  it("refuses a plan that ends before it starts", async () => {
+    const env = rosterEnv();
+    await expectCode(
+      savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan({ endDate: "2027-01-01" }), workouts: [] }), env.deps),
+      "invalid-argument",
+    );
+  });
+
+  it("refuses more than 500 workouts, and a distance above the limit", async () => {
+    const env = rosterEnv();
+    const many = Array.from({ length: 501 }, () => workout());
+    await expectCode(savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: many }), env.deps), "invalid-argument");
+    await expectCode(
+      savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [workout({ distanceMetres: 2_000_000 })] }), env.deps),
+      "invalid-argument",
+    );
+  });
+});
+
+describe("assignPlan", () => {
+  it("refuses an athlete", async () => {
+    const env = rosterEnv();
+    await expectCode(assignPlan.handle(asUser("ath", { planId: "p1", athleteId: "ath" }), env.deps), "permission-denied");
+  });
+
+  it("refuses an athlete who is not on the coach's roster", async () => {
+    const env = rosterEnv();
+    const saved = await savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps);
+    seedAccount(env, "other", { roles: ["athlete"], status: "active" });
+    await expectCode(assignPlan.handle(asUser("coach1", { planId: saved.planId, athleteId: "other" }), env.deps), "permission-denied");
+  });
+
+  it("returns not-found for a draft that does not exist", async () => {
+    const env = rosterEnv();
+    await expectCode(assignPlan.handle(asUser("coach1", { planId: "missing", athleteId: "ath" }), env.deps), "not-found");
+  });
+
+  it("copies the plan and each workout to the athlete, and keeps the draft", async () => {
+    const env = rosterEnv();
+    const saved = await savePlan.handle(
+      asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [workout(), workout({ date: "2027-02-04", title: "Long", type: "long" })] }),
+      env.deps,
+    );
+    env.advance(1000);
+    const result = await assignPlan.handle(asUser("coach1", { planId: saved.planId, athleteId: "ath" }), env.deps);
+
+    expect(result).toEqual({ assignedAt: env.now(), workoutCount: 2 });
+    expect(env.db.value(planPath("ath", saved.planId))).toMatchObject({ id: saved.planId, athleteId: "ath", coachId: "coach1", startDate: "2027-02-01", endDate: "2027-02-07" });
+    expect(env.db.value(workoutPath("ath", "2027-02-01" as never, uuidFor(2)))).toMatchObject({ planId: saved.planId, athleteId: "ath", title: "Easy 8 km" });
+    expect(env.db.value(workoutPath("ath", "2027-02-04" as never, uuidFor(3)))).toMatchObject({ type: "long" });
+    expect(env.db.value(planDraftPath("coach1", saved.planId))).not.toBeNull();
+  });
+
+  it("replaces the plan's workouts on a second assign, and leaves other plans' workouts alone", async () => {
+    const env = rosterEnv();
+    const kept = "aaaaaaaa-1111-4222-8333-444444444444";
+    const dropped = "bbbbbbbb-1111-4222-8333-444444444444";
+    const first = await savePlan.handle(
+      asUser("coach1", {
+        athleteId: "ath",
+        plan: plan(),
+        workouts: [workout({ id: kept }), workout({ id: dropped, date: "2027-02-02", title: "Gone soon" })],
+      }),
+      env.deps,
+    );
+    await assignPlan.handle(asUser("coach1", { planId: first.planId, athleteId: "ath" }), env.deps);
+    // Another plan's workout on the same day as the first.
+    env.db.seed(workoutPath("ath", "2027-02-01" as never, "other-plan-workout"), {
+      id: "other-plan-workout",
+      planId: "someone-else",
+      athleteId: "ath",
+      date: "2027-02-01",
+      title: "Other",
+      type: "rest",
+    });
+
+    // Re-save with one workout dropped and the other moved to a new day, then assign again.
+    await savePlan.handle(
+      asUser("coach1", { athleteId: "ath", planId: first.planId, plan: plan(), workouts: [workout({ id: kept, date: "2027-02-05", title: "Moved" })] }),
+      env.deps,
+    );
+    const result = await assignPlan.handle(asUser("coach1", { planId: first.planId, athleteId: "ath" }), env.deps);
+
+    expect(result.workoutCount).toBe(1);
+    const days = env.db.value(workoutsPath("ath")) as Record<string, Record<string, { planId: string; title: string }>>;
+    expect(days["2027-02-01"]).toEqual({ "other-plan-workout": expect.objectContaining({ planId: "someone-else" }) });
+    expect(days["2027-02-02"]).toBeUndefined();
+    expect(days["2027-02-05"]).toEqual({ [kept]: expect.objectContaining({ title: "Moved", planId: first.planId }) });
+  });
+
+  it("removes the workouts of a plan whose dates moved, from the old range", async () => {
+    const env = rosterEnv();
+    const id = "aaaaaaaa-1111-4222-8333-444444444444";
+    const saved = await savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [workout({ id })] }), env.deps);
+    await assignPlan.handle(asUser("coach1", { planId: saved.planId, athleteId: "ath" }), env.deps);
+    expect(env.db.value(workoutPath("ath", "2027-02-01" as never, id))).not.toBeNull();
+
+    await savePlan.handle(
+      asUser("coach1", {
+        athleteId: "ath",
+        planId: saved.planId,
+        plan: plan({ startDate: "2027-03-01", endDate: "2027-03-07" }),
+        workouts: [workout({ id, date: "2027-03-02" })],
+      }),
+      env.deps,
+    );
+    await assignPlan.handle(asUser("coach1", { planId: saved.planId, athleteId: "ath" }), env.deps);
+
+    expect(env.db.value(workoutPath("ath", "2027-02-01" as never, id))).toBeNull();
+    expect(env.db.value(workoutPath("ath", "2027-03-02" as never, id))).not.toBeNull();
+    expect(env.db.value(planPath("ath", saved.planId))).toMatchObject({ startDate: "2027-03-01" });
+  });
+});

@@ -7,6 +7,7 @@
 // The account must have signed in to the app once, so that it exists in Firebase Auth.
 import { adminApp, adminAuth, adminDb } from "../src/lib/admin";
 import { grantedAccount, parseGrantArgs } from "../src/lib/grant";
+import { accountClaims } from "../src/lib/claims";
 import { userRolesPath, userStatusPath } from "@milestill/firebase/paths";
 
 async function main(): Promise<void> {
@@ -34,7 +35,8 @@ async function main(): Promise<void> {
   await db.ref(userRolesPath(user.uid)).set(account.roles);
   await db.ref(userStatusPath(user.uid)).set(account.status);
   // The database is the source the functions check. The claims are what the rules read (HLD section 8).
-  await adminAuth().setCustomUserClaims(user.uid, { roles: account.roles, status: account.status });
+  // Same shape as every other claim write: roles as a map, status as a string.
+  await adminAuth().setCustomUserClaims(user.uid, accountClaims(account.roles, account.status));
 
   console.log(`Granted ${account.roles.join(", ")} to ${user.uid}. Sign out and back in for the new roles to take effect.`);
 }

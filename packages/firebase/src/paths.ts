@@ -101,6 +101,9 @@ export const raceCheckInsPath = (athleteId: string, eventId: string) => `${raceE
 export const raceCheckInPath = (athleteId: string, eventId: string, checkInId: string) =>
   `${raceCheckInsPath(athleteId, eventId)}/${id(checkInId, "checkInId")}`;
 
+// raceEventOwner/{eventId}: the athlete id, so the rules can find an event's athlete. Functions write it on create.
+export const raceEventOwnerPath = (eventId: string) => `raceEventOwner/${id(eventId, "eventId")}`;
+
 // raceLinks/{uuid}: functions only
 export const raceLinkPath = (linkId: string) => `raceLinks/${id(linkId, "linkId")}`;
 
@@ -108,3 +111,6 @@ export const raceLinkPath = (linkId: string) => `raceLinks/${id(linkId, "linkId"
 export const raceCommentsPath = (eventId: string) => `raceComments/${id(eventId, "eventId")}`;
 export const raceCommentPath = (eventId: string, commentId: string) =>
   `${raceCommentsPath(eventId)}/${id(commentId, "commentId")}`;
+
+// raceCommentLimits/{linkId}: the rate-limit window for follower comments. Functions only (RISK-008).
+export const raceCommentLimitPath = (linkId: string) => `raceCommentLimits/${id(linkId, "linkId")}`;

@@ -1,7 +1,12 @@
 // Training callables (contract: packages/training/src/contracts.ts).
-import { HEART_RATE_ZONES, WORKOUT_TYPES, isHeartRateZone, isValidPlanRange, type TrainingCallables } from "@milestill/training";
+import { HEART_RATE_ZONES, WORKOUT_TYPES, isHeartRateZone, isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout, type TrainingCallables } from "@milestill/training";
+import type { DateKey } from "@milestill/shared";
+import { planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milestill/firebase/paths";
+import type { Relationship } from "@milestill/coaching";
 import { callableDefiner } from "../lib/callable";
-import { invalidArgument } from "../lib/errors";
+import { clean, uidOf } from "../lib/accounts";
+import type { Deps } from "../lib/deps";
+import { invalidArgument, notFound, permissionDenied } from "../lib/errors";
 import * as v from "../lib/validate";
 import { access } from "../policy";
 
@@ -29,6 +34,12 @@ function parseWorkout(data: unknown) {
   };
 }
 
+/** A coach may plan for, and assign to, only an athlete with an active relationship with them. */
+async function requireActiveRelationship(deps: Pick<Deps, "db">, coachId: string, athleteId: string): Promise<void> {
+  const relationship = (await deps.db.ref(relationshipPath(coachId, athleteId)).get()).val() as Relationship | null;
+  if (!relationship || relationship.status !== "active") throw permissionDenied("This athlete is not on your roster.");
+}
+
 export const savePlan = define("savePlan", {
   access: access.savePlan,
   parse: (data) => {
@@ -49,6 +60,55 @@ export const savePlan = define("savePlan", {
       workouts: v.requireArray(input, "workouts", { max: MAX_WORKOUTS_PER_PLAN }, parseWorkout),
     };
   },
+  run: async ({ athleteId, planId, plan, workouts }, caller, deps) => {
+    const coachId = uidOf(caller);
+    await requireActiveRelationship(deps, coachId, athleteId);
+
+    const id = planId ?? deps.newId();
+    const now = deps.now();
+    const existing = (await deps.db.ref(planDraftPath(coachId, id)).get()).val() as PlanDraft | null;
+
+    // Keyed by id in a Map, so an id such as "__proto__" cannot reach an object's prototype.
+    const records = new Map<string, PlannedWorkout>();
+    for (const input of workouts) {
+      if (input.date < plan.startDate || input.date > plan.endDate) {
+        throw invalidArgument("A workout's date is outside the plan's dates.");
+      }
+      const workoutId = input.id ?? deps.newId();
+      if (records.has(workoutId)) throw invalidArgument("Two workouts in this plan have the same id.");
+      records.set(
+        workoutId,
+        clean({
+          id: workoutId,
+          planId: id,
+          athleteId,
+          date: input.date,
+          title: input.title.trim(),
+          type: input.type,
+          distanceMetres: input.distanceMetres,
+          durationSeconds: input.durationSeconds,
+          zone: input.zone,
+          notes: input.notes,
+        }),
+      );
+    }
+
+    // The draft is written whole, so a workout removed from the plan is removed from the draft too.
+    const draftPlan: Plan = clean({
+      id,
+      athleteId,
+      coachId,
+      name: plan.name.trim(),
+      description: plan.description,
+      startDate: plan.startDate,
+      endDate: plan.endDate,
+      createdAt: existing?.plan?.createdAt ?? now,
+      updatedAt: now,
+    });
+    const draft: PlanDraft = { plan: draftPlan, workouts: Object.fromEntries(records) };
+    await deps.db.ref(planDraftPath(coachId, id)).set(clean(draft));
+    return { planId: id, updatedAt: now, workoutCount: records.size };
+  },
 });
 
 export const assignPlan = define("assignPlan", {
@@ -56,5 +116,42 @@ export const assignPlan = define("assignPlan", {
   parse: (data) => {
     const input = v.requireObject(data);
     return { planId: v.requireId(input, "planId"), athleteId: v.requireId(input, "athleteId") };
+  },
+  run: async ({ planId, athleteId }, caller, deps) => {
+    const coachId = uidOf(caller);
+    await requireActiveRelationship(deps, coachId, athleteId);
+
+    const draft = (await deps.db.ref(planDraftPath(coachId, planId)).get()).val() as PlanDraft | null;
+    if (!draft?.plan) throw notFound("This draft plan was not found.");
+    const assignedAt = deps.now();
+    const plan: Plan = clean({ ...draft.plan, id: planId, athleteId, coachId, updatedAt: assignedAt });
+
+    // The athlete's copies: each workout under its date, keyed by its id.
+    const incoming = Object.values(draft.workouts ?? {});
+    const writes = new Map<string, unknown>();
+    for (const workout of incoming) {
+      writes.set(workoutPath(athleteId, workout.date, workout.id), clean({ ...workout, planId, athleteId }));
+    }
+
+    // Re-assigning replaces this plan's workouts (A2). Workouts that carry this plan's id are removed from
+    // the range it is saved with and the range it was last assigned with, so a moved or shortened plan
+    // leaves no stale workouts. Workouts of other plans are left alone.
+    const previous = (await deps.db.ref(planPath(athleteId, planId)).get()).val() as Plan | null;
+    const ranges = [plan, previous].filter((range): range is Plan => range !== null);
+    for (const range of ranges) {
+      const days = ((await deps.db.ref(workoutsPath(athleteId)).orderByKey().startAt(range.startDate).endAt(range.endDate).get()).val() ??
+        {}) as Record<string, Record<string, PlannedWorkout> | null>;
+      for (const [day, workouts] of Object.entries(days)) {
+        for (const [workoutId, workout] of Object.entries(workouts ?? {})) {
+          if (workout.planId !== planId) continue;
+          const path = workoutPath(athleteId, day as DateKey, workoutId);
+          if (!writes.has(path)) writes.set(path, null);
+        }
+      }
+    }
+
+    writes.set(planPath(athleteId, planId), plan);
+    await deps.db.ref().update(Object.fromEntries(writes));
+    return { assignedAt, workoutCount: incoming.length };
   },
 });
