@@ -10,11 +10,28 @@ src/
   theme.ts, Provider.tsx  The Mantine theme and the provider that wraps the app and stories.
   tokens.ts             Brand tokens. Source of truth is docs/brand/tokens.json; tokens.test.ts fails if the two drift.
   icons/                The icon map (`icons`). Every icon in the product is imported from here.
-  components/           Shared components, one folder each: CoachNote, Num.
-  utils/                Formatters (distance, duration).
+  components/           Shared components, one folder each (see Components below).
+  utils/                Formatters (distance, duration), input conversions (distance, duration), and keyboard helpers.
   showcase/             The component library page (story `Core/Showcase`), sorted by importance.
   Foundations.stories.tsx, icons/*.stories.tsx, components/*/*.stories.tsx   Storybook stories, titled `Core/…`.
 ```
+
+## Components
+
+- `PageHeader`: page title (h1), optional back link above it, and actions that wrap under the title on phones.
+- `EmptyState`: centred message for a list or page with nothing in it, with one action.
+- `LoadingState`: a status line with a spinner and a visible label.
+- `ErrorState`: an error alert with an optional retry button.
+- `ConfirmButton`: a two-press button for actions that cannot be undone. Escape or blur cancels the first press.
+- `CopyLinkField`: a read-only field with a copy button.
+- `DistanceField`: a distance input. Stores metres, shows km or mi.
+- `DurationField`: a time input (`h:mm:ss`, `m:ss`). Stores seconds.
+- `FeelingScale`: how the run felt, 1 to 10, as a radio group.
+- `HeartRateZonePicker`: heart rate zones Z1 to Z5, as a radio group with names.
+- `WeekStrip`: the days of a week with each day's status. Days can be selectable.
+- `StatusBadge`: a label in one of the four status colours, or neutral, with an icon.
+- `NotificationBell`: the bell with an unread count, opening a menu of notifications.
+- `CoachNote`, `Num`: see their stories.
 
 ## Rules for this package
 

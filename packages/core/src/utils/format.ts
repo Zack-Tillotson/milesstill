@@ -1,6 +1,6 @@
-export type DistanceUnit = "km" | "mi";
+import { METRES_PER_MILE } from "./distance";
 
-const METRES_PER_MILE = 1609.344;
+export type DistanceUnit = "km" | "mi";
 
 /** Format a distance in metres in the athlete's unit, to one decimal place. "8.0 km", "5.0 mi". */
 export function formatDistance(metres: number, unit: DistanceUnit): string {
