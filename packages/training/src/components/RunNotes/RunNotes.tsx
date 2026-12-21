@@ -116,7 +116,11 @@ export function RunNotes({ notes, onSave, runPending = false }: Props) {
             autosize
             minRows={2}
             value={form.comment}
-            onChange={(event) => setForm((current) => ({ ...current, comment: event.currentTarget.value }))}
+            // Read the value now: the updater runs later, when the event's target has been cleared.
+            onChange={(event) => {
+              const comment = event.currentTarget.value;
+              setForm((current) => ({ ...current, comment }));
+            }}
             error={errors.comment}
             disabled={saving}
           />
