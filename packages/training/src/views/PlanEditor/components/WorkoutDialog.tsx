@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Group, Modal, Select, Stack, Text, TextInput, Textarea } from "@mantine/core";
+import { Button, Checkbox, Group, Modal, NumberInput, Select, Stack, Text, TextInput, Textarea } from "@mantine/core";
 import { ConfirmButton, DistanceField, DurationField, HeartRateZonePicker } from "@milestill/core";
 import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
-import { formatDayMonth } from "../../../model/week";
+import { formatDayMonth, weekdayIndex } from "../../../model/week";
 import type { DateRange } from "../../../model/records";
 import { WORKOUT_TYPES, isWorkoutType, type HeartRateZone } from "../../../model/records";
-import { validateWorkout, type EditorWorkout } from "../../../model/planForm";
+import { needsDistanceOrTime, validateWorkout, type EditorWorkout } from "../../../model/planForm";
 import type { WorkoutInput } from "../../../model/planEditor";
+import { MAX_REPEAT_WEEKS, WEEKDAY_NAMES, checkRepeat } from "../../../model/repeat";
+import { isDateKey } from "@milestill/shared";
 
 type Props = {
   heading: string;
@@ -16,8 +18,11 @@ type Props = {
   initial: WorkoutInput;
   /** The plan's dates, or null when they are not valid. */
   range: DateRange | null;
+  /** Adding a workout can repeat it on other days and weeks. Editing one workout cannot. */
+  repeatable?: boolean;
   onClose: () => void;
-  onSave: (workout: WorkoutInput) => void;
+  /** One workout for an edit; one per date for an addition with repeats. */
+  onSave: (workouts: WorkoutInput[]) => void;
   /** Given for an existing workout, so it can be removed. */
   onRemove?: () => void;
 };
@@ -25,12 +30,18 @@ type Props = {
 const TYPE_OPTIONS = WORKOUT_TYPES.map((type) => ({ value: type, label: WORKOUT_TYPE_LABELS[type] }));
 
 // The form for one workout. It checks the fields when Save is pressed, and shows the messages next to them.
-export function WorkoutDialog({ heading, initial, range, onClose, onSave, onRemove }: Props) {
+export function WorkoutDialog({ heading, initial, range, repeatable = false, onClose, onSave, onRemove }: Props) {
   const [form, setForm] = useState<WorkoutInput>(initial);
   const [submitted, setSubmitted] = useState(false);
+  const [repeatDays, setRepeatDays] = useState<number[]>(() => (isDateKey(initial.date) ? [weekdayIndex(initial.date)] : []));
+  const [repeatWeeks, setRepeatWeeks] = useState(1);
   const errors = validateWorkout(form, range);
-  const hasErrors = Object.values(errors).some((m) => typeof m === "string");
+  const repeat = repeatable ? checkRepeat(form.date, repeatDays, repeatWeeks, range) : null;
+  const hasErrors = Object.values(errors).some((m) => typeof m === "string") || Boolean(repeat?.error);
   const show = (message: string | undefined) => (submitted ? message : undefined);
+  const optionalDistance = needsDistanceOrTime(form.type)
+    ? "Otherwise add a distance or a time."
+    : "Optional for rest and cross training.";
 
   function set<K extends keyof WorkoutInput>(field: K, value: WorkoutInput[K]) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -39,7 +50,12 @@ export function WorkoutDialog({ heading, initial, range, onClose, onSave, onRemo
   function save() {
     setSubmitted(true);
     if (hasErrors) return;
-    onSave({ ...form, title: form.title.trim(), notes: form.notes.trim() });
+    const clean = { ...form, title: form.title.trim(), notes: form.notes.trim() };
+    if (!repeat) {
+      onSave([clean]);
+      return;
+    }
+    onSave(repeat.dates.map((date) => ({ ...clean, date })));
   }
 
   return (
@@ -78,7 +94,7 @@ export function WorkoutDialog({ heading, initial, range, onClose, onSave, onRemo
           value={form.distanceMetres}
           onChange={(metres) => set("distanceMetres", metres)}
           error={show(errors.distanceMetres)}
-          description="Optional for a rest day. Otherwise add a distance or a time."
+          description={optionalDistance}
         />
         <DurationField
           label="Time"
@@ -110,6 +126,39 @@ export function WorkoutDialog({ heading, initial, range, onClose, onSave, onRemo
           error={show(errors.notes)}
         />
 
+        {repeatable ? (
+          <Stack gap="xs" aria-label="Repeat this workout">
+            <Text fw={600} size="sm">Repeat</Text>
+            <Checkbox.Group
+              label="On these days"
+              description="Each checked day gets this workout, in every week chosen below."
+              value={repeatDays.map(String)}
+              onChange={(values) => setRepeatDays(values.map(Number).sort((a, b) => a - b))}
+            >
+              <Group gap="sm" mt={4}>
+                {WEEKDAY_NAMES.map((name, index) => (
+                  <Checkbox key={name} value={String(index)} label={name} />
+                ))}
+              </Group>
+            </Checkbox.Group>
+            <NumberInput
+              label="For how many weeks"
+              description={`This week and the ones after it, up to ${MAX_REPEAT_WEEKS}.`}
+              min={1}
+              max={MAX_REPEAT_WEEKS}
+              allowDecimal={false}
+              value={repeatWeeks}
+              onChange={(value) => setRepeatWeeks(Number(value) || 1)}
+            />
+            {repeat && !repeat.error && repeat.dates.length > 1 ? (
+              <Text size="sm" c="dimmed">This adds {repeat.dates.length} workouts.</Text>
+            ) : null}
+            {repeat?.error && submitted ? (
+              <Text size="sm" c="error">{repeat.error}</Text>
+            ) : null}
+          </Stack>
+        ) : null}
+
         {submitted && hasErrors ? (
           <Text size="sm" c="error" role="alert">
             Fix the fields marked above before you save the workout.
@@ -126,7 +175,7 @@ export function WorkoutDialog({ heading, initial, range, onClose, onSave, onRemo
             <Button variant="default" onClick={onClose}>
               Cancel
             </Button>
-            <Button onClick={save}>Save workout</Button>
+            <Button onClick={save}>{repeat && repeat.dates.length > 1 ? `Save ${repeat.dates.length} workouts` : "Save workout"}</Button>
           </Group>
         </Group>
       </Stack>
@@ -143,3 +192,5 @@ export function newWorkoutInput(date: string): WorkoutInput {
 export function workoutInputOf(workout: EditorWorkout): WorkoutInput {
   return { ...workout };
 }
+
+export type { EditorWorkout };

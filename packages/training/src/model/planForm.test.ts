@@ -104,6 +104,12 @@ describe("validateWorkout", () => {
     expect(validateWorkout(workout({ ...none, type: "rest" }), range)).toEqual({});
   });
 
+  it("does not need a distance or a time for cross training", () => {
+    const none = { distanceMetres: null, durationSeconds: null };
+    expect(validateWorkout(workout({ ...none, type: "cross", title: "Bike" }), range)).toEqual({});
+    expect(validateWorkout(workout({ ...none, type: "cross", title: "Bike", durationSeconds: 1800 }), range)).toEqual({});
+  });
+
   it("keeps distance and time above zero and within limits", () => {
     expect(validateWorkout(workout({ distanceMetres: 0 }), range).distanceMetres).toBe("The distance must be more than zero.");
     expect(validateWorkout(workout({ distanceMetres: PLAN_LIMITS.maxDistanceMetres + 1 }), range).distanceMetres).toBe("The distance is too large.");

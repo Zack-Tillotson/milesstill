@@ -5,6 +5,7 @@ import { icons } from "@milestill/core";
 import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
 import type { EditorWorkout, WorkoutErrors } from "../../../model/planForm";
 import { workoutFigures } from "./workoutText";
+import { WorkoutTypeIcon } from "../../../components/WorkoutTypeIcon/WorkoutTypeIcon";
 
 type Props = {
   workout: EditorWorkout;
@@ -24,9 +25,12 @@ export function WorkoutItem({ workout, errors, showErrors, onEdit }: Props) {
       <Stack gap={4}>
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
           <Stack gap={2} style={{ minWidth: 0 }}>
-            <Text size="xs" c="dimmed" fw={600}>
-              {WORKOUT_TYPE_LABELS[workout.type]}
-            </Text>
+            <Group gap={6} wrap="nowrap">
+              <WorkoutTypeIcon type={workout.type} size={16} />
+              <Text size="xs" c="dimmed" fw={600}>
+                {WORKOUT_TYPE_LABELS[workout.type]}
+              </Text>
+            </Group>
             <Text fw={700}>{title}</Text>
             <Text size="sm">{figures.length > 0 ? figures.join(", ") : "No distance or time"}</Text>
           </Stack>

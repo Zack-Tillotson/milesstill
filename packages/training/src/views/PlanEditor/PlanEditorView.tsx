@@ -241,7 +241,7 @@ function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: 
           workouts={values.workouts}
           errors={errors.workouts}
           showErrors={state.submitted}
-          onSave={(workout: WorkoutInput) => dispatch({ type: "upsertWorkout", workout })}
+          onSave={(workouts: WorkoutInput[]) => workouts.forEach((workout) => dispatch({ type: "upsertWorkout", workout }))}
           onRemove={(key) => dispatch({ type: "removeWorkout", key })}
         />
       </Stack>

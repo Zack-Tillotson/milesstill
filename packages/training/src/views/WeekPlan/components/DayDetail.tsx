@@ -6,6 +6,7 @@ import type { DateKey } from "@milestill/shared";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
 import { RunFigures } from "../../../components/RunFigures/RunFigures";
 import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
+import { WorkoutTypeIcon } from "../../../components/WorkoutTypeIcon/WorkoutTypeIcon";
 import { logRef } from "../../../model/logRef";
 import type { PlannedWorkout, RunLog } from "../../../model/records";
 import type { DayStatus } from "../../../model/status";
@@ -50,9 +51,12 @@ export function DayDetail({ date, status, workouts, logs, readOnly, logHref, edi
           <Paper key={workout.id} withBorder p="md" radius="md">
             <Stack gap="sm">
               <div>
-                <Text size="sm" c="dimmed" fw={600}>
-                  {WORKOUT_TYPE_LABELS[workout.type]}
-                </Text>
+                <Group gap={8} wrap="nowrap">
+                  <WorkoutTypeIcon type={workout.type} size={24} />
+                  <Text size="sm" c="dimmed" fw={600}>
+                    {WORKOUT_TYPE_LABELS[workout.type]}
+                  </Text>
+                </Group>
                 <Text fw={700} component="h3" m={0} style={{ fontSize: "var(--mantine-font-size-lg)" }}>
                   {workout.title}
                 </Text>

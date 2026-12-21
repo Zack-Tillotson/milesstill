@@ -67,9 +67,16 @@ export type PlanFormErrors = {
   workouts: Record<string, WorkoutErrors>;
 };
 
-/** A workout that is not a rest day needs a distance or a time, so the athlete knows what to do. */
+/**
+ * A run needs a distance or a time, so the athlete knows what to do. Rest and cross training do not: cross training
+ * can be done for any length of time, or by feel, so its distance and time are optional.
+ */
+export function needsDistanceOrTime(type: EditorWorkout["type"]): boolean {
+  return type !== "rest" && type !== "cross";
+}
+
 function hasWorkoutRequirement(workout: Pick<EditorWorkout, "type" | "distanceMetres" | "durationSeconds">): boolean {
-  return workout.type === "rest" || workout.distanceMetres !== null || workout.durationSeconds !== null;
+  return !needsDistanceOrTime(workout.type) || workout.distanceMetres !== null || workout.durationSeconds !== null;
 }
 
 /** The rules for the plan's own fields. The workouts are checked with `validateWorkout`. */

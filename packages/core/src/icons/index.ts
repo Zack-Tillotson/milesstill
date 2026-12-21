@@ -9,7 +9,14 @@ import {
   NotePencil, PencilSimple, PersonSimpleRun, PlugsConnected, Plus, ShareNetwork, SignOut, Smiley, Sun,
   Timer, Trash, Trophy, User, UserPlus, Users, Warning, WarningCircle, Watch, X, Ruler,
 } from "@phosphor-icons/react";
-import { UserCircle as UserCirclePhosphor } from "@phosphor-icons/react";
+import {
+  Barbell as BarbellPhosphor,
+  Bed as BedPhosphor,
+  Leaf as LeafPhosphor,
+  Path as PathPhosphor,
+  Repeat as RepeatPhosphor,
+  UserCircle as UserCirclePhosphor,
+} from "@phosphor-icons/react";
 import { brandIcon } from "./brandIcon";
 
 const rawIcons = {
@@ -78,6 +85,12 @@ const rawIcons = {
   darkMode: Moon,
   googleSignIn: GoogleLogo,
   account: UserCirclePhosphor,
+  // One icon for each kind of workout in a plan. Easy runs use `run`, tempo runs `zone`, and races `race`.
+  longRun: PathPhosphor,
+  intervalsRun: RepeatPhosphor,
+  recoveryRun: LeafPhosphor,
+  restDay: BedPhosphor,
+  crossTraining: BarbellPhosphor,
 } as const;
 
 /** The icon set, brand-coloured by default (see brandIcon.tsx). */

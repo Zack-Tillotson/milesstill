@@ -74,3 +74,4 @@ export {
   weekdayLabel,
 } from "./model/week";
 export { LOG_SOURCE_LABELS, WORKOUT_TYPE_LABELS, zoneLabel } from "./model/labels";
+export { WORKOUT_TYPE_ICONS, WorkoutTypeIcon } from "./components/WorkoutTypeIcon/WorkoutTypeIcon";

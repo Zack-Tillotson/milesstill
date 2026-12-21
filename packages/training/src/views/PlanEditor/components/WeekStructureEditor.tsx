@@ -20,7 +20,8 @@ type Props = {
   errors: Record<string, WorkoutErrors>;
   /** Show the errors. They appear after the first save attempt. */
   showErrors: boolean;
-  onSave: (workout: WorkoutInput) => void;
+  /** One workout for an edit; one per date when an addition repeats. */
+  onSave: (workouts: WorkoutInput[]) => void;
   onRemove: (key: string) => void;
 };
 
@@ -142,10 +143,11 @@ export function WeekStructureEditor({ range, workouts, errors, showErrors, onSav
           heading={active.heading}
           initial={active.initial}
           range={range}
+          repeatable={dialog?.mode === "add"}
           onClose={() => setDialog(null)}
           onRemove={active.onRemove}
-          onSave={(workout) => {
-            onSave(workout);
+          onSave={(workouts) => {
+            onSave(workouts);
             setDialog(null);
           }}
         />
