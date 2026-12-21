@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.11. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
-| **Version** | 0.11 |
+| **Status** | Draft v0.12. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
+| **Version** | 0.12 |
 | **Date** | 2026-12-20 |
 | **Requirements** | `docs/prd.md` (v0.2), `docs/features.json` |
 | **Detailed design** | `docs/detailed-design.md` (v0.2) |
@@ -162,7 +162,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) is the one list of page
 | Coach | `/app/coach/profile/` | Profile and pricing (FR-003). | Coach | 1 |
 | Admin | `/app/admin/users/` | Users, roles, suspension (FR-002). | Admin | 1 |
 | Admin | `/app/admin/applications/` | Coach applications (FR-002, FR-012). | Admin | 1 |
-| Admin | `/app/admin/templates/?t=` | Plan templates (FR-001). `t` is the template. | Admin | 2 |
+| Admin | `/app/admin/templates/?t=` | Plan templates (FR-001). Deferred after the MVP (D-075), so not in the navigation. | Admin | Deferred |
 | Any signed-in | `/app/account/` | Account details and sign-out (FR-013). | Any signed-in user | 1 |
 | Any signed-in | `/app/apply/` | Apply for a coach account (FR-012). | Any signed-in user | 1 |
 
@@ -205,11 +205,12 @@ Realtime Database is a single JSON tree. Data is organized by who reads it:
 | `logs/{clientId}/{logId}` | Workout logs (manual and imported), corrections | Athlete, coach | Athlete (manual). Functions (import). |
 | `comments/{clientId}/{logId}` | Comments on logs | Athlete, coach | Athlete, coach |
 | `conversations/{convId}` | Messages between an athlete and their coach | Participants | Participants |
-| `templates/{templateId}` | Plan templates | Coach, admin | Admin (via function) |
+| `templates/{templateId}` | Plan templates. **Deferred after the MVP (D-075).** | Coach, admin | Admin (via function) |
 | `invitations/{inviteId}` | Athlete invitation: coach, UUID, status (pending, accepted, revoked, expired), one-day expiry, single use (OQ-20) | Coach who created it. Invitee through a function, by UUID only. | Functions |
 | `raceEvents/{clientId}/{eventId}` | Race Day event, check-ins, link UUID, active flag | Athlete. Coach for their athletes. Followers through a function only. | Athlete (event, check-ins). Functions (deactivation one month after the event). |
 | `raceComments/{eventId}/{commentId}` | Follower comments: named, rate-limited (OQ-23) | Athlete, coach. Followers through a function. | Followers through a function. Athlete can hide comments or turn commenting off. |
 | `private/garmin/{clientId}` | Encrypted Garmin key and sync state | **Nobody on the client.** Functions only. | Functions |
+| `garminStatus/{clientId}` | Garmin connection status, last successful import, last failure. No secrets (D-076). | Athlete, and their coach read-only | Functions |
 | `raceLinks/{uuid}` | Race link UUID to event mapping | Functions only | Functions |
 
 **Date keys.** Calendar data is keyed by ISO date (`2026-12-20`). Realtime Database sorts by key, so a date range is a single ordered read.
@@ -277,7 +278,7 @@ The athlete taps a planned workout in the week view, enters the actual metrics, 
 
 ### 10.5 Coach messages an athlete (FR-007, FR-008)
 
-Messages are written directly to `conversations`. The rules limit participants to the athlete and their coach. A notification function writes an in-app notification for the recipient (OQ-07). Other channels are later.
+Messages are written directly to `conversations`, under database rules that limit participants to the athlete and their coach (D-076). The client never calls a function to send a message. A notification function writes an in-app notification for the recipient (OQ-07). Other channels are later.
 
 ### 10.6 Race Day follower (FR-011, OQ-09, OQ-22)
 
@@ -409,3 +410,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-20 | 0.9 | Built the scaffold and first deploy: monorepo (pnpm, Turborepo), Next.js static export, Storybook at `/brand/`, Mantine 9 theme, Phosphor icons, Firebase config from `.env.local`, Firebase Hosting (`miles-still`). Repository tree, technology table, and configuration table updated to what exists (D-055 to D-066). |
 | 2026-12-20 | 0.10 | Routes: `/` is the public landing page, `/sign-in/` the sign-in page, `/app/` the signed-in app (D-069). Detailed design created (`docs/detailed-design.md`), with sign-in, the profile record, and the rules. |
 | 2026-12-20 | 0.11 | Repository split into domain packages (ADR-017, D-072): `shared`, `identity`, `coaching`, `training`, `messaging`, `garmin`, `race-day` skeletons, with the allowed-dependency rule checked by `pnpm check:boundaries`. Role type moved to `identity`. Routes under `/app/` with the route registry and the signed-in shell (ADR-018, D-073). Views and routes updated to match. |
+| 2026-12-20 | 0.12 | Plan templates deferred after the MVP (D-075): removed from the navigation, marked in the data model. Garmin connection status stored at `garminStatus/{clientId}` so a coach can see it read-only (D-076). Messages confirmed as direct database writes under rules. |

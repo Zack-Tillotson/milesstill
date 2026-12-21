@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Status** | Draft v0.16. Product decisions applied. Pending final review. |
-| **Version** | 0.16 |
+| **Version** | 0.17 |
 | **Date** | 2026-12-20 |
 | **Owner** | Product owner |
 | **Product name** | "Miles Still", chosen 2026-12-20. Trademark, domain, and app-store checks are open (OQ-24). The GitHub repository is `milestill`, renamed from `lastseen` and then `longwalk` (OQ-27). |
@@ -116,7 +116,7 @@ Priority is as given in `features.json`. "Source" is `user_input` (stated by you
 
 Admin tools for managing the platform, its users, and content templates. Admin users only.
 
-**FR-001 Generate and manage training plan templates** (high, user_input)
+**FR-001 Generate and manage training plan templates** (high, user_input). **Deferred after the MVP (D-075).**
 *As an admin, I want a library of plan templates, so that coaches can start from a proven structure.*
 - An admin can create a new training plan template.
 - A template includes a name, description, duration, and a structured set of activities (e.g., weekly patterns).
@@ -314,9 +314,11 @@ These are decided. The system design builds on them.
 | --- | --- | --- |
 | **0. Foundations** | Brand definition, monorepo, Storybook brand page, Google sign-in, roles | Brand must come first. Everything depends on sign-in and roles. |
 | **1. Core coaching loop (MVP)** | FR-012, FR-013, FR-002, FR-003, FR-004, FR-005, FR-008, FR-009, FR-006, FR-007 | Smallest set where a coach assigns a plan and an athlete follows and logs it, with feedback. |
-| **2. Insight and automation** | FR-010, FR-014 to FR-019 (Garmin, personal use), FR-001 (templates) | Progress views and Garmin import. FR-001 may move into Phase 1 if template-driven plans are needed from day one. |
+| **2. Insight and automation** | FR-010, FR-014 to FR-019 (Garmin, personal use) | Progress views and Garmin import. |
 | **3. Events** | FR-011 Race Day, with follower comments | Medium priority. Introduces the unauthenticated surface. |
 | **4. Business transition** | Garmin Connect Developer Program business license before other users connect Garmin. Other design changes. | Planned after the MVP (OQ-19). Scope not yet defined. |
+
+FR-001 (plan templates) is deferred after the MVP (D-075). Coaches write plans from scratch until templates are added.
 
 Garmin is in Phase 2 on the assumption that manual logging ships first. FEAT-005 (FR-014 to FR-019) is permitted for personal use (section 8).
 
@@ -413,3 +415,4 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. FEAT-005
 | 2026-12-20 | 0.15 | Brand identity v0.1 proposed: palette, type, spacing, logo concept, voice, and Storybook components (`docs/brand/identity.md`, `docs/brand/tokens.json`). |
 | 2026-12-20 | 0.16 | Brand identity v0.1 relabelled as a pre-session draft. Brand working session started (`docs/brand/decisions.md`): story, personality, visual identity and communication style, logo. |
 | 2026-12-20 | 0.16 | Internal name `milestill`. GitHub repository renamed to `milestill` (D-061, D-062). |
+| 2026-12-20 | 0.17 | FR-001 (plan templates) deferred after the MVP (D-075). Coaches see Garmin information read-only; messages are sent under database rules (D-076). |

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Iconography } from "./Iconography";
 
 const meta = {
-  title: "Brand/Iconography",
+  title: "Core/Iconography",
   component: Iconography,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof Iconography>;

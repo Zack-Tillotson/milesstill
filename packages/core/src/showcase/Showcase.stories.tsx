@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ShowcasePage } from "./ShowcasePage";
 
 const meta = {
-  title: "Brand/Components",
+  title: "Core/Showcase",
   component: ShowcasePage,
   parameters: {
     layout: "fullscreen",

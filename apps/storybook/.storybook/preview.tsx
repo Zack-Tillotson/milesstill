@@ -32,7 +32,7 @@ const preview: Preview = {
   parameters: {
     options: {
       storySort: {
-        order: ["Brand", ["Foundations", "Iconography", "Components", "Coach note"]],
+        order: ["Core", ["Foundation", "Iconography", "Components", "Showcase"]],
       },
     },
     layout: "padded",

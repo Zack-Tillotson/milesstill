@@ -20,6 +20,19 @@ const allowed = {
   firebase: ["identity"],
 };
 
+// The Storybook folder for each package's stories (.claude/rules/shared-components-have-stories.md).
+const displayName = {
+  core: "Core",
+  shared: "Shared",
+  firebase: "Firebase",
+  identity: "Identity",
+  coaching: "Coaching",
+  training: "Training",
+  messaging: "Messaging",
+  garmin: "Garmin",
+  "race-day": "Race Day",
+};
+
 // These never import the Firebase SDK, the Firebase adapter, or Next.js.
 const pure = ["shared", "identity", "coaching", "training", "messaging", "garmin", "race-day"];
 const forbiddenImports = /(^|\/)(firebase|@firebase\/[^"']*|next|next\/[^"']*|@milestill\/firebase)(\/[^"']*)?$/;
@@ -56,6 +69,14 @@ for (const name of readdirSync(packagesDir)) {
   const srcDir = join(dir, "src");
   if (!existsSync(srcDir)) continue;
 
+  // Every component folder (src/components/<Name>/<Name>.tsx) has a story beside it.
+  for (const file of filesUnder(srcDir)) {
+    const match = /\/components\/([^/]+)\/\1\.tsx$/.exec(file);
+    if (match && !existsSync(file.replace(/\.tsx$/, ".stories.tsx"))) {
+      problems.push(`${relative(root, file)} has no ${match[1]}.stories.tsx beside it. Shared components need a story.`);
+    }
+  }
+
   for (const file of filesUnder(srcDir)) {
     const text = readFileSync(file, "utf8");
     const where = relative(root, file);
@@ -63,6 +84,15 @@ for (const name of readdirSync(packagesDir)) {
     if (pure.includes(name)) {
       for (const match of text.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)["']([^"']+)["']/g)) {
         if (forbiddenImports.test(match[1])) problems.push(`${where} imports "${match[1]}". Domain packages must not use Firebase or Next.js.`);
+      }
+    }
+
+    // A story's title starts with its package's display name (the rule in .claude/rules/shared-components-have-stories.md).
+    if (/\.stories\.tsx$/.test(file)) {
+      const title = /title:\s*"([^"]+)"/.exec(text)?.[1];
+      const expected = displayName[name];
+      if (title && expected && title.split("/")[0] !== expected) {
+        problems.push(`${where} has the story title "${title}". It must start with "${expected}/".`);
       }
     }
 

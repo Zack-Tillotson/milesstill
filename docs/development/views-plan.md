@@ -68,10 +68,10 @@ Views need these, so the lead builds them before the work packages start. They a
 | V-13 | `LogRunView` | `/app/log/?w=` | FR-009, NFR-001 | `LogRepository`, `PlanRepository` | none (athlete writes own logs under rules) | 1 | Placeholder |
 | V-14 | `ImportedRunView` | `/app/log/?l=` (new parameter, see below) | FR-016, FR-017 | `LogRepository` | none (match stored on the athlete's log) | 2 | Not started |
 | V-15 | `ProgressView` | `/app/progress/` | FR-010 | `LogRepository`, `PlanRepository` (ranges) | none | 2 | Placeholder |
-| V-16 | `CoachPlansView` | `/app/coach/plans/` (list and assign) | FR-005 | `PlanRepository`, `TemplateRepository`, `ClientSummaryRepository` (from coaching) | `assignPlan` | 1 | Placeholder |
-| V-17 | `PlanEditorView` | `/app/coach/plans/?p=` | FR-005 | `PlanRepository`, `TemplateRepository` | `savePlan`, `assignPlan` | 1 | Placeholder |
-| V-18 | `TemplateLibraryView` | `/app/admin/templates/` | FR-001 | `TemplateRepository` | `saveTemplate`, `deleteTemplate` | 2 | Placeholder |
-| V-19 | `TemplateEditorView` | `/app/admin/templates/?t=` | FR-001 | `TemplateRepository` | `saveTemplate` | 2 | Placeholder |
+| V-16 | `CoachPlansView` | `/app/coach/plans/` (list and assign) | FR-005 | `PlanRepository`, `ClientSummaryRepository` (from coaching) | `assignPlan` | 1 | Placeholder |
+| V-17 | `PlanEditorView` | `/app/coach/plans/?p=` | FR-005 | `PlanRepository` | `savePlan`, `assignPlan` | 1 | Placeholder |
+| V-18 | `TemplateLibraryView` | `/app/admin/templates/` | FR-001 | `TemplateRepository` | `saveTemplate`, `deleteTemplate` | Deferred | Placeholder. Not built (D-075) |
+| V-19 | `TemplateEditorView` | `/app/admin/templates/?t=` | FR-001 | `TemplateRepository` | `saveTemplate` | Deferred | Placeholder. Not built (D-075) |
 | V-26 | `RunListView` | used by C-01 and V-14 (read-only, with match status) | FR-018 | `LogRepository` | none | 2 | Not started |
 
 `WeekStructureEditor` is a component inside V-17 and V-19. It is not a view. `RunListView` is a view because two screens use it.
@@ -80,7 +80,7 @@ Views need these, so the lead builds them before the work packages start. They a
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-20 | `ConversationView` | `/app/messages/` (athlete); also inside C-01 | FR-007, FR-008 | `ConversationRepository` (live) | `sendMessage` (or a rule, see below) | 1 | Placeholder |
+| V-20 | `ConversationView` | `/app/messages/` (athlete); also inside C-01 | FR-007, FR-008 | `ConversationRepository` (live) | none. Sending is a database write under rules (D-076) | 1 | Placeholder |
 | V-21 | `CommentThreadView` | inside C-01 and C-02 | FR-007 | `CommentRepository` (live) | `postComment` (if rules cannot allow it) | 1 | Not started |
 | V-22 | `NotificationsView` | the bell in the shell header | OQ-07 | `NotificationRepository` (live) | none | 2 | Not started |
 
@@ -88,7 +88,8 @@ Views need these, so the lead builds them before the work packages start. They a
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-23 | `GarminView` (connect form, status, disconnect, last import, failures) | `/app/garmin/` | FR-014, FR-015, FR-019 | `GarminConnectionRepository`, `ImportStatusRepository` | `connectGarmin`, `disconnectGarmin`, scheduled import | 2 | Placeholder |
+| V-23 | `GarminView` (athlete only: connect form, status, disconnect, last import, failures) | `/app/garmin/` | FR-014, FR-015, FR-019 | `GarminConnectionRepository`, `GarminStatusRepository` (own) | `connectGarmin`, `disconnectGarmin`, scheduled import | 2 | Placeholder |
+| V-27 | `GarminStatusView` (read-only: connection state, last import, failures; no key, no controls) | used by C-01 | FR-018, FR-019 | `GarminStatusRepository` (read) | none | 2 | Not started |
 
 ### Race Day (`@milestill/race-day`)
 
@@ -105,7 +106,7 @@ Shared UI only, listed above. No views.
 
 | ID | View | Route | Combines | Requirements | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | `CoachAthleteView` (one athlete: week, progress, messages, imports, comments) | `/app/coach/athlete/?a=` | V-12 (with `athleteId`), V-15, V-20, V-26, V-21 | FR-006, FR-007, FR-018 | 1 | Not started |
+| C-01 | `CoachAthleteView` (one athlete: week, progress, messages, imports, Garmin status, comments) | `/app/coach/athlete/?a=` | V-12 (with `athleteId`), V-15, V-20, V-26, V-27, V-21 | FR-006, FR-007, FR-018 | 1 | Not started |
 | C-02 | `LogEntryView` (routes `?w=` to V-13, `?l=` to V-14, with comments) | `/app/log/` | V-13, V-14, V-21 | FR-009, FR-016, FR-017 | 1 | Not started |
 | C-03 | `ShellView` and `NotAvailableView` | the `/app/` shell | V-22 in the header | FR-013 | 1 | Built |
 | C-04 | `LandingView`, `SiteHeader`, footer | `/` and the public header | none | NFR-007 | 1 | Landing built; footer not started |
@@ -129,8 +130,8 @@ Writes that cross roles or touch secrets go through functions (HLD section 8). T
 | `createInvitation`, `revokeInvitation` | V-08 | One day, single use. |
 | `submitApplication`, `decideApplication` | V-04, V-05 | Sets the `pending` claim, then the role. |
 | `setRoles`, `setStatus` | V-06 | Admin only. Writes claims and `users/{uid}/roles`. |
-| `assignPlan`, `savePlan`, `saveTemplate`, `deleteTemplate` | V-16 to V-19 | Copies a template into a plan. A copy is independent. |
-| `connectGarmin`, `disconnectGarmin` | V-23 | Encrypts the key (ADR-007). |
+| `assignPlan`, `savePlan` | V-16, V-17 | Assigns a plan to an athlete. Templates are deferred (D-075). |
+| `connectGarmin`, `disconnectGarmin` | V-23 | Encrypts the key (ADR-007). Also writes `garminStatus/{clientId}` (D-076). |
 | Scheduled import | V-23, V-26 | Hourly per athlete (ADR-009). |
 | `saveRaceEvent`, `setCommenting`, `hideComment`, `GET /api/race/{uuid}`, `postRaceComment` | V-24, V-25 | Rate-limited comments; deactivation one month after the event. |
 | `updateClientSummary` (trigger) | V-09 | Keeps `coachDashboards` current. |
@@ -145,9 +146,9 @@ Each package owns its files. Packages marked "after" wait for a listed package. 
 | **WP-1** | Identity: V-01 to V-06 and adapters. | `packages/identity`, `packages/firebase/src/identity/`, their route files | WP-0 |
 | **WP-2** | Coaching: V-07 to V-11 and adapters. | `packages/coaching`, `packages/firebase/src/coaching/`, their route files | WP-0 |
 | **WP-3** | Training, athlete side: V-12, V-13, V-15, and V-14 and V-26 (phase 2). | `packages/training/src/views/{WeekPlan,LogRun,Progress,ImportedRun,RunList}`, `packages/firebase/src/training/` (log and plan read and write) | WP-0 |
-| **WP-4** | Training, coach side: V-16 to V-19. | `packages/training/src/views/{CoachPlans,PlanEditor,TemplateLibrary,TemplateEditor}`, `WeekStructureEditor` | WP-0. Shares `packages/training/src/ports.ts` and `packages/firebase/src/training/` with WP-3, so the lead merges the ports first |
-| **WP-5** | Messaging: V-20, V-21, V-22. | `packages/messaging`, `packages/firebase/src/messaging/` | WP-0 |
-| **WP-6** | Garmin: V-23, the client generated from the OpenAPI file, the import pipeline. | `packages/garmin`, `packages/firebase/src/garmin/`, `apps/functions` (import) | WP-0, WP-3 (`ActivitySource` port) |
+| **WP-4** | Training, coach side: V-16 and V-17. V-18 and V-19 are deferred (D-075). | `packages/training/src/views/{CoachPlans,PlanEditor,TemplateLibrary,TemplateEditor}`, `WeekStructureEditor` | WP-0. Shares `packages/training/src/ports.ts` and `packages/firebase/src/training/` with WP-3, so the lead merges the ports first |
+| **WP-5** | Messaging: V-20, V-21, V-22. Sending is a database write under rules (D-076). | `packages/messaging`, `packages/firebase/src/messaging/`, `database.rules.json` (conversations) | WP-0 |
+| **WP-6** | Garmin: V-23 (athlete), V-27 (coach, read-only), the client generated from the OpenAPI file, the import pipeline, `garminStatus` writes. | `packages/garmin`, `packages/firebase/src/garmin/`, `apps/functions` (import) | WP-0, WP-3 (`ActivitySource` port) |
 | **WP-7** | Race Day: V-24, V-25 and the public function. | `packages/race-day`, `packages/firebase/src/raceDay/`, `apps/functions` (race) | WP-0 |
 | **WP-8** | Compositions: C-01, C-02, the footer in C-04. | `apps/web/src/views/{CoachAthlete,LogEntry}`, their route files | WP-3, WP-4 (for C-01 plans link), WP-5 |
 | **WP-F** | Functions: the callables in the table above and the triggers. Can run from the start, alongside WP-0. | `apps/functions/` | WP-0 contracts |
@@ -162,29 +163,32 @@ Every requirement in `docs/features.json` has at least one view.
 
 | Requirement | Views |
 | --- | --- |
-| FR-001 Templates | V-18, V-19 |
+| FR-001 Templates | V-18, V-19. Deferred after the MVP (D-075). |
 | FR-002 Users and roles | V-05, V-06 |
 | FR-003 Coach profile and pricing | V-10, V-11 |
 | FR-004 Invitations and client management | V-07, V-08, V-09, C-01 |
 | FR-005 Create and assign plans | V-16, V-17 |
 | FR-006 Monitor client progress | V-09, C-01 |
-| FR-007 Coach-athlete communication | V-20, V-21, C-01 |
+| FR-007 Coach-athlete communication | V-20, V-21, C-01 (database rules, D-076) |
 | FR-008 View plan and communicate | V-12, V-20 |
 | FR-009 Log training events | V-13, C-02 |
 | FR-010 Progress and volume | V-15 |
 | FR-011 Race Day | V-24, V-25 |
 | FR-012 Registration and onboarding | V-01, V-04, V-05, V-07, V-03 |
 | FR-013 Sign-in and sign-out | V-01, V-02, C-03 |
-| FR-014 Connect Garmin | V-23 |
+| FR-014 Connect Garmin | V-23 (athlete only) |
 | FR-015 Automatic import | V-23 |
-| FR-016 Match imports to the plan | V-14 |
+| FR-016 Match imports to the plan | V-14 (athlete only) |
 | FR-017 Edit imported activities | V-14 |
-| FR-018 Coach visibility of imports | V-26, C-01 |
-| FR-019 Import status and failures | V-23 |
+| FR-018 Coach visibility of imports | V-26, V-27, C-01 (read-only) |
+| FR-019 Import status and failures | V-23 (athlete), V-27 (coach, read-only) |
+
+## Decided
+
+- **Message sending** is a direct database write under rules, limited to the athlete and their coach (D-076, HLD 10.5). No function.
+- **Coaches see Garmin information read-only** (D-076). A coach sees the connection status, the last import and any failure through V-27, and sees imported runs read-only through V-26. Only the athlete connects, disconnects, or edits a match.
+- **Templates are deferred after the MVP** (D-075). V-18 and V-19 are not built, and the admin templates page is out of the navigation.
 
 ## Open points
 
-- **Message sending.** Whether `sendMessage` is a database write under rules or a function. The HLD says the database for most reads and writes, so the default is a rule, with the relationship check in the rule.
-- **Imports are athlete data.** Whether coaches may edit a match (V-14) or only see it (V-26). The default is that only the athlete edits, as FR-016 says the athlete can always change a match.
-- **Route parameter for logs.** `?l=` is proposed above. The alternative is `/app/log/imported/`. The parameter keeps one log page.
-- **Phase 1 scope.** Templates (V-18, V-19) are phase 2 in the registry, though FR-001 is high priority. Confirm before WP-4 starts.
+- **Route parameter for logs.** `?l=` is proposed above for imported runs. The alternative is `/app/log/imported/`. The parameter keeps one log page.

@@ -72,7 +72,7 @@ function Foundations() {
 }
 
 const meta = {
-  title: "Brand/Foundations",
+  title: "Core/Foundation",
   component: Foundations,
 } satisfies Meta<typeof Foundations>;
 

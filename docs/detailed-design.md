@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.2. Sign-in, the user profile, the signed-in shell and routes. Other areas are added as they are built. |
-| **Version** | 0.2 |
+| **Status** | Draft v0.3. Sign-in, the user profile, the signed-in shell and routes. Other areas are added as they are built. |
+| **Version** | 0.3 |
 | **Date** | 2026-12-20 |
 | **Requirements** | `docs/prd.md` (FR-012, FR-013), `docs/features.json` |
 | **Architecture** | `docs/high-level-design.md` (sections 7, 8, 9, 14a) |
@@ -181,3 +181,4 @@ The suite was run with a deliberately weakened read rule, and two tests failed a
 | --- | --- | --- |
 | 2026-12-20 | 0.1 | First version: sign-in, sign-out, profile creation, routes, security rules and their tests, configuration. |
 | 2026-12-20 | 0.2 | Signed-in shell and routes under `/app/`: a route registry drives navigation, access, and placeholder pages (section 2, HLD 7.1, ADR-018). Roles read live from `users/{uid}/roles`. Development role override with `?roles=`. The Role type moved to `@milestill/identity`. Test counts updated. |
+| 2026-12-20 | 0.3 | Plan templates deferred (D-075). The admin templates page is not in the navigation. The route registry marks it deferred. |

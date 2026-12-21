@@ -86,7 +86,7 @@ The choice lasts for the tab. `?roles=` (empty) clears it. A production build ne
 A feature is done when all of these are true:
 
 1. **Rules have tests** in the domain package (`src/**/*.test.ts`). Pure logic runs without a database.
-2. **The view has a story** in Storybook, beside the view, with sample data from the in-memory port.
+2. **The view has a story** in Storybook, beside the view, with sample data from the in-memory port. Any shared component it adds to `packages/core` or a domain package has a story too (`.claude/rules/shared-components-have-stories.md`).
 3. **Access is tested.** A route the feature adds has the right `roles` in the registry, and `routes.test.ts` passes. A feature that touches data the rules protect adds rules tests in `packages/firebase`.
 4. **Boundaries hold.** `pnpm check:boundaries` passes.
 5. **Typecheck and tests pass:** `pnpm typecheck`, `pnpm test`, and `pnpm test:rules` when rules changed.

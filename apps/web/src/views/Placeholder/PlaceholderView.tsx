@@ -13,7 +13,7 @@ export function PlaceholderView({ routeId }: { routeId: string }) {
     <Container size="sm" py="xl">
       <Stack gap="md">
         <Group gap="sm">
-          {phase ? <Badge variant="light" color="gray">Phase {phase}</Badge> : null}
+          {phase === "deferred" ? <Badge variant="light" color="gray">Deferred</Badge> : phase ? <Badge variant="light" color="gray">Phase {phase}</Badge> : null}
           <Badge variant="outline" color="gray">{route.path}</Badge>
         </Group>
         <Title order={1} fw={700}>{route.label}</Title>

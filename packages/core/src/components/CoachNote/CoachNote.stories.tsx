@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CoachNote } from "./CoachNote";
 
 const meta = {
-  title: "Brand/Coach note",
+  title: "Core/Components/CoachNote",
   component: CoachNote,
   args: {
     context: "Week 3",

@@ -20,7 +20,9 @@
             "A template includes a name, description, duration, and a structured set of activities (e.g., weekly patterns).",
             "Admins can modify or delete existing templates."
           ],
-          "source": "user_input"
+          "source": "user_input",
+          "status": "deferred",
+          "status_note": "Moved out of the MVP (D-075). Not built, not in the release plan for now."
         },
         {
           "id": "FR-002",

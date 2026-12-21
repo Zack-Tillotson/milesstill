@@ -21,8 +21,8 @@ export type AppRoute = {
   roles: Role[];
   /** The PRD requirement ids this page delivers. */
   requirements: string[];
-  /** The PRD release phase (docs/prd.md section 11). */
-  phase: 1 | 2 | 3;
+  /** The PRD release phase (docs/prd.md section 11), or "deferred" for a requirement moved out of the MVP. */
+  phase: 1 | 2 | 3 | "deferred";
   /** Listed in the navigation. Detail pages reached from a list set this to false. */
   nav: boolean;
   /** One of the (up to four) phone bottom-bar tabs. */
@@ -52,7 +52,7 @@ export const appRoutes: AppRoute[] = [
   // Admin: users, coach applications, plan templates.
   { id: "admin-users", path: "/app/admin/users/", label: "Users", icon: "athletes", section: "admin", roles: ["admin"], requirements: ["FR-002"], phase: 1, nav: true, summary: "All users, their roles, and suspension." },
   { id: "admin-applications", path: "/app/admin/applications/", label: "Applications", icon: "invite", section: "admin", roles: ["admin"], requirements: ["FR-002", "FR-012"], phase: 1, nav: true, summary: "Approve or reject coach applications." },
-  { id: "admin-templates", path: "/app/admin/templates/", label: "Templates", icon: "template", section: "admin", roles: ["admin"], requirements: ["FR-001"], phase: 2, nav: true, query: "t", summary: "The library of plan templates coaches can start from." },
+  { id: "admin-templates", path: "/app/admin/templates/", label: "Templates", icon: "template", section: "admin", roles: ["admin"], requirements: ["FR-001"], phase: "deferred", nav: false, query: "t", summary: "Deferred after the MVP (D-075). The library of plan templates coaches can start from." },
 
   // Account: any signed-in user.
   { id: "account", path: "/app/account/", label: "Account", icon: "settings", section: "account", roles: [], requirements: ["FR-013"], phase: 1, nav: true, summary: "The signed-in user's details, and sign out." },

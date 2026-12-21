@@ -12,14 +12,14 @@ src/
   icons/                The icon map (`icons`). Every icon in the product is imported from here.
   components/           Shared components, one folder each: CoachNote, Num.
   utils/                Formatters (distance, duration).
-  showcase/             The component library page at /brand/, sorted by importance.
-  Foundations.stories.tsx, icons/*.stories.tsx, components/*/*.stories.tsx   Storybook stories.
+  showcase/             The component library page (story `Core/Showcase`), sorted by importance.
+  Foundations.stories.tsx, icons/*.stories.tsx, components/*/*.stories.tsx   Storybook stories, titled `Core/…`.
 ```
 
 ## Rules for this package
 
 - Components here are generic. A component that knows a domain concept (a plan, a log) belongs in that domain package.
-- Every component gets a story, and the showcase page lists it.
+- Every shared component gets a story beside it, titled `Core/Components/<Name>`. `pnpm check:boundaries` fails if one is missing. See `.claude/rules/shared-components-have-stories.md`.
 - Numbers use `Num`, which sets tabular figures. Manrope's default digits are proportional.
 
 Design references: `docs/brand/identity.md`, `docs/brand/decisions.md` (D-019 to D-071), `docs/high-level-design.md` section 4 (technology choices) and section 5 (package rule).
