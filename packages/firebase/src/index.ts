@@ -19,5 +19,6 @@ export {
 export { userRolesPath } from "./roles";
 export { subscribeToRoles } from "./rolesSubscription";
 export { dataDeps, callFunction, type DataDeps } from "./data";
+export { createRaceDayPorts, createRaceDayPublicPorts } from "./race-day";
 export * from "./paths";
 export { callContract, callCoaching, callGarmin, callIdentity, callRaceDay, callTraining } from "./callables";
