@@ -7,7 +7,7 @@
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (auth != null && auth.token.status === 'active' && auth.token.roles.admin === true))",
         "profile": {
-          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && auth.token.status !== 'suspended'",
           ".validate": "newData.hasChildren(['displayName', 'email', 'createdAt'])",
           "displayName": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"

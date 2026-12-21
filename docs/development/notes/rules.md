@@ -97,3 +97,8 @@ Read and write columns follow api.md. "Functions" means `.write: false`, because
 - `decideApplication` and `setStatus`: api.md A8 says a rejected applicant keeps `status: active`. The rules follow that.
 - Deviation 4 (suspended owner can still write their profile) needs a decision.
 - `users/{uid}` under `ADMIN` is a read of the whole record, including `profile.email`. That matches the admin role's purpose. Confirm it is acceptable.
+
+
+## Lead change after merge
+
+`users/{uid}/profile` writes are now refused for a suspended owner (`auth.token.status !== 'suspended'`), as the brief requires. A test covers it. First sign-in still works, because a new account has no status claim yet.

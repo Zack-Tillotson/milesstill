@@ -46,6 +46,11 @@ describe("who can read and write a profile", () => {
     await assertFails(get(ref(signedOut(), "users/alice")));
   });
 
+  it("refuses a suspended owner writing their own profile", async () => {
+    const suspended = env.authenticatedContext("dana", { status: "suspended" }).database();
+    await assertFails(set(ref(suspended, "users/dana/profile"), validProfile()));
+  });
+
   it("refuses writing another user's profile", async () => {
     await assertFails(set(ref(bob(), "users/alice/profile"), validProfile()));
   });
