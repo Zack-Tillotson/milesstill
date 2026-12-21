@@ -1,5 +1,5 @@
-import { PlaceholderView } from "../../../src/views/Placeholder/PlaceholderView";
+import { AccountRoute } from "./AccountRoute";
 
 export default function Page() {
-  return <PlaceholderView routeId="account" />;
+  return <AccountRoute />;
 }

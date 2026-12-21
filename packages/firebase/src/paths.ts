@@ -25,6 +25,10 @@ function date(value: DateKey): string {
   return value;
 }
 
+// users and applications as whole lists, for the admin views only. The rules decide who may read them.
+export const usersPath = "users";
+export const applicationsPath = "applications";
+
 // users/{uid}/status: written by functions only.
 export const userStatusPath = (uid: string) => `users/${id(uid, "uid")}/status`;
 
