@@ -81,7 +81,7 @@ These run on events and on a schedule. None is a callable, so none has an access
 | `notifyOnComment` | create under `comments/{athleteId}/{logId}/` | Notifies the other party (`kind: comment`). | `notifications/handlers.ts` |
 | `importGarminActivities` | every 60 minutes | Imports every athlete whose `garminStatus.state` is `connected`. Three at a time. Each athlete in its own try/catch. | `garmin/importConnected.ts` |
 
-`assignPlan` also writes the athlete's `plan` notification, in the callable, after the plan is written. A failure there is logged and does not fail the assignment.
+`assignPlan` also writes the athlete's `plan` notification, in the callable, after the plan is written. A failure there is logged and does not fail the assignment. `endRelationship` deletes `coachDashboards/{coachId}/{athleteId}` in the same update that ends the relationship.
 
 **Summary rules** (`summary/clientSummary.ts`). The window is the seven days before today (UTC). Today is not in it. A run is a workout that is not `rest`. A run is completed when its day has a log and missed when its day is past with no log. Unread messages are the athlete's messages after the coach's last one. Unread comments are the athlete's comments on a run, in the last 14 days, after the coach's last comment on that run. Every trigger recomputes from the database, so there are no counters.
 

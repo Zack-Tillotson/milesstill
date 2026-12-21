@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { athleteCoachPath, invitationPath, relationshipPath, userRolesPath, userStatusPath } from "@milestill/firebase/paths";
+import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath, userRolesPath, userStatusPath } from "@milestill/firebase/paths";
 import { INVITATION_LIFETIME_MS } from "@milestill/coaching";
 import { asUser, expectCode, seedAccount, testEnv, type TestEnv } from "../lib/testing";
 import { acceptInvitation, createInvitation, endRelationship, getInvitationPreview, revokeInvitation } from "./coaching";
@@ -286,8 +286,19 @@ describe("endRelationship", () => {
     expect(result).toEqual({ status: "ended", endedAt: env.now() });
     expect(env.db.value(relationshipPath("coach1", "ath"))).toMatchObject({ status: "ended", endedAt: env.now() });
     expect(env.db.value(athleteCoachPath("ath"))).toBeNull();
+    // The coach's dashboard row for the athlete goes too.
+    expect(env.db.value(clientSummaryPath("coach1", "ath"))).toBeNull();
     // The athlete keeps the role and the account.
     expect(env.db.value(userRolesPath("ath"))).toEqual(["athlete"]);
+  });
+
+  it("removes the coach's dashboard row for the athlete, even when it was already there", async () => {
+    const env = coachEnv();
+    await linked(env);
+    env.db.seed(clientSummaryPath("coach1", "ath"), { athleteId: "ath", displayName: "Alex Chen", missedRuns7d: 0, plannedRuns7d: 0, completedRuns7d: 0, unreadMessages: 2, unreadComments: 0, updatedAt: 1 });
+    await endRelationship.handle(asUser("coach1", { athleteId: "ath" }), env.deps);
+    expect(env.db.value(clientSummaryPath("coach1", "ath"))).toBeNull();
+    expect(env.db.value(relationshipPath("coach1", "ath"))).toMatchObject({ status: "ended" });
   });
 
   it("refuses to end a relationship twice", async () => {

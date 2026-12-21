@@ -10,7 +10,7 @@ import {
   type Invitation,
   type Relationship,
 } from "@milestill/coaching";
-import { athleteCoachPath, invitationPath, relationshipPath } from "@milestill/firebase/paths";
+import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath } from "@milestill/firebase/paths";
 import { syncClaims } from "../lib/claims";
 import { callableDefiner } from "../lib/callable";
 import { clean, displayNameOf, readAccountState, uidOf, writeAccountState } from "../lib/accounts";
@@ -193,6 +193,8 @@ export const endRelationship = define("endRelationship", {
     if ((await deps.db.ref(athleteCoachPath(athleteId)).get()).val() === coachId) {
       updates[athleteCoachPath(athleteId)] = null;
     }
+    // The coach's dashboard row goes with the relationship, so the athlete leaves the coach's list (HLD 9.1).
+    updates[clientSummaryPath(coachId, athleteId)] = null;
     await deps.db.ref().update(clean(updates));
     return { status: "ended", endedAt };
   },
