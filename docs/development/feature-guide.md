@@ -37,6 +37,24 @@ Storybook (apps/storybook)                              -> provides the in-memor
 
 This is what lets a feature be built and tested without the emulator, and shown in Storybook with sample data.
 
+### Wiring a domain (the convention every package follows)
+
+For a domain package `X` (for example `training`):
+
+| File | What it holds |
+| --- | --- |
+| `packages/X/src/ports.ts` | The interfaces the package needs (for example `PlanRepository`), and one `XPorts` type that groups them. |
+| `packages/X/src/memory/` | `createMemoryXPorts(seed?)`: in-memory ports for tests and Storybook. |
+| `packages/X/src/XProvider.tsx` | `XProvider({ ports, children })` and `useXPorts()`. Views read ports only through this hook. |
+| `packages/firebase/src/X/` | `createXPorts(deps: DataDeps): XPorts`, the Firebase implementation. Uses `deps.db` and `deps.uid`, and `callFunction(deps.app, name, input)` for privileged writes. |
+| `apps/web/src/data/DataProviders.tsx` | The one line that mounts `XProvider` with `createXPorts(deps)`. |
+
+Views read the signed-in user with `useSession()` from `@milestill/identity`. Stories wrap a view in `SessionProvider`, `XProvider` with `createMemoryXPorts(...)`.
+
+A domain's callable functions are typed in `packages/X/src/contracts.ts`: one entry per callable, with its `input` and `output` types. The adapter and `apps/functions` both import that file, so the two sides cannot drift apart. Tests use the same in-memory ports. A view never imports `firebase`, and an adapter never imports a view.
+
+Pages are one line: the route file renders the view. Routes that read query parameters do it in the route file, inside `Suspense`, and pass the value as a prop.
+
 ## 3. Pages and query parameters
 
 Routes are static (ADR-003). Dynamic records are picked by a query parameter, listed in the route registry (`query: "w"` means `?w=`). Reading it needs `useSearchParams`, which only works in client code inside a `Suspense` boundary, because the static build has no request to read it from.

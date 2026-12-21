@@ -5,6 +5,7 @@ import "@mantine/core/styles.css";
 import "@fontsource-variable/manrope";
 import { MilesStillProvider } from "@milestill/core";
 import { AuthProvider } from "../src/auth/AuthProvider";
+import { DataProviders } from "../src/data/DataProviders";
 
 export const metadata: Metadata = {
   title: "Miles Still",
@@ -19,7 +20,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <MilesStillProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <DataProviders>{children}</DataProviders>
+          </AuthProvider>
         </MilesStillProvider>
       </body>
     </html>

@@ -59,7 +59,7 @@ describe("route registry", () => {
     for (const route of all) for (const id of route.requirements) expect(id, route.id).toMatch(/^FR-\d{3}$/);
   });
 
-  it("picks dynamic records by a one-letter query parameter", () => {
-    for (const route of all) if (route.query) expect(route.query, route.id).toMatch(/^[a-z]$/);
+  it("picks dynamic records by one-letter query parameters", () => {
+    for (const route of all) for (const q of route.query ?? []) expect(q, route.id).toMatch(/^[a-z]$/);
   });
 });
