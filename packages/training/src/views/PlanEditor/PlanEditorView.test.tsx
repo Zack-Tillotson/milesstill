@@ -12,7 +12,7 @@ describe("PlanEditorView", () => {
     expect(html).toContain("Plan details");
     expect(html).toContain("Start date");
     expect(html).toContain("Save plan");
-    expect(html).toContain("Preview for the athlete");
+    expect(html).toContain("How the plan adds up");
   });
 
   it("shows the loading state for a draft that is still being read", () => {

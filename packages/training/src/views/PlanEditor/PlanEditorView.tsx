@@ -12,6 +12,7 @@ import { initialPlanEditor, isDirty, planEditorReducer, type WorkoutInput } from
 import type { RosterAthlete } from "../../model/planList";
 import { useTrainingPorts } from "../../TrainingProvider";
 import { AthletePreview } from "./components/AthletePreview";
+import { PlanOverview } from "./components/PlanOverview";
 import { WeekStructureEditor } from "./components/WeekStructureEditor";
 
 export type PlanEditorViewProps = {
@@ -227,6 +228,18 @@ function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: 
         </Stack>
       </Paper>
 
+      <Stack component="section" gap="md" aria-labelledby="overview-heading">
+        <Stack gap={4}>
+          <Title order={2} size="h3" id="overview-heading">
+            How the plan adds up
+          </Title>
+          <Text size="sm" c="dimmed">
+            The planned distance over the plan, and what is planned each week. The athlete sees the plan once you assign it.
+          </Text>
+        </Stack>
+        <PlanOverview startDate={values.startDate} endDate={values.endDate} workouts={values.workouts} />
+      </Stack>
+
       <Stack component="section" gap="md" aria-labelledby="weeks-heading">
         <Title order={2} size="h3" id="weeks-heading">
           Weeks
@@ -244,18 +257,6 @@ function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: 
           onSave={(workouts: WorkoutInput[]) => workouts.forEach((workout) => dispatch({ type: "upsertWorkout", workout }))}
           onRemove={(key) => dispatch({ type: "removeWorkout", key })}
         />
-      </Stack>
-
-      <Stack component="section" gap="md" aria-labelledby="preview-heading">
-        <Stack gap={4}>
-          <Title order={2} size="h3" id="preview-heading">
-            Preview for the athlete
-          </Title>
-          <Text size="sm" c="dimmed">
-            This is the list the athlete sees once you assign the plan.
-          </Text>
-        </Stack>
-        <AthletePreview workouts={values.workouts} />
       </Stack>
 
       <Stack gap="sm">

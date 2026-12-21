@@ -4,12 +4,12 @@ import { renderForTest } from "../../memory/renderForTest";
 import { TrainingView } from "./TrainingView";
 
 describe("TrainingView", () => {
-  it("has one page with the two sections, This week first and Progress after it", () => {
+  it("has one page with Progress at the top, then This week", () => {
     const html = renderForTest(createElement(TrainingView, { logHref: (id: string) => `/app/log/?w=${id}` }));
-    const week = html.indexOf("This week");
     const progress = html.indexOf("Progress");
-    expect(week).toBeGreaterThan(-1);
-    expect(progress).toBeGreaterThan(week);
+    const week = html.indexOf("This week");
+    expect(progress).toBeGreaterThan(-1);
+    expect(week).toBeGreaterThan(progress);
   });
 
   it("shows the loading state for the week before the data arrives", () => {

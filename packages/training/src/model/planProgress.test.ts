@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import type { DateRange } from "./records";
+import { planWeekRows, progressSeries, type PlanWorkoutLike, type ProgressLog } from "./planProgress";
+
+// A three-week plan from Monday 4 January 2027 to Sunday 24 January 2027.
+const RANGE: DateRange = { from: "2027-01-04", to: "2027-01-24" };
+
+const run = (date: string, km: number, type: PlanWorkoutLike["type"] = "easy"): PlanWorkoutLike => ({ date, type, distanceMetres: km * 1000 });
+const log = (date: string, km: number, feeling?: number): ProgressLog => ({ date, distanceMetres: km * 1000, feeling: feeling ?? null });
+
+describe("progressSeries", () => {
+  it("runs the planned line over the whole plan, and the actual line only up to today", () => {
+    const series = progressSeries(RANGE, [run("2027-01-04", 10), run("2027-01-11", 20)], [log("2027-01-04", 8)], "2027-01-06");
+    expect(series.totalDays).toBe(21);
+    expect(series.totalWeeks).toBe(3);
+    expect(series.planned[series.planned.length - 1]).toEqual({ day: 21, km: 30 });
+    expect(series.actual).not.toBeNull();
+    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 3, km: 8 });
+  });
+
+  it("has no actual line before the plan starts", () => {
+    expect(progressSeries(RANGE, [run("2027-01-04", 10)], [], "2026-12-30").actual).toBeNull();
+  });
+
+  it("runs the actual line to the end of the plan once it is over", () => {
+    const series = progressSeries(RANGE, [run("2027-01-04", 10)], [log("2027-01-04", 10), log("2027-01-20", 5)], "2027-02-10");
+    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 21, km: 15 });
+    expect(series.actualKm).toBe(15);
+  });
+
+  it("ignores runs and workouts outside the plan", () => {
+    const series = progressSeries(RANGE, [run("2026-12-31", 99), run("2027-01-04", 10)], [log("2027-02-01", 99)], "2027-01-10");
+    expect(series.plannedKm).toBe(10);
+    expect(series.actualKm).toBe(0);
+  });
+
+  it("gives a plan with no runs a flat completed line at zero", () => {
+    expect(progressSeries(RANGE, [run("2027-01-04", 10)], [], "2027-01-06").actual).toEqual([{ day: 0, km: 0 }]);
+  });
+});
+
+describe("planWeekRows", () => {
+  it("lists weeks from the current one back to the start, latest first", () => {
+    const rows = planWeekRows(RANGE, [], [], "2027-01-13");
+    expect(rows.map((r) => r.weekStart)).toEqual(["2027-01-11", "2027-01-04"]);
+    expect(rows[0].current).toBe(true);
+    expect(rows[1].current).toBe(false);
+  });
+
+  it("does not list weeks that have not started yet", () => {
+    expect(planWeekRows(RANGE, [], [], "2027-01-05").map((r) => r.weekStart)).toEqual(["2027-01-04"]);
+  });
+
+  it("counts planned runs, leaving out rest days, and completed runs", () => {
+    const workouts = [run("2027-01-04", 10), run("2027-01-06", 5), { date: "2027-01-05", type: "rest" as const }];
+    const [row] = planWeekRows(RANGE, workouts, [log("2027-01-04", 9, 6)], "2027-01-13").filter((r) => r.weekStart === "2027-01-04");
+    expect(row.planned).toBe(2);
+    expect(row.completed).toBe(1);
+    expect(row.plannedKm).toBe(15);
+    expect(row.actualKm).toBe(9);
+  });
+
+  it("averages the feelings in a week, and says when there are none", () => {
+    const logs = [log("2027-01-04", 5, 6), log("2027-01-05", 5, 8), log("2027-01-06", 5)];
+    const rows = planWeekRows(RANGE, [], logs, "2027-01-06");
+    expect(rows[0].feelingCount).toBe(2);
+    expect(rows[0].averageFeeling).toBe(7);
+    expect(planWeekRows(RANGE, [], [], "2027-01-06")[0].averageFeeling).toBeNull();
+  });
+
+  it("never completes more workouts on a day than were planned there", () => {
+    const row = planWeekRows(RANGE, [run("2027-01-04", 5)], [log("2027-01-04", 5), log("2027-01-04", 2)], "2027-01-06")[0];
+    expect(row.completed).toBe(1);
+  });
+
+  it("lists the weeks ahead as well when asked, for a coach planning ahead", () => {
+    const rows = planWeekRows(RANGE, [], [], "2027-01-05", { includeFuture: true });
+    expect(rows.map((r) => r.weekStart)).toEqual(["2027-01-18", "2027-01-11", "2027-01-04"]);
+    expect(rows[0].current).toBe(false);
+  });
+});

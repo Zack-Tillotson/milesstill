@@ -1,0 +1,94 @@
+"use client";
+
+import { useState } from "react";
+import { Stack, Text } from "@mantine/core";
+import { EmptyState, ErrorState, LoadingState, icons } from "@milestill/core";
+import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { useLiveValue } from "../../../hooks/useData";
+import { useTrainingPorts } from "../../../TrainingProvider";
+import { PlanProgressChart } from "../../../components/PlanProgressChart/PlanProgressChart";
+import { PlanWeekCalendar } from "../../../components/PlanWeekCalendar/PlanWeekCalendar";
+import type { Plan, PlannedWorkout, RunLog } from "../../../model/records";
+import { planWeekRows, progressSeries, type PlanWeekRow } from "../../../model/planProgress";
+import { weekEntries } from "../../../model/weekList";
+import { weekDays } from "../../../model/week";
+import { WeekEntryCard } from "./WeekEntryCard";
+
+export type PlanProgressSectionProps = {
+  athleteId: string;
+  plan: Plan | null | undefined;
+  logHref?: (workoutId: string) => string;
+  editLogHref?: (logRef: string) => string;
+};
+
+// The athlete's progress over the whole plan (FR-010): a graph of planned against completed distance by week, and a
+// calendar of the weeks, latest first. Opening a week shows its workouts.
+export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: PlanProgressSectionProps) {
+  const ports = useTrainingPorts();
+  const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
+  const range = plan ? { from: plan.startDate, to: plan.endDate } : null;
+
+  const workouts = useLiveValue<PlannedWorkout[]>(
+    (onData, onError) => (range ? ports.plans.subscribeWorkouts(athleteId, range.from, range.to, onData, onError) : () => undefined),
+    `plan-workouts|${athleteId}|${plan?.id ?? "none"}`,
+  );
+  const logs = useLiveValue<RunLog[]>(
+    (onData, onError) => (range ? ports.logs.subscribeLogs(athleteId, range.from, range.to, onData, onError) : () => undefined),
+    `plan-logs|${athleteId}|${plan?.id ?? "none"}`,
+  );
+
+  if (!plan || !range) {
+    return (
+      <EmptyState
+        icon={<icons.progress size={40} weight="duotone" />}
+        title="No plan yet"
+        description="Your progress against the plan appears once your coach assigns one."
+      />
+    );
+  }
+  if (workouts.loading || logs.loading) return <LoadingState label="Loading your progress" />;
+  if (workouts.error || logs.error) {
+    return (
+      <ErrorState
+        message="Your progress could not be loaded. Check your connection and try again."
+        onRetry={() => {
+          workouts.retry();
+          logs.retry();
+        }}
+      />
+    );
+  }
+
+  const planned = workouts.data ?? [];
+  const done = logs.data ?? [];
+  const series = progressSeries(range, planned, done, today);
+  const rows = planWeekRows(range, planned, done, today);
+
+  const renderWeek = (row: PlanWeekRow) => {
+    const days = weekDays(row.weekStart);
+    const weekPlanned = planned.filter((w) => days.includes(w.date));
+    const weekDone = done.filter((l) => days.includes(l.date));
+    const entries = weekEntries(weekPlanned, weekDone, days, today);
+    if (entries.length === 0) return <Text c="dimmed">Nothing was planned for this week.</Text>;
+    return (
+      <Stack gap="md" pt="sm">
+        {entries.map((entry) => (
+          <WeekEntryCard key={entry.key} entry={entry} readOnly={!logHref} logHref={logHref} editLogHref={editLogHref} />
+        ))}
+      </Stack>
+    );
+  };
+
+  return (
+    <Stack gap="lg">
+      <PlanProgressChart series={series} showActual label={`Planned and completed distance over ${plan.name}`} />
+      <Stack gap="sm">
+        <Text component="h3" fw={700} m={0}>
+          By week
+        </Text>
+        <PlanWeekCalendar rows={rows} showActual renderWeek={renderWeek} />
+      </Stack>
+    </Stack>
+  );
+}
+

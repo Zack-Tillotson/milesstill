@@ -6,7 +6,7 @@ import { useSession } from "@milestill/identity";
 import type { DateKey } from "@milestill/shared";
 import { useAsyncValue } from "../../hooks/useData";
 import { useTrainingPorts } from "../../TrainingProvider";
-import { ProgressView } from "../Progress/ProgressView";
+import { PlanProgressSection } from "./components/PlanProgressSection";
 import { ThisWeekSection } from "./components/ThisWeekSection";
 
 export type TrainingViewProps = {
@@ -19,8 +19,8 @@ export type TrainingViewProps = {
   initialDate?: DateKey;
 };
 
-// The athlete's training on one page (FR-008, FR-010): this week's workouts as a list, then progress over the last
-// twelve weeks. One route, two sections.
+// The athlete's training on one page (FR-008, FR-010): progress over the whole plan at the top, then this week's
+// workouts as a list.
 export function TrainingView({ athleteId: athleteIdProp, readOnly = false, logHref, editLogHref, initialDate }: TrainingViewProps) {
   const ports = useTrainingPorts();
   const session = useSession();
@@ -30,6 +30,12 @@ export function TrainingView({ athleteId: athleteIdProp, readOnly = false, logHr
   return (
     <Stack gap="xl">
       <PageHeader title="Training" description={plan.data ? plan.data.name : plan.loading ? undefined : "No plan is assigned yet."} />
+      <Stack component="section" gap="md" aria-labelledby="progress-heading">
+        <Title order={2} id="progress-heading" size="h2">
+          Progress
+        </Title>
+        <PlanProgressSection athleteId={athleteId} plan={plan.data} logHref={logHref} editLogHref={editLogHref} />
+      </Stack>
       <ThisWeekSection
         athleteId={athleteId}
         readOnly={readOnly}
@@ -38,12 +44,6 @@ export function TrainingView({ athleteId: athleteIdProp, readOnly = false, logHr
         initialDate={initialDate}
         hasPlan={plan.data !== null && plan.data !== undefined}
       />
-      <Stack component="section" gap="md" aria-labelledby="progress-heading">
-        <Title order={2} id="progress-heading" size="h2">
-          Progress
-        </Title>
-        <ProgressView athleteId={athleteId} embedded />
-      </Stack>
     </Stack>
   );
 }

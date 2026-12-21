@@ -67,7 +67,7 @@ Views need these, so the lead builds them before the work packages start. They a
 | V-12 | `WeekPlanView` | Replaced for the athlete by `TrainingView` (D-109). Still used by C-01 with an `athleteId` | FR-008 | `PlanRepository`, `LogRepository` (read) | none | 1 | Built |
 | V-13 | `LogRunView` | `/app/log/?w=` | FR-009, NFR-001 | `LogRepository`, `PlanRepository` | none (athlete writes own logs under rules) | 1 | Built |
 | V-14 | `ImportedRunView` | `/app/log/?l=` (new parameter, see below) | FR-016, FR-017 | `LogRepository` | none (match stored on the athlete's log) | 2 | Built |
-| V-15 | `ProgressView` | Athlete: a section of `/app/` (`TrainingView`, D-109). Coach: inside C-01 | FR-010 | `LogRepository`, `PlanRepository` (ranges) | none | 2 | Built |
+| V-15 | `ProgressView` | Replaced on the athlete's page by `PlanProgressSection` (D-110). Still used by C-01 | FR-010 | `LogRepository`, `PlanRepository` (ranges) | none | 2 | Built |
 | V-16 | `CoachPlansView` | `/app/coach/plans/` (list and assign) | FR-005 | `PlanRepository`, `ClientSummaryRepository` (from coaching) | `assignPlan` | 1 | Built |
 | V-17 | `PlanEditorView` | `/app/coach/plans/?p=` | FR-005 | `PlanRepository` | `savePlan`, `assignPlan` | 1 | Built |
 | V-18 | `TemplateLibraryView` | `/app/admin/templates/` | FR-001 | `TemplateRepository` | `saveTemplate`, `deleteTemplate` | Deferred | Placeholder. Not built (D-075) |
