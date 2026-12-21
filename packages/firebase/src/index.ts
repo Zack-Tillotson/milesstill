@@ -22,3 +22,4 @@ export { dataDeps, callFunction, type DataDeps } from "./data";
 export * from "./paths";
 export { callContract, callCoaching, callGarmin, callIdentity, callRaceDay, callTraining } from "./callables";
 export { createIdentityPorts } from "./identity";
+export { createCoachingPorts, createCoachingPublicPorts } from "./coaching";

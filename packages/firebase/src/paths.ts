@@ -38,7 +38,8 @@ export const applicationPath = (uid: string) => `applications/${id(uid, "uid")}`
 // coachProfiles/{coachId}
 export const coachProfilePath = (coachId: string) => `coachProfiles/${id(coachId, "coachId")}`;
 
-// invitations/{uuid}
+// invitations (the collection, for the coach's own list query) and invitations/{uuid}
+export const invitationsPath = "invitations";
 export const invitationPath = (invitationId: string) => `invitations/${id(invitationId, "invitationId")}`;
 
 // relationships/{coachId}/{athleteId}, and the reverse index athleteCoach/{athleteId} (a coach id string)
