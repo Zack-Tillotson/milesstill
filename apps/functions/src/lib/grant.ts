@@ -1,5 +1,5 @@
 // Pure helpers for scripts/grantRole.ts: read the command line, and say what the account should hold.
-import { ROLES, parseRoles, type Role } from "@milestill/identity";
+import { ROLES, parseRoles, type Role } from "@milestill/identity/roles";
 
 export type GrantRequest = { email: string; roles: Role[] };
 

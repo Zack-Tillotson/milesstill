@@ -13,6 +13,8 @@ export type CoachingCallables = {
   };
   /** Any signed-in user. Creates the relationship, adds the athlete role, marks the invitation accepted. */
   acceptInvitation: { input: { invitationId: string }; output: { coachId: string; coachDisplayName: string; startedAt: number } };
+  /** Coach. Ends the coaching relationship with one of their athletes (FR-004). The athlete keeps their account and data. */
+  endRelationship: { input: { athleteId: string }; output: { status: "ended"; endedAt: number } };
 };
 
 export const coachingCallableNames = [
@@ -20,4 +22,5 @@ export const coachingCallableNames = [
   "revokeInvitation",
   "getInvitationPreview",
   "acceptInvitation",
+  "endRelationship",
 ] as const satisfies readonly (keyof CoachingCallables)[];

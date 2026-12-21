@@ -7,7 +7,9 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./roles": "./src/roles.ts"
+    "./roles": "./src/roles.ts",
+    "./model/records": "./src/model/records.ts",
+    "./model/users": "./src/model/users.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",
