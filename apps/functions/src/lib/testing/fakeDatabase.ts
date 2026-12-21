@@ -2,7 +2,7 @@
 // remove, transaction, and an ordered key range. It follows the database's rules where a handler could
 // get them wrong: `undefined` is refused, `null` removes, an empty object or list is not stored, keys
 // may not contain . # $ [ ] or /, and an update is all or nothing.
-import type { DatabaseLike, KeyQueryLike, RefLike, SnapshotLike, TransactionResultLike } from "../deps";
+import type { ChildQueryLike, DatabaseLike, KeyQueryLike, RefLike, SnapshotLike, TransactionResultLike } from "../deps";
 
 const FORBIDDEN = /[.#$[\]]/;
 
@@ -154,6 +154,30 @@ class FakeRef implements RefLike {
             return snapshotOf(Object.keys(kept).length > 0 ? kept : null);
           },
         }),
+      }),
+      limitToLast: (count: number) => ({
+        get: async () => {
+          const node = db.read(segments) as Record<string, unknown> | null;
+          const keys = Object.keys(node ?? {}).sort();
+          const kept = Object.fromEntries(keys.slice(Math.max(0, keys.length - count)).map((key) => [key, (node as Record<string, unknown>)[key]]));
+          return snapshotOf(Object.keys(kept).length > 0 ? kept : null);
+        },
+      }),
+    };
+  }
+
+  orderByChild(field: string): ChildQueryLike {
+    const db = this.db;
+    const segments = this.segments;
+    return {
+      equalTo: (value: string) => ({
+        get: async () => {
+          const node = db.read(segments) as Record<string, unknown> | null;
+          const kept = Object.fromEntries(
+            Object.entries(node ?? {}).filter(([, child]) => child !== null && typeof child === "object" && (child as Record<string, unknown>)[field] === value),
+          );
+          return snapshotOf(Object.keys(kept).length > 0 ? kept : null);
+        },
       }),
     };
   }

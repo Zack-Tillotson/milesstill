@@ -1,0 +1,139 @@
+// One athlete's import run (HLD 10.3, FR-015 to FR-017, FR-019, ADR-009). The Garmin calls go through the activity
+// source; everything else is the database. Each run is its own unit: it never throws to the caller, so one
+// athlete's failure cannot stop the others (the scheduler checks the result).
+import { canImport, nextGarminState, safeFailureReason, type GarminState, type GarminStatus } from "@milestill/garmin/model/records";
+import { createGarminActivitySource, type GarminActivitySourceOptions } from "@milestill/garmin/source";
+import { GarminRateLimitError } from "@milestill/garmin/client";
+import { garminStatusPath, logsPath, privateGarminPath, workoutsPath } from "@milestill/firebase/paths";
+import type { DateKey } from "@milestill/shared";
+import type { PlannedWorkout, RunLog, DateRange } from "@milestill/training/model";
+import * as logger from "firebase-functions/logger";
+import { clean, readPath } from "../lib/accounts";
+import type { Deps } from "../lib/deps";
+import { openGarminKey, type SealedKey } from "../lib/garminCrypto";
+import { notifyImported } from "../notifications/handlers";
+import { failureKindOf, StoredKeyError, errorNameOf, type FailureKind } from "./failure";
+import { planImportWrites, type KnownLog } from "./planWrites";
+import { importRangeFor } from "./window";
+
+export type ImportResult =
+  | { result: "imported"; created: number; updated: number }
+  | { result: "skipped" }
+  | { result: "rate-limited" }
+  | { result: "needs-reconnect" }
+  | { result: "failed" };
+
+type Dated<T> = Record<DateKey, Record<string, T> | null> | null;
+
+/** Runs one athlete's import. Returns what happened. Errors are recorded on the status, not thrown. */
+export type ImportOptions = {
+  /** Retry policy for Garmin calls. Tests pass a fake sleep. */
+  retry?: GarminActivitySourceOptions["retry"];
+};
+
+export async function importAthleteRuns(deps: Deps, athleteId: string, options: ImportOptions = {}): Promise<ImportResult> {
+  const now = deps.now();
+  const status = (await readPath(deps.db, garminStatusPath(athleteId))) as GarminStatus | null;
+  if (!status || !canImport(status.state)) return { result: "skipped" };
+
+  try {
+    const apiKey = await readApiKey(deps, athleteId);
+    const range = importRangeFor({ lastImportAt: status.lastImportAt, now });
+    const source = createGarminActivitySource({ client: deps.garmin, getKey: async () => apiKey, retry: options.retry });
+    const activities = await source.listActivities(range);
+
+    const known = await readKnownLogs(deps, athleteId, range);
+    const workoutsByDate = await readWorkoutsByDate(deps, athleteId, range);
+    const plan = planImportWrites({ athleteId, activities, known, workoutsByDate, now, newId: deps.newId });
+
+    if (Object.keys(plan.writes).length > 0) await deps.db.ref().update(cleanAll(plan.writes));
+    const recorded = await markImportSucceeded(deps, athleteId, now);
+    if (!recorded) logger.warn("garmin import finished after the connection changed", { athleteId });
+
+    if (plan.created.length > 0) {
+      try {
+        await notifyImported(deps, athleteId, plan.created);
+      } catch (error) {
+        logger.error("garmin import notification not written", { athleteId, error: errorNameOf(error) });
+      }
+    }
+    return { result: "imported", created: plan.created.length, updated: plan.updated };
+  } catch (error) {
+    return recordFailure(deps, athleteId, error, now);
+  }
+}
+
+async function readApiKey(deps: Deps, athleteId: string): Promise<string> {
+  const sealed = (await readPath(deps.db, privateGarminPath(athleteId))) as SealedKey | null;
+  if (!sealed) throw new StoredKeyError();
+  try {
+    return openGarminKey(sealed, athleteId, deps.garminDataKey());
+  } catch {
+    // A wrong data key or a damaged record. The message is not kept: it says nothing the athlete can act on.
+    throw new StoredKeyError();
+  }
+}
+
+/** The logs of the range that carry a Garmin activity id, keyed by that id. */
+async function readKnownLogs(deps: Deps, athleteId: string, range: DateRange): Promise<Map<string, KnownLog>> {
+  const byDate = (await deps.db.ref(logsPath(athleteId)).orderByKey().startAt(range.from).endAt(range.to).get()).val() as Dated<RunLog>;
+  const known = new Map<string, KnownLog>();
+  for (const [date, byId] of Object.entries(byDate ?? {})) {
+    for (const [id, log] of Object.entries(byId ?? {})) {
+      if (log.externalId) known.set(log.externalId, { id, date: date as DateKey, log });
+    }
+  }
+  return known;
+}
+
+async function readWorkoutsByDate(deps: Deps, athleteId: string, range: DateRange): Promise<Record<DateKey, PlannedWorkout[]>> {
+  const byDate = (await deps.db.ref(workoutsPath(athleteId)).orderByKey().startAt(range.from).endAt(range.to).get()).val() as Dated<PlannedWorkout>;
+  const out: Record<DateKey, PlannedWorkout[]> = {};
+  for (const [date, byId] of Object.entries(byDate ?? {})) {
+    out[date as DateKey] = Object.values(byId ?? {});
+  }
+  return out;
+}
+
+/** Drops undefined fields in every log, which the database rejects. */
+function cleanAll(writes: Record<string, RunLog>): Record<string, RunLog> {
+  return Object.fromEntries(Object.entries(writes).map(([path, log]) => [path, clean(log)]));
+}
+
+/**
+ * Sets lastImportAt and clears the last failure, only while the connection is still connected. A disconnect that
+ * happened during the run wins, and no status is created for an account that has none.
+ */
+async function markImportSucceeded(deps: Deps, athleteId: string, now: number): Promise<boolean> {
+  const result = await deps.db.ref(garminStatusPath(athleteId)).transaction((current: GarminStatus | null) => {
+    if (!current || current.state !== "connected") return undefined;
+    const { lastFailureAt: _a, lastFailureReason: _r, ...rest } = current;
+    return clean({ ...rest, lastImportAt: now });
+  });
+  return result.committed;
+}
+
+async function recordFailure(deps: Deps, athleteId: string, error: unknown, now: number): Promise<ImportResult> {
+  const kind: FailureKind = failureKindOf(error);
+  const code = error instanceof Error ? error.name : "unknown";
+  if (kind.action === "rate-limited") {
+    logger.info("garmin import rate limited; the next run tries again", { athleteId, retryAfterMs: error instanceof GarminRateLimitError ? error.retryAfterMs : undefined });
+    return { result: "rate-limited" };
+  }
+
+  const reason = safeFailureReason(kind.reason);
+  const logCode = kind.action === "record" ? kind.logCode : "auth";
+  logger.error("garmin import failed", { athleteId, code, detail: logCode });
+
+  await deps.db.ref(garminStatusPath(athleteId)).transaction((current: GarminStatus | null) => {
+    if (!current || current.state !== "connected") return undefined;
+    const next: GarminStatus = {
+      ...current,
+      state: kind.action === "needs-reconnect" ? nextGarminState(current.state as GarminState, "auth-failed") : current.state,
+      lastFailureAt: now,
+      lastFailureReason: reason,
+    };
+    return clean(next);
+  });
+  return { result: kind.action === "needs-reconnect" ? "needs-reconnect" : "failed" };
+}

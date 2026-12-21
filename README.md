@@ -55,6 +55,8 @@ The default npm registry on the corporate network is a mirror that refuses some 
 
 **Firebase configuration.** Create `apps/web/.env.local` with the `NEXT_PUBLIC_FIREBASE_*` values from the Firebase console. The file is git-ignored and must never be committed. `apps/web/.env.example` lists the names with blank values. The build fails if a value is missing.
 
+**Functions configuration.** The Cloud Functions read two environment variables (see `apps/functions/README.md`). `GARMIN_KEY_ENCRYPTION_KEY` is the 32-byte base64 key that encrypts Garmin keys. `GARMIN_ALLOWED_UIDS` lists the Firebase uids allowed to connect Garmin, comma separated. Unset, production refuses every account, and the emulator allows all. Set it to the owner's uid before deploying Garmin. Never commit either value.
+
 ```bash
 pnpm dev              # the app on http://localhost:3100 and Storybook on http://localhost:6006
 pnpm dev:web          # the app only

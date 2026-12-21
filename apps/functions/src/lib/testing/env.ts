@@ -1,6 +1,7 @@
 // A test environment: a fake database, a fake Auth, a clock the test moves, and sequential UUIDs.
 // Handlers run through `handle(request, env.deps)`, so every access check, input check, and write runs.
 import { randomBytes } from "node:crypto";
+import { createGarminClient, type FetchLike } from "@milestill/garmin/client";
 import type { Deps } from "../deps";
 import { FakeAuth } from "./fakeAuth";
 import { FakeDatabase } from "./fakeDatabase";
@@ -25,7 +26,10 @@ export type TestEnv = {
 
 export const T0 = Date.UTC(2027, 0, 10, 12, 0, 0);
 
-export function testEnv(startMs: number = T0): TestEnv {
+/** A Garmin that accepts every key and gives a token. Tests that need a refusal pass their own fetch. */
+export const acceptingGarminFetch: FetchLike = async () => new Response("test-access-token", { status: 200 });
+
+export function testEnv(startMs: number = T0, options: { garminFetch?: FetchLike } = {}): TestEnv {
   const db = new FakeDatabase();
   const auth = new FakeAuth();
   let clock = startMs;
@@ -37,6 +41,7 @@ export function testEnv(startMs: number = T0): TestEnv {
     now: () => clock,
     newId: () => uuidFor(++counter),
     garminDataKey: () => key,
+    garmin: createGarminClient({ fetch: options.garminFetch ?? acceptingGarminFetch }),
   };
   return {
     db,

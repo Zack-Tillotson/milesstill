@@ -15,6 +15,18 @@ const allNames = [
   ...raceDayCallableNames,
 ];
 
+/** Database triggers and the scheduled import. They run on events, not on a client's call, so they have no access rule. */
+const BACKGROUND = [
+  "importGarminActivities",
+  "notifyOnComment",
+  "notifyOnMessage",
+  "refreshSummaryOnComment",
+  "refreshSummaryOnLog",
+  "refreshSummaryOnMessage",
+  "refreshSummaryOnRelationship",
+  "refreshSummaryOnWorkout",
+];
+
 describe("callable access policy", () => {
   it("has a rule for every callable in every contract, and no others", () => {
     expect(Object.keys(access).sort()).toEqual([...allNames].sort());
@@ -36,7 +48,11 @@ describe("function exports", () => {
     }
   });
 
-  it("export nothing that is not a contract callable", () => {
-    expect(Object.keys(functions).sort()).toEqual([...allNames].sort());
+  it("export nothing that is not a contract callable or a background function", () => {
+    expect(Object.keys(functions).sort()).toEqual([...allNames, ...BACKGROUND].sort());
+  });
+
+  it("export the triggers and the scheduled import, which have no access rule (they are not callables)", () => {
+    for (const name of BACKGROUND) expect(access).not.toHaveProperty(name);
   });
 });

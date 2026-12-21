@@ -1,5 +1,5 @@
 // Garmin activity to the app's activity shape (metres, seconds, the local calendar date, heart-rate zones).
-import { dominantZone, type HeartRateZone, type ImportedActivity } from "@milestill/training";
+import { dominantZone, type HeartRateZone, type ImportedActivity } from "@milestill/training/model";
 import { isDateKey, type DateKey } from "@milestill/shared";
 import type { SummarizedActivityDTO } from "../client/types";
 

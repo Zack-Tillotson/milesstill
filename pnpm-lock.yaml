@@ -216,6 +216,9 @@ importers:
       '@milestill/identity':
         specifier: workspace:*
         version: link:../../packages/identity
+      '@milestill/messaging':
+        specifier: workspace:*
+        version: link:../../packages/messaging
       '@milestill/race-day':
         specifier: workspace:*
         version: link:../../packages/race-day

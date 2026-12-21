@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { garminStatusPath, privateGarminPath } from "@milestill/firebase/paths";
+import { sealGarminKey } from "../lib/garminCrypto";
+import { fakeGarminFetch, loadActivityFixture, seedAccount, testEnv, type FakeActivity, type TestEnv } from "../lib/testing";
+import { importAthleteRuns } from "./importAthlete";
+import type { Deps } from "../lib/deps";
+
+const NOW = Date.UTC(2026, 11, 20, 12);
+const KEY = "garmin-personal-key-SECRET-123";
+const NO_SLEEP = { sleep: async () => {} };
+
+type Setup = { env: TestEnv; deps: Deps; calls: { url: string }[] };
+
+async function setup(options: { activities?: FakeActivity[]; token?: (apiKey: string) => Response; search?: () => Response; state?: string; storeKey?: boolean; status?: Record<string, unknown> } = {}): Promise<Setup> {
+  const activities = options.activities ?? (await loadActivityFixture());
+  const fake = fakeGarminFetch({ activities, token: options.token, search: options.search });
+  const env = testEnv(NOW, { garminFetch: fake.fetch });
+  seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+  if (options.storeKey !== false) {
+    const sealed = sealGarminKey(KEY, "ath", env.deps.garminDataKey());
+    env.db.seed(privateGarminPath("ath"), { athleteId: "ath", version: 1, ...sealed, createdAt: NOW, updatedAt: NOW });
+  }
+  env.db.seed(garminStatusPath("ath"), options.status ?? { athleteId: "ath", state: options.state ?? "connected" });
+  return { env, deps: env.deps, calls: fake.calls };
+}
+
+const runAt = (deps: Deps, options?: { retry?: typeof NO_SLEEP }) => importAthleteRuns(deps, "ath", options);
+
+describe("importAthleteRuns", () => {
+  it("writes a Garmin log for each running activity, records the import time, and notifies the athlete", async () => {
+    const { env, deps, calls } = await setup();
+    const result = await runAt(deps);
+
+    expect(result).toEqual({ result: "imported", created: 4, updated: 0 });
+    expect(env.db.value("logs/ath/2026-12-18")).toBeTruthy();
+    const logs = Object.values(env.db.value("logs/ath") as Record<string, Record<string, { source: string; externalId: string }>>).flatMap((day) => Object.values(day));
+    expect(logs.map((log) => log.externalId).sort()).toEqual(["21000000001", "21000000003", "21000000004", "21000000005"]);
+    expect(logs.every((log) => log.source === "garmin")).toBe(true);
+
+    expect(env.db.value(garminStatusPath("ath"))).toEqual({ athleteId: "ath", state: "connected", lastImportAt: NOW });
+    const notifications = Object.values(env.db.value("notifications/ath") as Record<string, { kind: string; title: string; link: string }>);
+    expect(notifications).toEqual([expect.objectContaining({ kind: "import", title: "4 runs were imported from Garmin", link: "/app/" })]);
+
+    // The key is only ever in the Authorization header, never in a URL.
+    expect(calls.some((call) => call.url.includes(KEY))).toBe(false);
+    expect(JSON.stringify(env.db.value(garminStatusPath("ath")))).not.toContain(KEY);
+  });
+
+  it("a repeat run adds nothing and writes nothing when Garmin has not changed", async () => {
+    const { env, deps } = await setup();
+    await runAt(deps);
+    const logsAfterFirst = JSON.stringify(env.db.value("logs/ath"));
+    const notificationCount = Object.keys(env.db.value("notifications/ath") ?? {}).length;
+
+    env.setNow(NOW + 3_600_000);
+    const again = await runAt(deps);
+
+    expect(again).toEqual({ result: "imported", created: 0, updated: 0 });
+    expect(JSON.stringify(env.db.value("logs/ath"))).toBe(logsAfterFirst);
+    expect(Object.keys(env.db.value("notifications/ath") ?? {})).toHaveLength(notificationCount);
+  });
+
+  it("a 401 from the token call moves the connection to needs-reconnect, with a safe reason", async () => {
+    const { env, deps } = await setup({ token: () => new Response("denied", { status: 401 }) });
+    const result = await runAt(deps, { retry: NO_SLEEP });
+
+    expect(result).toEqual({ result: "needs-reconnect" });
+    expect(env.db.value(garminStatusPath("ath"))).toEqual({
+      athleteId: "ath",
+      state: "needs-reconnect",
+      lastFailureAt: NOW,
+      lastFailureReason: "Garmin rejected the key. Connect Garmin again with a new key.",
+    });
+    expect(env.db.value("logs/ath")).toBeNull();
+  });
+
+  it("a rate limit leaves the status alone and records no failure", async () => {
+    const { env, deps } = await setup({ search: () => new Response("slow down", { status: 429, headers: { "retry-after": "1" } }) });
+    const result = await runAt(deps, { retry: NO_SLEEP });
+
+    expect(result).toEqual({ result: "rate-limited" });
+    expect(env.db.value(garminStatusPath("ath"))).toEqual({ athleteId: "ath", state: "connected" });
+  });
+
+  it("a network failure is recorded, and the connection stays connected", async () => {
+    const { env, deps } = await setup({
+      token: () => {
+        throw new TypeError("socket hang up with the key in it");
+      },
+    });
+    const result = await runAt(deps, { retry: NO_SLEEP });
+
+    expect(result).toEqual({ result: "failed" });
+    const status = env.db.value(garminStatusPath("ath"));
+    expect(status).toMatchObject({ state: "connected", lastFailureReason: "Garmin could not be reached. The import will try again in an hour." });
+    expect(JSON.stringify(status)).not.toContain("socket");
+  });
+
+  it("a server error is recorded with its status number only", async () => {
+    const { env, deps } = await setup({ search: () => new Response("<html>internal details</html>", { status: 500 }) });
+    const result = await runAt(deps, { retry: NO_SLEEP });
+
+    expect(result).toEqual({ result: "failed" });
+    const status = env.db.value(garminStatusPath("ath"));
+    expect(status).toMatchObject({ state: "connected", lastFailureReason: "Garmin answered with HTTP 500. The import will try again in an hour." });
+    expect(JSON.stringify(status)).not.toContain("internal details");
+  });
+
+  it("a stored key that is missing needs a reconnect", async () => {
+    const { env, deps } = await setup({ storeKey: false });
+    expect(await runAt(deps)).toEqual({ result: "needs-reconnect" });
+    expect(env.db.value(garminStatusPath("ath"))).toMatchObject({ state: "needs-reconnect", lastFailureReason: expect.stringContaining("could not be read") });
+  });
+
+  it("a stored key that does not decrypt needs a reconnect", async () => {
+    const { env, deps } = await setup();
+    const record = env.db.value(privateGarminPath("ath"));
+    env.db.seed(privateGarminPath("ath"), { ...record, authTag: Buffer.alloc(16).toString("base64") });
+    expect(await runAt(deps)).toEqual({ result: "needs-reconnect" });
+  });
+
+  it("skips an account that is not connected, without calling Garmin", async () => {
+    const { deps, calls } = await setup({ state: "disconnected" });
+    expect(await runAt(deps)).toEqual({ result: "skipped" });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("a success clears the last failure", async () => {
+    const { env, deps } = await setup({
+      status: { athleteId: "ath", state: "connected", lastFailureAt: 5, lastFailureReason: "old" },
+    });
+    await runAt(deps);
+    expect(env.db.value(garminStatusPath("ath"))).toEqual({ athleteId: "ath", state: "connected", lastImportAt: NOW });
+  });
+
+  it("the window starts two days before the last import, so a run Garmin finished late is picked up", async () => {
+    const { env, deps, calls } = await setup({ status: { athleteId: "ath", state: "connected", lastImportAt: Date.UTC(2026, 11, 18, 9) } });
+    await runAt(deps);
+    const search = calls.find((call) => call.url.includes("/activities/search/activities"));
+    expect(new URL(search?.url ?? "").searchParams.get("startDate")).toBe("2026-12-16");
+    expect(new URL(search?.url ?? "").searchParams.get("endDate")).toBe("2026-12-21");
+    expect(env.db.value("logs/ath/2026-12-16")).toBeTruthy();
+  });
+});

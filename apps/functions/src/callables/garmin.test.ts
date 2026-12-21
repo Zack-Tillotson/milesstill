@@ -1,11 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { garminStatusPath, privateGarminPath } from "@milestill/firebase/paths";
 import { openGarminKey, parseDataKey, sealGarminKey } from "../lib/garminCrypto";
 import { asUser, expectCode, seedAccount, testEnv, type TestEnv } from "../lib/testing";
+import { GARMIN_OWNER_ONLY_MESSAGE } from "../lib/garminAccess";
 import { connectGarmin, disconnectGarmin } from "./garmin";
 import { randomBytes } from "node:crypto";
 
 const PERSONAL_KEY = "garmin-personal-key-AbC123-do-not-log";
+
+// The owner-only rule (GARMIN_ALLOWED_UIDS) is tested on its own below. These tests run as the emulator, which allows all.
+beforeEach(() => {
+  vi.stubEnv("FUNCTIONS_EMULATOR", "true");
+  vi.stubEnv("GARMIN_ALLOWED_UIDS", "");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 function athleteEnv(): TestEnv {
   const env = testEnv();
@@ -140,5 +151,72 @@ describe("garminCrypto", () => {
     expect(parseDataKey(randomBytes(32).toString("base64"))).toHaveLength(32);
     expect(() => parseDataKey(randomBytes(16).toString("base64"))).toThrow(/not configured correctly/);
     expect(() => parseDataKey(undefined)).toThrow(/not configured/);
+  });
+});
+
+describe("connectGarmin: the key is checked with Garmin first (FR-014)", () => {
+  function envWithGarmin(response: () => Response): TestEnv {
+    const env = testEnv(undefined, { garminFetch: async () => response() });
+    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    return env;
+  }
+
+  it("refuses a key Garmin does not accept, and stores nothing", async () => {
+    const env = envWithGarmin(() => new Response("no", { status: 401 }));
+    const error = await connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps).catch((e) => e);
+    expect(error.code).toBe("invalid-argument");
+    expect(error.message).toBe("That key was not accepted by Garmin.");
+    expect(env.db.value(privateGarminPath("ath"))).toBeNull();
+    expect(env.db.value(garminStatusPath("ath"))).toBeNull();
+  });
+
+  it("gives resource-exhausted when Garmin is rate limiting", async () => {
+    const env = envWithGarmin(() => new Response("slow", { status: 429 }));
+    await expectCode(connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps), "resource-exhausted");
+    expect(env.db.value(privateGarminPath("ath"))).toBeNull();
+  });
+
+  it("gives unavailable when Garmin is not reachable, and does not echo the key", async () => {
+    const env = testEnv(undefined, {
+      garminFetch: async () => {
+        throw new TypeError(`fetch failed for ${PERSONAL_KEY}`);
+      },
+    });
+    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    const error = await connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps).catch((e) => e);
+    expect(error.code).toBe("unavailable");
+    expect(error.message).not.toContain("garmin-personal-key");
+  });
+
+  it("gives unavailable for a server error from Garmin", async () => {
+    const env = envWithGarmin(() => new Response("boom", { status: 503 }));
+    await expectCode(connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps), "unavailable");
+  });
+});
+
+describe("connectGarmin: only the owner's account (PRD section 8)", () => {
+  it("refuses everyone in production when GARMIN_ALLOWED_UIDS is unset", async () => {
+    vi.stubEnv("FUNCTIONS_EMULATOR", "false");
+    vi.stubEnv("GARMIN_ALLOWED_UIDS", "");
+    const env = athleteEnv();
+    const error = await connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps).catch((e) => e);
+    expect(error.code).toBe("permission-denied");
+    expect(error.message).toBe(GARMIN_OWNER_ONLY_MESSAGE);
+    expect(env.db.value(privateGarminPath("ath"))).toBeNull();
+  });
+
+  it("allows a listed uid in production", async () => {
+    vi.stubEnv("FUNCTIONS_EMULATOR", "false");
+    vi.stubEnv("GARMIN_ALLOWED_UIDS", "owner-uid,ath");
+    const env = athleteEnv();
+    await expect(connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps)).resolves.toMatchObject({ status: { state: "connected" } });
+  });
+
+  it("refuses an athlete who is not in the list", async () => {
+    vi.stubEnv("FUNCTIONS_EMULATOR", "true");
+    vi.stubEnv("GARMIN_ALLOWED_UIDS", "owner-uid");
+    const env = athleteEnv();
+    await expectCode(connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps), "permission-denied");
+    expect(env.db.value(privateGarminPath("ath"))).toBeNull();
   });
 });

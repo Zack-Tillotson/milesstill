@@ -2,15 +2,19 @@
 
 The Cloud Functions for Firebase: every privileged write and every public endpoint (HLD section 8, ADR-013). The browser never writes roles, approvals, invitations, Garmin keys, or Race Day links. It calls one of these functions, and the function checks the caller before it writes.
 
-**Status: implemented.** Every callable in the contracts has a handler: access, then input, then the work. Scheduled import, database triggers, the summary writer, and notifications are not built (A18). Nothing is deployed.
+**Status: implemented.** Every callable in the contracts has a handler: access, then input, then the work. The background work is built too: the coach dashboard summary triggers, the in-app notification triggers, and the scheduled Garmin import (see "Background functions" below). Nothing is deployed.
 
 ## Structure
 
 ```text
 src/
-  index.ts              One export per callable. Firebase discovers these exports as functions.
+  index.ts              One export per callable, trigger, and scheduled function. Firebase discovers these exports.
   policy.ts             Who may call each callable (public, signed in, or a role). Type-checked against every contract.
   callables/            One file per domain: identity, coaching, training, garmin, raceDay. Each handler, its tests.
+  triggers.ts           The database triggers and the scheduled import: thin wrappers over the handlers below.
+  summary/              The coach dashboard summary (FR-006): the pure computation, and the database refresh.
+  notifications/        The in-app notifications (OQ-07): the text, the collapse rule, the write, and the handlers.
+  garmin/               The scheduled Garmin import (FR-015 to FR-019): the window, the planned writes, the failures, the run.
   lib/
     admin.ts            Starts the Admin SDK once. Admin bypasses the database rules, so the function is the check.
     deps.ts             The Admin surface the handlers use (database, Auth, clock, ids, the Garmin key), and productionDeps().
@@ -23,7 +27,7 @@ src/
     validate.ts         Hand-written input validators. Errors name the field and never echo the value.
     errors.ts           HttpsError helpers.
     grant.ts            Pure helpers for the grant-role script.
-    testing/            In-memory fakes for the database and Auth, and a test environment. Not bundled.
+    testing/            In-memory fakes for the database, Auth, and Garmin (a fake fetch), and a test environment. Not bundled.
   model/
     garmin.ts           The stored Garmin key record (private/garmin/{athleteId}). Functions only.
   *.test.ts             Unit tests (no emulator).
@@ -60,13 +64,36 @@ pnpm --filter @milestill/functions grant-role -- <email> admin,coach,athlete
 
 | Variable | Used by | Notes |
 | --- | --- | --- |
-| `GARMIN_KEY_ENCRYPTION_KEY` | `connectGarmin` | 32 random bytes, base64. Required for Garmin connect. Never commit it. Read at call time, never logged. Replaced by Cloud KMS later (see `docs/development/notes/functions.md`). |
+| `GARMIN_KEY_ENCRYPTION_KEY` | `connectGarmin`, the scheduled import | 32 random bytes, base64. Required for Garmin connect and import. Never commit it. Read at call time, never logged. Replaced by Cloud KMS later (see `docs/development/notes/functions.md`). |
+| `GARMIN_ALLOWED_UIDS` | `connectGarmin` | Comma-separated Firebase uids allowed to connect Garmin (PRD section 8: the owner's athlete account only). **Unset:** every account is refused in production, and every account is allowed in the emulator (`FUNCTIONS_EMULATOR=true`). **Set:** only the listed uids, in the emulator too. Set it to the owner's uid before the first deploy that uses Garmin. |
+| `FUNCTIONS_EMULATOR` | `connectGarmin` | Set by the Functions emulator. Read only to decide the unset case above. Never set it in production. |
+
+## Background functions
+
+These run on events and on a schedule. None is a callable, so none has an access rule in `policy.ts`. Each handler is a plain function with its deps passed in, and the trigger is a thin wrapper. The tests call the handlers with the in-memory fakes.
+
+| Function | Trigger | What it does | Source |
+| --- | --- | --- | --- |
+| `refreshSummaryOnLog`, `refreshSummaryOnWorkout` | write to `logs/{athleteId}/{date}/{logId}`, `workouts/{athleteId}/{date}/{workoutId}` | Recomputes the athlete's `coachDashboards/{coachId}/{athleteId}` row from the database. The coach is `athleteCoach/{athleteId}`. Nothing if there is none. | `summary/refresh.ts` |
+| `refreshSummaryOnMessage`, `refreshSummaryOnComment` | create under `conversations/{athleteId}/messages/`, `comments/{athleteId}/{logId}/` | As above. | `summary/refresh.ts` |
+| `refreshSummaryOnRelationship` | write to `relationships/{coachId}/{athleteId}` | An active relationship gets its row. An ended or removed one loses it. | `triggers.ts` |
+| `notifyOnMessage` | create under `conversations/{athleteId}/messages/` | Notifies the other party (`kind: message`). | `notifications/handlers.ts` |
+| `notifyOnComment` | create under `comments/{athleteId}/{logId}/` | Notifies the other party (`kind: comment`). | `notifications/handlers.ts` |
+| `importGarminActivities` | every 60 minutes | Imports every athlete whose `garminStatus.state` is `connected`. Three at a time. Each athlete in its own try/catch. | `garmin/importConnected.ts` |
+
+`assignPlan` also writes the athlete's `plan` notification, in the callable, after the plan is written. A failure there is logged and does not fail the assignment.
+
+**Summary rules** (`summary/clientSummary.ts`). The window is the seven days before today (UTC). Today is not in it. A run is a workout that is not `rest`. A run is completed when its day has a log and missed when its day is past with no log. Unread messages are the athlete's messages after the coach's last one. Unread comments are the athlete's comments on a run, in the last 14 days, after the coach's last comment on that run. Every trigger recomputes from the database, so there are no counters.
+
+**Notification rules** (`notifications/`). Never sent to the sender. Plain sentences, no exclamation marks. A message or comment that arrives within five minutes of an unread notification of the same kind and link updates that notification (its text becomes the "New messages from ..." form) instead of adding one. The window runs from the notification's creation. Notifications are keyed by a time-sortable id.
+
+**Garmin import rules** (`garmin/`). The range is the last successful import minus two days, or the last 14 days for a first import, to tomorrow (UTC). A new activity becomes a `garmin` log with its import as `original`. A known one is updated through `applyImport`: the athlete's edits and manual match are kept, and `original` is never overwritten. A run that changes nothing is not written. A success sets `lastImportAt` and clears the last failure, only while the status is still `connected`. A refused key sets `needs-reconnect`. A rate limit records nothing and waits for the next run. Any other failure records `lastFailureAt` and a fixed reason, and the status stays `connected`. No reason, log line, or status ever holds the key or Garmin's response body.
 
 ## Build and deploy notes
 
 - The build bundles the workspace packages into one file. The domain packages are TypeScript source (`main` points at `src/index.ts`), so Node cannot run them unbundled.
 - `firebase-admin` and `firebase-functions` are left external, and are the only runtime dependencies. The `@milestill/*` packages are in `devDependencies` because the bundle contains them.
-- This package imports `@milestill/identity` through its `./roles` and `./model/*` subpaths, never the index. The index pulls in the views, and the bundle must not carry React or Mantine.
+- This package imports `@milestill/identity` through its `./roles` and `./model/*` subpaths, never the index. The index pulls in the views, and the bundle must not carry React or Mantine. `@milestill/training`, `@milestill/garmin`, and `@milestill/messaging` are imported through subpaths too (`/model`, `/client`, `/source`, `/contracts`). The rest of the bundle still carries React and Mantine through `@milestill/coaching` and `@milestill/race-day` (see `docs/development/notes/functions2.md`).
 - Deploying is not set up. Before the first deploy, the deployed folder needs its own `package.json` without `workspace:` dependencies, because the Firebase CLI installs dependencies from it. Nothing has been deployed.
 
 ## Rules for this package

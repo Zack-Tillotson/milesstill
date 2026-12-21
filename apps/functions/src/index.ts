@@ -5,3 +5,15 @@ export { createInvitation, revokeInvitation, getInvitationPreview, acceptInvitat
 export { savePlan, assignPlan } from "./callables/training";
 export { connectGarmin, disconnectGarmin } from "./callables/garmin";
 export { saveRaceEvent, setCommenting, hideComment, postRaceComment, getRacePublic } from "./callables/raceDay";
+// Database triggers that keep the coach dashboard summaries current (FR-006), write in-app notifications (OQ-07),
+// and the scheduled Garmin import (FR-015, ADR-009). See triggers.ts.
+export {
+  importGarminActivities,
+  notifyOnComment,
+  notifyOnMessage,
+  refreshSummaryOnComment,
+  refreshSummaryOnLog,
+  refreshSummaryOnMessage,
+  refreshSummaryOnRelationship,
+  refreshSummaryOnWorkout,
+} from "./triggers";

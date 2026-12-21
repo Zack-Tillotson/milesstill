@@ -25,3 +25,7 @@ export function failedPrecondition(message: string): HttpsError {
 export function resourceExhausted(message: string): HttpsError {
   return new HttpsError("resource-exhausted", message);
 }
+
+export function unavailable(message: string): HttpsError {
+  return new HttpsError("unavailable", message);
+}

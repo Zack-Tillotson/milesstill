@@ -1,6 +1,6 @@
 // The Garmin implementation of training's ActivitySource (ADR-004). The import function calls it, with the
 // athlete's key decrypted for that run. Nothing is stored: each run exchanges the key for a new token.
-import type { DateRange } from "@milestill/training";
+import type { DateRange } from "@milestill/training/model";
 import type { GarminClient, ActivitySearchQuery } from "../client/client";
 import type { RetryOptions } from "../client/retry";
 import { withRetry } from "../client/retry";

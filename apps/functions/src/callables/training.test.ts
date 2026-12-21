@@ -148,6 +148,15 @@ describe("assignPlan", () => {
     expect(env.db.value(planDraftPath("coach1", saved.planId))).not.toBeNull();
   });
 
+  it("notifies the athlete that the plan was assigned (kind plan)", async () => {
+    const env = rosterEnv();
+    const saved = await savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [workout()] }), env.deps);
+    await assignPlan.handle(asUser("coach1", { planId: saved.planId, athleteId: "ath" }), env.deps);
+    const notes = Object.values((env.db.value("notifications/ath") ?? {}) as Record<string, { kind: string; link: string; title: string }>);
+    expect(notes).toEqual([expect.objectContaining({ kind: "plan", link: "/app/", title: "coach1 assigned a plan" })]);
+    expect(env.db.value("notifications/coach1")).toBeNull();
+  });
+
   it("replaces the plan's workouts on a second assign, and leaves other plans' workouts alone", async () => {
     const env = rosterEnv();
     const kept = "aaaaaaaa-1111-4222-8333-444444444444";

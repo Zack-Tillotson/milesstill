@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest";
+import type { PlannedWorkout, RunLog } from "@milestill/training/model";
+import { computeClientSummary, windowBeforeToday, type ClientSummaryInput } from "./clientSummary";
+
+const TODAY = "2026-12-20";
+const NOW = Date.UTC(2026, 11, 20, 12);
+const DAY = 24 * 60 * 60 * 1000;
+const ATHLETE = "ath";
+const COACH = "coach";
+
+const run = (date: string, id = `w-${date}`, type: PlannedWorkout["type"] = "easy"): PlannedWorkout => ({
+  id,
+  planId: "p",
+  athleteId: ATHLETE,
+  date: date as PlannedWorkout["date"],
+  title: "Run",
+  type,
+});
+
+const log = (date: string, id = `l-${date}`): RunLog => ({
+  id,
+  athleteId: ATHLETE,
+  date: date as RunLog["date"],
+  source: "manual",
+  distanceMetres: 5000,
+  durationSeconds: 1500,
+  createdAt: 1,
+  updatedAt: 1,
+});
+
+function input(overrides: Partial<ClientSummaryInput> = {}): ClientSummaryInput {
+  return {
+    athleteId: ATHLETE,
+    coachId: COACH,
+    athleteDisplayName: "Alex Chen",
+    today: TODAY,
+    now: NOW,
+    workouts7d: [],
+    logs7d: [],
+    messages: [],
+    comments: [],
+    ...overrides,
+  };
+}
+
+describe("windowBeforeToday", () => {
+  it("is the seven days before today, oldest first, not including today", () => {
+    expect(windowBeforeToday(TODAY)).toEqual([
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+    ]);
+  });
+});
+
+describe("computeClientSummary: runs", () => {
+  it("counts a planned run before today with a log as completed, and one without as missed", () => {
+    const summary = computeClientSummary(
+      input({
+        workouts7d: [run("2026-12-14"), run("2026-12-16"), run("2026-12-18")],
+        logs7d: [log("2026-12-14"), log("2026-12-18")],
+      }),
+    );
+    expect(summary).toMatchObject({ plannedRuns7d: 3, completedRuns7d: 2, missedRuns7d: 1 });
+  });
+
+  it("does not count today: a run planned for today is not missed yet", () => {
+    const summary = computeClientSummary(input({ workouts7d: [run(TODAY)] }));
+    expect(summary).toMatchObject({ plannedRuns7d: 0, missedRuns7d: 0, completedRuns7d: 0 });
+  });
+
+  it("leaves rest days out", () => {
+    const summary = computeClientSummary(input({ workouts7d: [run("2026-12-15", "r", "rest")] }));
+    expect(summary).toMatchObject({ plannedRuns7d: 0, missedRuns7d: 0 });
+  });
+
+  it("ignores workouts and logs outside the window", () => {
+    const summary = computeClientSummary(input({ workouts7d: [run("2026-12-01"), run("2026-12-12")], logs7d: [log("2026-12-12")] }));
+    expect(summary).toMatchObject({ plannedRuns7d: 0, completedRuns7d: 0, missedRuns7d: 0 });
+  });
+
+  it("counts each planned run on a day (two runs, no log: two missed)", () => {
+    const summary = computeClientSummary(input({ workouts7d: [run("2026-12-15", "a"), run("2026-12-15", "b")] }));
+    expect(summary).toMatchObject({ plannedRuns7d: 2, missedRuns7d: 2 });
+  });
+
+  it("a log on a planned day counts that day's runs as completed", () => {
+    const summary = computeClientSummary(input({ workouts7d: [run("2026-12-15", "a"), run("2026-12-15", "b")], logs7d: [log("2026-12-15")] }));
+    expect(summary).toMatchObject({ plannedRuns7d: 2, completedRuns7d: 2, missedRuns7d: 0 });
+  });
+
+  it("passes the last log date through, and leaves it out when there is none", () => {
+    expect(computeClientSummary(input({ lastLogDate: "2026-11-02" }))).toHaveProperty("lastLogDate", "2026-11-02");
+    expect(computeClientSummary(input())).not.toHaveProperty("lastLogDate");
+  });
+
+  it("sets the athlete, the display name, and updatedAt", () => {
+    expect(computeClientSummary(input())).toMatchObject({ athleteId: ATHLETE, displayName: "Alex Chen", updatedAt: NOW });
+  });
+});
+
+describe("computeClientSummary: messages", () => {
+  it("counts athlete messages sent after the coach's last message", () => {
+    const summary = computeClientSummary(
+      input({
+        messages: [
+          { senderId: ATHLETE, sentAt: 100 },
+          { senderId: COACH, sentAt: 200 },
+          { senderId: ATHLETE, sentAt: 300 },
+          { senderId: ATHLETE, sentAt: 400 },
+        ],
+      }),
+    );
+    expect(summary.unreadMessages).toBe(2);
+  });
+
+  it("counts every athlete message when the coach has not written", () => {
+    const summary = computeClientSummary(input({ messages: [{ senderId: ATHLETE, sentAt: 1 }, { senderId: ATHLETE, sentAt: 2 }] }));
+    expect(summary.unreadMessages).toBe(2);
+  });
+
+  it("is zero when the coach answered last", () => {
+    const summary = computeClientSummary(input({ messages: [{ senderId: ATHLETE, sentAt: 1 }, { senderId: COACH, sentAt: 2 }] }));
+    expect(summary.unreadMessages).toBe(0);
+  });
+});
+
+describe("computeClientSummary: comments", () => {
+  it("counts athlete comments on a run after the coach's last comment on that run", () => {
+    const summary = computeClientSummary(
+      input({
+        comments: [
+          { logId: "l1", authorId: ATHLETE, createdAt: NOW - 3 * DAY },
+          { logId: "l1", authorId: COACH, createdAt: NOW - 2 * DAY },
+          { logId: "l1", authorId: ATHLETE, createdAt: NOW - DAY },
+          { logId: "l2", authorId: ATHLETE, createdAt: NOW - 2 * DAY },
+        ],
+      }),
+    );
+    expect(summary.unreadComments).toBe(2);
+  });
+
+  it("does not count comments older than 14 days", () => {
+    const summary = computeClientSummary(input({ comments: [{ logId: "l1", authorId: ATHLETE, createdAt: NOW - 15 * DAY }] }));
+    expect(summary.unreadComments).toBe(0);
+  });
+
+  it("does not count the coach's own comments", () => {
+    const summary = computeClientSummary(input({ comments: [{ logId: "l1", authorId: COACH, createdAt: NOW - DAY }] }));
+    expect(summary.unreadComments).toBe(0);
+  });
+});

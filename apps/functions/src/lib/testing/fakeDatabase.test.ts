@@ -51,4 +51,12 @@ describe("FakeDatabase", () => {
     const db = new FakeDatabase();
     expect(() => db.ref("a.b")).toThrow(/Invalid database key/);
   });
+
+  it("returns the newest keys with limitToLast, and the children with a field equal to a value", async () => {
+    const db = new FakeDatabase();
+    db.seed("list", { a: { state: "connected" }, b: { state: "disconnected" }, c: { state: "connected" } });
+    expect(await db.ref("list").orderByKey().limitToLast(2).get().then((s) => Object.keys(s.val()))).toEqual(["b", "c"]);
+    expect(await db.ref("list").orderByChild("state").equalTo("connected").get().then((s) => Object.keys(s.val()))).toEqual(["a", "c"]);
+    expect(await db.ref("list").orderByChild("state").equalTo("none").get().then((s) => s.exists())).toBe(false);
+  });
 });

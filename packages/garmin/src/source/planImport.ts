@@ -1,7 +1,7 @@
 // Decides what an import run writes. Pure: it reads the activities and the database's state (the ids already
 // imported, and the planned workouts by date) and returns the new logs. It writes nothing. The import function
 // does the writes, and assigns the ids and timestamps (RunLog's id, createdAt, updatedAt).
-import { type PlannedWorkout, type RunLog, dominantZone } from "@milestill/training";
+import { type PlannedWorkout, type RunLog, dominantZone } from "@milestill/training/model";
 import type { DateKey } from "@milestill/shared";
 import type { GarminImportedActivity } from "./convert";
 

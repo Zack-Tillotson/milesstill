@@ -1,10 +1,10 @@
 // Who may call each callable (HLD section 8, ADR-008). One table for every domain. The `satisfies`
 // clause fails to compile if a callable in any contract has no entry, or an entry names no callable.
 import type { CoachingCallables } from "@milestill/coaching";
-import type { GarminCallables } from "@milestill/garmin";
+import type { GarminCallables } from "@milestill/garmin/contracts";
 import type { IdentityCallables } from "@milestill/identity";
 import type { RaceDayCallables } from "@milestill/race-day";
-import type { TrainingCallables } from "@milestill/training";
+import type { TrainingCallables } from "@milestill/training/contracts";
 import type { Access } from "./lib/auth";
 
 export type CallableName =

@@ -22,6 +22,7 @@
     "@milestill/firebase": "workspace:*",
     "@milestill/garmin": "workspace:*",
     "@milestill/identity": "workspace:*",
+    "@milestill/messaging": "workspace:*",
     "@milestill/race-day": "workspace:*",
     "@milestill/shared": "workspace:*",
     "@milestill/training": "workspace:*",
