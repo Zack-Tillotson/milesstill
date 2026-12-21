@@ -1,5 +1,5 @@
-import { HomeView } from "../src/views/Home/HomeView";
+import { LandingView } from "../src/views/Landing/LandingView";
 
 export default function Page() {
-  return <HomeView />;
+  return <LandingView />;
 }

@@ -1,8 +1,21 @@
 {
   "hosting": {
     "public": "dist/hosting",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
     "cleanUrls": false,
     "trailingSlash": true
+  },
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "emulators": {
+    "database": {
+      "port": 9100
+    },
+    "singleProjectMode": true
   }
 }

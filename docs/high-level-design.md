@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.9. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
-| **Version** | 0.9 |
+| **Status** | Draft v0.10. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
+| **Version** | 0.10 |
 | **Date** | 2026-12-20 |
 | **Requirements** | `docs/prd.md` (v0.2), `docs/features.json` |
 | **Detailed design** | `docs/detailed-design.md` (not yet written) |
@@ -126,8 +126,9 @@ The app is a static export, so each route is a shell that loads its data on the 
 
 | Area | Route | View | Roles |
 | --- | --- | --- | --- |
-| Public | `/` | Landing page | Anyone |
-| Public | `/sign-in` | Google sign-in | Anyone |
+| Public | `/` | Public landing page. Header: Log in, or Open app when signed in (DLD §2). | Anyone |
+| Public | `/sign-in/` | Google sign-in. A signed-in user is sent on to `/app/`. | Anyone |
+| Signed in | `/app/` | The signed-in app. Signed-out visitors are sent to `/sign-in/`. Detail: DLD. | Any signed-in user |
 | Public | `/race?t=` | Race Day follower page: read, and comment (FR-011). `t` is the link UUID. | Anyone with the link |
 | Onboarding | `/invite?i=` | Accept a coach's invitation (FR-004). `i` is the invitation UUID. Signs in with Google first. | Anyone with the link |
 | Onboarding | `/onboarding` | Choose athlete account or apply as coach | Signed-in, no role yet |
@@ -350,7 +351,7 @@ Answered and removed from this table: invitation expiry and single use (one day,
 | Cost | Realtime Database bandwidth and Garmin polling scale with users. | Date-keyed reads, denormalized dashboards, per-athlete interval. Monitor from the first release. |
 | Lock-in | The design depends on Firebase. | Domain packages depend on interfaces (§5), so the adapter in `packages/firebase` is the only Firebase code in business logic. |
 
-## 14a. Configuration
+## 14a. Configuration (summary; the full table is in the DLD, section 7)
 
 | Variable | Where | Used by | Notes |
 | --- | --- | --- | --- |
@@ -378,3 +379,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-20 | 0.7 | Applied the answers to OQ-16, OQ-20, OQ-21, OQ-23, OQ-25, OQ-26. Invitations: one day, single-use, revocable. Race Day comments are named; the athlete hides them or turns commenting off. Import interval one hour; the Garmin contract has no live endpoint, so race days use the same rate. Separate coach and athlete views. Name: Long Walk. |
 | 2026-12-20 | 0.8 | Delegated access removed for the MVP (ADR-016 supersedes ADR-011). Routes, data model, rules, and key flows updated to a coach working directly with their athletes. |
 | 2026-12-20 | 0.9 | Built the scaffold and first deploy: monorepo (pnpm, Turborepo), Next.js static export, Storybook at `/brand/`, Mantine 9 theme, Phosphor icons, Firebase config from `.env.local`, Firebase Hosting (`miles-still`). Repository tree, technology table, and configuration table updated to what exists (D-055 to D-066). |
+| 2026-12-20 | 0.10 | Routes: `/` is the public landing page, `/sign-in/` the sign-in page, `/app/` the signed-in app (D-069). Detailed design created (`docs/detailed-design.md`), with sign-in, the profile record, and the rules. |

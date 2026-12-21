@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MilesStillProvider } from "../Provider";
 import { ShowcasePage } from "./ShowcasePage";
-import { Iconography } from "../icons/Iconography.stories";
+import { Iconography } from "../icons/Iconography";
 
 // Server-render the pages: this catches runtime errors in every example and confirms the content is present.
 // It does not judge layout; that needs a visual check in Storybook.

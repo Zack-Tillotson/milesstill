@@ -1,2 +1,11 @@
 export { readFirebaseConfig, type FirebaseConfig, type FirebaseEnv } from "./config";
 export { getFirebaseApp } from "./app";
+export {
+  describeSignInError,
+  ensureProfileForUser,
+  getFirebaseAuth,
+  signInWithGoogle,
+  signOutUser,
+  subscribeToAuth,
+} from "./auth";
+export { ensureUserProfile, profileFromUser, userProfilePath, type AuthUserInfo, type ProfileStore, type UserProfile } from "./profile";
