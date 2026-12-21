@@ -6,6 +6,7 @@ import {
   createGarminPorts,
   createIdentityPorts,
   createMessagingPorts,
+  createRaceDayPorts,
   dataDeps,
   type DataDeps,
 } from "@milestill/firebase";
@@ -13,6 +14,7 @@ import { CoachingProvider } from "@milestill/coaching";
 import { GarminProvider } from "@milestill/garmin";
 import { IdentityProvider, SessionProvider } from "@milestill/identity";
 import { MessagingProvider } from "@milestill/messaging";
+import { RaceDayProvider } from "@milestill/race-day";
 import { firebaseApp } from "../../app/firebase";
 import { useAuth } from "../auth/AuthProvider";
 
@@ -32,6 +34,7 @@ export function DataProviders({ children }: { children: ReactNode }) {
       coaching: createCoachingPorts(deps),
       messaging: createMessagingPorts(deps),
       garmin: createGarminPorts(deps),
+      raceDay: createRaceDayPorts(deps),
     };
   }, [deps]);
 
@@ -42,7 +45,9 @@ export function DataProviders({ children }: { children: ReactNode }) {
       <IdentityProvider ports={ports.identity}>
         <CoachingProvider ports={ports.coaching}>
           <MessagingProvider ports={ports.messaging}>
-            <GarminProvider ports={ports.garmin}>{children}</GarminProvider>
+            <GarminProvider ports={ports.garmin}>
+              <RaceDayProvider ports={ports.raceDay}>{children}</RaceDayProvider>
+            </GarminProvider>
           </MessagingProvider>
         </CoachingProvider>
       </IdentityProvider>

@@ -74,18 +74,20 @@ export const saveRaceEvent = define("saveRaceEvent", {
       const existing = (await deps.db.ref(raceEventPath(athleteId, eventId)).get()).val() as StoredRaceEvent | null;
       if (!existing) throw notFound("This race event was not found.");
       // Updates only the event's own fields. The check-ins under it are left as they are.
+      // Coach notes: omitted keeps the stored note, blank clears it, text replaces it.
+      const nextNotes = input.coachNotes === undefined ? existing.coachNotes : input.coachNotes.trim() || undefined;
       const event: RaceEvent = clean({
         ...eventFields(existing),
         name: input.name.trim(),
         date: input.date,
-        coachNotes,
+        coachNotes: nextNotes,
         shareFields: input.shareFields,
         commentsEnabled: input.commentsEnabled ?? existing.commentsEnabled,
         active: input.active ?? existing.active,
         deactivatesAt: raceDeactivationAt(input.date),
       });
       // A missing note is sent as null, which removes the field in the update.
-      await deps.db.ref(raceEventPath(athleteId, eventId)).update(clean({ ...event, coachNotes: coachNotes ?? null }));
+      await deps.db.ref(raceEventPath(athleteId, eventId)).update(clean({ ...event, coachNotes: nextNotes ?? null }));
       return event;
     }
 

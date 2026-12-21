@@ -73,8 +73,19 @@ describe("saveRaceEvent", () => {
     );
 
     expect(updated).toMatchObject({ id: eventId, linkId, name: "Harbour Marathon 2", date: "2027-03-20", deactivatesAt: raceDeactivationAt("2027-03-20") });
-    expect(updated.coachNotes).toBeUndefined();
+    // Coach notes were not in the input, so the stored note stays.
+    expect(updated.coachNotes).toBe("Go out at 5:10 per km");
     expect(env.db.value(raceEventPath("ath", eventId)).checkIns).toEqual({ c1: { id: "c1", time: 5, note: "Mile 10", source: "manual" } });
+    expect(env.db.value(raceEventPath("ath", eventId)).coachNotes).toBe("Go out at 5:10 per km");
+  });
+
+  it("clears the coach notes when they are sent blank", async () => {
+    const { env, eventId } = await eventEnv();
+    const updated = await saveRaceEvent.handle(
+      asUser("ath", { eventId, name: "H", date: "2027-01-10", coachNotes: "  ", shareFields: { notes: false, checkIns: false } }),
+      env.deps,
+    );
+    expect(updated.coachNotes).toBeUndefined();
     expect(env.db.value(raceEventPath("ath", eventId)).coachNotes).toBeUndefined();
   });
 

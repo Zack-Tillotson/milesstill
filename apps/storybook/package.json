@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "storybook": "storybook dev -p 6006 --no-open",
+    "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc --noEmit",
-    "dev": "storybook dev -p 6006 --no-open"
+    "dev": "storybook dev -p 6006"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
