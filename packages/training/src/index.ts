@@ -12,6 +12,8 @@ export { LogRunView, type LogRunViewProps } from "./views/LogRun/LogRunView";
 export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/ImportedRunView";
 export { ProgressView, type ProgressViewProps } from "./views/Progress/ProgressView";
 export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
+export { CoachPlansView, type CoachPlansViewProps } from "./views/CoachPlans/CoachPlansView";
+export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
 
 // Pure rules.
 export {
@@ -56,6 +58,7 @@ export {
 } from "./model/runLog";
 export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./model/logValidation";
 export { MAX_WORKOUTS_PER_PLAN, activePlanFor, buildPlanDraft, type SavePlanInput } from "./model/plan";
+export { type RosterAthlete } from "./model/planList";
 export { logRef, parseLogRef } from "./model/logRef";
 export {
   formatDayMonth,

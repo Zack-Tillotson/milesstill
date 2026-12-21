@@ -1,0 +1,85 @@
+"use client";
+
+import { useState } from "react";
+import { Button, Group, Paper, Select, Stack, Text } from "@mantine/core";
+import { ConfirmButton, icons } from "@milestill/core";
+import { assignConfirmation, type DraftRow as Row, type RosterAthlete } from "../../../model/planList";
+
+type Props = {
+  row: Row;
+  athletes: RosterAthlete[];
+  editHref: string;
+  /** Another plan is being assigned, so this row waits. */
+  disabled: boolean;
+  /** This plan is being assigned. */
+  assigning: boolean;
+  onAssign: (athleteId: string) => void;
+};
+
+// One draft: its name, dates, workouts and where it is assigned, with edit and assign. Assigning is two presses,
+// and the confirmation says the athlete will see the workouts (FR-005).
+export function DraftRow({ row, athletes, editHref, disabled, assigning, onAssign }: Props) {
+  const roster = athletes.some((a) => a.athleteId === row.athleteId) ? row.athleteId : null;
+  const [athleteId, setAthleteId] = useState<string | null>(roster);
+  const athlete = athletes.find((a) => a.athleteId === athleteId) ?? null;
+  const copy = athlete ? assignConfirmation({ athleteName: athlete.displayName, planName: row.name, workoutCount: row.workoutCount }) : null;
+
+  return (
+    <Paper component="article" withBorder p="md" radius="md" aria-labelledby={`draft-${row.planId}`}>
+      <Stack gap="sm">
+        <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
+          <Stack gap={2} style={{ flex: "1 1 220px", minWidth: 0 }}>
+            <Text component="h3" id={`draft-${row.planId}`} fw={700} m={0} style={{ fontSize: "var(--mantine-font-size-lg)" }}>
+              {row.name}
+            </Text>
+            <Text size="sm" c="dimmed">
+              {row.dates}, {row.workoutLabel.toLowerCase()}
+            </Text>
+          </Stack>
+          <Button component="a" href={editHref} variant="default" aria-label={`Edit ${row.name}`} leftSection={<icons.edit aria-hidden="true" size={16} weight="bold" />}>
+            Edit
+          </Button>
+        </Group>
+
+        <Text size="sm" fw={600}>
+          {row.statusText}
+        </Text>
+
+        {athletes.length === 0 ? (
+          <Text size="sm" c="dimmed">
+            Invite an athlete before you assign this plan.
+          </Text>
+        ) : (
+          <Select
+            label="Athlete"
+            placeholder="Choose an athlete"
+            data={athletes.map((a) => ({ value: a.athleteId, label: a.displayName }))}
+            value={athleteId}
+            onChange={setAthleteId}
+            allowDeselect={false}
+            disabled={disabled}
+          />
+        )}
+
+        {copy ? (
+          <Stack gap={4}>
+            <Text size="sm" fw={600}>
+              {copy.title}
+            </Text>
+            <Text size="sm">{copy.body}</Text>
+            <Group>
+              <ConfirmButton
+                label="Assign plan"
+                color="interactive"
+                confirmLabel={copy.confirmLabel}
+                onConfirm={() => athlete && onAssign(athlete.athleteId)}
+                loading={assigning}
+                disabled={disabled}
+              />
+            </Group>
+          </Stack>
+        ) : null}
+      </Stack>
+    </Paper>
+  );
+}
