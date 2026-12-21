@@ -24,3 +24,4 @@ export { callContract, callCoaching, callGarmin, callIdentity, callRaceDay, call
 export { createIdentityPorts } from "./identity";
 export { createCoachingPorts, createCoachingPublicPorts } from "./coaching";
 export { createMessagingPorts } from "./messaging";
+export { createGarminPorts } from "./garmin";
