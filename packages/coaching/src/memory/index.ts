@@ -145,6 +145,19 @@ export function createMemoryCoachingPorts(seed: CoachingSeed = {}): CoachingPort
         ),
     },
 
+    relationships: {
+      end: (athleteId) =>
+        answer(() => {
+          const current = clients.get(coach.coachId) ?? [];
+          if (!current.some((c) => c.athleteId === athleteId)) throw new Error("That athlete is not on your roster.");
+          clients.set(
+            coach.coachId,
+            current.filter((c) => c.athleteId !== athleteId),
+          );
+          notify(clientListeners, coach.coachId);
+        }),
+    },
+
     profiles: {
       get: (coachId) =>
         answer(() => {

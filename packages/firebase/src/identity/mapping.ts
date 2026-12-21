@@ -2,8 +2,8 @@
 // tests need no emulator. A value that does not have the right shape is dropped, so bad data grants nothing.
 import {
   APPLICATION_STATUSES,
-  isUserStatus,
   parseRoles,
+  parseUserStatus,
   type ApplicationStatus,
   type CoachApplication,
   type UserSummary,
@@ -18,7 +18,7 @@ const text = (value: unknown): string => (typeof value === "string" ? value : ""
 
 /**
  * A user from the three places the database keeps them: the profile, the roles and the status.
- * A missing status counts as pending: the account is not yet active (no status means no access to role callables).
+ * A missing status is a new account (null), not a pending one. Either way it has no access to role callables.
  */
 export function toUserSummary(uid: string, node: RawUserNode): UserSummary {
   const profile = isRecord(node?.profile) ? node.profile : {};
@@ -27,7 +27,7 @@ export function toUserSummary(uid: string, node: RawUserNode): UserSummary {
     displayName: text(profile.displayName),
     email: text(profile.email),
     roles: parseRoles(node?.roles),
-    status: isUserStatus(node?.status) ? node.status : "pending",
+    status: parseUserStatus(node?.status),
   };
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryCoachingPorts, demoCoaching, demoIds } from "./index";
+
 import type { Invitation } from "../model/records";
 
 const created = Date.UTC(2026, 11, 20, 9, 0);
@@ -95,6 +96,22 @@ describe("memory clients and profiles", () => {
     await expect(ports.profiles.get("sam")).resolves.toBeNull();
     await ports.profiles.save({ coachId: "sam", displayName: "Sam", bio: "", qualifications: ["RRCA"], offerings: [], updatedAt: 1 });
     await expect(ports.profiles.get("sam")).resolves.toMatchObject({ displayName: "Sam", qualifications: ["RRCA"] });
+  });
+
+  it("ends a relationship: the athlete leaves the coach's roster, live", async () => {
+    const ports = createMemoryCoachingPorts(demoCoaching);
+    const seen: string[][] = [];
+    const stop = ports.clients.subscribe(demoIds.coachId, (list) => seen.push(list.map((c) => c.athleteId)));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await ports.relationships.end(demoIds.athleteAlexId);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    stop();
+    expect(seen.at(-1)).toEqual([demoIds.athleteJoId]);
+  });
+
+  it("refuses to end a relationship with an athlete who is not on the roster", async () => {
+    const ports = createMemoryCoachingPorts({ clients: { "coach-sam": [] } });
+    await expect(ports.relationships.end("athlete-nobody")).rejects.toThrow("not on your roster");
   });
 
   it("fails every call with the seeded failure", async () => {

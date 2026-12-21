@@ -18,7 +18,7 @@ export {
 } from "./model/records";
 export { coachingCallableNames, type CoachingCallables } from "./contracts";
 export { CoachingProvider, useCoachingPorts } from "./CoachingProvider";
-export type { CoachingPorts, InvitationPort, InvitationPreview, AcceptedInvitation, ClientSummaryPort, CoachProfilePort } from "./ports";
+export type { CoachingPorts, InvitationPort, InvitationPreview, AcceptedInvitation, ClientSummaryPort, CoachProfilePort, RelationshipPort } from "./ports";
 export { createMemoryCoachingPorts, demoCoaching, type CoachingSeed } from "./memory";
 export { attentionReasons, needsAttention, sortClientSummaries, countNeedingAttention, type AttentionReason } from "./model/clients";
 export { cleanAthleteLabel, invitationRows, previewState, type InvitationRow, type PreviewState } from "./model/invitations";

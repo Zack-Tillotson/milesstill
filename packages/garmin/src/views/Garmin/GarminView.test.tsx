@@ -26,7 +26,7 @@ function render(status: GarminStatus | null, extra: Partial<Parameters<typeof Ga
 
 describe("GarminBody, connected", () => {
   const connected: GarminStatus = {
-    athleteId: "alex-chen",
+    athleteId: "athlete-alex",
     state: "connected",
     lastImportAt: Date.UTC(2026, 11, 18, 12, 0),
     keyExpiresAt: NOW + 95 * DAY,
@@ -53,7 +53,7 @@ describe("GarminBody, connected", () => {
   });
 
   it("says when the first import has not run yet", () => {
-    expect(render({ athleteId: "alex-chen", state: "connected" })).toContain("No import has finished yet");
+    expect(render({ athleteId: "athlete-alex", state: "connected" })).toContain("No import has finished yet");
   });
 
   it("warns when the key is close to expiry", () => {
@@ -95,7 +95,7 @@ describe("GarminBody, not connected", () => {
 
 describe("GarminBody, needs reconnect", () => {
   const needs: GarminStatus = {
-    athleteId: "alex-chen",
+    athleteId: "athlete-alex",
     state: "needs-reconnect",
     lastImportAt: NOW - 2 * DAY,
     lastFailureAt: NOW - 60 * 60 * 1000,
@@ -130,7 +130,7 @@ describe("GarminBody, failures and actions", () => {
   });
 
   it("shows the disconnect failure message and says nothing has changed", () => {
-    const html = render({ athleteId: "alex-chen", state: "connected" }, { failed: "disconnect" });
+    const html = render({ athleteId: "athlete-alex", state: "connected" }, { failed: "disconnect" });
     expect(html).toContain("Nothing has changed");
   });
 

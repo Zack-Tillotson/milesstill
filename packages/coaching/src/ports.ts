@@ -36,8 +36,14 @@ export type CoachProfilePort = {
   save(profile: CoachProfile): Promise<void>;
 };
 
+export type RelationshipPort = {
+  /** Coach. Ends the coaching relationship with one of their athletes through `endRelationship` (FR-004). The athlete keeps their account and data. */
+  end(athleteId: string): Promise<void>;
+};
+
 export type CoachingPorts = {
   invitations: InvitationPort;
   clients: ClientSummaryPort;
   profiles: CoachProfilePort;
+  relationships: RelationshipPort;
 };

@@ -4,7 +4,7 @@ import type { GarminStatus } from "./records";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 11, 19, 7, 0);
-const status = (overrides: Partial<GarminStatus> = {}): GarminStatus => ({ athleteId: "alex-chen", state: "connected", ...overrides });
+const status = (overrides: Partial<GarminStatus> = {}): GarminStatus => ({ athleteId: "athlete-alex", state: "connected", ...overrides });
 
 describe("stateOf", () => {
   it("treats a missing record as disconnected", () => {

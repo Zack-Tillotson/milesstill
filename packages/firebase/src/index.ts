@@ -18,6 +18,7 @@ export {
 } from "./profile";
 export { userRolesPath } from "./roles";
 export { subscribeToRoles } from "./rolesSubscription";
+export { subscribeToStatus } from "./statusSubscription";
 export { dataDeps, callFunction, type DataDeps } from "./data";
 export { createRaceDayPorts, createRaceDayPublicPorts } from "./race-day";
 export * from "./paths";

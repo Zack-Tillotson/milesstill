@@ -23,6 +23,12 @@ describe("labels", () => {
     expect(userStatusTone("pending")).toBe("warning");
   });
 
+  it("reads a missing status as a new account, not as pending", () => {
+    expect(userStatusLabel(null)).toBe("New account");
+    expect(userStatusTone(null)).toBe("neutral");
+    expect(userStatusLabel("pending")).toBe("Pending");
+  });
+
   it("colours application decisions", () => {
     expect(applicationStatusTone("approved")).toBe("success");
     expect(applicationStatusTone("rejected")).toBe("error");

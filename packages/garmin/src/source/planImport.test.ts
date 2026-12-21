@@ -13,14 +13,14 @@ const activity = (overrides: Partial<GarminImportedActivity> & { externalId: str
 
 const workout = (overrides: Partial<PlannedWorkout> & { id: string }): PlannedWorkout => ({
   planId: "plan-1",
-  athleteId: "alex-chen",
+  athleteId: "athlete-alex",
   date: "2026-12-18",
   title: "Easy run",
   type: "easy",
   ...overrides,
 });
 
-const base = { athleteId: "alex-chen", existingExternalIds: new Set<string>(), workoutsByDate: {} };
+const base = { athleteId: "athlete-alex", existingExternalIds: new Set<string>(), workoutsByDate: {} };
 
 describe("planImport", () => {
   it("creates a garmin log for each new activity, with its metres, seconds and zone", () => {
@@ -33,7 +33,7 @@ describe("planImport", () => {
       {
         externalId: "1",
         log: {
-          athleteId: "alex-chen",
+          athleteId: "athlete-alex",
           date: "2026-12-18",
           source: "garmin",
           distanceMetres: 10_000,

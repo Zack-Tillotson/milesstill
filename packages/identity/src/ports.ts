@@ -7,13 +7,17 @@ import type { Role } from "./roles";
 
 export type Unsubscribe = () => void;
 
-/** A user as the identity views show them: the profile, the roles and the status, read together. */
+/**
+ * A user as the identity views show them: the profile, the roles and the status, read together.
+ * `status` is null for a new account (no status stored yet). It is not the same as `pending`, which
+ * means a coach application is waiting.
+ */
 export type UserSummary = {
   uid: string;
   displayName: string;
   email: string;
   roles: Role[];
-  status: UserStatus;
+  status: UserStatus | null;
 };
 
 export type SubmitApplicationInput = IdentityCallables["submitApplication"]["input"];

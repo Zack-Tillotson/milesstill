@@ -21,7 +21,7 @@ Coach profile and pricing display (FR-003), invitations and client management (F
 
 ## Status
 
-Built: the five coaching views (V-07 to V-11) with their ports, in-memory implementations, Firebase adapter (`packages/firebase/src/coaching/`), and stories under `Coaching/Views/`. The athlete-list rules (`needsAttention`), invitation helpers, and profile validation are in `src/model/`, with tests.
+Built: the five coaching views (V-07 to V-11) with their ports, in-memory implementations, Firebase adapter (`packages/firebase/src/coaching/`), and stories under `Coaching/Views/`. `relationships.end(athleteId)` (the `endRelationship` callable, FR-004) is used by the coach's athlete page (C-01). The athlete-list rules (`needsAttention`), invitation helpers, and profile validation are in `src/model/`, with tests.
 
 Open: ending a relationship (needs a callable), and the list query on `invitations` needs the rule in `docs/development/notes/coaching.md`.
 
@@ -30,7 +30,7 @@ Open: ending a relationship (needs a callable), and the list query on `invitatio
 ```text
 src/
   index.ts                      The public API.
-  ports.ts                      The interfaces (InvitationPort, ClientSummaryPort, CoachProfilePort, CoachingPorts).
+  ports.ts                      The interfaces (InvitationPort, ClientSummaryPort, CoachProfilePort, RelationshipPort, CoachingPorts).
   CoachingProvider.tsx          CoachingProvider and useCoachingPorts.
   memory/                       createMemoryCoachingPorts, demoCoaching, and PortsFrame for stories.
   model/                        Records and pure rules (records.ts), athlete list, invitations, profile editing, parsers.

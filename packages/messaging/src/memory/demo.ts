@@ -1,11 +1,17 @@
 // Sample messaging data for stories, tests, and the app's demo mode. The coach is Sam Rivera and the athlete Alex Chen.
+// The ids match the other domains' demo data (coach-sam, athlete-alex). The app's demo mode passes a real run's
+// log id to buildDemoMessaging, so its comments sit on a run that exists in the training demo.
+import { dateKeyOf, type DateKey } from "@milestill/shared";
 import type { AppNotification, LogComment, Message } from "../model/records";
 
 export const demoIds = {
-  coach: "demo-sam",
-  athlete: "demo-alex",
+  coach: "coach-sam",
+  athlete: "athlete-alex",
   logId: "demo-log-long-run",
 } as const;
+
+/** The run the demo comments sit on. `date` is the log's date, the first half of its `?l=` reference. */
+export type DemoLog = { id: string; date: DateKey };
 
 export const demoNames = {
   coach: "Sam Rivera",
@@ -89,7 +95,7 @@ export function demoComments(now = new Date()): LogComment[] {
   ];
 }
 
-export function demoNotifications(now = new Date()): AppNotification[] {
+export function demoNotifications(now = new Date(), log: DemoLog = { id: demoIds.logId, date: dateKeyOf(now) }): AppNotification[] {
   return [
     {
       id: "n01",
@@ -104,7 +110,7 @@ export function demoNotifications(now = new Date()): AppNotification[] {
       kind: "comment",
       title: "Sam Rivera commented on your run",
       body: "Sensible. Plan the same for the next long run.",
-      link: `/app/log/?w=${demoIds.logId}`,
+      link: `/app/log/?l=${log.date}_${log.id}`,
       createdAt: at(0, 9, 40, now),
     },
     {
@@ -120,16 +126,17 @@ export function demoNotifications(now = new Date()): AppNotification[] {
 
 /** The demo seed: Alex Chen's conversation with Sam Rivera, comments on one run, and three notifications. */
 /** The demo data, built at load time. Use it as the seed of createMemoryMessagingPorts(). */
-export const demoMessaging: MessagingSeed = buildDemoMessaging();
+// The annotation lets a production bundle drop this demo data when nothing uses it (the app never does).
+export const demoMessaging: MessagingSeed = /* @__PURE__ */ buildDemoMessaging();
 
-export function buildDemoMessaging(now = new Date()): MessagingSeed {
-  const { coach, athlete, logId } = demoIds;
+export function buildDemoMessaging(now = new Date(), log: DemoLog = { id: demoIds.logId, date: dateKeyOf(now) }): MessagingSeed {
+  const { coach, athlete } = demoIds;
   return {
     currentUserId: athlete,
     coaches: { [athlete]: coach },
     conversations: { [athlete]: demoMessages(now) },
-    comments: { [`${athlete}/${logId}`]: demoComments(now) },
-    notifications: { [athlete]: demoNotifications(now) },
+    comments: { [`${athlete}/${log.id}`]: demoComments(now) },
+    notifications: { [athlete]: demoNotifications(now, log) },
     behaviour: { reads: "ok", writes: "ok" },
   };
 }

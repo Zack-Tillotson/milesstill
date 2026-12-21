@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryMessagingPorts } from "./createMemoryMessagingPorts";
-import { demoIds, demoMessaging, at } from "./demo";
+import { buildDemoMessaging, demoIds, demoMessaging, at } from "./demo";
 import type { Message } from "../model/records";
 
 const { athlete, coach, logId } = demoIds;
@@ -34,6 +34,12 @@ describe("demo data", () => {
   it("has comments on one log and three notifications", () => {
     expect(demoMessaging.comments[`${athlete}/${logId}`].length).toBeGreaterThan(0);
     expect(demoMessaging.notifications[athlete]).toHaveLength(3);
+  });
+
+  it("puts the comments and the comment link on the log it is given", () => {
+    const seed = buildDemoMessaging(new Date(2026, 11, 19, 10, 0), { id: "garmin-2026-12-18", date: "2026-12-18" });
+    expect(Object.keys(seed.comments)).toEqual([`${athlete}/garmin-2026-12-18`]);
+    expect(seed.notifications[athlete]?.find((n) => n.kind === "comment")?.link).toBe("/app/log/?l=2026-12-18_garmin-2026-12-18");
   });
 });
 

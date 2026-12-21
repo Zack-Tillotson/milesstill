@@ -1,8 +1,9 @@
 // The coaching adapter: implements the coaching ports over the database and the coaching callables.
 import type { FirebaseApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
-import type { CoachingPorts } from "@milestill/coaching";
+import type { CoachingPorts, RelationshipPort } from "@milestill/coaching";
 import type { DataDeps } from "../data";
+import { callCoaching } from "../callables";
 import { createClientSummaryPort } from "./clientSummaryPort";
 import { createCoachProfilePort } from "./coachProfilePort";
 import { createInvitationPort } from "./invitationPort";
@@ -14,6 +15,16 @@ export function createCoachingPorts(deps: DataDeps): CoachingPorts {
     invitations: createInvitationPort(deps.app, deps.db),
     clients: createClientSummaryPort(deps.app, deps.db),
     profiles: createCoachProfilePort(deps.app, deps.db),
+    relationships: createRelationshipPort(deps.app),
+  };
+}
+
+/** Coach. Ends a relationship through the `endRelationship` callable; the function checks the coach. */
+function createRelationshipPort(app: FirebaseApp): RelationshipPort {
+  return {
+    async end(athleteId) {
+      await callCoaching(app, "endRelationship", { athleteId }).catch((error) => Promise.reject(toError(error)));
+    },
   };
 }
 
@@ -44,5 +55,8 @@ export function createCoachingPublicPorts(app: FirebaseApp): CoachingPorts {
       },
     },
     profiles: createCoachProfilePort(app, db),
+    relationships: {
+      end: () => Promise.reject(signedInOnly()),
+    },
   };
 }
