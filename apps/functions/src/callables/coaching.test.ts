@@ -213,6 +213,28 @@ describe("acceptInvitation", () => {
     expect(env.db.value(invitationPath(second.invitationId)).status).toBe("pending");
   });
 
+  // An accept that failed part way can leave a coach link with no relationship behind it. That link is stale, so the
+  // athlete must be able to accept again.
+  it("lets an athlete accept again when the coach link left behind has no active relationship", async () => {
+    const env = coachEnv();
+    const { invitationId } = await invite(env);
+    seedAccount(env, "ath");
+    env.db.seed(athleteCoachPath("ath"), "coach1");
+    const result = await acceptInvitation.handle(asUser("ath", { invitationId }), env.deps);
+    expect(result.coachId).toBe("coach1");
+    expect(env.db.value(athleteCoachPath("ath"))).toBe("coach1");
+    expect(env.db.value(relationshipPath("coach1", "ath"))).toMatchObject({ status: "active" });
+  });
+
+  it("still refuses an athlete whose coach relationship is active", async () => {
+    const env = coachEnv();
+    const { invitationId } = await invite(env);
+    seedAccount(env, "ath");
+    env.db.seed(athleteCoachPath("ath"), "coach1");
+    env.db.seed(relationshipPath("coach1", "ath"), { coachId: "coach1", athleteId: "ath", status: "active", startedAt: 1 });
+    await expectCode(acceptInvitation.handle(asUser("ath", { invitationId }), env.deps), "failed-precondition");
+  });
+
   it("refuses a coach accepting their own invitation", async () => {
     const env = coachEnv();
     const { invitationId } = await invite(env);

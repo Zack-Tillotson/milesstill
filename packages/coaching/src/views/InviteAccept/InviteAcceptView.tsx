@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingState } from "@milestill/core";
 import { useCoachingPorts } from "../../CoachingProvider";
 import { formatInstant } from "../../format";
 import type { AcceptedInvitation, InvitationPreview } from "../../ports";
-import { previewState, type PreviewState } from "../../model/invitations";
+import { acceptErrorMessage, previewState, type PreviewState } from "../../model/invitations";
 import { useLive, type Loadable } from "../../hooks";
 
 export type InviteAcceptViewProps = {
@@ -118,8 +118,8 @@ export function InviteAcceptView({ invitationId, signedIn, onSignIn, appHref }: 
     setAcceptError(null);
     try {
       setJoined(await ports.invitations.accept(invitationId));
-    } catch {
-      setAcceptError("We could not add you to this coach. Ask your coach for a new invitation, or try again.");
+    } catch (error) {
+      setAcceptError(acceptErrorMessage(error));
     } finally {
       setAccepting(false);
     }

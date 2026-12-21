@@ -11,6 +11,8 @@ import {
 } from "@milestill/coaching/model";
 import type { CoachingCallables } from "@milestill/coaching/contracts";
 import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath } from "@milestill/firebase/paths";
+import type { Role } from "@milestill/identity/roles";
+import type { UserStatus } from "@milestill/identity/model/records";
 import { syncClaims } from "../lib/claims";
 import { callableDefiner } from "../lib/callable";
 import { clean, displayNameOf, readAccountState, uidOf, writeAccountState } from "../lib/accounts";
@@ -127,7 +129,13 @@ export const acceptInvitation = define("acceptInvitation", {
     const invitation = (await invitationRef.get()).val() as Invitation | null;
     if (!invitation) throw notFound("This invitation was not found.");
     if (invitation.coachId === athleteId) throw failedPrecondition("You cannot accept your own invitation.");
-    if ((await coachRef.get()).val()) throw acceptBlockError("already-has-coach");
+    // A coach link only counts while its relationship is active. A link left behind by an accept that failed
+    // part way has no relationship, so it is stale and does not block a new accept.
+    const staleCoachId = ((await coachRef.get()).val() as string | null) ?? null;
+    if (staleCoachId) {
+      const link = (await deps.db.ref(relationshipPath(staleCoachId, athleteId)).get()).val() as Relationship | null;
+      if (link?.status === "active") throw acceptBlockError("already-has-coach");
+    }
     const early = invitationAcceptBlock(invitation, now, false);
     if (early) throw acceptBlockError(early);
 
@@ -135,7 +143,7 @@ export const acceptInvitation = define("acceptInvitation", {
     // transaction: the athlete's coach slot (one coach per athlete) and the invitation (single use).
     // The relationship and the role are then one multi-location update.
     const coachClaim = await coachRef.transaction((current) =>
-      current === null || current === undefined ? invitation.coachId : undefined,
+      current === null || current === undefined || current === staleCoachId ? invitation.coachId : undefined,
     );
     if (!coachClaim.committed) throw acceptBlockError("already-has-coach");
 
@@ -150,18 +158,21 @@ export const acceptInvitation = define("acceptInvitation", {
       throw acceptBlockError(invitationAcceptBlock(latest, now, false) ?? "accepted");
     }
 
-    const account = await readAccountState(deps.db, athleteId);
-    // The athlete role is added. A new account with no status becomes active. Pending and active stay as they are.
-    const roles = [...new Set([...account.roles, "athlete" as const])];
-    const status = account.status ?? "active";
-    const relationship: Relationship = {
-      coachId: invitation.coachId,
-      athleteId,
-      athleteDisplayName: await displayNameOf(deps, athleteId, "Athlete"),
-      status: "active",
-      startedAt: now,
-    };
+    let roles: Role[];
+    let status: UserStatus;
     try {
+      // Everything after the claims is inside the try, so any failure releases both claims and leaves no half-accepted link.
+      const account = await readAccountState(deps.db, athleteId);
+      // The athlete role is added. A new account with no status becomes active. Pending and active stay as they are.
+      roles = [...new Set([...account.roles, "athlete" as const])];
+      status = account.status ?? "active";
+      const relationship: Relationship = {
+        coachId: invitation.coachId,
+        athleteId,
+        athleteDisplayName: await displayNameOf(deps, athleteId, "Athlete"),
+        status: "active",
+        startedAt: now,
+      };
       await writeAccountState({ db: deps.db }, athleteId, { roles, status }, { [relationshipPath(invitation.coachId, athleteId)]: relationship });
     } catch (error) {
       await releaseInvitationClaim(invitationRef, athleteId);

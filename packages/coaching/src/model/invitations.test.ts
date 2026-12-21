@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Invitation } from "./records";
-import { ATHLETE_LABEL_MAX, cleanAthleteLabel, invitationRows, previewState } from "./invitations";
+import { ACCEPT_GENERIC_ERROR, ATHLETE_LABEL_MAX, acceptErrorMessage, cleanAthleteLabel, invitationRows, previewState } from "./invitations";
 
 const created = Date.UTC(2026, 11, 20, 9, 0);
 const day = 24 * 60 * 60 * 1000;
@@ -59,5 +59,19 @@ describe("previewState", () => {
   it("reports revoked and accepted as stored", () => {
     expect(previewState({ status: "revoked", expiresAt }, created + 1)).toBe("revoked");
     expect(previewState({ status: "accepted", expiresAt }, created + 1)).toBe("accepted");
+  });
+});
+
+describe("acceptErrorMessage", () => {
+  it("shows a deliberate refusal from the server as it is", () => {
+    expect(acceptErrorMessage({ code: "functions/failed-precondition", message: "This invitation has expired. Ask your coach for a new one." })).toBe(
+      "This invitation has expired. Ask your coach for a new one.",
+    );
+  });
+
+  it("shows the generic text for an unexpected error, so no server detail leaks", () => {
+    expect(acceptErrorMessage({ code: "functions/internal", message: "INTERNAL stack trace" })).toBe(ACCEPT_GENERIC_ERROR);
+    expect(acceptErrorMessage(new Error("network down"))).toBe(ACCEPT_GENERIC_ERROR);
+    expect(acceptErrorMessage(undefined)).toBe(ACCEPT_GENERIC_ERROR);
   });
 });
