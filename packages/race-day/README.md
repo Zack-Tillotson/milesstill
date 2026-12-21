@@ -14,6 +14,11 @@ Race Day experience (FR-011).
 
 `/app/race-day/` (athlete), `/race/` (follower, public by link). The route registry is `apps/web/src/navigation/routes.ts`; the pages are one-line files in `apps/web/app/`.
 
+## Records and contracts
+
+- `src/model/records.ts`: the event, check-in, comment, and link records, the deactivation time, the live and commenting rules, and `projectPublicRace`, the only way a follower's view is built. Tested in `src/model/records.test.ts`.
+- `src/contracts.ts`: `saveRaceEvent`, `setCommenting`, `hideComment` (athlete), and the two public callables `postRaceComment` and `getRacePublic`.
+
 ## Status
 
 Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.

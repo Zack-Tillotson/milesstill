@@ -12,6 +12,11 @@ src/
   views/                Sign-in and account views. Planned; see the status below.
 ```
 
+## Records and contracts
+
+- `src/model/records.ts`: the account status, the coach application record, and the decision and status rules. Tested in `src/model/records.test.ts`.
+- `src/contracts.ts`: `submitApplication`, `decideApplication`, `setRoles`, and `setStatus`.
+
 ## Status
 
 The role type and policy are built. Applications, approval, suspension, and the sign-in views are not yet built, and their current versions are in `apps/web`. They move here as each is built.

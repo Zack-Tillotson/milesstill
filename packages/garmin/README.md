@@ -14,6 +14,11 @@ Connect Garmin (FR-014), automatic import (FR-015), import status and failures (
 
 `/app/garmin/`. The route registry is `apps/web/src/navigation/routes.ts`; the pages are one-line files in `apps/web/app/`.
 
+## Records and contracts
+
+- `src/model/records.ts`: the connection status record, the state transitions (`nextGarminState`), and the failure-reason helper. Tested in `src/model/records.test.ts`. The encrypted key is not here; its type is in `apps/functions/src/model/garmin.ts`.
+- `src/contracts.ts`: `connectGarmin` and `disconnectGarmin` (athlete only).
+
 ## Status
 
 Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.

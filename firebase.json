@@ -16,6 +16,15 @@
     "database": {
       "port": 9100
     },
-    "singleProjectMode": true
+    "singleProjectMode": true,
+    "functions": {
+      "port": 5101
+    }
+  },
+  "functions": {
+    "source": "apps/functions",
+    "predeploy": [
+      "pnpm --filter @milestill/functions run build"
+    ]
   }
 }

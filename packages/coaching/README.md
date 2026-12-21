@@ -14,6 +14,11 @@ Coach profile and pricing display (FR-003), invitations and client management (F
 
 `/app/coach/`, `/app/coach/invitations/`, `/app/coach/profile/`, `/invite/`, `/coaches/`. The client detail page `/app/coach/athlete/` is composed in the app from views in this and other packages. The route registry is `apps/web/src/navigation/routes.ts`; the pages are one-line files in `apps/web/app/`.
 
+## Records and contracts
+
+- `src/model/records.ts`: the coach profile, invitation, relationship, and client summary records, and the invitation rules (expiry, accept, revoke). Tested in `src/model/records.test.ts`.
+- `src/contracts.ts`: the callables for invitations (`createInvitation`, `revokeInvitation`, `getInvitationPreview`, `acceptInvitation`). `apps/functions` implements them; `packages/firebase/src/callables.ts` calls them.
+
 ## Status
 
 Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.

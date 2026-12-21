@@ -12,6 +12,8 @@ src/
   auth.ts               Google sign-in, sign-out, the auth subscription, sign-in error messages.
   profile.ts            The user's profile record, created on first sign-in.
   roles.ts              Where roles are stored (`users/{uid}/roles`). The role type is in @milestill/identity.
+  paths.ts              Every database path, one function each. Imported as `@milestill/firebase/paths` by apps/functions, which then avoids the client SDK. Tested in `paths.test.ts`.
+  callables.ts          Typed calls to the Cloud Functions, one wrapper per domain contract (`callCoaching(app, "createInvitation", input)`).
   rolesSubscription.ts  Live subscription to a user's roles.
   *.test.ts             Unit tests for the above (no emulator).
 rules/

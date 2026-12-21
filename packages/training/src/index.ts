@@ -1,2 +1,28 @@
-// Public API of @milestill/training. Nothing is built yet. See README.md for what this package owns.
-export {};
+// Public API of @milestill/training. See README.md for what this package owns.
+export {
+  HEART_RATE_ZONES,
+  LOG_SOURCES,
+  MATCH_SOURCES,
+  WORKOUT_TYPES,
+  dominantZone,
+  isFeeling,
+  isHeartRateZone,
+  isLogSource,
+  isValidMetrics,
+  isValidPlanRange,
+  isWorkoutType,
+  type ActivitySource,
+  type DateRange,
+  type Feeling,
+  type HeartRateZone,
+  type ImportedActivity,
+  type LogOriginal,
+  type LogSource,
+  type MatchSource,
+  type Plan,
+  type PlanDraft,
+  type PlannedWorkout,
+  type RunLog,
+  type WorkoutType,
+} from "./model/records";
+export { trainingCallableNames, type PlanInput, type PlannedWorkoutInput, type TrainingCallables } from "./contracts";
