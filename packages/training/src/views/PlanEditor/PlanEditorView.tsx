@@ -153,7 +153,7 @@ function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: 
       : dirty
         ? "You have unsaved changes."
         : state.saveStatus === "saved"
-          ? "Saved. Assign it from the plans list when it is ready."
+          ? "Saved. The athlete sees the plan only after you assign it from the plans list. If it is already assigned, assign it again to send these changes."
           : null;
 
   return (

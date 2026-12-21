@@ -15,6 +15,11 @@ export type DraftRow = {
   workoutLabel: string;
   /** Names of the athletes this plan is assigned to. Empty for a draft not yet assigned. */
   assignedTo: string[];
+  /**
+   * True when the draft was saved after the plan was last assigned. The athletes still have the version they were
+   * sent, so the coach has to assign the plan again for them to see these changes.
+   */
+  changesNotSent: boolean;
   statusText: string;
 };
 
@@ -51,7 +56,10 @@ export function buildPlanList(drafts: readonly PlanDraft[], assigned: readonly {
     .sort((a, b) => b.plan.updatedAt - a.plan.updatedAt)
     .map((draft) => {
       const count = Object.keys(draft.workouts).length;
-      const assignedTo = assigned.filter(({ plans }) => plans.some((plan) => plan.id === draft.plan.id)).map(({ athlete }) => athlete.displayName);
+      const sent = assigned.filter(({ plans }) => plans.some((plan) => plan.id === draft.plan.id));
+      const assignedTo = sent.map(({ athlete }) => athlete.displayName);
+      const lastSentAt = Math.max(0, ...sent.flatMap(({ plans }) => plans.filter((plan) => plan.id === draft.plan.id).map((plan) => plan.updatedAt)));
+      const changesNotSent = sent.length > 0 && draft.plan.updatedAt > lastSentAt;
       return {
         planId: draft.plan.id,
         athleteId: draft.plan.athleteId,
@@ -60,7 +68,8 @@ export function buildPlanList(drafts: readonly PlanDraft[], assigned: readonly {
         workoutCount: count,
         workoutLabel: workoutCountLabel(count),
         assignedTo,
-        statusText: assignedStatusText(assignedTo),
+        changesNotSent,
+        statusText: changesNotSent ? `${assignedStatusText(assignedTo)}. Changes not sent yet.` : assignedStatusText(assignedTo),
       };
     });
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Group, Paper, Select, Stack, Text } from "@mantine/core";
-import { ConfirmButton, icons } from "@milestill/core";
+import { ConfirmButton, StatusBadge, icons } from "@milestill/core";
 import { assignConfirmation, type DraftRow as Row, type RosterAthlete } from "../../../model/planList";
 
 type Props = {
@@ -41,9 +41,18 @@ export function DraftRow({ row, athletes, editHref, disabled, assigning, onAssig
           </Button>
         </Group>
 
-        <Text size="sm" fw={600}>
-          {row.statusText}
-        </Text>
+        <Group gap="xs" align="center">
+          <Text size="sm" fw={600}>
+            {row.statusText}
+          </Text>
+          {row.changesNotSent ? <StatusBadge status="warning">Changes not sent</StatusBadge> : null}
+        </Group>
+        {row.changesNotSent ? (
+          <Text size="sm">
+            {row.assignedTo.join(", ")} still {row.assignedTo.length === 1 ? "sees" : "see"} the version you last assigned. Assign the plan again to send
+            these changes.
+          </Text>
+        ) : null}
 
         {athletes.length === 0 ? (
           <Text size="sm" c="dimmed">

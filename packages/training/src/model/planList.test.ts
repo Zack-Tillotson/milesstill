@@ -63,6 +63,7 @@ describe("buildPlanList", () => {
         workoutCount: 2,
         workoutLabel: "2 workouts",
         assignedTo: [],
+        changesNotSent: false,
         statusText: "Not assigned yet",
       },
     ]);
@@ -132,5 +133,33 @@ describe("assignedNotice", () => {
     expect(assignedNotice({ athleteName: "Jo Park", workoutCount: 1 })).toBe("Assigned to Jo Park. 1 workout is now in their week.");
     expect(assignedNotice({ athleteName: "Jo Park", workoutCount: 3 })).toBe("Assigned to Jo Park. 3 workouts are now in their week.");
     expect(assignedNotice({ athleteName: "Jo Park", workoutCount: 0 })).toBe("Assigned to Jo Park. The plan has no workouts yet.");
+  });
+});
+
+describe("changes not sent", () => {
+  const roster = { athlete: { athleteId: "alex", displayName: "Alex Chen" }, plans: [] as Plan[] };
+  const draft = (updatedAt: number): PlanDraft => ({
+    plan: { id: "p1", athleteId: "alex", coachId: "coach", name: "Build", startDate: "2027-01-04", endDate: "2027-01-31", createdAt: 1, updatedAt },
+    workouts: {},
+  } as unknown as PlanDraft);
+
+  it("is not flagged for a draft that has never been assigned", () => {
+    const [row] = buildPlanList([draft(500)], [roster]).drafts;
+    expect(row.changesNotSent).toBe(false);
+    expect(row.statusText).toBe("Not assigned yet");
+  });
+
+  it("is flagged when the draft was saved after the last assignment", () => {
+    const sent = { ...roster, plans: [{ id: "p1", athleteId: "alex", coachId: "coach", name: "Build", startDate: "2027-01-04", endDate: "2027-01-31", createdAt: 1, updatedAt: 400 } as Plan] };
+    const [row] = buildPlanList([draft(500)], [sent]).drafts;
+    expect(row.changesNotSent).toBe(true);
+    expect(row.statusText).toBe("Assigned to Alex Chen. Changes not sent yet.");
+  });
+
+  it("is not flagged once the plan has been assigned after the last save", () => {
+    const sent = { ...roster, plans: [{ id: "p1", athleteId: "alex", coachId: "coach", name: "Build", startDate: "2027-01-04", endDate: "2027-01-31", createdAt: 1, updatedAt: 600 } as Plan] };
+    const [row] = buildPlanList([draft(500)], [sent]).drafts;
+    expect(row.changesNotSent).toBe(false);
+    expect(row.statusText).toBe("Assigned to Alex Chen");
   });
 });
