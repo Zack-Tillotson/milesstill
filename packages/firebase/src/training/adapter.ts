@@ -1,6 +1,7 @@
 // The training ports over the database and the training callables. Every rule that decides what a stored record
 // means is in @milestill/training (model/); this file only reads, writes and calls.
 import { dateKeyOf, type DateKey } from "@milestill/shared";
+import type { DayNotes } from "@milestill/training";
 import {
   activePlanFor,
   editRunLog,
@@ -18,13 +19,15 @@ import {
   logPath,
   logsDayPath,
   logsPath,
+  reflectionPath,
+  reflectionsPath,
   planDraftPath,
   planDraftsPath,
   plansPath,
   workoutsPath,
 } from "../paths";
 import type { TrainingStore } from "./store";
-import { toDrafts, toDraft, toLog, toLogs, toPlans, toWorkouts } from "./mapping";
+import { toDrafts, toDraft, toLog, toLogs, toNotes, toPlans, toWorkouts } from "./mapping";
 
 /** What the adapter needs: the store, the two callables, and the clock (injected so tests can fix it). */
 export type TrainingBackend = {
@@ -90,6 +93,16 @@ export function buildTrainingPorts(backend: TrainingBackend): TrainingPorts {
       },
       async deleteLog(athleteId, date, id) {
         await store.write(logPath(athleteId, date, id), null);
+      },
+    },
+
+    notes: {
+      subscribe(athleteId, from, to, onData, onError = noop): Unsubscribe {
+        return store.subscribeRange(reflectionsPath(athleteId), from, to, (value) => onData(toNotes(value)), onError);
+      },
+      async save(athleteId, date, value) {
+        const record = value ? { ...value, updatedAt: now() } : null;
+        await store.write(reflectionPath(athleteId, date), record);
       },
     },
 

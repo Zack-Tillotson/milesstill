@@ -11,6 +11,7 @@ import { PlanWeekCalendar } from "../../../components/PlanWeekCalendar/PlanWeekC
 import type { Plan, PlannedWorkout, RunLog } from "../../../model/records";
 import { planWeekRows, progressSeries, type PlanWeekRow } from "../../../model/planProgress";
 import { weekEntries } from "../../../model/weekList";
+import { dayNotesFor, feelingByDate, type DayNotes } from "../../../model/notes";
 import { weekDays } from "../../../model/week";
 import { WeekEntryCard } from "./WeekEntryCard";
 
@@ -37,6 +38,11 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
     `plan-logs|${athleteId}|${plan?.id ?? "none"}`,
   );
 
+  const notes = useLiveValue<Map<DateKey, DayNotes>>(
+    (onData, onError) => (range ? ports.notes.subscribe(athleteId, range.from, range.to, onData, onError) : () => undefined),
+    `plan-notes|${athleteId}|${plan?.id ?? "none"}`,
+  );
+
   if (!plan || !range) {
     return (
       <EmptyState
@@ -46,14 +52,15 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
       />
     );
   }
-  if (workouts.loading || logs.loading) return <LoadingState label="Loading your progress" />;
-  if (workouts.error || logs.error) {
+  if (workouts.loading || logs.loading || notes.loading) return <LoadingState label="Loading your progress" />;
+  if (workouts.error || logs.error || notes.error) {
     return (
       <ErrorState
         message="Your progress could not be loaded. Check your connection and try again."
         onRetry={() => {
           workouts.retry();
           logs.retry();
+          notes.retry();
         }}
       />
     );
@@ -62,7 +69,8 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
   const planned = workouts.data ?? [];
   const done = logs.data ?? [];
   const series = progressSeries(range, planned, done, today);
-  const rows = planWeekRows(range, planned, done, today);
+  const dayNotes = notes.data ?? new Map<DateKey, DayNotes>();
+  const rows = planWeekRows(range, planned, done, today, { feelingByDate: feelingByDate(dayNotes, done) });
 
   const renderWeek = (row: PlanWeekRow) => {
     const days = weekDays(row.weekStart);
@@ -73,7 +81,15 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
     return (
       <Stack gap="md" pt="sm">
         {entries.map((entry) => (
-          <WeekEntryCard key={entry.key} entry={entry} readOnly={!logHref} logHref={logHref} editLogHref={editLogHref} />
+          <WeekEntryCard
+            key={entry.key}
+            entry={entry}
+            readOnly={!logHref}
+            logHref={logHref}
+            editLogHref={editLogHref}
+            notes={dayNotesFor(entry.date, dayNotes, done)}
+            onSaveNotes={logHref ? (value) => ports.notes.save(athleteId, entry.date, value) : undefined}
+          />
         ))}
       </Stack>
     );

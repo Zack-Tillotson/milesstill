@@ -6,9 +6,11 @@ import { ConfirmButton, EmptyState, ErrorState, LoadingState, Num, PageHeader, f
 import { useSession } from "@milestill/identity";
 import { dateKeyOf, type DateKey } from "@milestill/shared";
 import { LogSourceBadge } from "../../components/LogSourceBadge/LogSourceBadge";
+import { RunNotes } from "../../components/RunNotes/RunNotes";
 import { useAsyncValue, useLiveValue } from "../../hooks/useData";
 import { zoneLabel } from "../../model/labels";
 import type { PlannedWorkout, RunLog } from "../../model/records";
+import { dayNotesFor, type DayNotes } from "../../model/notes";
 import { isEdited, resetPatch, type LogPatch } from "../../model/runLog";
 import { formatLongDate } from "../../model/week";
 import { useTrainingPorts } from "../../TrainingProvider";
@@ -38,20 +40,26 @@ export function ImportedRunView({ logId, date, athleteId: athleteIdProp, onSaved
     `day|${athleteId}|${date}`,
   );
 
+  const dayNotes = useLiveValue<Map<DateKey, DayNotes>>(
+    (onData, onError) => ports.notes.subscribe(athleteId, date, date, onData, onError),
+    `notes|${athleteId}|${date}`,
+  );
+
   // The log as last saved here. Until the athlete saves, the fetched log is the current one.
   const [saved, setSaved] = useState<RunLog | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  if (fetched.loading || dayWorkouts.loading) return <LoadingState label="Loading this run" />;
-  if (fetched.error || dayWorkouts.error) {
+  if (fetched.loading || dayWorkouts.loading || dayNotes.loading) return <LoadingState label="Loading this run" />;
+  if (fetched.error || dayWorkouts.error || dayNotes.error) {
     return (
       <ErrorState
         message="This run could not be loaded. Check your connection and try again."
         onRetry={() => {
           fetched.retry();
           dayWorkouts.retry();
+          dayNotes.retry();
         }}
       />
     );
@@ -147,6 +155,11 @@ export function ImportedRunView({ logId, date, athleteId: athleteIdProp, onSaved
           ) : null}
         </Stack>
       ) : null}
+
+      <RunNotes
+        notes={dayNotesFor(log.date, dayNotes.data ?? new Map<DateKey, DayNotes>(), [log])}
+        onSave={(value) => ports.notes.save(athleteId, log.date, value)}
+      />
 
       {message ? <Alert role="status" variant="light" color="success" title={message} /> : null}
       {saveError ? <ErrorState message={saveError} /> : null}

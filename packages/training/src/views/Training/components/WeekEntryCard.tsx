@@ -3,10 +3,12 @@
 import { Anchor, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { CoachNote, Num, StatusBadge, formatDistance, formatDuration } from "@milestill/core";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
+import { RunNotes } from "../../../components/RunNotes/RunNotes";
 import { RunFigures } from "../../../components/RunFigures/RunFigures";
 import { WorkoutTypeIcon } from "../../../components/WorkoutTypeIcon/WorkoutTypeIcon";
 import { WORKOUT_TYPE_LABELS, zoneLabel } from "../../../model/labels";
 import { logRef } from "../../../model/logRef";
+import type { DayNotes } from "../../../model/notes";
 import type { PlannedWorkout } from "../../../model/records";
 import { isEdited } from "../../../model/runLog";
 import type { DayStatus } from "../../../model/status";
@@ -26,6 +28,10 @@ type Props = {
   readOnly: boolean;
   logHref?: (workoutId: string) => string;
   editLogHref?: (logRef: string) => string;
+  /** The athlete's notes on this day: how it felt, and a comment. They are shown apart from the run's figures. */
+  notes?: DayNotes;
+  /** Saves the notes. Missing when the viewer cannot change them (a coach). */
+  onSaveNotes?: (notes: DayNotes | null) => Promise<void>;
 };
 
 // What the coach planned, in one line, for a workout that has only some of the figures (cross training may have none).
@@ -39,13 +45,15 @@ function plannedFigures(workout: PlannedWorkout): string[] {
 
 // One workout in the week: the day it falls on, its type and title, what was planned, the coach's note, and the run
 // logged against it. The athlete can log it from here when it has not been done.
-export function WeekEntryCard({ entry, readOnly, logHref, editLogHref }: Props) {
+export function WeekEntryCard({ entry, readOnly, logHref, editLogHref, notes = {}, onSaveNotes }: Props) {
   const { workout, logs, date, status } = entry;
   const badge = STATUS_BADGE[status];
   const dateLabel = `${weekdayLabel(date)} ${formatDayMonth(date)}`;
   const isRest = workout?.type === "rest";
   const canLog = !readOnly && workout !== null && !isRest && logs.length === 0 && Boolean(logHref);
   const title = workout?.title ?? "Your run";
+  // Notes belong to a run that has happened or is due: a planned run today or earlier, or any logged run. A future run has none.
+  const notesApply = logs.length > 0 || (workout !== null && !isRest && status !== "planned");
 
   return (
     <Paper component="article" withBorder p="md" radius="md" aria-label={`${dateLabel}, ${title}, ${badge.label}`}>
@@ -83,18 +91,12 @@ export function WeekEntryCard({ entry, readOnly, logHref, editLogHref }: Props) 
         {workout?.notes ? <CoachNote context={workout.title}>{workout.notes}</CoachNote> : null}
 
         {logs.map((log) => (
-          <Stack key={log.id} gap="xs" style={{ borderTop: "1px solid var(--milestill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
+          <Stack key={log.id} gap="xs" component="section" aria-label={log.source === "garmin" ? "From Garmin" : "Your run"} style={{ borderTop: "1px solid var(--milestill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
             <Group justify="space-between" wrap="wrap" gap="sm">
-              <Text fw={600}>Your run</Text>
+              <Text fw={600}>{log.source === "garmin" ? "From Garmin" : "Your run"}</Text>
               <LogSourceBadge source={log.source} edited={isEdited(log)} />
             </Group>
             <RunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} />
-            {log.feeling !== undefined ? (
-              <Text size="sm">
-                How it felt: <Num fw={700}>{log.feeling}</Num> of 10
-              </Text>
-            ) : null}
-            {log.comment ? <Text size="sm">{log.comment}</Text> : null}
             {editLogHref && !readOnly ? (
               <Anchor href={editLogHref(logRef(log.date, log.id))} size="sm">
                 Edit this run
@@ -102,6 +104,12 @@ export function WeekEntryCard({ entry, readOnly, logHref, editLogHref }: Props) 
             ) : null}
           </Stack>
         ))}
+
+        {notesApply ? (
+          <div style={{ borderTop: "1px solid var(--milestill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
+            <RunNotes notes={notes} onSave={readOnly ? undefined : onSaveNotes} runPending={logs.length === 0} />
+          </div>
+        ) : null}
 
         {canLog && workout && logHref ? (
           <Group>

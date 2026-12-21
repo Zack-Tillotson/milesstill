@@ -3,6 +3,7 @@
 import { dateKeyOf } from "@milestill/shared";
 import type { TrainingPorts, SaveDraftInput, SaveDraftResult, AssignResult, Unsubscribe } from "../ports";
 import { activePlanFor, buildPlanDraft } from "../model/plan";
+import type { DayNotes } from "../model/notes";
 import { editRunLog, newRunLog, type CreateLogInput, type LogPatch } from "../model/runLog";
 import { inRange } from "../model/week";
 import { isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout, type RunLog } from "../model/records";
@@ -15,6 +16,8 @@ export type TrainingSeed = {
   workouts?: PlannedWorkout[];
   logs?: RunLog[];
   drafts?: PlanDraft[];
+  /** The athlete's notes, keyed by athlete and date. */
+  notes?: { athleteId: string; date: string; notes: DayNotes }[];
 };
 
 type Listener = () => void;
@@ -25,6 +28,7 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
   let workouts: PlannedWorkout[] = [...(seed.workouts ?? [])];
   let logs: RunLog[] = [...(seed.logs ?? [])];
   let drafts: PlanDraft[] = [...(seed.drafts ?? [])];
+  let notes: { athleteId: string; date: string; notes: DayNotes }[] = [...(seed.notes ?? [])];
   const listeners = new Set<Listener>();
   let counter = 0;
 
@@ -67,6 +71,23 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
     },
     async listPlans(athleteId) {
       return plansOf(athleteId);
+    },
+  };
+
+  const notesPort: TrainingPorts["notes"] = {
+    subscribe(athleteId, from, to, onData) {
+      return subscribe(() => {
+        const byDate = new Map<string, DayNotes>();
+        for (const entry of notes) {
+          if (entry.athleteId === athleteId && inRange(entry.date, { from, to })) byDate.set(entry.date, entry.notes);
+        }
+        return byDate;
+      }, onData);
+    },
+    async save(athleteId, date, value) {
+      notes = notes.filter((entry) => !(entry.athleteId === athleteId && entry.date === date));
+      if (value) notes.push({ athleteId, date, notes: value });
+      changed();
     },
   };
 
@@ -139,5 +160,5 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
     },
   };
 
-  return { plans: planPort, logs: logPort, authoring };
+  return { plans: planPort, logs: logPort, notes: notesPort, authoring };
 }

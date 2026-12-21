@@ -232,6 +232,7 @@ Realtime Database is a single JSON tree. Data is organized by who reads it. Keys
 | `plans/{athleteId}/{planId}` | Assigned plan: name, description, dates | Athlete, coach of the athlete | Functions (`assignPlan`) |
 | `planDrafts/{coachId}/{planId}` | The coach's draft plan, with its workouts. Not visible to the athlete. | Coach only | Functions (`savePlan`) |
 | `workouts/{athleteId}/{date}/{workoutId}` | Planned workouts, by date | Athlete, coach of the athlete | Functions (`assignPlan`) |
+| `reflections/{athleteId}/{date}` | The athlete's notes on a day's run: how it felt (1 to 10) and a comment. Written before or after the run is imported; the import never changes them (D-111). | Athlete. Coach for their athletes (read only) | Athlete |
 | `logs/{athleteId}/{date}/{logId}` | Run logs, manual or Garmin. Imported logs keep `original`. | Athlete, coach of the athlete | Athlete (manual logs, and edits to own logs). Functions (import). |
 | `conversations/{athleteId}/meta` | Last message time and sender | The two participants | The two participants, under rules, in the same update as a message |
 | `conversations/{athleteId}/messages/{messageId}` | Messages between the athlete and their coach | The two participants (newest 200 shown) | The two participants, create only |

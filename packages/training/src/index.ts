@@ -57,6 +57,17 @@ export {
   type CreateLogInput,
   type LogPatch,
 } from "./model/runLog";
+export {
+  NOTE_LIMITS,
+  dayNotesFor,
+  feelingByDate,
+  notesFormOf,
+  notesFromForm,
+  validateNotes,
+  type DayNotes,
+  type NotesErrors,
+  type NotesForm,
+} from "./model/notes";
 export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./model/logValidation";
 export { MAX_WORKOUTS_PER_PLAN, activePlanFor, buildPlanDraft, type SavePlanInput } from "./model/plan";
 export { type RosterAthlete } from "./model/planList";

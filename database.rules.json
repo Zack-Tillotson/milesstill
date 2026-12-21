@@ -200,6 +200,27 @@
         }
       }
     },
+    "reflections": {
+      "$athleteId": {
+        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        "$date": {
+          ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId",
+          ".validate": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.hasChild('updatedAt') && (newData.hasChild('feeling') || newData.hasChild('comment'))",
+          "feeling": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10 && newData.val() % 1 === 0"
+          },
+          "comment": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2000"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "conversations": {
       "$athleteId": {
         ".read": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",

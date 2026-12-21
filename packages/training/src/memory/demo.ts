@@ -208,6 +208,8 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
     workouts,
     logs,
     drafts,
+    // Today's run has no log yet (the import is still to come), so its notes stand alone.
+    notes: [{ athleteId: demoIds.athlete, date: today, notes: { feeling: 6, comment: "Legs felt heavy for the first 3 km, then loosened up." } }],
   };
 }
 

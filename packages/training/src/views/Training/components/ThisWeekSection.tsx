@@ -8,6 +8,8 @@ import { dateKeyOf, type DateKey } from "@milestill/shared";
 import { useLiveValue } from "../../../hooks/useData";
 import { useTrainingPorts } from "../../../TrainingProvider";
 import type { PlannedWorkout, RunLog } from "../../../model/records";
+import type { DayNotes } from "../../../model/notes";
+import { dayNotesFor } from "../../../model/notes";
 import { formatWeekRange, shiftWeek, weekDays, weekRange, weekStartOf } from "../../../model/week";
 import { weekEntries } from "../../../model/weekList";
 import { WeekEntryCard } from "./WeekEntryCard";
@@ -43,6 +45,10 @@ export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, lo
     (onData, onError) => ports.logs.subscribeLogs(athleteId, range.from, range.to, onData, onError),
     `logs|${athleteId}|${range.from}`,
   );
+  const notes = useLiveValue<Map<DateKey, DayNotes>>(
+    (onData, onError) => ports.notes.subscribe(athleteId, range.from, range.to, onData, onError),
+    `notes|${athleteId}|${range.from}`,
+  );
 
   const heading = (
     <Group justify="space-between" align="center" wrap="wrap" gap="sm">
@@ -69,20 +75,23 @@ export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, lo
   );
 
   let body;
-  if (workouts.loading || logs.loading) {
+  if (workouts.loading || logs.loading || notes.loading) {
     body = <LoadingState label="Loading your week" />;
-  } else if (workouts.error || logs.error) {
+  } else if (workouts.error || logs.error || notes.error) {
     body = (
       <ErrorState
         message="Your week could not be loaded. Check your connection and try again."
         onRetry={() => {
           workouts.retry();
           logs.retry();
+          notes.retry();
         }}
       />
     );
   } else {
-    const entries = weekEntries(workouts.data ?? [], logs.data ?? [], weekDays(weekStart), today);
+    const dayLogs = logs.data ?? [];
+    const dayNotes = notes.data ?? new Map<DateKey, DayNotes>();
+    const entries = weekEntries(workouts.data ?? [], dayLogs, weekDays(weekStart), today);
     if (entries.length === 0) {
       body = hasPlan ? (
         <Text c="dimmed">Nothing is planned for this week.</Text>
@@ -98,7 +107,14 @@ export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, lo
         <Stack component="ul" gap="md" style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {entries.map((entry) => (
             <li key={entry.key}>
-              <WeekEntryCard entry={entry} readOnly={readOnly} logHref={logHref} editLogHref={editLogHref} />
+              <WeekEntryCard
+                entry={entry}
+                readOnly={readOnly}
+                logHref={logHref}
+                editLogHref={editLogHref}
+                notes={dayNotesFor(entry.date, dayNotes, dayLogs)}
+                onSaveNotes={readOnly ? undefined : (value) => ports.notes.save(athleteId, entry.date, value)}
+              />
             </li>
           ))}
         </Stack>

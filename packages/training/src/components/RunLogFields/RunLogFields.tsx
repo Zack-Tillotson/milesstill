@@ -20,11 +20,13 @@ type Props = {
   onChange: (next: RunLogForm) => void;
   errors?: LogErrors;
   disabled?: boolean;
+  /** Show the feeling and comment. Left out when they are kept elsewhere, as notes on the day (see RunNotes). Default true. */
+  withNotes?: boolean;
 };
 
 // The fields every run log has: distance, time, zone, feeling and a comment. The pace is worked out from the
 // first two and shown under them. Zone and feeling are optional.
-export function RunLogFields({ value, onChange, errors = {}, disabled }: Props) {
+export function RunLogFields({ value, onChange, errors = {}, disabled, withNotes = true }: Props) {
   const pace = formatPace(value.distanceMetres ?? 0, value.durationSeconds ?? 0);
 
   return (
@@ -55,32 +57,36 @@ export function RunLogFields({ value, onChange, errors = {}, disabled }: Props) 
         onChange={(zone) => onChange({ ...value, zone })}
         error={errors.zone}
       />
-      <Stack gap="xs">
-        <FeelingScale
-          label="How did it feel? (optional)"
-          value={value.feeling}
-          onChange={(feeling) => {
-            if (isFeeling(feeling)) onChange({ ...value, feeling });
-          }}
-          error={errors.feeling}
+      {withNotes ? (
+        <>
+        <Stack gap="xs">
+          <FeelingScale
+            label="How did it feel? (optional)"
+            value={value.feeling}
+            onChange={(feeling) => {
+              if (isFeeling(feeling)) onChange({ ...value, feeling });
+            }}
+            error={errors.feeling}
+          />
+          {value.feeling !== null ? (
+            <Group>
+              <Button variant="subtle" size="xs" onClick={() => onChange({ ...value, feeling: null })} disabled={disabled}>
+                Clear feeling
+              </Button>
+            </Group>
+          ) : null}
+        </Stack>
+        <Textarea
+          label="Comment (optional)"
+          rows={3}
+          autosize
+          value={value.comment}
+          onChange={(event) => onChange({ ...value, comment: event.currentTarget.value })}
+          error={errors.comment}
+          disabled={disabled}
         />
-        {value.feeling !== null ? (
-          <Group>
-            <Button variant="subtle" size="xs" onClick={() => onChange({ ...value, feeling: null })} disabled={disabled}>
-              Clear feeling
-            </Button>
-          </Group>
-        ) : null}
-      </Stack>
-      <Textarea
-        label="Comment (optional)"
-        rows={3}
-        autosize
-        value={value.comment}
-        onChange={(event) => onChange({ ...value, comment: event.currentTarget.value })}
-        error={errors.comment}
-        disabled={disabled}
-      />
+        </>
+      ) : null}
     </Stack>
   );
 }

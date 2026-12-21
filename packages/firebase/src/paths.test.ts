@@ -12,6 +12,8 @@ import {
   logCommentPath,
   logCommentsPath,
   logPath,
+  reflectionPath,
+  reflectionsPath,
   logsDayPath,
   messagePath,
   notificationPath,
@@ -72,6 +74,8 @@ describe("paths", () => {
   it("builds the log, messaging, and notification paths", () => {
     expect(logsDayPath(ids.athlete, "2027-01-04")).toBe("logs/ath1/2027-01-04");
     expect(logPath(ids.athlete, "2027-01-04", ids.log)).toBe("logs/ath1/2027-01-04/log1");
+    expect(reflectionsPath(ids.athlete)).toBe("reflections/ath1");
+    expect(reflectionPath(ids.athlete, "2027-01-04")).toBe("reflections/ath1/2027-01-04");
     expect(conversationMetaPath(ids.athlete)).toBe("conversations/ath1/meta");
     expect(conversationMessagesPath(ids.athlete)).toBe("conversations/ath1/messages");
     expect(messagePath(ids.athlete, "m1")).toBe("conversations/ath1/messages/m1");

@@ -43,6 +43,7 @@ export function LogRunView({ workoutId, athleteId: athleteIdProp, backHref, onSa
         key={workout.data?.id ?? "new"}
         athleteId={athleteId}
         logs={ports.logs}
+        notes={ports.notes}
         today={today}
         workout={workout.data}
         workoutMissing={Boolean(workoutId) && workout.data === null}

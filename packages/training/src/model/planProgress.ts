@@ -108,6 +108,11 @@ function runningPlannedKm(byDay: readonly number[]): number {
 export type WeekRowsOptions = {
   /** Include the weeks after today. A coach planning ahead wants them; an athlete's calendar stops at this week. */
   includeFuture?: boolean;
+  /**
+   * The feeling for each day, from the athlete's notes and the logs (see notes.ts). Given, it replaces the logs'
+   * own feelings, so a feeling written before the run is imported still counts.
+   */
+  feelingByDate?: ReadonlyMap<DateKey, number>;
 };
 
 /**
@@ -140,7 +145,9 @@ export function planWeekRows(
       completed += Math.min(runs, done);
     }
 
-    const feelings = weekLogs.map((l) => l.feeling).filter((f): f is number => typeof f === "number");
+    const feelings = options.feelingByDate
+      ? days.map((day) => options.feelingByDate?.get(day)).filter((f): f is number => typeof f === "number")
+      : weekLogs.map((l) => l.feeling).filter((f): f is number => typeof f === "number");
     const averageFeeling = feelings.length > 0 ? Math.round((feelings.reduce((a, b) => a + b, 0) / feelings.length) * 10) / 10 : null;
 
     rows.push({

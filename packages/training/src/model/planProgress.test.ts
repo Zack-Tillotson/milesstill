@@ -78,4 +78,11 @@ describe("planWeekRows", () => {
     expect(rows.map((r) => r.weekStart)).toEqual(["2027-01-18", "2027-01-11", "2027-01-04"]);
     expect(rows[0].current).toBe(false);
   });
+
+  it("counts a feeling written before the run is imported, once per day", () => {
+    const feelingByDate = new Map([["2027-01-04", 8]]);
+    const row = planWeekRows(RANGE, [], [], "2027-01-06", { feelingByDate })[0];
+    expect(row.feelingCount).toBe(1);
+    expect(row.averageFeeling).toBe(8);
+  });
 });

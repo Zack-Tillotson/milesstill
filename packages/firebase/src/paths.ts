@@ -72,6 +72,11 @@ export const logsPath = (athleteId: string) => `logs/${id(athleteId, "athleteId"
 export const logsDayPath = (athleteId: string, day: DateKey) => `${logsPath(athleteId)}/${date(day)}`;
 export const logPath = (athleteId: string, day: DateKey, logId: string) => `${logsDayPath(athleteId, day)}/${id(logId, "logId")}`;
 
+// The athlete's notes on a day's run: how it felt, and a comment. One record per day, kept apart from the logs so it can
+// be written before the run is imported (D-111).
+export const reflectionsPath = (athleteId: string) => `reflections/${id(athleteId, "athleteId")}`;
+export const reflectionPath = (athleteId: string, day: DateKey) => `${reflectionsPath(athleteId)}/${date(day)}`;
+
 // conversations/{athleteId}/meta and conversations/{athleteId}/messages/{messageId}
 export const conversationMetaPath = (athleteId: string) => `conversations/${id(athleteId, "athleteId")}/meta`;
 export const conversationMessagesPath = (athleteId: string) => `conversations/${id(athleteId, "athleteId")}/messages`;

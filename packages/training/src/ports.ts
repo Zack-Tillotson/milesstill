@@ -6,6 +6,7 @@
 import type { DateKey } from "@milestill/shared";
 import type { TrainingCallables } from "./contracts";
 import type { CreateLogInput, LogPatch } from "./model/runLog";
+import type { DayNotes } from "./model/notes";
 import type { Plan, PlanDraft, PlannedWorkout, RunLog } from "./model/records";
 
 /** Stops a live subscription. Safe to call more than once. */
@@ -51,6 +52,20 @@ export interface LogPort {
   deleteLog(athleteId: string, date: DateKey, id: string): Promise<void>;
 }
 
+/** The athlete's notes on each day's run: how it felt and a comment (D-111). Written by the athlete; read by their coach. */
+export interface NotesPort {
+  /** Live. Calls `onData` with the notes for each day from `from` to `to` (both inclusive), keyed by date. */
+  subscribe(
+    athleteId: string,
+    from: DateKey,
+    to: DateKey,
+    onData: (notes: Map<DateKey, DayNotes>) => void,
+    onError?: (error: Error) => void,
+  ): Unsubscribe;
+  /** Saves the notes for a day. Null removes them. Never touches the day's runs. */
+  save(athleteId: string, date: DateKey, notes: DayNotes | null): Promise<void>;
+}
+
 /** A coach's plans: drafts they are writing, and plans assigned to athletes (FR-005). Used by the coach views. */
 export interface PlanAuthoringPort {
   /** The coach's own drafts. Drafts never reach the athlete (api.md A1). */
@@ -67,5 +82,6 @@ export interface PlanAuthoringPort {
 export type TrainingPorts = {
   plans: PlanReadPort;
   logs: LogPort;
+  notes: NotesPort;
   authoring: PlanAuthoringPort;
 };

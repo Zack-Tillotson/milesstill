@@ -9,12 +9,15 @@ import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
 import { hasErrors, validateRunLog, type LogErrors } from "../../../model/logValidation";
 import type { CreateLogInput } from "../../../model/runLog";
 import type { PlannedWorkout, RunLog } from "../../../model/records";
-import type { LogPort } from "../../../ports";
+import type { LogPort, NotesPort } from "../../../ports";
+import { notesFromForm } from "../../../model/notes";
 import { formatLongDate } from "../../../model/week";
 
 type Props = {
   athleteId: string;
   logs: LogPort;
+  /** Where the feeling and comment go: the day's notes, apart from the run. */
+  notes: NotesPort;
   /** Today, so the date field and validation agree with the page. */
   today: DateKey;
   workout: PlannedWorkout | null;
@@ -25,7 +28,7 @@ type Props = {
 };
 
 // The log form itself. It is mounted once per workout, so a new workout starts with fresh values.
-export function RunLogForm({ athleteId, logs, today, workout, workoutMissing, backHref, onSaved }: Props) {
+export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMissing, backHref, onSaved }: Props) {
   const [date, setDate] = useState<DateKey>(workout?.date ?? today);
   const [values, setValues] = useState<Values>({
     distanceMetres: workout?.distanceMetres ?? null,
@@ -57,13 +60,14 @@ export function RunLogForm({ athleteId, logs, today, workout, workoutMissing, ba
       input.matchedBy = "athlete";
     }
     if (values.zone !== null) input.zone = values.zone;
-    if (values.feeling !== null) input.feeling = values.feeling;
-    if (values.comment.trim()) input.comment = values.comment;
 
     setSaving(true);
     setSaveError(null);
     try {
       const log = await logs.createLog(input);
+      // How it felt and the comment are the day's notes, kept apart from the run. Nothing typed leaves any earlier notes alone.
+      const dayNotes = notesFromForm({ feeling: values.feeling, comment: values.comment });
+      if (dayNotes) await notes.save(athleteId, date, dayNotes);
       setSaved(log);
       onSaved?.(log);
     } catch {

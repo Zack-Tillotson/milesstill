@@ -45,8 +45,6 @@ export function ImportedRunForm({ log, dayWorkouts, today, saving, onSave }: Pro
       distanceMetres: values.distanceMetres ?? log.distanceMetres,
       durationSeconds: values.durationSeconds ?? log.durationSeconds,
       zone: values.zone,
-      feeling: values.feeling,
-      comment: values.comment.trim() ? values.comment.trim() : null,
     };
     // The athlete's match always wins over the date rule, so changing it is recorded as the athlete's choice.
     if ((match || undefined) !== (log.plannedWorkoutId || undefined)) {
@@ -59,7 +57,7 @@ export function ImportedRunForm({ log, dayWorkouts, today, saving, onSave }: Pro
   return (
     <form onSubmit={submit} noValidate>
       <Stack gap="lg" maw={560}>
-        <RunLogFields value={values} onChange={setValues} errors={errors} disabled={saving} />
+        <RunLogFields value={values} onChange={setValues} errors={errors} disabled={saving} withNotes={false} />
 
         {runs.length > 0 ? (
           <Select

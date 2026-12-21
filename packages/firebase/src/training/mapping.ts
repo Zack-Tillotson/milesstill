@@ -11,6 +11,7 @@ import {
   type MatchSource,
   type Plan,
   type PlanDraft,
+  type DayNotes,
   type PlannedWorkout,
   type RunLog,
 } from "@milestill/training";
@@ -166,4 +167,19 @@ export function toDrafts(value: unknown): PlanDraft[] {
   return Object.keys(value)
     .map((planId) => toDraft(value[planId], planId))
     .filter((draft): draft is PlanDraft => draft !== null);
+}
+
+/** The notes on each day of a range. A day whose record holds no valid feeling or comment is left out. */
+export function toNotes(value: unknown): Map<DateKey, DayNotes> {
+  const byDate = new Map<DateKey, DayNotes>();
+  if (!isObject(value)) return byDate;
+  for (const [date, raw] of Object.entries(value)) {
+    if (!isDateKey(date) || !isObject(raw)) continue;
+    const notes: DayNotes = {};
+    if (isFeeling(raw.feeling)) notes.feeling = raw.feeling;
+    const comment = text(raw.comment);
+    if (comment) notes.comment = comment;
+    if (notes.feeling !== undefined || notes.comment !== undefined) byDate.set(date, notes);
+  }
+  return byDate;
 }

@@ -1,0 +1,136 @@
+"use client";
+
+import { useState } from "react";
+import { Alert, Button, Group, Stack, Text, Textarea } from "@mantine/core";
+import { FeelingScale, Num } from "@milestill/core";
+import { NOTE_LIMITS, notesFormOf, notesFromForm, validateNotes, type DayNotes, type NotesForm } from "../../model/notes";
+import { isFeeling } from "../../model/records";
+
+type Props = {
+  /** What is saved for the day. Empty when there are no notes yet. */
+  notes: DayNotes;
+  /** Saves the notes, or clears them when given null. Missing for a coach's read-only view. */
+  onSave?: (notes: DayNotes | null) => Promise<void>;
+  /** The run has not been imported or logged yet. The notes are still kept, and join the run when it arrives. */
+  runPending?: boolean;
+};
+
+// How a day's run felt, in the athlete's own words: a feeling from 1 to 10 and a comment. It is a separate piece from the
+// run's figures (distance, time, zone), because those come from Garmin or the log, and these are the athlete's. They can
+// be written before the run is imported, and the import never changes them.
+export function RunNotes({ notes, onSave, runPending = false }: Props) {
+  const hasNotes = notes.feeling !== undefined || Boolean(notes.comment);
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<NotesForm>(() => notesFormOf(notes));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+  const errors = validateNotes(form);
+  const invalid = errors.feeling !== undefined || errors.comment !== undefined;
+
+  const summary = hasNotes ? (
+    <Stack gap={4}>
+      {notes.feeling !== undefined ? (
+        <Text size="sm">
+          Felt <Num fw={700}>{notes.feeling}</Num> of 10
+        </Text>
+      ) : null}
+      {notes.comment ? <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>{notes.comment}</Text> : null}
+    </Stack>
+  ) : null;
+
+  // A coach sees what the athlete wrote, and nothing to change.
+  if (!onSave) {
+    if (!hasNotes) return null;
+    return (
+      <Stack gap={4} component="section" aria-label="How it felt">
+        <Text fw={600}>How it felt</Text>
+        {summary}
+      </Stack>
+    );
+  }
+
+  async function save() {
+    if (!onSave || invalid) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(notesFromForm(form));
+      setEditing(false);
+      setJustSaved(true);
+    } catch {
+      setError("Your notes were not saved. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function open() {
+    setForm(notesFormOf(notes));
+    setJustSaved(false);
+    setError(null);
+    setEditing(true);
+  }
+
+  return (
+    <Stack gap="xs" component="section" aria-label="How it felt">
+      <Group justify="space-between" wrap="nowrap" align="center">
+        <Text fw={600}>How it felt</Text>
+        {!editing ? (
+          <Button variant="subtle" size="xs" onClick={open} aria-label={hasNotes ? "Edit how it felt" : "Add how it felt"}>
+            {hasNotes ? "Edit" : "Add"}
+          </Button>
+        ) : null}
+      </Group>
+
+      {!editing ? (
+        <>
+          {summary ?? <Text size="sm" c="dimmed">Add how it felt and any comments.</Text>}
+          {runPending ? (
+            <Text size="sm" c="dimmed">
+              The run is not imported yet. Your notes are kept, and show with the run when it arrives.
+            </Text>
+          ) : null}
+          {justSaved ? <Text size="sm" role="status">Notes saved.</Text> : null}
+        </>
+      ) : (
+        <Stack gap="sm">
+          <FeelingScale
+            label="How did it feel?"
+            value={form.feeling}
+            onChange={(feeling) => {
+              if (isFeeling(feeling)) setForm((current) => ({ ...current, feeling }));
+            }}
+            error={errors.feeling}
+          />
+          {form.feeling !== null ? (
+            <Group>
+              <Button variant="subtle" size="xs" onClick={() => setForm((current) => ({ ...current, feeling: null }))} disabled={saving}>
+                Clear feeling
+              </Button>
+            </Group>
+          ) : null}
+          <Textarea
+            label="Comments"
+            description={`Up to ${NOTE_LIMITS.maxCommentLength.toLocaleString("en-GB")} characters.`}
+            autosize
+            minRows={2}
+            value={form.comment}
+            onChange={(event) => setForm((current) => ({ ...current, comment: event.currentTarget.value }))}
+            error={errors.comment}
+            disabled={saving}
+          />
+          {error ? <Alert color="error" variant="light" role="alert">{error}</Alert> : null}
+          <Group gap="sm">
+            <Button onClick={() => void save()} loading={saving} disabled={invalid}>
+              Save notes
+            </Button>
+            <Button variant="default" onClick={() => setEditing(false)} disabled={saving}>
+              Cancel
+            </Button>
+          </Group>
+        </Stack>
+      )}
+    </Stack>
+  );
+}
