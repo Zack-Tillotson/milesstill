@@ -32,4 +32,11 @@ describe("grantedAccount", () => {
   it("is the roles with an active status", () => {
     expect(grantedAccount(["coach", "athlete"])).toEqual({ roles: ["coach", "athlete"], status: "active" });
   });
+
+  it("ignores a literal -- that pnpm passes through", () => {
+    expect(parseGrantArgs(["--", "owner@example.com", "admin,coach,athlete"])).toEqual({
+      email: "owner@example.com",
+      roles: ["admin", "coach", "athlete"],
+    });
+  });
 });

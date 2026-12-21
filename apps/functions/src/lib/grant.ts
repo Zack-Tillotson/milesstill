@@ -7,7 +7,8 @@ export const GRANT_USAGE = "Usage: grant-role -- <email> <roles, comma separated
 
 /** Read `<email> <roles>` from the arguments after the script name. Unknown roles are an error, not dropped. */
 export function parseGrantArgs(args: readonly string[]): GrantRequest {
-  const [rawEmail, rawRoles] = args;
+  // pnpm can pass a literal "--" through to the script. It is not an argument.
+  const [rawEmail, rawRoles] = args.filter((arg) => arg !== "--");
   const email = rawEmail?.trim().toLowerCase() ?? "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(`The first argument must be an email address. ${GRANT_USAGE}`);
   if (!rawRoles) throw new Error(`Give at least one role. ${GRANT_USAGE}`);
