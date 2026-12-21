@@ -1,5 +1,10 @@
 import { Alert, Badge, Group, Loader, Notification, Progress, RingProgress, Skeleton, Stack, Text } from "@mantine/core";
-import { CheckCircle, Info, Warning, WarningCircle } from "@phosphor-icons/react";
+import { brandIcon } from "../../icons/brandIcon";
+import { CheckCircle as PhCheckCircle, Info as PhInfo, Warning as PhWarning, WarningCircle as PhWarningCircle } from "@phosphor-icons/react";
+const CheckCircle = brandIcon(PhCheckCircle);
+const Info = brandIcon(PhInfo);
+const Warning = brandIcon(PhWarning);
+const WarningCircle = brandIcon(PhWarningCircle);
 import { Example, Section } from "../Section";
 
 export function Feedback() {

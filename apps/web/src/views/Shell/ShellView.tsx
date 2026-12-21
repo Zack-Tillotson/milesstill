@@ -6,10 +6,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { AppShell, Avatar, Badge, Box, Burger, Container, Group, Loader, Menu, NavLink, ScrollArea, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { icons } from "@milestill/core";
+import { icons, Wordmark } from "@milestill/core";
 import { AccountStatusView } from "@milestill/identity";
 import { NotificationsView } from "@milestill/messaging";
-import { SignOut, UserCircle } from "@phosphor-icons/react";
 import { useAuth } from "../../auth/AuthProvider";
 import { activeRouteId, mobileTabsFor, navigationFor, routeForPath, canAccess } from "../../navigation/navigation";
 import { NotAvailableView } from "../NotAvailable/NotAvailableView";
@@ -52,7 +51,7 @@ export function ShellView({ children }: { children: ReactNode }) {
   const signOutItem = (
     <Menu.Item
       color="red"
-      leftSection={<SignOut size={16} weight="duotone" />}
+      leftSection={<icons.signOut size={16} />}
       onClick={() => void signOut().then(() => router.replace("/"))}
     >
       Sign out
@@ -66,7 +65,7 @@ export function ShellView({ children }: { children: ReactNode }) {
         <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Open navigation" />
       )}
       <Link href="/app/" className={classes.wordmark}>
-        <Text fw={300} size="xl" component="span">miles still</Text>
+        <Wordmark variant="auto" height={28} />
       </Link>
       {demoRole !== null ? <DemoBadge role={demoRole} /> : null}
       {rolesOverridden ? <Badge color="warning" variant="light" size="sm">Dev roles: {roles.join(", ") || "none"}</Badge> : null}
@@ -83,7 +82,7 @@ export function ShellView({ children }: { children: ReactNode }) {
       <Menu.Dropdown>
         <Menu.Label>{user?.displayName ?? user?.email ?? "Signed in"}</Menu.Label>
         {accountStatus === "pending" || accountStatus === "suspended" ? null : (
-          <Menu.Item component={Link} href="/app/account/" leftSection={<UserCircle size={16} weight="duotone" />}>Account</Menu.Item>
+          <Menu.Item component={Link} href="/app/account/" leftSection={<icons.account size={16} />}>Account</Menu.Item>
         )}
         <Menu.Divider />
         {signOutItem}

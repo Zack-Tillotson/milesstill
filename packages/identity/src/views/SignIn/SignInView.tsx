@@ -27,7 +27,7 @@ export function SignInView({ status, error, onSignIn, onSignedIn }: SignInViewPr
         <Title order={1} fw={700}>Log in</Title>
         <Text c="dimmed">Sign in with the Google account your coach invited, or the one you want to use.</Text>
         {error ? (
-          <Alert color="error" title="Couldn't sign you in" icon={<icons.error size={20} weight="duotone" />}>
+          <Alert color="error" title="Couldn't sign you in" icon={<icons.error size={20} weight="duotone" color="currentColor" />}>
             {error}
           </Alert>
         ) : null}

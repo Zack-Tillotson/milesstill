@@ -59,7 +59,7 @@ export function WeekStrip({ days, selected, onSelect, ariaLabel = "Week" }: Prop
             </Num>
             {status && StatusIcon ? (
               <Box component="span" display="flex" c={status.colour} style={{ justifyContent: "center", alignItems: "center", gap: 2 }}>
-                <StatusIcon aria-hidden="true" size={14} weight="duotone" />
+                <StatusIcon aria-hidden="true" size={14} weight="duotone" color="currentColor" />
                 <Text component="span" fz={11} lh={1.2}>
                   {status.text}
                 </Text>

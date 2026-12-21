@@ -9,8 +9,10 @@ import {
   NotePencil, PencilSimple, PersonSimpleRun, PlugsConnected, Plus, ShareNetwork, SignOut, Smiley, Sun,
   Timer, Trash, Trophy, User, UserPlus, Users, Warning, WarningCircle, Watch, X, Ruler,
 } from "@phosphor-icons/react";
+import { UserCircle as UserCirclePhosphor } from "@phosphor-icons/react";
+import { brandIcon } from "./brandIcon";
 
-export const icons = {
+const rawIcons = {
   // Training: the things an athlete records about a run
   run: PersonSimpleRun,
   distance: Ruler,
@@ -75,6 +77,12 @@ export const icons = {
   lightMode: Sun,
   darkMode: Moon,
   googleSignIn: GoogleLogo,
+  account: UserCirclePhosphor,
 } as const;
+
+/** The icon set, brand-coloured by default (see brandIcon.tsx). */
+export const icons = Object.fromEntries(
+  Object.entries(rawIcons).map(([name, Icon]) => [name, brandIcon(Icon)]),
+) as { [Name in keyof typeof rawIcons]: ReturnType<typeof brandIcon> };
 
 export type IconName = keyof typeof icons;

@@ -19,6 +19,12 @@ export const brand = {
   noteDark: "#1E1B2E",
 } as const;
 
+// Dividers and rules (docs/brand/tokens.json, color.*.rule).
+export const rule = { light: "#D9DDDE", dark: "#2E3640" } as const;
+
+// The brand violet is lilac's twin for white. On ink it is lilac (tokens.json, color.dark.brandViolet).
+export const brandViolet = { light: "#5B46B8", dark: "#CFC6F5" } as const;
+
 // Muted text (Mantine's "dimmed"). The Mantine default is too light for AA on white; see theme.ts.
 export const textMuted = { light: "#4F585B", dark: "#B6C0CC" } as const;
 

@@ -146,7 +146,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) is the one list of page
 
 | Area | Route | Feature | Roles | Phase | Build status |
 | --- | --- | --- | --- | --- | --- |
-| Public | `/` | Landing page. Header: Log in, or Open app when signed in. | Anyone | 1 | Built |
+| Public | `/` | Public front page: the story, how it works, the beliefs, the coach's voice, the people behind you, and an invitation to log in (identity.md section 5a, Frame layout). Header: Log in, or Open app when signed in. | Anyone | 1 | Built |
 | Public | `/sign-in/` | Google sign-in. A signed-in user goes on to `/app/`. | Anyone | 1 | Built |
 | Public | `/invite/?i=` | Accept a coach's invitation (FR-004). `i` is the invitation UUID. | Anyone with the link | 1 | Built |
 | Public | `/race/?t=` | Race Day follower page: read, and comment (FR-011). `t` is the link UUID. | Anyone with the link | 3 | Built |
@@ -532,3 +532,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-20 | 0.11 | Repository split into domain packages (ADR-017, D-072): `shared`, `identity`, `coaching`, `training`, `messaging`, `garmin`, `race-day` skeletons, with the allowed-dependency rule checked by `pnpm check:boundaries`. Role type moved to `identity`. Routes under `/app/` with the route registry and the signed-in shell (ADR-018, D-073). Views and routes updated to match. |
 | 2026-12-20 | 0.12 | Plan templates deferred after the MVP (D-075): removed from the navigation, marked in the data model. Garmin connection status stored at `garminStatus/{clientId}` so a coach can see it read-only (D-076). Messages confirmed as direct database writes under rules. |
 | 2026-12-20 | 0.13 | Built the MVP domains, the functions, and the rules, and folded the build notes into the design. §7: routes marked built, demo mode (§7.3). §8: claims as a map (ADR-023), the status gate, the last-admin lock, owner-only Garmin. §9: storage and domain model to the build, keyed by `athleteId`. §10: two-claim invitation accept, ending coaching, the hourly import (ADR-019), Race Day callables (ADR-020), the roster summary, the notifications. §12: ADR index; ADR-009, ADR-010 superseded; ADR-014 claim encoding superseded; new ADR-019 to ADR-023. §13 and §14: open items and risks. §14a: the Garmin, demo, and emulator variables. |
+| 2026-12-21 | 0.14 | Brand applied to the public pages. The logo is drawn from the SVG files in `docs/brand/logo/` (`Wordmark`, `BrandMark`). The front page is built: an ink band with the dusk ridge hero (`DuskRidge`), then the story, how it works, the beliefs, the coach's voice, the people behind you, and a closing band. The favicon and Apple icon come from the app icon. |

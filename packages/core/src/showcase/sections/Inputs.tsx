@@ -1,5 +1,9 @@
 import { Checkbox, Chip, FileInput, Group, NumberInput, PasswordInput, Radio, Rating, SegmentedControl, Select, Slider, Stack, Switch, Text, TextInput, Textarea } from "@mantine/core";
-import { Envelope, Lock, MagnifyingGlass } from "@phosphor-icons/react";
+import { brandIcon } from "../../icons/brandIcon";
+import { Envelope as PhEnvelope, Lock as PhLock, MagnifyingGlass as PhMagnifyingGlass } from "@phosphor-icons/react";
+const Envelope = brandIcon(PhEnvelope);
+const Lock = brandIcon(PhLock);
+const MagnifyingGlass = brandIcon(PhMagnifyingGlass);
 import { Example, Section } from "../Section";
 
 export function Inputs() {

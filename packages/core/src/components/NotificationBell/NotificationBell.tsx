@@ -38,7 +38,7 @@ export function NotificationBell({ count, items, label, emptyLabel = "No notific
   return (
     <Menu width={320} position="bottom-end" shadow="md" onOpen={onOpen}>
       <Menu.Target>
-        <ActionIcon variant="subtle" size="lg" aria-label={ariaLabel} pos="relative">
+        <ActionIcon variant="subtle" size="lg" aria-label={ariaLabel} pos="relative" style={{ overflow: "visible" }}>
           <icons.notification size={22} weight="duotone" aria-hidden="true" />
           {count > 0 ? (
             <Badge
@@ -47,8 +47,8 @@ export function NotificationBell({ count, items, label, emptyLabel = "No notific
               color="error"
               variant="filled"
               pos="absolute"
-              top={-4}
-              right={-6}
+              top={-6}
+              right={-8}
               style={{ pointerEvents: "none" }}
             >
               {countText(count)}

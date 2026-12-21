@@ -95,7 +95,7 @@ export function RunLogForm({ athleteId, logs, today, workout, workoutMissing, ba
       ) : null}
 
       {saved ? (
-        <Alert role="status" variant="light" color="success" icon={<icons.success aria-hidden="true" size={20} weight="duotone" />} title="Run saved">
+        <Alert role="status" variant="light" color="success" icon={<icons.success color="currentColor" aria-hidden="true" size={20} weight="duotone" />} title="Run saved">
           Your run on {formatLongDate(saved.date)} is logged.
         </Alert>
       ) : null}

@@ -1,39 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { Button, Container, Stack, Text, Title } from "@mantine/core";
-import { CoachNote } from "@milestill/core";
-import { SiteHeader } from "../Shared/SiteHeader";
+import { Button } from "@mantine/core";
 import { useAuth } from "../../auth/AuthProvider";
+import { SiteHeader } from "../Shared/SiteHeader";
+import { Beliefs } from "./components/Beliefs";
+import { ClosingBand } from "./components/ClosingBand";
+import { CoachVoice } from "./components/CoachVoice";
+import { Hero } from "./components/Hero";
+import { HowItWorks } from "./components/HowItWorks";
+import { PeopleBehind } from "./components/PeopleBehind";
+import { SiteFooter } from "./components/SiteFooter";
+import { StorySection } from "./components/StorySection";
 
-// The public front page. Anyone can read it. Signed-in users still see it, with the header changed.
+// The public front page: an introduction to the story, and an invitation to learn more. It is static content;
+// the only thing that changes is the sign-in button, which follows the auth state.
 export function LandingView() {
   const { status } = useAuth();
+  const signedIn = status === "signed-in";
+  const action = signedIn ? (
+    <Button component={Link} href="/app/" size="lg">
+      Open app
+    </Button>
+  ) : (
+    <Button component={Link} href="/sign-in/" size="lg" disabled={status === "loading"}>
+      Log in with Google
+    </Button>
+  );
+
   return (
     <>
-      <SiteHeader />
-      <Container size="sm" py={64}>
-        <Stack gap="lg">
-          <Title order={1} fw={800} lh={1.05}>
-            We keep track.<br />You keep going.
-          </Title>
-          <Text size="lg" c="dimmed" maw={560}>
-            Miles Still is for the ordinary miles, and how they felt. Your coach plans the week, you log the run, and the plan listens.
-          </Text>
-          <div>
-            {status === "signed-in" ? (
-              <Button component={Link} href="/app/" size="lg">Open app</Button>
-            ) : (
-              <Button component={Link} href="/sign-in/" size="lg" disabled={status === "loading"}>
-                Log in with Google
-              </Button>
-            )}
-          </div>
-          <CoachNote context="Week 3">
-            Why this week: back-to-back long runs teach your legs to run tired. Keep both easy.
-          </CoachNote>
-        </Stack>
-      </Container>
+      <SiteHeader tone="ink" />
+      <main>
+        <Hero action={action} />
+        <StorySection />
+        <HowItWorks />
+        <Beliefs />
+        <CoachVoice />
+        <PeopleBehind />
+        <ClosingBand action={action} />
+      </main>
+      <SiteFooter />
     </>
   );
 }

@@ -122,6 +122,8 @@ How we are working: one step at a time, in order. For each step I produce concep
 | D-104 | 2026-12-20 | 6 Features | **Dominant heart-rate zone.** A log stores the zone with the most seconds (a tie goes to the lower zone). The five zone times stay on the imported activity, not the log. | api notes A12. HLD 13, OQ-H9. |
 | D-105 | 2026-12-20 | 6 Features | **Matching.** An imported run matches a planned workout on the same date, the closest distance, rest excluded. An athlete's own match is never replaced by the rule. | FR-016. Training's `matchActivityToWorkout`. |
 | D-106 | 2026-12-20 | 6 Features | **Race sharing starts off.** A new race shares no coach notes and no check-ins. The athlete opts in to each. | Race notes, assumption 1. FR-011, "the athlete chooses". |
+| D-107 | 2026-12-21 | 6 Features | **The front page follows the Frame layout.** An ink band opens the page with the dusk ridge hero and one lime point of light. The rest is white, Type layout: the story, how it works, the beliefs, the coach's note, followers, and a closing ink band. Copy is from `story.md`. | identity.md sections 5 and 5a. Lime appears once, in the hero. |
+| D-108 | 2026-12-21 | 6 Features | **The logo comes from its SVG files.** The wordmark and icon outlines are generated from `docs/brand/logo/*.svg` into `packages/core/src/brand/logoData.ts`, and a test fails if they drift. The favicon is the `mi` icon; the Apple icon is a 180 px render of it. | logo.md. The open items (clearance, social share image) are unchanged. |
 
 ## Superseded drafts
 

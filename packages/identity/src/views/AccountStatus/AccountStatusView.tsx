@@ -17,9 +17,9 @@ export function AccountStatusView({ state, onSignOut }: AccountStatusViewProps) 
       <Stack gap="lg">
         <Stack gap="xs">
           {pending ? (
-            <icons.warning size={32} weight="duotone" aria-hidden="true" />
+            <icons.warning size={32} weight="duotone" color="var(--mantine-color-warning-text)" aria-hidden="true" />
           ) : (
-            <icons.error size={32} weight="duotone" aria-hidden="true" />
+            <icons.error size={32} weight="duotone" color="var(--mantine-color-error-text)" aria-hidden="true" />
           )}
           <Title order={1} size="h2">
             {pending ? "Your coach application is waiting for an admin" : "Your account is suspended"}

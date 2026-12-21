@@ -19,3 +19,7 @@ export { brand, fontFamily, radius, shades, spacing } from "./tokens";
 export { formatDistance, formatDuration, type DistanceUnit } from "./utils/format";
 export { formatClock, parseDuration } from "./utils/duration";
 export { icons, type IconName } from "./icons";
+export { brandIcon, type BrandIconProps } from "./icons/brandIcon";
+export { Wordmark, type WordmarkVariant } from "./components/Wordmark/Wordmark";
+export { BrandMark, type BrandMarkVariant } from "./components/BrandMark/BrandMark";
+export { DuskRidge } from "./components/DuskRidge/DuskRidge";

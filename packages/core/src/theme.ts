@@ -4,7 +4,7 @@ import {
   type CSSVariablesResolver,
   type MantineColorsTuple,
 } from "@mantine/core";
-import { brand, darkMode, fontFamily, lightMode, radius, shades, textMuted } from "./tokens";
+import { brand, brandViolet, darkMode, fontFamily, lightMode, radius, rule, shades, textMuted } from "./tokens";
 
 // Interactive blue is the Mantine primary colour, so buttons, links, and focus use it by default.
 const interactive = shades.interactive as unknown as MantineColorsTuple;
@@ -42,13 +42,22 @@ export const theme = createTheme({
 // - in dark mode, the interactive and status fills are lighter (shade 4), which fails with white text:
 //   the fills keep shade 6, and the text uses the dark-mode colours from tokens.json.
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
-  variables: {},
+  // Brand colours for layout code that needs them outside a Mantine component (the public pages).
+  variables: {
+    "--milestill-ink": brand.ink,
+    "--milestill-lilac": brand.lilac,
+    "--milestill-lime": brand.lime,
+  },
   light: {
+    "--milestill-violet": brandViolet.light,
+    "--milestill-rule": rule.light,
     "--mantine-color-dimmed": textMuted.light,
     "--mantine-color-error": shades.error[6],
     "--mantine-color-interactive-on-filled": lightMode.onInteractive,
   },
   dark: {
+    "--milestill-violet": brandViolet.dark,
+    "--milestill-rule": rule.dark,
     "--mantine-color-dimmed": textMuted.dark,
     "--mantine-color-error": darkMode.error,
     "--mantine-color-interactive-filled": darkMode.interactive,

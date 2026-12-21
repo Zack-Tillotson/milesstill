@@ -22,9 +22,10 @@
     }
   },
   "functions": {
-    "source": "apps/functions",
+    "source": "dist/functions",
     "predeploy": [
-      "pnpm --filter @milestill/functions run build"
+      "pnpm --filter @milestill/functions run build",
+      "sh scripts/stage-functions.sh"
     ]
   }
 }

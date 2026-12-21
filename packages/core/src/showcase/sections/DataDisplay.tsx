@@ -1,5 +1,9 @@
 import { Accordion, Avatar, Group, Indicator, Spoiler, Stack, Table, Text, ThemeIcon, Timeline } from "@mantine/core";
-import { Flag, Mountains, Timer } from "@phosphor-icons/react";
+import { brandIcon } from "../../icons/brandIcon";
+import { Flag as PhFlag, Mountains as PhMountains, Timer as PhTimer } from "@phosphor-icons/react";
+const Flag = brandIcon(PhFlag);
+const Mountains = brandIcon(PhMountains);
+const Timer = brandIcon(PhTimer);
 import { Example, Section } from "../Section";
 
 const runs = [

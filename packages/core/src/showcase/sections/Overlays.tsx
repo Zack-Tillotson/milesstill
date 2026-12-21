@@ -1,6 +1,10 @@
 import { Button, Drawer, Group, Menu, Modal, Popover, Stack, Text, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { DownloadSimple, Gear, Trash } from "@phosphor-icons/react";
+import { brandIcon } from "../../icons/brandIcon";
+import { DownloadSimple as PhDownloadSimple, Gear as PhGear, Trash as PhTrash } from "@phosphor-icons/react";
+const DownloadSimple = brandIcon(PhDownloadSimple);
+const Gear = brandIcon(PhGear);
+const Trash = brandIcon(PhTrash);
 import { Example, Section } from "../Section";
 
 export function Overlays() {

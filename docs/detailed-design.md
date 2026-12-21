@@ -31,7 +31,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 
 | Route | Who can see it | What it shows | Redirects |
 | --- | --- | --- | --- |
-| `/` | Anyone | Public landing page. Header: **Log in** when signed out, **Open app** when signed in. | None. A signed-in user still sees the landing page. |
+| `/` | Anyone | The public front page (`apps/web/src/views/Landing/`): an ink hero with the dusk ridge, then the story, how it works, the five beliefs, the coach's note, the people behind you, and a closing band. Header: **Log in** when signed out, **Open app** when signed in. | None. A signed-in user still sees the front page. |
 | `/sign-in/` | Anyone | The Google sign-in button (V-01). | Signed in: to `/app/`. |
 | `/invite/?i=` | Anyone with the link | The invitation: preview, then accept when signed in (V-07). | None. |
 | `/race/?t=` | Anyone with the link | The Race Day follower page (V-25). | None. |
@@ -446,3 +446,4 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-20 | 0.2 | Signed-in shell and routes under `/app/`: a route registry drives navigation, access, and placeholder pages (section 2, HLD 7.1, ADR-018). Roles read live from `users/{uid}/roles`. Development role override with `?roles=`. The Role type moved to `@milestill/identity`. Test counts updated. |
 | 2026-12-20 | 0.3 | Plan templates deferred (D-075). The admin templates page is not in the navigation. The route registry marks it deferred. |
 | 2026-12-20 | 0.4 | The built MVP, folded in from the build notes. §2: all routes as built, the account status and the shell. §3.4: account status. §5: rules by area, the claim checks, the suspended owner. §6: field limits as assumptions. §7 and §8: configuration and dependencies. §9: test counts. §10: open items. New §11 (functions), §12 (domain views), §13 (demo mode). Matches HLD 0.13 and ADR-019 to ADR-023. |
+| 2026-12-21 | 0.5 | The front page and the brand on public pages. Logo drawn from `docs/brand/logo/` through generated data (`scripts/build-logo-data.mjs`, tested against the files). New core components: `Wordmark`, `BrandMark`, `DuskRidge`. Tokens: `rule`, `brandViolet`, and the `--milestill-*` CSS variables. The header and the front page use the same column. |

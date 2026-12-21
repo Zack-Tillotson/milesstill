@@ -23,7 +23,7 @@ type Props = {
 export function StatusBadge({ status, children }: Props) {
   const { colour, icon: Icon } = statusMeta[status];
   return (
-    <Badge color={colour} variant="light" leftSection={<Icon aria-hidden="true" size={14} weight="duotone" />}>
+    <Badge color={colour} variant="light" leftSection={<Icon aria-hidden="true" size={14} weight="duotone" color="currentColor" />}>
       {children}
     </Badge>
   );

@@ -1,5 +1,12 @@
 import { ActionIcon, Anchor, Box, Button, Group, Stack } from "@mantine/core";
-import { ArrowRight, DownloadSimple, Gear, Heart, Plus, Trash } from "@phosphor-icons/react";
+import { brandIcon } from "../../icons/brandIcon";
+import { ArrowRight as PhArrowRight, DownloadSimple as PhDownloadSimple, Gear as PhGear, Heart as PhHeart, Plus as PhPlus, Trash as PhTrash } from "@phosphor-icons/react";
+const ArrowRight = brandIcon(PhArrowRight);
+const DownloadSimple = brandIcon(PhDownloadSimple);
+const Gear = brandIcon(PhGear);
+const Heart = brandIcon(PhHeart);
+const Plus = brandIcon(PhPlus);
+const Trash = brandIcon(PhTrash);
 import { Example, Section } from "../Section";
 
 const variants = ["filled", "light", "outline", "subtle", "transparent", "default", "white", "gradient"] as const;

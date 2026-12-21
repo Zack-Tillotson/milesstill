@@ -63,7 +63,7 @@ function Saved({ log }: { log: RunLog }) {
       <Paper withBorder p="lg" radius="md" maw={560}>
         <Stack gap="md">
           <Group gap="sm" wrap="nowrap">
-            <icons.success aria-hidden="true" size={24} weight="duotone" />
+            <icons.success aria-hidden="true" size={24} weight="duotone" color="var(--mantine-color-success-text)" />
             <Text>Your run on {formatLongDate(log.date)} is logged.</Text>
           </Group>
           <Group gap="sm">

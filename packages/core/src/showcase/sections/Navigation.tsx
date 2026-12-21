@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { Anchor, Breadcrumbs, NavLink, Pagination, Stack, Stepper, Tabs, Text } from "@mantine/core";
-import { Calendar, ChatCircle, Flag, Timer } from "@phosphor-icons/react";
+import { brandIcon } from "../../icons/brandIcon";
+import { Calendar as PhCalendar, ChatCircle as PhChatCircle, Flag as PhFlag, Timer as PhTimer } from "@phosphor-icons/react";
+const Calendar = brandIcon(PhCalendar);
+const ChatCircle = brandIcon(PhChatCircle);
+const Flag = brandIcon(PhFlag);
+const Timer = brandIcon(PhTimer);
 import { Example, Section } from "../Section";
 
 export function Navigation() {

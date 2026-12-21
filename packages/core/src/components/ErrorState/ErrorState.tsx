@@ -19,7 +19,7 @@ export function ErrorState({ title = "Something went wrong", message, onRetry, r
       color="error"
       variant="light"
       title={title}
-      icon={<icons.error size={20} weight="duotone" />}
+      icon={<icons.error size={20} weight="duotone" color="currentColor" />}
     >
       <Stack gap="sm" align="flex-start">
         <Box>{message}</Box>
