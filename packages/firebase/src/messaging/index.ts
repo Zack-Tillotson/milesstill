@@ -70,6 +70,7 @@ function parseNotification(id: string, raw: Raw): AppNotification | null {
   if (typeof raw.body === "string") notification.body = raw.body;
   if (typeof raw.link === "string") notification.link = raw.link;
   if (typeof raw.readAt === "number") notification.readAt = raw.readAt;
+  if (typeof raw.dismissedAt === "number") notification.dismissedAt = raw.dismissedAt;
   return notification;
 }
 
@@ -148,6 +149,20 @@ export function messagingPortsOver(store: MessagingStore, uid: string): Messagin
       async markRead(userId, notificationId) {
         // Only readAt is written, so the rules can allow the owner to set it and nothing else.
         await store.write({ [`${notificationPath(userId, notificationId)}/readAt`]: Date.now() });
+      },
+
+      async dismiss(userId, notifications) {
+        if (notifications.length === 0) return;
+        // One write for all of them. An unread one gets readAt in the same write, because the rules allow dismissedAt
+        // only once readAt is there. A read one keeps the readAt it has, which the rules do not let the owner change.
+        const now = Date.now();
+        const writes: Record<string, number> = {};
+        for (const { id, readAt } of notifications) {
+          const base = notificationPath(userId, id);
+          if (readAt === undefined) writes[`${base}/readAt`] = now;
+          writes[`${base}/dismissedAt`] = now;
+        }
+        await store.write(writes);
       },
     },
   };

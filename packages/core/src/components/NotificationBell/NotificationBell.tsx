@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ActionIcon, Badge, Menu, Text, VisuallyHidden } from "@mantine/core";
+import { ActionIcon, Badge, Button, Menu, Text, VisuallyHidden } from "@mantine/core";
 import { icons } from "../../icons";
 
 type Item = {
@@ -10,6 +10,8 @@ type Item = {
   body?: string;
   unread?: boolean;
   onSelect?: () => void;
+  /** Takes this item off the bell. The item shows a dismiss button when this is given. */
+  onDismiss?: () => void;
   /** Where the item goes. Rendered through renderLink when given, otherwise as a plain anchor. */
   href?: string;
 };
@@ -25,6 +27,8 @@ type Props = {
   onOpen?: () => void;
   /** Lets the app wrap a linked item in its own router link, because core has no router. */
   renderLink?: (props: { href: string; children: ReactNode }) => ReactNode;
+  /** Takes every item off the bell. The menu shows a "Clear all" button when this is given and there are items. */
+  onClearAll?: () => void;
 };
 
 function countText(count: number): string {
@@ -32,7 +36,7 @@ function countText(count: number): string {
 }
 
 // The bell in the app bar. Opens a menu of notifications. Unread items are bold and have a dot.
-export function NotificationBell({ count, items, label, emptyLabel = "No notifications", onOpen, renderLink }: Props) {
+export function NotificationBell({ count, items, label, emptyLabel = "No notifications", onOpen, renderLink, onClearAll }: Props) {
   const ariaLabel = count > 0 ? `${label}, ${countText(count)} unread` : label;
 
   return (
@@ -62,14 +66,40 @@ export function NotificationBell({ count, items, label, emptyLabel = "No notific
             {emptyLabel}
           </Text>
         ) : (
-          items.map((item) => <NotificationRow key={item.id} item={item} renderLink={renderLink} />)
+          <>
+            {items.map((item) => (
+              <NotificationRow key={item.id} item={item} renderLink={renderLink} />
+            ))}
+            {onClearAll ? (
+              <Button variant="subtle" size="compact-sm" fullWidth mt={4} onClick={onClearAll}>
+                Clear all
+              </Button>
+            ) : null}
+          </>
         )}
       </Menu.Dropdown>
     </Menu>
   );
 }
 
+// The item and its dismiss button, side by side. The button is a sibling of the item, not inside it: a button inside a
+// menu item or a link is not valid for assistive technology.
 function NotificationRow({ item, renderLink }: { item: Item; renderLink?: Props["renderLink"] }) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 4 }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <NotificationItem item={item} renderLink={renderLink} />
+      </div>
+      {item.onDismiss ? (
+        <ActionIcon variant="subtle" size="md" mt={2} aria-label={`Dismiss: ${item.title}`} onClick={item.onDismiss}>
+          <icons.close size={16} aria-hidden="true" />
+        </ActionIcon>
+      ) : null}
+    </div>
+  );
+}
+
+function NotificationItem({ item, renderLink }: { item: Item; renderLink?: Props["renderLink"] }) {
   const content = (
     <span style={{ display: "flex", gap: 8, alignItems: "flex-start", width: "100%", minWidth: 0 }}>
       <span

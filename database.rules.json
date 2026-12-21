@@ -325,6 +325,9 @@
           "readAt": {
             ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
           },
+          "dismissedAt": {
+            ".validate": "newData.isNumber() && newData.parent().child('readAt').exists() && (!data.exists() || newData.val() === data.val())"
+          },
           "$other": {
             ".validate": false
           }

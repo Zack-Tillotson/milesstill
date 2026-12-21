@@ -38,7 +38,10 @@ export type AppNotification = {
   body?: string;
   link?: string;
   createdAt: number;
+  /** When the owner read it. Set once. */
   readAt?: number;
+  /** When the owner dismissed it, which takes it off the bell. Set once, and only after readAt. The record stays. */
+  dismissedAt?: number;
 };
 
 export const MESSAGE_MAX_LENGTH = 4000;
@@ -71,4 +74,8 @@ export function isConversationParticipant(meta: Pick<ConversationMeta, "athleteI
 
 export function isUnread(notification: Pick<AppNotification, "readAt">): boolean {
   return notification.readAt === undefined;
+}
+
+export function isDismissed(notification: Pick<AppNotification, "dismissedAt">): boolean {
+  return notification.dismissedAt !== undefined;
 }

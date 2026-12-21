@@ -154,6 +154,24 @@ describe("notification port", () => {
     expect(list).toEqual([]);
   });
 
+  it("dismisses notifications, marking the unread ones read too, and keeps them in the list", async () => {
+    const ports = createMemoryMessagingPorts();
+    const before = await firstValue<{ id: string; readAt?: number }[]>((onValue, onError) =>
+      ports.notifications.subscribe(athlete, onValue, onError),
+    );
+    const unread = before.find((n) => n.readAt === undefined)!;
+    const read = before.find((n) => n.readAt !== undefined && n.id !== unread.id)!;
+    await ports.notifications.dismiss(athlete, [unread, read]);
+
+    const after = await firstValue<{ id: string; readAt?: number; dismissedAt?: number }[]>((onValue, onError) =>
+      ports.notifications.subscribe(athlete, onValue, onError),
+    );
+    expect(after).toHaveLength(before.length);
+    expect(after.find((n) => n.id === unread.id)).toMatchObject({ readAt: expect.any(Number), dismissedAt: expect.any(Number) });
+    expect(after.find((n) => n.id === read.id)?.readAt).toBe(before.find((n) => n.id === read.id)?.readAt);
+    expect(after.find((n) => n.id === read.id)?.dismissedAt).toEqual(expect.any(Number));
+  });
+
   it("does not change readAt on an item already read", async () => {
     const readAt = at(1, 8, 0);
     const ports = createMemoryMessagingPorts();

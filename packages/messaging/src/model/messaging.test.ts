@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countUnread, bellItems, sortNewestFirst, BELL_LIST_LIMIT } from "./notifications";
+import { countUnread, bellItems, sortNewestFirst, visibleNotifications, BELL_LIST_LIMIT } from "./notifications";
 import { dayHeading, dayKeyOf, groupMessagesByDay, stampText, clockTime, isoTime } from "./days";
 import { checkCommentText, checkMessageText, charactersLeft, checkText, normaliseText } from "./text";
 import { messageRecord, metaAfterMessage, isOwnMessage, MESSAGE_LIMIT } from "./conversation";
@@ -138,11 +138,19 @@ describe("conversation records", () => {
 });
 
 describe("notifications", () => {
-  const n = (id: string, createdAt: number, readAt?: number) => ({ id, createdAt, readAt });
+  const n = (id: string, createdAt: number, readAt?: number, dismissedAt?: number) => ({ id, createdAt, readAt, dismissedAt });
 
   it("counts only unread notifications", () => {
     expect(countUnread([n("a", 1), n("b", 2, 5), n("c", 3)])).toBe(2);
     expect(countUnread([])).toBe(0);
+  });
+
+  it("leaves dismissed notifications out of the count and the bell, but keeps them in the list", () => {
+    const all = [n("a", 1), n("b", 2, 5, 6), n("c", 3, 4), n("d", 4, 5, 6)];
+    expect(countUnread(all)).toBe(1);
+    expect(bellItems(all).map((x) => x.id)).toEqual(["c", "a"]);
+    expect(visibleNotifications(all).map((x) => x.id)).toEqual(["a", "c"]);
+    expect(all).toHaveLength(4);
   });
 
   it("sorts newest first without mutating the input", () => {

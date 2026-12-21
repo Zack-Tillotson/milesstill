@@ -242,6 +242,19 @@ describe("notifications", () => {
     expect(seen[0][1].readAt).toBeUndefined();
   });
 
+  it("dismisses an unread notification with its readAt and dismissedAt in one write", async () => {
+    const { store, writes } = fakeStore(notifications);
+    await messagingPortsOver(store, "ath1").notifications.dismiss("ath1", [{ id: "n1", readAt: undefined }]);
+    expect(writes).toHaveLength(1);
+    expect(Object.keys(writes[0]).sort()).toEqual(["notifications/ath1/n1/dismissedAt", "notifications/ath1/n1/readAt"]);
+  });
+
+  it("dismisses a read notification by writing only its dismissedAt", async () => {
+    const { store, writes } = fakeStore(notifications);
+    await messagingPortsOver(store, "ath1").notifications.dismiss("ath1", [{ id: "n2", readAt: 301 }]);
+    expect(Object.keys(writes[0])).toEqual(["notifications/ath1/n2/dismissedAt"]);
+  });
+
   it("marks one notification read by writing only its readAt", async () => {
     const { store, writes } = fakeStore(notifications);
     await messagingPortsOver(store, "ath1").notifications.markRead("ath1", "n1");

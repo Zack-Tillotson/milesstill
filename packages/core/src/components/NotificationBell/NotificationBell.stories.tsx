@@ -10,6 +10,7 @@ const meta = {
     items: sampleItems(),
     label: "Notifications",
     onOpen: () => undefined,
+    onClearAll: () => undefined,
   },
   decorators: [
     (Story) => (
@@ -40,6 +41,13 @@ export const EmptyWithCustomLabel: Story = {
 
 export const ManyUnread: Story = {
   args: { count: 120 },
+};
+
+// Each item has a dismiss button, and the menu has Clear all. Both take the item off the bell.
+export const Dismissable: Story = {
+  args: {
+    items: sampleItems().map((item) => ({ ...item, onDismiss: () => undefined })),
+  },
 };
 
 // The app's router link wraps each linked item. Here a plain anchor stands in for it.

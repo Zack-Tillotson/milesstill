@@ -129,6 +129,18 @@ export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): Messa
           changed(notificationKey(uid));
         });
       },
+      async dismiss(uid, dismissed) {
+        return behave(behaviour.writes, () => {
+          const now = Date.now();
+          const ids = new Set(dismissed.map((n) => n.id));
+          for (const item of notifications.get(uid) ?? []) {
+            if (!ids.has(item.id) || item.dismissedAt !== undefined) continue;
+            item.readAt ??= now;
+            item.dismissedAt = now;
+          }
+          changed(notificationKey(uid));
+        });
+      },
     },
   };
 }

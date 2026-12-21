@@ -41,6 +41,11 @@ export type NotificationPort = {
   ): Unsubscribe;
   /** Sets readAt on one notification. */
   markRead(uid: string, notificationId: string): Promise<void>;
+  /**
+   * Takes notifications off the bell. Each one gets dismissedAt, and readAt too if it was unread, so the badge clears.
+   * Pass the notifications as the bell has them, so the port knows which are unread.
+   */
+  dismiss(uid: string, notifications: readonly Pick<AppNotification, "id" | "readAt">[]): Promise<void>;
 };
 
 export type MessagingPorts = {

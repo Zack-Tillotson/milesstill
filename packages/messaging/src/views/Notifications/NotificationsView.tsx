@@ -5,7 +5,7 @@ import { useSession } from "@milestill/identity";
 import { NotificationBell } from "@milestill/core";
 import { useMessagingPorts } from "../../MessagingProvider";
 import { useLive } from "../../hooks/useLive";
-import { bellItems, countUnread } from "../../model/notifications";
+import { bellItems, countUnread, visibleNotifications } from "../../model/notifications";
 import { isUnread, type AppNotification } from "../../model/records";
 
 type Props = {
@@ -16,7 +16,8 @@ type Props = {
 };
 
 // The bell in the shell header (OQ-07). Lists the signed-in user's notifications, with the unread count. Selecting an
-// item marks it read. Notifications are created by functions; this view only reads them and sets readAt.
+// item marks it read. An item can be dismissed, and all of them cleared, which takes them off the bell. Notifications
+// are created by functions; this view only reads them and sets readAt and dismissedAt.
 export function NotificationsView({ renderLink, hrefFor }: Props) {
   const { uid } = useSession();
   const ports = useMessagingPorts();
@@ -32,6 +33,10 @@ export function NotificationsView({ renderLink, hrefFor }: Props) {
     body: n.body,
     unread: isUnread(n),
     href: hrefFor(n),
+    onDismiss: () => {
+      // A failed dismiss leaves the item on the bell, so the person can try again.
+      ports.notifications.dismiss(uid, [n]).catch(() => undefined);
+    },
     onSelect: isUnread(n)
       ? () => {
           // A failed mark leaves the item unread; the link still works.
@@ -54,6 +59,9 @@ export function NotificationsView({ renderLink, hrefFor }: Props) {
       label="Notifications"
       emptyLabel={emptyLabel}
       renderLink={renderLink}
+      onClearAll={() => {
+        ports.notifications.dismiss(uid, visibleNotifications(all)).catch(() => undefined);
+      }}
     />
   );
 }

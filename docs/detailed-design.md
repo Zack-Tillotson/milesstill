@@ -145,7 +145,7 @@ The rules are in `database.rules.json`. The full list of paths and rules is in `
 2. **Access by claim.** A role rule checks the claims: `auth.token.roles.<role> === true` and `auth.token.status === 'active'` (ADR-023). The rules never read the database copies of roles or status to decide access.
 3. **Owner or participant only.** A user reads their own records. An athlete and their coach read the athlete's records, and only while the relationship is `active`. The rules check the relationship, so an ended one grants nothing.
 4. **Server-owned paths are written by functions.** Roles, status, applications, invitations, relationships, `athleteCoach`, summaries, assigned plans, drafts, the Garmin key, race links, and comment limits have no client write. The Admin SDK bypasses the rules, so the function is the check (HLD section 8).
-5. **Shape enforced where the client writes.** Profiles, coach profiles, manual logs, messages, comments, check-ins, and notification read times are checked for fields, types, and lengths.
+5. **Shape enforced where the client writes.** Profiles, coach profiles, manual logs, messages, comments, check-ins, and notification read and dismissed times are checked for fields, types, and lengths.
 6. **Sent records are kept.** Messages and log comments can be created, but not edited or deleted. Garmin logs cannot be deleted from the client. The `original` of an import is fixed once set.
 
 **Rules by area** (summary; the full list is in `rules.md`):
@@ -161,7 +161,7 @@ The rules are in `database.rules.json`. The full list of paths and rules is in `
 | Drafts (`planDrafts`) | The coach only. | None (functions write drafts, D-092). |
 | Logs | The athlete, and the coach while active. | The athlete: create, edit, and delete manual logs. Edit own Garmin logs, but not `source`, `externalId`, or `original`. |
 | Conversations and comments | The two participants. | The two participants: create only. Text 1 to 4,000 (messages) and 1 to 2,000 (comments) characters, not only spaces. |
-| Notifications | The owner. | The owner sets `readAt` once. Functions create and delete. |
+| Notifications | The owner. | The owner sets `readAt` once, then `dismissedAt` once (after `readAt`). Functions create. The owner cannot delete. |
 | Garmin status | The athlete, and the coach while active (read-only). | None. The key (`private/garmin`) has no client read or write. |
 | Race Day events | The athlete, and the coach while active. | None. Functions write events. |
 | Race check-ins | The athlete and the coach. | The athlete: manual check-ins, with the note limit and position range. |

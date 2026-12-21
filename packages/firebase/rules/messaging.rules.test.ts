@@ -132,7 +132,7 @@ describe("log comments: the athlete and their active coach", () => {
   });
 });
 
-describe("notifications: the owner reads them and only marks them read", () => {
+describe("notifications: the owner reads them, marks them read, and dismisses them", () => {
   const notification = { id: "n-1", kind: "message", title: "New message", body: "From Coach", link: "/app/messages", createdAt: 1 };
   const path = (uid = ATHLETE) => `notifications/${uid}/n-1`;
 
@@ -154,7 +154,36 @@ describe("notifications: the owner reads them and only marks them read", () => {
     await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), `${path()}/readAt`), 1_700_000_000_500));
   });
 
-  it("refuses changing anything but readAt, deleting, or creating a notification", async () => {
+  it("lets the owner dismiss a read notification, once", async () => {
+    await t.seed({ [path()]: { ...notification, readAt: 1 } });
+    const owner = t.as(ATHLETE, claims.athlete);
+    await assertSucceeds(set(ref(owner, `${path()}/dismissedAt`), 2));
+    await assertFails(set(ref(owner, `${path()}/dismissedAt`), 3));
+  });
+
+  it("lets the owner mark an unread notification read and dismissed in one write", async () => {
+    await t.seed({ [path()]: notification });
+    await assertSucceeds(
+      update(ref(t.as(ATHLETE, claims.athlete), path()), { readAt: 1_700_000_000_500, dismissedAt: 1_700_000_000_500 }),
+    );
+  });
+
+  it("refuses dismissing a notification that is unread, changing a dismissed time, or setting a non-number", async () => {
+    await t.seed({ [path()]: notification });
+    const owner = t.as(ATHLETE, claims.athlete);
+    await assertFails(set(ref(owner, `${path()}/dismissedAt`), 2));
+    await t.seed({ [path()]: { ...notification, readAt: 1, dismissedAt: 2 } });
+    await assertFails(set(ref(owner, `${path()}/dismissedAt`), 3));
+    await assertFails(set(ref(owner, `${path()}/dismissedAt`), "gone"));
+  });
+
+  it("refuses another user or the coach dismissing someone else's notification", async () => {
+    await t.seed({ [path()]: { ...notification, readAt: 1 } });
+    await assertFails(set(ref(t.as(COACH, claims.coach), `${path()}/dismissedAt`), 2));
+    await assertFails(set(ref(t.as(OTHER_ATHLETE, claims.athlete), `${path()}/dismissedAt`), 2));
+  });
+
+  it("refuses changing anything but readAt and dismissedAt, deleting, or creating a notification", async () => {
     await t.seed({ [path()]: notification });
     const owner = t.as(ATHLETE, claims.athlete);
     await assertFails(set(ref(owner, `${path()}/title`), "Changed"));
