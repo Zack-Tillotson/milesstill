@@ -421,6 +421,9 @@ importers:
       '@milestill/identity':
         specifier: workspace:*
         version: link:../identity
+      '@milestill/messaging':
+        specifier: workspace:*
+        version: link:../messaging
       '@milestill/race-day':
         specifier: workspace:*
         version: link:../race-day

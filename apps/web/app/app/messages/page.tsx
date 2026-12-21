@@ -1,5 +1,8 @@
-import { PlaceholderView } from "../../../src/views/Placeholder/PlaceholderView";
+"use client";
 
+import { ConversationView } from "@milestill/messaging";
+
+// The athlete's conversation with their coach (FR-008). The view reads the signed-in user's id from the session.
 export default function Page() {
-  return <PlaceholderView routeId="messages" />;
+  return <ConversationView viewerRole="athlete" />;
 }

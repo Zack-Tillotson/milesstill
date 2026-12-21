@@ -21,16 +21,18 @@ Coach-athlete communication (FR-007), the athlete's side of messages (FR-008).
 
 ## Status
 
-Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.
+Built: the conversation (`ConversationView`), comments on a run (`CommentThreadView`), and the notification bell (`NotificationsView`), with their ports, the in-memory implementation and demo data, and the Firebase adapter in `packages/firebase/src/messaging/`. Notes and the rules they need: `docs/development/notes/messaging.md`.
 
-## Structure (planned)
+## Structure
 
 ```text
 src/
   index.ts                      The public API. Export only what other packages or the app need.
-  model/                        Types and pure rules. No React, no I/O, no Firebase.
+  model/                        Types, text limits, day grouping, unread counts. No React, no I/O, no Firebase.
   ports.ts                      Interfaces the package needs implemented. `packages/firebase` implements them.
-  memory/                       In-memory implementations of the ports, for tests and stories.
+  memory/                       In-memory ports and demo data, for tests and stories.
+  MessagingProvider.tsx         Provides the ports to the views.
+  components/MessageComposer/   The shared composer (conversation and comments).
   views/<Name>/<Name>View.tsx   View components. Each view folder holds its components/ and hooks/.
 ```
 
