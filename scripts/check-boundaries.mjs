@@ -17,7 +17,7 @@ const allowed = {
   "race-day": ["shared", "identity", "coaching", "core"],
   garmin: ["shared", "identity", "training", "core"],
   // The adapter. It may depend on domain packages (to implement their ports), never the reverse.
-  firebase: ["shared", "identity", "coaching", "training", "garmin", "race-day"],
+  firebase: ["shared", "identity", "coaching", "training", "garmin", "race-day", "messaging"],
 };
 
 // The Storybook folder for each package's stories (.claude/rules/shared-components-have-stories.md).
