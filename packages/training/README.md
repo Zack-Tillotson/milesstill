@@ -21,20 +21,28 @@ Plan templates (FR-001), create and assign plans (FR-005), the assigned plan (FR
 
 ## Status
 
-Not built yet. The package exists, with its dependency rule enforced, so that features can be built in parallel without sharing files. The first feature to arrive replaces `src/index.ts` and adds the folders below.
+The athlete side is built: the week (`WeekPlanView`), logging a run (`LogRunView`), an existing or imported run (`ImportedRunView`), progress (`ProgressView`) and the read-only run list (`RunListView`). The ports (`ports.ts`) cover the coach side too, and the coach views are built on them next. The Firebase adapter is in `packages/firebase/src/training/`.
 
-## Structure (planned)
+## Structure
 
 ```text
 src/
-  index.ts                      The public API. Export only what other packages or the app need.
-  model/                        Types and pure rules. No React, no I/O, no Firebase.
-  ports.ts                      Interfaces the package needs implemented. `packages/firebase` implements them.
-  memory/                       In-memory implementations of the ports, for tests and stories.
-  views/<Name>/<Name>View.tsx   View components. Each view folder holds its components/ and hooks/.
+  index.ts                      The public API. One line per view.
+  ports.ts                      PlanReadPort, LogPort, PlanAuthoringPort, and TrainingPorts.
+  TrainingProvider.tsx          TrainingProvider and useTrainingPorts.
+  contracts.ts                  The callables savePlan and assignPlan, and their input types.
+  model/                        Records and pure rules: weeks, day status, volume and adherence, pace,
+                                activity matching (FR-016), log validation, log edits and imports (FR-017),
+                                active plan, draft shaping, and the `l=` log reference. Tested beside each file.
+  memory/                       createMemoryTrainingPorts, demoTraining, and the story provider.
+  components/                   RunFigures, LogSourceBadge, RunLogFields (each with a story).
+  hooks/useData.ts              Live and one-shot reads with loading, error and retry.
+  views/<Name>/<Name>View.tsx   The views. Each holds its components/ folder.
 ```
 
 Views take links and callbacks as props. They read data through a port from React context, so they run with the in-memory implementation in Storybook and with the Firebase one in the app. They do not import `next/link` or `firebase`.
+
+Notes for the lead and the other agents: `docs/development/notes/training.md`.
 
 ## May depend on
 

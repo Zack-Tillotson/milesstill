@@ -21,3 +21,4 @@ export { subscribeToRoles } from "./rolesSubscription";
 export { dataDeps, callFunction, type DataDeps } from "./data";
 export * from "./paths";
 export { callContract, callCoaching, callGarmin, callIdentity, callRaceDay, callTraining } from "./callables";
+export { createTrainingPorts } from "./training";
