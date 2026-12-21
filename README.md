@@ -92,7 +92,7 @@ See `apps/functions/README.md`. A coach application is reviewed by an admin on `
 | `pnpm typecheck` | TypeScript in every package. |
 | `pnpm check:boundaries` | Fails if a package depends on something it may not (`scripts/check-boundaries.mjs`). |
 | `pnpm build:hosting` | Builds Storybook and the app and combines them into `dist/hosting`. |
-| `pnpm deploy` | Builds the hosting bundle and deploys it to Firebase Hosting. Only when asked. |
+| `pnpm deploy` | Builds the hosting bundle, then deploys hosting, database rules and functions. Only when asked. Setup: `docs/development/deployment.md`. |
 
 ## Working on the code
 
