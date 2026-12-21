@@ -148,11 +148,12 @@ describe("applyImport", () => {
     });
   });
 
-  it("updates an unedited log from the import, and keeps the original", () => {
+  it("updates an unedited log from the import, and refreshes its original so it does not read as edited", () => {
     const existing = untouchedLog();
     const next = applyImport(existing, { athleteId: "a", id: "g1", activity, workouts: [sat], now });
     expect(next.distanceMetres).toBe(18100);
-    expect(next.original).toEqual(existing.original);
+    expect(next.original).toMatchObject({ distanceMetres: 18100, durationSeconds: 6100 });
+    expect(isEdited(next)).toBe(false);
   });
 
   it("keeps the athlete's edits and feeling on a re-import", () => {

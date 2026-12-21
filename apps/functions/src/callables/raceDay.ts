@@ -6,10 +6,10 @@ import {
   raceDeactivationAt,
   type CheckIn,
   type RaceComment,
-  type RaceDayCallables,
   type RaceEvent,
   type RaceLink,
-} from "@milestill/race-day";
+} from "@milestill/race-day/model";
+import type { RaceDayCallables } from "@milestill/race-day/contracts";
 import { raceCommentLimitPath, raceCommentPath, raceCommentsPath, raceEventOwnerPath, raceEventPath, raceLinkPath } from "@milestill/firebase/paths";
 import { callableDefiner } from "../lib/callable";
 import { clean, uidOf } from "../lib/accounts";

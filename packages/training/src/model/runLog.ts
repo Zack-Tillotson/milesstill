@@ -144,8 +144,10 @@ export function applyImport(
     return log;
   }
 
-  const original = existing.original ?? { ...imported, startTime: activity.startTime };
+  // An unedited log follows the import, so its original is refreshed too; otherwise a revised run would read as edited.
+  // An edited log keeps the original it was edited from.
   const edited = isEdited(existing);
+  const original = edited && existing.original ? existing.original : { ...imported, startTime: activity.startTime };
   const next: RunLog = {
     ...existing,
     original,

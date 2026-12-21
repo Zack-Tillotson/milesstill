@@ -6,10 +6,10 @@ import {
   invitationExpiresAt,
   invitationStatusAt,
   type AcceptBlock,
-  type CoachingCallables,
   type Invitation,
   type Relationship,
-} from "@milestill/coaching";
+} from "@milestill/coaching/model";
+import type { CoachingCallables } from "@milestill/coaching/contracts";
 import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath } from "@milestill/firebase/paths";
 import { syncClaims } from "../lib/claims";
 import { callableDefiner } from "../lib/callable";

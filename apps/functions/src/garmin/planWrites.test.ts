@@ -66,7 +66,7 @@ describe("planImportWrites with the Garmin fixture", () => {
     expect(plan.writes).toEqual({});
   });
 
-  it("refreshes an unedited log from Garmin and keeps its original", () => {
+  it("refreshes an unedited log from Garmin, original included, so it does not read as edited", () => {
     const activity = { externalId: "e1", startTime: 1, date: "2026-12-18", distanceMetres: 5000, durationSeconds: 1500 } as GarminImportedActivity;
     const existing = knownFrom(activity, "k1");
     const revised = { ...activity, distanceMetres: 5010 } as GarminImportedActivity;
@@ -74,7 +74,7 @@ describe("planImportWrites with the Garmin fixture", () => {
     expect(plan.updated).toBe(1);
     const written = plan.writes[`logs/${ATHLETE}/2026-12-18/k1`];
     expect(written.distanceMetres).toBe(5010);
-    expect(written.original).toEqual(existing.log.original);
+    expect(written.original).toMatchObject({ distanceMetres: 5010 });
   });
 
   it("keeps an edited log as the athlete left it when Garmin's values change", () => {
