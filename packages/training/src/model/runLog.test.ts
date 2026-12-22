@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyImport, editRunLog, isEdited, newRunLog, resetPatch } from "./runLog";
+import { applyImport, editRunLog, isEdited, linkManualLog, newRunLog, resetPatch } from "./runLog";
 import type { ImportedActivity, PlannedWorkout, RunLog } from "./records";
 
 const now = 1_000;
@@ -172,3 +172,49 @@ describe("applyImport", () => {
     expect(next).not.toHaveProperty("plannedWorkoutId");
   });
 });
+
+describe("linkManualLog", () => {
+  const sat: PlannedWorkout = { id: "sat", planId: "p", athleteId: "a", date: "2026-12-19", title: "Long", type: "long", distanceMetres: 18000 };
+  const activity: ImportedActivity = { externalId: "ext-9", startTime: 7, date: "2026-12-19", distanceMetres: 18100, durationSeconds: 6100, zoneSeconds: [0, 0, 100, 5000, 0] };
+  const manual: RunLog = {
+    id: "m1",
+    athleteId: "a",
+    date: "2026-12-19",
+    source: "manual",
+    plannedWorkoutId: "sat",
+    matchedBy: "athlete",
+    distanceMetres: 18000,
+    durationSeconds: 6000,
+    zone: 3,
+    feeling: 6,
+    comment: "Felt fine.",
+    createdAt: 1,
+    updatedAt: 1,
+  };
+
+  it("makes the manual run a Garmin run, with the activity's figures as the original", () => {
+    const linked = linkManualLog(manual, { activity, workouts: [sat], now });
+    expect(linked).toMatchObject({ id: "m1", source: "garmin", externalId: "ext-9", updatedAt: now, createdAt: 1 });
+    expect(linked.original).toEqual({ distanceMetres: 18100, durationSeconds: 6100, zone: 4, startTime: 7 });
+  });
+
+  it("keeps the athlete's own figures, so a run that differs from Garmin shows as edited and can be reset", () => {
+    const linked = linkManualLog(manual, { activity, workouts: [sat], now });
+    expect(linked).toMatchObject({ distanceMetres: 18000, durationSeconds: 6000, zone: 3 });
+    expect(isEdited(linked)).toBe(true);
+    const same = linkManualLog({ ...manual, distanceMetres: 18100, durationSeconds: 6100, zone: 4 }, { activity, workouts: [sat], now });
+    expect(isEdited(same)).toBe(false);
+  });
+
+  it("keeps the comment, the feeling and the workout the athlete chose", () => {
+    const linked = linkManualLog(manual, { activity, workouts: [sat, { ...sat, id: "other", distanceMetres: 18100 }], now });
+    expect(linked).toMatchObject({ comment: "Felt fine.", feeling: 6, plannedWorkoutId: "sat", matchedBy: "athlete" });
+  });
+
+  it("matches a manual run that had no workout, by the usual rule", () => {
+    const { plannedWorkoutId: _planned, matchedBy: _by, ...unplanned } = manual;
+    expect(linkManualLog(unplanned, { activity, workouts: [sat], now })).toMatchObject({ plannedWorkoutId: "sat", matchedBy: "auto" });
+    expect(linkManualLog(unplanned, { activity, workouts: [], now })).not.toHaveProperty("plannedWorkoutId");
+  });
+});
+

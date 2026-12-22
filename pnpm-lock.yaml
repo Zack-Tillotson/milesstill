@@ -216,6 +216,9 @@ importers:
       '@milestill/identity':
         specifier: workspace:*
         version: link:../../packages/identity
+      '@milestill/media':
+        specifier: workspace:*
+        version: link:../../packages/media
       '@milestill/messaging':
         specifier: workspace:*
         version: link:../../packages/messaging
@@ -228,6 +231,9 @@ importers:
       '@milestill/training':
         specifier: workspace:*
         version: link:../../packages/training
+      '@milestill/wellbeing':
+        specifier: workspace:*
+        version: link:../../packages/wellbeing
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -304,6 +310,9 @@ importers:
       '@milestill/identity':
         specifier: workspace:*
         version: link:../../packages/identity
+      '@milestill/media':
+        specifier: workspace:*
+        version: link:../../packages/media
       '@milestill/messaging':
         specifier: workspace:*
         version: link:../../packages/messaging
@@ -316,6 +325,9 @@ importers:
       '@milestill/training':
         specifier: workspace:*
         version: link:../../packages/training
+      '@milestill/wellbeing':
+        specifier: workspace:*
+        version: link:../../packages/wellbeing
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -424,6 +436,9 @@ importers:
       '@milestill/identity':
         specifier: workspace:*
         version: link:../identity
+      '@milestill/media':
+        specifier: workspace:*
+        version: link:../media
       '@milestill/messaging':
         specifier: workspace:*
         version: link:../messaging
@@ -436,6 +451,9 @@ importers:
       '@milestill/training':
         specifier: workspace:*
         version: link:../training
+      '@milestill/wellbeing':
+        specifier: workspace:*
+        version: link:../wellbeing
       firebase:
         specifier: ^13.5.1
         version: 13.5.1(@types/react@19.3.4)(next@16.5.3(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -518,6 +536,40 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
 
+  packages/media:
+    dependencies:
+      '@mantine/core':
+        specifier: ^9.9.1
+        version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/core':
+        specifier: workspace:*
+        version: link:../core
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@storybook/react-vite':
+        specifier: ^11.0.7
+        version: 11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@5.9.3)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
+
   packages/messaging:
     dependencies:
       '@mantine/core':
@@ -532,6 +584,9 @@ importers:
       '@milestill/identity':
         specifier: workspace:*
         version: link:../identity
+      '@milestill/media':
+        specifier: workspace:*
+        version: link:../media
       '@milestill/shared':
         specifier: workspace:*
         version: link:../shared
@@ -618,10 +673,53 @@ importers:
       '@milestill/identity':
         specifier: workspace:*
         version: link:../identity
+      '@milestill/media':
+        specifier: workspace:*
+        version: link:../media
       '@milestill/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
+
+  packages/wellbeing:
+    dependencies:
+      '@mantine/core':
+        specifier: ^9.9.1
+        version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@milestill/core':
+        specifier: workspace:*
+        version: link:../core
+      '@milestill/identity':
+        specifier: workspace:*
+        version: link:../identity
+      '@milestill/media':
+        specifier: workspace:*
+        version: link:../media
+      '@milestill/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@storybook/react-vite':
+        specifier: ^11.0.7
+        version: 11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@5.9.3)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5

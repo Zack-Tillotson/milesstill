@@ -1,3 +1,5 @@
+import type { Attachment } from "@milestill/media/model";
+
 // Messaging records (HLD sections 9.1 and 10.5). Plain JSON-safe types. Timestamps are epoch milliseconds.
 // Messages, comments, and notifications are direct database writes under the rules (D-076), except
 // notifications, which a function writes.
@@ -18,17 +20,20 @@ export type Message = {
   sentAt: number;
 };
 
-/** `comments/{athleteId}/{logId}/{commentId}`. A comment on one run. */
+/** `comments/{athleteId}/{logId}/{commentId}`. A comment on one run, from the athlete or their coach. */
 export type LogComment = {
   id: string;
   authorId: string;
   authorDisplayName: string;
+  /** What was written. Empty for a comment that is only photos. */
   text: string;
+  /** Photos on the comment (D-116). Absent when there are none. */
+  attachments?: Attachment[];
   createdAt: number;
 };
 
 /** `notifications/{uid}/{notificationId}`. In-app only (OQ-07). */
-export const NOTIFICATION_KINDS = ["message", "comment", "plan", "import"] as const;
+export const NOTIFICATION_KINDS = ["message", "comment", "plan", "import", "injury", "note"] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 export type AppNotification = {

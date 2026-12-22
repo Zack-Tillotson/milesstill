@@ -17,6 +17,7 @@
     "@milestill/coaching": "workspace:*",
     "@milestill/core": "workspace:*",
     "@milestill/identity": "workspace:*",
+    "@milestill/media": "workspace:*",
     "@milestill/shared": "workspace:*"
   },
   "peerDependencies": {

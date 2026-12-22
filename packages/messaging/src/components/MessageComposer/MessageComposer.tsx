@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type KeyboardEvent } from "react";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
 import { Num } from "@milestill/core";
 import { charactersLeft, normaliseText } from "../../model/text";
@@ -19,6 +19,10 @@ type Props = {
   placeholder?: string;
   sendLabel?: string;
   sendingLabel?: string;
+  /** Shown between the field and the Send button: the photos picker, for a comment. */
+  attachments?: ReactNode;
+  /** True when something other than text will be sent (a photo), so an empty field can still send. */
+  hasAttachment?: boolean;
 };
 
 function isTouchOnly(): boolean {
@@ -41,12 +45,14 @@ export function MessageComposer({
   placeholder,
   sendLabel = "Send",
   sendingLabel = "Sending",
+  attachments,
+  hasAttachment = false,
 }: Props) {
   const counterId = useId();
   const left = charactersLeft(value, maxLength);
   const over = left < 0;
   const empty = normaliseText(value).length === 0;
-  const canSend = !sending && !empty && !over;
+  const canSend = !sending && (!empty || hasAttachment) && !over;
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
@@ -71,6 +77,7 @@ export function MessageComposer({
         aria-invalid={over || undefined}
         styles={{ input: { fontSize: 16 } }}
       />
+      {attachments}
       <Group justify="space-between" align="center" wrap="nowrap" gap="sm">
         <Text id={counterId} size="sm" c={over ? "error" : "dimmed"}>
           {over ? (

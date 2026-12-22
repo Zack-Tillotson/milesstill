@@ -33,7 +33,7 @@ export default function manifest(): MetadataRoute.Manifest {
     // The athlete's three main places. A coach or admin who opens one sees the "not available" page for their role.
     shortcuts: [
       { name: "Training", short_name: "Training", description: "This week's workouts and your progress", url: "/app/" },
-      { name: "Log a run", short_name: "Log a run", description: "Record a run and how it felt", url: "/app/log/" },
+      { name: "Check-in", short_name: "Check-in", description: "How you feel, and a note for your coach", url: "/app/check-in/" },
       { name: "Messages", short_name: "Messages", description: "Your conversation with your coach", url: "/app/messages/" },
     ],
   };

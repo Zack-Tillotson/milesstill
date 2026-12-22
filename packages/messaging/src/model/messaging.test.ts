@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { countUnread, bellItems, sortNewestFirst, visibleNotifications, BELL_LIST_LIMIT } from "./notifications";
 import { dayHeading, dayKeyOf, groupMessagesByDay, stampText, clockTime, isoTime } from "./days";
-import { checkCommentText, checkMessageText, charactersLeft, checkText, normaliseText } from "./text";
+import { checkComment, checkCommentText, checkMessageText, charactersLeft, checkText, normaliseText } from "./text";
 import { messageRecord, metaAfterMessage, isOwnMessage, MESSAGE_LIMIT } from "./conversation";
+import { attachmentPath, type Attachment } from "@milestill/media/model";
 import { COMMENT_MAX_LENGTH, MESSAGE_MAX_LENGTH, type Message } from "./records";
 
 // Local-time constructors, so the tests read the same in any time zone.
@@ -166,3 +167,20 @@ describe("notifications", () => {
     expect(items[0].id).toBe(`n${BELL_LIST_LIMIT + 4}`);
   });
 });
+
+describe("checkComment: text, photos, or both", () => {
+  const photo = (id: string): Attachment => ({ id, path: attachmentPath("ath", id), contentType: "image/jpeg", bytes: 1000, width: 1, height: 1 });
+
+  it("accepts text alone, photos alone, or both, trimming the text", () => {
+    expect(checkComment(" Good pace. ")).toEqual({ ok: true, text: "Good pace." });
+    expect(checkComment("   ", [photo("p1")])).toEqual({ ok: true, text: "" });
+    expect(checkComment("Look at the heel.", [photo("p1")])).toEqual({ ok: true, text: "Look at the heel." });
+  });
+
+  it("refuses a comment with neither, text over the limit, and more than four photos", () => {
+    expect(checkComment("  ", [])).toEqual({ ok: false, reason: "empty" });
+    expect(checkComment("x".repeat(COMMENT_MAX_LENGTH + 1), [photo("p1")])).toEqual({ ok: false, reason: "too-long" });
+    expect(checkComment("ok", ["a", "b", "c", "d", "e"].map(photo))).toEqual({ ok: false, reason: "too-long" });
+  });
+});
+

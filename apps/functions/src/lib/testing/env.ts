@@ -38,6 +38,8 @@ export function testEnv(startMs: number = T0, options: { garminFetch?: FetchLike
   const deps: Deps = {
     db,
     auth,
+    // A link that names the object and the expiry, so a test can read both back.
+    storage: { signedReadUrl: async (path, expiresAt) => `https://signed.test/${path}?expires=${expiresAt}` },
     now: () => clock,
     newId: () => uuidFor(++counter),
     garminDataKey: () => key,

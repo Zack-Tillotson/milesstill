@@ -40,6 +40,9 @@ const clients: ClientSummary[] = [
     completedRuns7d: 3,
     unreadMessages: 2,
     unreadComments: 0,
+    // The calf in the wellbeing demo: open, and being managed, so it is shown but does not raise a flag.
+    openInjuries: 1,
+    worstInjury: "managing",
     updatedAt: demoNow,
   },
   {

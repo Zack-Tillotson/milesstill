@@ -60,7 +60,10 @@ Read and write columns follow api.md. "Functions" means `.write: false`, because
 | `conversations/{athleteId}/meta` | write: a participant (the athlete needs an active coach relationship). `coachId` equals the stored coach, `lastMessageBy` equals the writer |
 | `conversations/{athleteId}/messages/{messageId}` | create only: a participant writes, `senderId` equals the writer, text 1 to 4000 characters and not only spaces, `id` equals the key. Sent messages cannot change or be removed |
 | `comments/{athleteId}/{logId}` | read: the two participants |
-| `comments/{athleteId}/{logId}/{commentId}` | create only: a participant writes, `authorId` equals the writer, text 1 to 2000 characters and not only spaces, `authorDisplayName` up to 100 |
+| `comments/{athleteId}/{logId}/{commentId}` | create only: a participant writes, `authorId` equals the writer, `authorDisplayName` up to 100, and text 1 to 2000 characters and not only spaces, or photos, or both. Photos: a map of slots `0` to `3`, each `{ id, path, contentType, bytes, width, height, alt? }`, the path `photos/{the writer}/{id}`, JPEG, PNG or WebP, 5 MB at most (D-117) |
+| `reflections/{athleteId}/{date}` | read: the athlete, or the coach with an active relationship. Write: the athlete. A feeling 1 to 10, a comment 1 to 2000, or photos (same shape as comments): at least one |
+| `injuries/{athleteId}/{injuryId}` | read: the athlete, or the coach with an active relationship. Write: the athlete, never a delete. Title 1 to 80, severity `noticed`, `managing` or `needs-attention`, status `open` or `healed` (a healed injury is final, and needs `healedAt`), start day a date, trend `better`, `same` or `worse`. The start day and creation time are fixed |
+| `injuryUpdates/{athleteId}/{injuryId}/{updateId}` | read: as injuries. Write: the athlete, create only. Kind `reported` (only when the injury is new), `update` or `healed` (only while it is open), severity, note 1 to 2000, photos (same shape as comments) |
 | `notifications/{uid}` | read: the owner (`ACTIVE`) |
 | `notifications/{uid}/{notificationId}` | write: the owner, only to set `readAt` once. Every other field is unchanged. Functions create notifications and delete them |
 | `garminStatus/{athleteId}` | read: the athlete, or the coach of the athlete (read-only). Write: functions only |

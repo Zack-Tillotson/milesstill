@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { Stack, Text } from "@mantine/core";
 import { EmptyState, ErrorState, LoadingState } from "@milestill/core";
+import { AttachmentPicker } from "@milestill/media";
+import type { Attachment } from "@milestill/media/model";
 import { dateKeyOf } from "@milestill/shared";
 import { useMessagingPorts } from "../../MessagingProvider";
 import { useLive } from "../../hooks/useLive";
 import { MessageComposer } from "../../components/MessageComposer/MessageComposer";
-import { checkCommentText, COMMENT_MAX_LENGTH, type LogComment } from "../../model";
+import { checkComment, COMMENT_MAX_LENGTH, type LogComment } from "../../model";
 import { CommentItem } from "./components/CommentItem";
 
 type Props = {
@@ -25,20 +27,22 @@ export function CommentThreadView({ athleteId, logId, viewerName }: Props) {
     [ports, athleteId, logId],
   );
   const [draft, setDraft] = useState("");
+  const [photos, setPhotos] = useState<Attachment[]>([]);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
   async function send() {
-    const checked = checkCommentText(draft, COMMENT_MAX_LENGTH);
+    const checked = checkComment(draft, photos, COMMENT_MAX_LENGTH);
     if (!checked.ok) {
-      setSendError(checked.reason === "empty" ? "Write a comment first." : "That comment is too long to post.");
+      setSendError(checked.reason === "empty" ? "Write a comment, or add a photo." : "That comment is too long to post.");
       return;
     }
     setSending(true);
     setSendError(null);
     try {
-      await ports.comments.add({ athleteId, logId, text: checked.text, authorDisplayName: viewerName });
+      await ports.comments.add({ athleteId, logId, text: checked.text, authorDisplayName: viewerName, attachments: photos });
       setDraft("");
+      setPhotos([]);
     } catch {
       setSendError("Your comment was not posted. Check your connection, then post it again.");
     } finally {
@@ -66,7 +70,7 @@ export function CommentThreadView({ athleteId, logId, viewerName }: Props) {
           {[...comments.value]
             .sort((a, b) => a.createdAt - b.createdAt)
             .map((comment) => (
-              <CommentItem key={comment.id} comment={comment} today={today} />
+              <CommentItem key={comment.id} comment={comment} today={today} athleteId={athleteId} />
             ))}
         </Stack>
       ) : null}
@@ -83,6 +87,8 @@ export function CommentThreadView({ athleteId, logId, viewerName }: Props) {
         sending={sending}
         sendLabel="Post"
         sendingLabel="Posting"
+        hasAttachment={photos.length > 0}
+        attachments={<AttachmentPicker athleteId={athleteId} value={photos} onChange={setPhotos} disabled={sending} label="Photos on this comment" />}
       />
     </Stack>
   );

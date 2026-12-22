@@ -2,10 +2,17 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MilesStillProvider } from "@milestill/core";
+import { MediaStory, sampleAttachments } from "@milestill/media";
 import { RunNotes } from "./RunNotes";
 
-const html = (props: Parameters<typeof RunNotes>[0]) =>
-  renderToStaticMarkup(createElement(MilesStillProvider, { children: createElement(RunNotes, props) }));
+type Props = Omit<Parameters<typeof RunNotes>[0], "athleteId">;
+
+const html = (props: Props) =>
+  renderToStaticMarkup(
+    createElement(MilesStillProvider, {
+      children: createElement(MediaStory, { children: createElement(RunNotes, { athleteId: "athlete-alex", ...props }) }),
+    }),
+  );
 
 const save = async () => undefined;
 
@@ -37,5 +44,24 @@ describe("RunNotes", () => {
 
   it("shows a coach nothing when the athlete wrote nothing", () => {
     expect(html({ notes: {} })).not.toContain("How it felt");
+  });
+
+  it("shows the photos on a note, to the athlete and to the coach", () => {
+    const notes = { attachments: sampleAttachments(2) };
+    expect(html({ notes, onSave: save })).toContain('aria-label="2 photos"');
+    expect(html({ notes })).toContain('aria-label="2 photos"');
+  });
+
+  it("counts a note that is only photos as a note: the coach sees it, and the athlete can edit it", () => {
+    const notes = { attachments: sampleAttachments(1) };
+    expect(html({ notes })).toContain("How it felt");
+    expect(html({ notes, onSave: save })).toContain('aria-label="Edit how it felt"');
+  });
+
+  it("can be named for what it is, for a day with no run", () => {
+    const out = html({ notes: {}, onSave: save, title: "How you feel", emptyText: "Add how you feel." });
+    expect(out).toContain("How you feel");
+    expect(out).toContain('aria-label="Add how you feel"');
+    expect(out).toContain("Add how you feel.");
   });
 });

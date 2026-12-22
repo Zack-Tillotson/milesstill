@@ -8,9 +8,10 @@ The steps to put the app live on the `miles-still` Firebase project, and to set 
 | --- | --- | --- |
 | Hosting: the app and Storybook at `/brand/` | `pnpm build:hosting`, then `firebase deploy --only hosting` | Nothing extra |
 | Database rules | `firebase deploy --only database` | Nothing extra |
+| Storage rules: who may upload a photo | `firebase deploy --only storage` | Cloud Storage turned on, and the one-time setup in step 4 |
 | Cloud Functions: callables, triggers, the hourly Garmin import | `firebase deploy --only functions` | **Blaze plan** (pay as you go). See step 1 |
 
-`pnpm deploy` runs all three in the right order: the hosting build, then `firebase deploy --only hosting,database,functions`. The functions' predeploy step builds the bundle and stages it in `dist/functions` (`scripts/stage-functions.sh`), which carries its own `package.json` so the cloud build never sees workspace links.
+`pnpm deploy` runs all four in the right order: the hosting build, then `firebase deploy --only hosting,database,storage,functions`. The functions' predeploy step builds the bundle and stages it in `dist/functions` (`scripts/stage-functions.sh`), which carries its own `package.json` so the cloud build never sees workspace links.
 
 ## One-time setup
 
@@ -31,6 +32,25 @@ gcloud auth application-default login
 ```
 
 or set `GOOGLE_APPLICATION_CREDENTIALS` to the path of a service-account key kept outside the repository.
+
+### 4. Photos: Storage and signed links
+
+Photos on notes, comments and injuries are private objects in Cloud Storage (ADR-024). A reader opens one through a link that a function signs, and a function can sign only if its service account may. Do this once.
+
+1. **Turn on Cloud Storage** for the project in the Firebase console (**Build, Storage, Get started**). The default bucket is the one in `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`. Deploy the rules with `firebase deploy --only storage --project miles-still`. Until you do, uploads are refused.
+2. **Allow the functions to sign links.** The functions run as the project's default compute service account, `412583754801-compute@developer.gserviceaccount.com`. It needs the Service Account Token Creator role on itself, and the IAM Credentials API turned on:
+
+```bash
+gcloud services enable iamcredentials.googleapis.com --project=miles-still
+gcloud iam service-accounts add-iam-policy-binding \
+  412583754801-compute@developer.gserviceaccount.com \
+  --member="serviceAccount:412583754801-compute@developer.gserviceaccount.com" \
+  --role="roles/iam.serviceAccountTokenCreator" \
+  --project=miles-still
+```
+
+   The grant can take a few minutes to apply. Without it, `getAttachmentUrls` fails with a permission error in the logs and no photo opens.
+3. **Check it.** Sign in as an athlete, add a photo to a check-in note, and open it. Then open the same note as the coach. Signed links cannot be tested in the emulator, so this is the only check that proves the signing works.
 
 ## Functions environment
 
@@ -64,6 +84,7 @@ Or, in the same order, one part at a time:
 ```bash
 pnpm build:hosting
 firebase deploy --only database --project miles-still
+firebase deploy --only storage --project miles-still
 firebase deploy --only functions --project miles-still
 firebase deploy --only hosting --project miles-still
 ```
@@ -97,5 +118,6 @@ Then sign out of the app and sign in again, so the new claims are read.
 
 - Cloud Functions have only run against in-memory fakes. Run them on the emulators (`firebase emulators:start`) before the first real use.
 - The Garmin key encryption uses an environment key, not Cloud KMS (ADR-007).
-- The footer has no links yet. Terms of Service, Privacy, the accessibility statement and support pages are required before other users (HLD section 7.2).
+- Photos have no sweeper for an upload whose record was never saved, no way to delete a photo on request, and no backup or retention rule (OQ-11).
+- The footer has few links. Terms of Service, Privacy, the accessibility statement and support pages are required before other users (HLD section 7.2).
 - Admin templates are deferred (D-075). The page is a placeholder.

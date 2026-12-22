@@ -7,6 +7,7 @@ import type { GarminCallables } from "@milestill/garmin";
 import type { RaceDayCallables } from "@milestill/race-day";
 import type { TrainingCallables } from "@milestill/training";
 import type { IdentityCallables } from "@milestill/identity";
+import type { MediaCallables } from "@milestill/media/contracts";
 import { callFunction } from "./data";
 
 /** Call one named callable from a contract, with its input and output types. */
@@ -56,4 +57,12 @@ export function callRaceDay<N extends keyof RaceDayCallables & string>(
   input: RaceDayCallables[N]["input"],
 ): Promise<RaceDayCallables[N]["output"]> {
   return callContract<RaceDayCallables, N>(app, name, input);
+}
+
+export function callMedia<N extends keyof MediaCallables & string>(
+  app: FirebaseApp,
+  name: N,
+  input: MediaCallables[N]["input"],
+): Promise<MediaCallables[N]["output"]> {
+  return callContract<MediaCallables, N>(app, name, input);
 }

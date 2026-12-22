@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { Num, formatDistance, formatDuration } from "@milestill/core";
 import { CommentThreadView } from "@milestill/messaging";
-import { LOG_SOURCE_LABELS, formatLongDate, formatPace, zoneLabel, type RunLog } from "@milestill/training";
+import { DayNotesView, LOG_SOURCE_LABELS, formatLongDate, formatPace, zoneLabel, type RunLog } from "@milestill/training";
 
 type Props = {
   athleteId: string;
@@ -32,14 +32,9 @@ export function RunDetail({ athleteId, log, viewerName, onClose }: Props) {
             <Stat label="Time"><Num>{formatDuration(log.durationSeconds)}</Num></Stat>
             <Stat label="Pace"><Num>{pace ? `${pace} per km` : "No pace"}</Num></Stat>
             <Stat label="Heart-rate zone">{log.zone ? zoneLabel(log.zone) : "Not recorded"}</Stat>
-            <Stat label="Feeling">{log.feeling ? `${log.feeling} of 10` : "Not recorded"}</Stat>
           </Group>
-          {log.comment ? (
-            <Text>
-              <Text component="span" fw={600}>The athlete wrote: </Text>
-              {log.comment}
-            </Text>
-          ) : null}
+          {/* What the athlete wrote about the day, with any photos. It reads the notes, which is where new runs keep them. */}
+          <DayNotesView athleteId={athleteId} date={log.date} logs={[log]} />
         </Stack>
       </Paper>
 

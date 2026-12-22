@@ -77,6 +77,14 @@ export const logPath = (athleteId: string, day: DateKey, logId: string) => `${lo
 export const reflectionsPath = (athleteId: string) => `reflections/${id(athleteId, "athleteId")}`;
 export const reflectionPath = (athleteId: string, day: DateKey) => `${reflectionsPath(athleteId)}/${date(day)}`;
 
+// injuries/{athleteId}/{injuryId}: an injury as it stands. injuryUpdates/{athleteId}/{injuryId}/{updateId}: its history (D-116).
+export const injuriesPath = (athleteId: string) => `injuries/${id(athleteId, "athleteId")}`;
+export const injuryPath = (athleteId: string, injuryId: string) => `${injuriesPath(athleteId)}/${id(injuryId, "injuryId")}`;
+export const injuryUpdatesPath = (athleteId: string, injuryId: string) =>
+  `injuryUpdates/${id(athleteId, "athleteId")}/${id(injuryId, "injuryId")}`;
+export const injuryUpdatePath = (athleteId: string, injuryId: string, updateId: string) =>
+  `${injuryUpdatesPath(athleteId, injuryId)}/${id(updateId, "updateId")}`;
+
 // conversations/{athleteId}/meta and conversations/{athleteId}/messages/{messageId}
 export const conversationMetaPath = (athleteId: string) => `conversations/${id(athleteId, "athleteId")}/meta`;
 export const conversationMessagesPath = (athleteId: string) => `conversations/${id(athleteId, "athleteId")}/messages`;

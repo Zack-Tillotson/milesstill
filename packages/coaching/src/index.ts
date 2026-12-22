@@ -1,5 +1,6 @@
 // Public API of @milestill/coaching. See README.md for what this package owns.
 export {
+  INJURY_SEVERITIES,
   INVITATION_LIFETIME_MS,
   INVITATION_STATUSES,
   RELATIONSHIP_STATUSES,
@@ -7,9 +8,11 @@ export {
   invitationAcceptBlock,
   invitationExpiresAt,
   invitationStatusAt,
+  isInjurySeverity,
   type AcceptBlock,
   type ClientSummary,
   type CoachProfile,
+  type InjurySeverity,
   type Invitation,
   type InvitationStatus,
   type Offering,

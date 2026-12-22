@@ -40,6 +40,7 @@ export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMiss
   const [errors, setErrors] = useState<LogErrors>({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [notesError, setNotesError] = useState<string | null>(null);
   const [saved, setSaved] = useState<RunLog | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -63,18 +64,29 @@ export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMiss
 
     setSaving(true);
     setSaveError(null);
+    setNotesError(null);
+    let log: RunLog;
     try {
-      const log = await logs.createLog(input);
-      // How it felt and the comment are the day's notes, kept apart from the run. Nothing typed leaves any earlier notes alone.
-      const dayNotes = notesFromForm({ feeling: values.feeling, comment: values.comment });
-      if (dayNotes) await notes.save(athleteId, date, dayNotes);
-      setSaved(log);
-      onSaved?.(log);
+      log = await logs.createLog(input);
     } catch {
       setSaveError("The run was not saved. Check your connection and try again.");
-    } finally {
       setSaving(false);
+      return;
     }
+    // The run exists from here, so the form is done: a second try would log the same run again. How it felt and the comment
+    // are the day's notes, kept apart from the run, and a failure to save them is its own message.
+    setSaved(log);
+    onSaved?.(log);
+    // Nothing typed leaves any earlier notes alone.
+    const dayNotes = notesFromForm({ feeling: values.feeling, comment: values.comment, attachments: [] });
+    if (dayNotes) {
+      try {
+        await notes.save(athleteId, date, dayNotes);
+      } catch {
+        setNotesError("Your run is saved, but how it felt was not. Add it from the run on your Training page.");
+      }
+    }
+    setSaving(false);
   }
 
   return (
@@ -101,6 +113,12 @@ export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMiss
       {saved ? (
         <Alert role="status" variant="light" color="success" icon={<icons.success color="currentColor" aria-hidden="true" size={20} weight="duotone" />} title="Run saved">
           Your run on {formatLongDate(saved.date)} is logged.
+        </Alert>
+      ) : null}
+
+      {notesError ? (
+        <Alert role="alert" variant="light" color="warning" title="Notes not saved">
+          {notesError}
         </Alert>
       ) : null}
 

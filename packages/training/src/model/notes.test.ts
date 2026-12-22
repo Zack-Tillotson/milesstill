@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { RunLog } from "./records";
-import { dayNotesFor, feelingByDate, notesFormOf, notesFromForm, validateNotes, type DayNotes } from "./notes";
+import { attachmentPath, type Attachment } from "@milestill/media/model";
+import { dayNotesFor, feelingByDate, hasNotes, notesFormOf, notesFromForm, validateNotes, type DayNotes, type NotesForm } from "./notes";
+
+const photo = (id: string): Attachment => ({ id, path: attachmentPath("a", id), contentType: "image/jpeg", bytes: 1000, width: 800, height: 600 });
+/** A form with no photos, unless given some. */
+const form = (feeling: NotesForm["feeling"], comment: string, attachments: Attachment[] = []): NotesForm => ({ feeling, comment, attachments });
 
 const log = (date: string, extra: Partial<RunLog> = {}): RunLog => ({
   id: `l-${date}`,
@@ -16,25 +21,25 @@ const log = (date: string, extra: Partial<RunLog> = {}): RunLog => ({
 
 describe("notesFromForm", () => {
   it("keeps a feeling alone, a comment alone, or both, trimming the comment", () => {
-    expect(notesFromForm({ feeling: 6, comment: "  " })).toEqual({ feeling: 6 });
-    expect(notesFromForm({ feeling: null, comment: " Rain all the way. " })).toEqual({ comment: "Rain all the way." });
-    expect(notesFromForm({ feeling: 4, comment: "Heavy." })).toEqual({ feeling: 4, comment: "Heavy." });
+    expect(notesFromForm(form(6, "  "))).toEqual({ feeling: 6 });
+    expect(notesFromForm(form(null, " Rain all the way. "))).toEqual({ comment: "Rain all the way." });
+    expect(notesFromForm(form(4, "Heavy."))).toEqual({ feeling: 4, comment: "Heavy." });
   });
 
   it("is null when both are empty, so the day has no record", () => {
-    expect(notesFromForm({ feeling: null, comment: "   " })).toBeNull();
+    expect(notesFromForm(form(null, "   "))).toBeNull();
   });
 
   it("round-trips through the form", () => {
-    expect(notesFormOf({ feeling: 7, comment: "Good." })).toEqual({ feeling: 7, comment: "Good." });
-    expect(notesFormOf(undefined)).toEqual({ feeling: null, comment: "" });
+    expect(notesFormOf({ feeling: 7, comment: "Good." })).toEqual(form(7, "Good."));
+    expect(notesFormOf(undefined)).toEqual(form(null, ""));
   });
 });
 
 describe("validateNotes", () => {
   it("refuses a comment over the limit", () => {
-    expect(validateNotes({ feeling: null, comment: "x".repeat(2001) }).comment).toMatch(/under 2,000/);
-    expect(validateNotes({ feeling: 3, comment: "x".repeat(2000) })).toEqual({});
+    expect(validateNotes(form(null, "x".repeat(2001))).comment).toMatch(/under 2,000/);
+    expect(validateNotes(form(3, "x".repeat(2000)))).toEqual({});
   });
 });
 
@@ -66,3 +71,38 @@ describe("feelingByDate", () => {
     expect(feelingByDate(notes, [log("2027-01-04", { feeling: 9 })]).get("2027-01-04")).toBe(2);
   });
 });
+
+describe("photos in the notes", () => {
+  it("keeps photos alone as a note, and with text", () => {
+    expect(notesFromForm(form(null, "", [photo("p1")]))).toEqual({ attachments: [photo("p1")] });
+    expect(notesFromForm(form(5, " Sore. ", [photo("p1"), photo("p2")]))).toEqual({ feeling: 5, comment: "Sore.", attachments: [photo("p1"), photo("p2")] });
+  });
+
+  it("is empty only when there is no feeling, no comment and no photo", () => {
+    expect(hasNotes({})).toBe(false);
+    expect(hasNotes(undefined)).toBe(false);
+    expect(hasNotes({ attachments: [] })).toBe(false);
+    expect(hasNotes({ attachments: [photo("p1")] })).toBe(true);
+    expect(hasNotes({ comment: "x" })).toBe(true);
+  });
+
+  it("round-trips through the form without sharing the list", () => {
+    const notes: DayNotes = { feeling: 3, attachments: [photo("p1")] };
+    const formed = notesFormOf(notes);
+    expect(formed.attachments).toEqual(notes.attachments);
+    expect(formed.attachments).not.toBe(notes.attachments);
+  });
+
+  it("allows four photos and refuses five", () => {
+    const four = ["a", "b", "c", "d"].map(photo);
+    expect(validateNotes(form(null, "", four))).toEqual({});
+    expect(validateNotes(form(null, "", [...four, photo("e")])).attachments).toMatch(/up to 4/);
+  });
+
+  it("shows the photos from the notes record, and never takes any from a log", () => {
+    const stored = new Map<string, DayNotes>([["2027-01-04", { feeling: 6, attachments: [photo("p1")] }]]);
+    expect(dayNotesFor("2027-01-04", stored, [log("2027-01-04", { feeling: 2 })])).toEqual({ feeling: 6, attachments: [photo("p1")] });
+    expect(dayNotesFor("2027-01-04", new Map(), [log("2027-01-04", { feeling: 2 })])).not.toHaveProperty("attachments");
+  });
+});
+

@@ -36,6 +36,15 @@ describe("mobileTabsFor", () => {
     expect(mobileTabsFor(["athlete"]).length).toBeGreaterThan(0);
   });
 
+  it("is Training, Check-in and Messages for an athlete: Garmin is the record, so adding a run by hand is not a tab", () => {
+    expect(mobileTabsFor(["athlete"]).map((route) => route.id)).toEqual(["training", "check-in", "messages"]);
+  });
+
+  it("keeps adding a run by hand as a page, out of the navigation", () => {
+    expect(ids(["athlete"])).not.toContain("log");
+    expect(routeForPath("/app/log/")?.label).toBe("Add a run by hand");
+  });
+
   it("holds at most four tabs", () => {
     expect(mobileTabsFor(["athlete"]).length).toBeLessThanOrEqual(4);
   });
@@ -63,7 +72,7 @@ describe("canAccess and routeForPath", () => {
 describe("activeRouteId", () => {
   it("highlights the home route only on the home page", () => {
     expect(activeRouteId("/app/")).toBe("training");
-    expect(activeRouteId("/app/log/")).toBe("log");
+    expect(activeRouteId("/app/check-in/")).toBe("check-in");
   });
 
   it("highlights the list a detail page came from", () => {

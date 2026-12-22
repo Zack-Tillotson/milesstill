@@ -1,7 +1,7 @@
 "use client";
 
 import { Anchor, Badge, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { CoachNote, Num } from "@milestill/core";
+import { CoachNote } from "@milestill/core";
 import type { DateKey } from "@milestill/shared";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
 import { RunFigures } from "../../../components/RunFigures/RunFigures";
@@ -12,6 +12,7 @@ import type { PlannedWorkout, RunLog } from "../../../model/records";
 import type { DayStatus } from "../../../model/status";
 import { formatLongDate } from "../../../model/week";
 import { isEdited } from "../../../model/runLog";
+import { DayNotesView } from "../../DayNotes/DayNotesView";
 
 const STATUS_TEXT: Record<DayStatus, string> = {
   done: "Run logged.",
@@ -22,6 +23,7 @@ const STATUS_TEXT: Record<DayStatus, string> = {
 };
 
 type Props = {
+  athleteId: string;
   date: DateKey;
   status: DayStatus;
   workouts: PlannedWorkout[];
@@ -32,7 +34,7 @@ type Props = {
 };
 
 // The selected day: its planned workouts (with the coach's note), and the runs logged on it.
-export function DayDetail({ date, status, workouts, logs, readOnly, logHref, editLogHref }: Props) {
+export function DayDetail({ athleteId, date, status, workouts, logs, readOnly, logHref, editLogHref }: Props) {
   const logged = logs.length > 0;
   return (
     <Stack component="section" gap="md" aria-labelledby="day-heading">
@@ -87,12 +89,6 @@ export function DayDetail({ date, status, workouts, logs, readOnly, logHref, edi
               <LogSourceBadge source={log.source} edited={isEdited(log)} />
             </Group>
             <RunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} />
-            {log.feeling !== undefined ? (
-              <Text size="sm">
-                How it felt: <Num fw={700}>{log.feeling}</Num> of 10
-              </Text>
-            ) : null}
-            {log.comment ? <Text size="sm">{log.comment}</Text> : null}
             {editLogHref && !readOnly ? (
               <Anchor href={editLogHref(logRef(log.date, log.id))} size="sm">
                 Edit this run
@@ -101,6 +97,9 @@ export function DayDetail({ date, status, workouts, logs, readOnly, logHref, edi
           </Stack>
         </Paper>
       ))}
+
+      {/* How the day felt, in the athlete's words, with any photos. Read through the notes, so a coach sees what the athlete wrote. */}
+      <DayNotesView athleteId={athleteId} date={date} logs={logs} />
 
       {workouts.length === 0 && logs.length === 0 ? (
         <Text c="dimmed">No run is planned for this day.</Text>

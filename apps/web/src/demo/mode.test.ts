@@ -72,6 +72,6 @@ describe("demo code in a production build", () => {
     vi.stubEnv("NODE_ENV", "development");
     const ports = await loadDemoPorts("athlete");
     expect(ports).not.toBeNull();
-    expect(Object.keys(ports ?? {}).sort()).toEqual(["coaching", "garmin", "identity", "messaging", "raceDay", "training"]);
+    expect(Object.keys(ports ?? {}).sort()).toEqual(["coaching", "garmin", "identity", "media", "messaging", "raceDay", "training", "wellbeing"]);
   });
 });

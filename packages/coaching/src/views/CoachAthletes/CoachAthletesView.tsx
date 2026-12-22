@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingState, Num, PageHeader, StatusBadge } fr
 import { useCoachingPorts } from "../../CoachingProvider";
 import { formatDateKey } from "../../format";
 import { attentionReasons, countNeedingAttention, needsAttention, sortClientSummaries, type AttentionReason } from "../../model/clients";
-import type { ClientSummary } from "../../model/records";
+import type { ClientSummary, InjurySeverity } from "../../model/records";
 import { useLive } from "../../hooks";
 
 export type CoachAthletesViewProps = {
@@ -19,9 +19,17 @@ export type CoachAthletesViewProps = {
 
 // The words for each reason. Attention is shown as text as well as colour (NFR-002).
 const REASON_TEXT: Record<AttentionReason, string> = {
+  injury: "Injury needs attention",
   "missed-runs": "Missed a run",
   "unread-messages": "Unread messages",
   "unread-comments": "Unread comments",
+};
+
+// How the athlete described the worst of them, in the athlete's own steps.
+const INJURY_TEXT: Record<InjurySeverity, string> = {
+  noticed: "noticed",
+  managing: "being managed",
+  "needs-attention": "needing attention",
 };
 
 export function CoachAthletesView({ coachId, athleteHref, invitationsHref }: CoachAthletesViewProps) {
@@ -102,6 +110,13 @@ function AthleteRow({ athlete, href }: { athlete: ClientSummary; href: string })
           <Num>{athlete.unreadMessages}</Num> unread {athlete.unreadMessages === 1 ? "message" : "messages"},{" "}
           <Num>{athlete.unreadComments}</Num> unread {athlete.unreadComments === 1 ? "comment" : "comments"}.
         </Text>
+
+        {athlete.openInjuries ? (
+          <Text size="sm">
+            <Num>{athlete.openInjuries}</Num> open {athlete.openInjuries === 1 ? "injury" : "injuries"}
+            {athlete.worstInjury ? `, the worst ${INJURY_TEXT[athlete.worstInjury]}` : ""}.
+          </Text>
+        ) : null}
 
         {reasons.length > 0 ? (
           <Text size="sm" fw={600} c="error">

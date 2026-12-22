@@ -1,8 +1,9 @@
 // Recomputes one coach's dashboard summary for one athlete from the database (FR-006). Every trigger calls this,
 // and it reads the whole window each time, so a burst of changes needs no counters and no ordering (the last write
 // holds the state read by the last read).
-import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, logCommentsPath, logsPath, relationshipPath, workoutsPath } from "@milestill/firebase/paths";
+import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, injuriesPath, logCommentsPath, logsPath, relationshipPath, workoutsPath } from "@milestill/firebase/paths";
 import type { Relationship } from "@milestill/coaching";
+import { isSeverity } from "@milestill/wellbeing/model";
 import { addDays, type DateKey } from "@milestill/shared";
 import type { PlannedWorkout, RunLog } from "@milestill/training/model";
 import { readPath } from "../lib/accounts";
@@ -50,6 +51,8 @@ export async function refreshClientSummary(deps: Pick<Deps, "db" | "now">, athle
     SummaryMessage
   > | null;
 
+  const injuries = (await readPath(deps.db, injuriesPath(athleteId))) as Record<string, { status?: unknown; severity?: unknown }> | null;
+
   const recentLogs = flatten(logs);
   const logsInWindow = recentLogs.filter((entry) => entry.date >= windowStart && entry.date <= windowEnd) as RunLog[];
   const commentLists = await Promise.all(
@@ -71,6 +74,9 @@ export async function refreshClientSummary(deps: Pick<Deps, "db" | "now">, athle
     lastLogDate: newestDates[newestDates.length - 1],
     messages: Object.values(messages ?? {}),
     comments: commentLists.flat(),
+    injuries: Object.values(injuries ?? {}).flatMap((injury) =>
+      (injury.status === "open" || injury.status === "healed") && isSeverity(injury.severity) ? [{ status: injury.status, severity: injury.severity }] : [],
+    ),
   });
 
   await deps.db.ref(clientSummaryPath(coachId, athleteId)).set(summary);

@@ -56,6 +56,28 @@ describe("demo seeds agree across packages", () => {
     expect(seeds.training.plans.every((p) => p.coachId === coachId)).toBe(true);
   });
 
+  it("every injury is on the coach's roster, and every entry in an injury's history is for an injury that exists", () => {
+    const { injuries, updates } = seeds.wellbeing;
+    for (const injury of injuries) expect(roster, injury.id).toContain(injury.athleteId);
+    const ids = new Set(injuries.map((injury) => injury.id));
+    for (const update of updates) expect(ids.has(update.injuryId), update.id).toBe(true);
+    // Every injury has a first entry, and a healed one has a last entry that says so.
+    for (const injury of injuries) {
+      const history = updates.filter((update) => update.injuryId === injury.id);
+      expect(history.some((update) => update.kind === "reported"), injury.id).toBe(true);
+      expect(history.some((update) => update.kind === "healed"), injury.id).toBe(injury.status === "healed");
+    }
+  });
+
+  it("the photos in the demo notes and injuries are under their author's own folder", () => {
+    const photos = [
+      ...seeds.training.notes.flatMap((note) => note.notes.attachments ?? []),
+      ...seeds.wellbeing.updates.flatMap((update) => update.attachments),
+    ];
+    expect(photos.length).toBeGreaterThan(0);
+    for (const photo of photos) expect(photo.path.startsWith(`photos/${DEMO_IDS.athlete}/`), photo.path).toBe(true);
+  });
+
   it("every log belongs to Alex, the athlete with the runs", () => {
     for (const log of seeds.training.logs) expect(log.athleteId, log.id).toBe(DEMO_IDS.athlete);
   });

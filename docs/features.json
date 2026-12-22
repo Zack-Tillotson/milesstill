@@ -123,7 +123,8 @@
           "acceptance_criteria": [
             "A coach can send direct messages to an athlete.",
             "A coach can leave comments on an athlete's logged runs.",
-            "The coach gets an in-app notification of new messages or comments from athletes. Other channels are later (OQ-07)."
+            "The coach gets an in-app notification of new messages or comments from athletes. Other channels are later (OQ-07).",
+            "A comment on a run, from the athlete or the coach, can carry photos (FR-022)."
           ],
           "source": "inferred",
           "status": "built"
@@ -181,12 +182,53 @@
         {
           "id": "FR-009",
           "title": "Log Training Events",
-          "description": "Athletes can log completed training events, recording metrics and subjective feedback.",
+          "description": "Athletes can add a run by hand when Garmin did not record it, and say how it felt. Garmin is the record, so adding by hand is the secondary way.",
           "priority": "high",
           "acceptance_criteria": [
             "An athlete can select a planned workout and mark it as complete.",
             "When logging, the athlete can record actual metrics: distance (kilometres or miles, the athlete chooses; OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).",
-            "The athlete can optionally add a comment and a feeling score from 1 to 10: 1 \"I'm quitting\", 3 \"I want to quit\", 5 \"doing OK\", 7 \"this is fun\", 10 \"best day of my life\". Whole numbers between the anchors are assumed to be valid."
+            "The athlete can optionally add a comment and a feeling score from 1 to 10: 1 \"I'm quitting\", 3 \"I want to quit\", 5 \"doing OK\", 7 \"this is fun\", 10 \"best day of my life\". Whole numbers between the anchors are assumed to be valid.",
+            "Adding a run by hand is a link from the workout, not a main destination. When Garmin later imports the same run, it takes over the manual log instead of adding a second run, and keeps the athlete's own figures, comment and workout (D-118)."
+          ],
+          "source": "user_input",
+          "status": "built"
+        },
+        {
+          "id": "FR-020",
+          "title": "Check-in notes",
+          "description": "Athletes can say how they feel, on any day, with or without a run, and the coach can read it.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "An athlete can write a note for a day: a feeling from 1 to 10, a comment of up to 2,000 characters, and up to four photos. A note can be photos alone.",
+            "The note does not depend on a run being logged or imported. A run's figures never overwrite it.",
+            "The athlete's coach can read every note, with its photos, on the athlete's Health tab and on the run, and is notified when a note is added (generic text, not the content)."
+          ],
+          "source": "user_input",
+          "status": "built"
+        },
+        {
+          "id": "FR-021",
+          "title": "Report and track injuries",
+          "description": "Athletes can report an injury, update it as it gets better or worse, and close it when it has healed. The coach can see them.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "An athlete can report an injury with a title, the day it started, a severity (noticed, managing, needs attention), a note and up to four photos.",
+            "An athlete can add updates to an open injury, each with a severity, a note and photos. The history shows whether each update was better, the same or worse.",
+            "An athlete can mark an injury healed. A healed injury and its history stay readable and cannot be changed.",
+            "The coach reads the injuries and their history (read only), sees an injury that needs attention flagged on the athlete list, and is notified when an injury is reported, updated or healed."
+          ],
+          "source": "user_input",
+          "status": "built"
+        },
+        {
+          "id": "FR-022",
+          "title": "Photos on notes, comments and injuries",
+          "description": "Athletes and coaches can attach photos to notes, run comments and injury updates, with reasonable limits.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "A note, a comment or an injury update can carry up to four photos (JPEG, PNG or WebP). Each is resized in the browser to 2048 px, so no photo is larger than 5 MB and its location is removed.",
+            "A comment can be photos alone.",
+            "Photos are private. The athlete and their active coach can open them, through a link that works for 15 minutes. A coach cannot open a photo after coaching ends (D-117)."
           ],
           "source": "user_input",
           "status": "built"

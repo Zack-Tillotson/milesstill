@@ -166,7 +166,7 @@ Tools for coaches to manage athlete relationships, service offerings, and plan d
 **FR-007 Coach-athlete communication** (high, inferred)
 *As a coach, I want to message athletes and comment on their runs, so that feedback happens in the context of the training.*
 - A coach can send direct messages to an athlete.
-- A coach can leave comments on an athlete's logged runs.
+- A coach can leave comments on an athlete's logged runs. A comment can carry photos (FR-022).
 - The coach gets an in-app notification of new messages or comments from athletes. Other channels are later (OQ-07).
 
 ### FEAT-003 Athlete Training Hub (high)
@@ -180,10 +180,29 @@ The core athlete experience: follow the plan, log activity, track progress.
 - An athlete can receive messages and feedback from their coach.
 
 **FR-009 Log training events** (high, user_input)
-*As an athlete, I want to record what I actually did and how it felt, so that my coach sees the full picture.*
+*As an athlete, I want to record a run Garmin did not, so that my coach sees the full picture.* Garmin is the record (FR-015). Adding a run by hand is the secondary way, and a later Garmin import of the same run takes over the manual log instead of adding a second (D-118).
 - An athlete can select a planned workout and mark it as complete.
 - When logging, the athlete can record actual metrics: distance (kilometres or miles; the athlete chooses, OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).
 - The athlete can optionally add a comment and a feeling score from 1 to 10 (section 14).
+
+**FR-020 Check-in notes** (high, user_input)
+*As an athlete, I want to tell my coach how I feel, on any day, so that they see more than the runs.*
+- An athlete can write a note for a day: a feeling from 1 to 10, a comment, and up to four photos. A note can be photos alone.
+- A note does not depend on a run. A run's figures never overwrite it.
+- The coach reads every note, with its photos, and is notified when one is added.
+
+**FR-021 Report and track injuries** (high, user_input)
+*As an athlete, I want to report an injury and keep my coach up to date as it changes.*
+- An athlete can report an injury with a title, a start day, a severity (noticed, managing, needs attention), a note and photos.
+- An athlete can add updates, each with a severity, a note and photos. The history shows whether each update was better, the same or worse.
+- An athlete can mark an injury healed. A healed injury cannot be changed, and its history stays readable.
+- The coach reads the injuries (read only), sees one that needs attention flagged on the athlete list, and is notified of a report, an update or a healing.
+
+**FR-022 Photos on notes, comments and injuries** (medium, user_input)
+*As an athlete or a coach, I want to attach photos, so that a picture can say what words cannot.*
+- A note, a comment or an injury update can carry up to four photos (JPEG, PNG or WebP). Each is resized in the browser to 2048 px, and the camera's location is removed.
+- A comment can be photos alone.
+- Photos are private. The athlete and their active coach can open them, through a link that works for 15 minutes.
 
 **FR-010 View training progress and volume** (medium, user_input)
 *As an athlete, I want to see my progress, so that I stay motivated and can show my coach.*
@@ -285,7 +304,7 @@ These notes come from Garmin's own Personal API documentation (the Program FAQ a
 | NFR-001 | Usability | Logging a run must be quick and simple, to encourage daily use. | An athlete can log a standard run in under 60 seconds. | features.json |
 | NFR-002 | Accessibility | The UI must comply with accessibility standards. | All user-facing components meet WCAG 2.1 AA. | features.json |
 | NFR-003 | Security | User data and connected-service credentials are stored and transmitted securely. | HTTPS everywhere. Sign-in is by Google only, so the product stores no passwords. Garmin keys are encrypted at rest and readable only by server code. Role-based access is enforced by server and database rules. | features.json, updated |
-| NFR-004 | Privacy | Training, messaging, and Garmin data is personal and may be health-related. | Accepted risk for the personal MVP (OQ-11). Revisit before any other user. Athletes can disconnect Garmin and delete their Garmin key. | **Proposed** |
+| NFR-004 | Privacy | Training, messaging, injury, note, photo and Garmin data is personal and may be health-related. | Accepted risk for the personal MVP (OQ-11). Revisit before any other user. Athletes can disconnect Garmin and delete their Garmin key. Photos are private objects, read through 15-minute links that check the coaching relationship, with the location removed in the browser (ADR-024). Deleting a note, injury or photo on request, and backing up Storage, are open (OQ-11). | **Proposed** |
 | NFR-005 | Data isolation | A coach sees only data for their own athletes. | Automated tests of access rules for each role. Race Day pages expose only the fields the athlete chose to share. Follower comments are the only input from unauthenticated users. The athlete can hide them (OQ-23). | **Proposed** |
 | NFR-006 | Responsive design | Athletes log from phones, often right after a run. | All athlete screens are usable at phone width. | **Proposed** |
 | NFR-007 | Brand consistency | The brand is defined before development begins and kept consistent. | A Storybook "brand demonstration" page exists and is used to verify brand compliance. | **Proposed** (from brief) |
@@ -320,7 +339,7 @@ These are decided. The system design builds on them.
 
 FR-001 (plan templates) is deferred after the MVP (D-075). Coaches write plans from scratch until templates are added.
 
-Garmin is in Phase 2 on the assumption that manual logging ships first. FEAT-005 (FR-014 to FR-019) is permitted for personal use (section 8).
+Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin is now the record, and manual logging is the secondary way (D-118). Until the business license, only the owner can connect Garmin (RISK-003), so for anyone else manual logging is still how runs get in. FR-020 to FR-022 are built with the MVP. FEAT-005 (FR-014 to FR-019) is permitted for personal use (section 8).
 
 ## 12. Risks
 

@@ -69,3 +69,17 @@ describe("countNeedingAttention", () => {
     ).toBe(2);
   });
 });
+
+describe("injuries on the roster", () => {
+  it("raises a flag, first in the list, only for an injury that needs attention", () => {
+    expect(attentionReasons(summary({ athleteId: "a", worstInjury: "needs-attention", missedRuns7d: 1, unreadMessages: 1 }))).toEqual(["injury", "missed-runs", "unread-messages"]);
+    expect(needsAttention(summary({ athleteId: "a", worstInjury: "needs-attention" }))).toBe(true);
+  });
+
+  it("leaves an injury that is noticed or being managed as information, not a flag", () => {
+    expect(needsAttention(summary({ athleteId: "a", worstInjury: "managing", openInjuries: 1 }))).toBe(false);
+    expect(needsAttention(summary({ athleteId: "a", worstInjury: "noticed", openInjuries: 2 }))).toBe(false);
+    expect(needsAttention(summary({ athleteId: "a" }))).toBe(false);
+  });
+});
+

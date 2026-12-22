@@ -12,6 +12,10 @@ import {
   logCommentPath,
   logCommentsPath,
   logPath,
+  injuriesPath,
+  injuryPath,
+  injuryUpdatePath,
+  injuryUpdatesPath,
   reflectionPath,
   reflectionsPath,
   logsDayPath,
@@ -76,6 +80,10 @@ describe("paths", () => {
     expect(logPath(ids.athlete, "2027-01-04", ids.log)).toBe("logs/ath1/2027-01-04/log1");
     expect(reflectionsPath(ids.athlete)).toBe("reflections/ath1");
     expect(reflectionPath(ids.athlete, "2027-01-04")).toBe("reflections/ath1/2027-01-04");
+    expect(injuriesPath(ids.athlete)).toBe("injuries/ath1");
+    expect(injuryPath(ids.athlete, "i1")).toBe("injuries/ath1/i1");
+    expect(injuryUpdatesPath(ids.athlete, "i1")).toBe("injuryUpdates/ath1/i1");
+    expect(injuryUpdatePath(ids.athlete, "i1", "u1")).toBe("injuryUpdates/ath1/i1/u1");
     expect(conversationMetaPath(ids.athlete)).toBe("conversations/ath1/meta");
     expect(conversationMessagesPath(ids.athlete)).toBe("conversations/ath1/messages");
     expect(messagePath(ids.athlete, "m1")).toBe("conversations/ath1/messages/m1");

@@ -1,4 +1,5 @@
 // Text that people type into a message or a comment. Pure: no React, no I/O.
+import { ATTACHMENT_LIMITS, type Attachment } from "@milestill/media/model";
 import { COMMENT_MAX_LENGTH, MESSAGE_MAX_LENGTH } from "./records";
 
 export type TextCheck =
@@ -24,6 +25,18 @@ export function checkMessageText(input: string, max = MESSAGE_MAX_LENGTH): TextC
 
 export function checkCommentText(input: string, max = COMMENT_MAX_LENGTH): TextCheck {
   return checkText(input, max);
+}
+
+/**
+ * A comment is text, photos, or both. The text may be empty when there is a photo, and a comment with neither is empty.
+ * Returns the trimmed text, which is "" for a comment that is only photos.
+ */
+export function checkComment(input: string, attachments: readonly Attachment[] = [], max = COMMENT_MAX_LENGTH): TextCheck {
+  const text = normaliseText(input);
+  if (text.length > max) return { ok: false, reason: "too-long" };
+  if (attachments.length > ATTACHMENT_LIMITS.maxPerItem) return { ok: false, reason: "too-long" };
+  if (text.length === 0 && attachments.length === 0) return { ok: false, reason: "empty" };
+  return { ok: true, text };
 }
 
 /** How many characters are left before the limit. Negative when over it. */

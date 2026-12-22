@@ -82,6 +82,7 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
       <Stack gap="md" pt="sm">
         {entries.map((entry) => (
           <WeekEntryCard
+              athleteId={athleteId}
             key={entry.key}
             entry={entry}
             readOnly={!logHref}

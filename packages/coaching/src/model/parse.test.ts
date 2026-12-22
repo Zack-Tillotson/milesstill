@@ -60,3 +60,21 @@ describe("listValues", () => {
     expect(listValues("nope")).toEqual([]);
   });
 });
+
+describe("parseClientSummaries and injuries", () => {
+  const row = { displayName: "Alex Chen", missedRuns7d: 0, plannedRuns7d: 4, completedRuns7d: 4, unreadMessages: 0, unreadComments: 0 };
+
+  it("reads the open injuries and the worst one", () => {
+    const [alex] = parseClientSummaries({ a: { ...row, openInjuries: 2, worstInjury: "needs-attention" } });
+    expect(alex).toMatchObject({ openInjuries: 2, worstInjury: "needs-attention" });
+  });
+
+  it("reads a row written before injuries existed as having none, and drops a severity it does not know", () => {
+    const [old, odd] = parseClientSummaries({ a: row, b: { ...row, openInjuries: 1, worstInjury: "dire" } });
+    expect(old).not.toHaveProperty("openInjuries");
+    expect(old).not.toHaveProperty("worstInjury");
+    expect(odd).toMatchObject({ openInjuries: 1 });
+    expect(odd).not.toHaveProperty("worstInjury");
+  });
+});
+

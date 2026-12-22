@@ -1,13 +1,19 @@
 "use client";
 
 import { Stack, Text } from "@mantine/core";
+import { AttachmentGallery } from "@milestill/media";
 import type { LogComment } from "../../../model/records";
 import { isoTime, stampText } from "../../../model/days";
 
-type Props = { comment: LogComment; today: string };
+type Props = {
+  comment: LogComment;
+  today: string;
+  /** The athlete whose run it is. The photos are opened on their behalf, so the reader is checked against them. */
+  athleteId: string;
+};
 
 // One comment: who wrote it and when, then the text. Compact, for a log page or an athlete page.
-export function CommentItem({ comment, today }: Props) {
+export function CommentItem({ comment, today, athleteId }: Props) {
   return (
     <Stack gap={2}>
       <Text size="sm" fw={600}>
@@ -16,9 +22,12 @@ export function CommentItem({ comment, today }: Props) {
           {stampText(comment.createdAt, today)}
         </Text>
       </Text>
-      <Text size="sm" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-        {comment.text}
-      </Text>
+      {comment.text ? (
+        <Text size="sm" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+          {comment.text}
+        </Text>
+      ) : null}
+      {comment.attachments && comment.attachments.length > 0 ? <AttachmentGallery athleteId={athleteId} attachments={comment.attachments} /> : null}
     </Stack>
   );
 }

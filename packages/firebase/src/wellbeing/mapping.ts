@@ -1,0 +1,77 @@
+// Reads what the database holds into the wellbeing records, and builds what to store. The database is not trusted: a value
+// that does not have the right shape is left out, so bad data shows as missing, never as a crash or a wrong figure.
+import { isDateKey } from "@milestill/shared";
+import { attachmentsFromRecord, attachmentsToRecord } from "@milestill/media/model";
+import {
+  INJURY_LIMITS,
+  isInjuryStatus,
+  isSeverity,
+  isTrend,
+  isUpdateKind,
+  type Injury,
+  type InjuryUpdate,
+} from "@milestill/wellbeing/model";
+
+type Json = Record<string, unknown>;
+
+const isObject = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
+const isTime = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+/** One injury, or null when the record is not one. The athlete and the id come from where it is stored. */
+export function toInjury(athleteId: string, id: string, raw: unknown): Injury | null {
+  if (!isObject(raw)) return null;
+  const { title, severity, status, startedOn, createdAt, updatedAt } = raw;
+  if (typeof title !== "string" || title.length === 0 || title.length > INJURY_LIMITS.maxTitleLength) return null;
+  if (!isSeverity(severity) || !isInjuryStatus(status)) return null;
+  if (typeof startedOn !== "string" || !isDateKey(startedOn) || !isTime(createdAt) || !isTime(updatedAt)) return null;
+  const injury: Injury = { id, athleteId, title, severity, status, startedOn, createdAt, updatedAt };
+  if (isTrend(raw.trend)) injury.trend = raw.trend;
+  if (isTime(raw.healedAt)) injury.healedAt = raw.healedAt;
+  return injury;
+}
+
+export function toInjuries(athleteId: string, value: unknown): Injury[] {
+  if (!isObject(value)) return [];
+  return Object.entries(value).flatMap(([id, raw]) => {
+    const injury = toInjury(athleteId, id, raw);
+    return injury ? [injury] : [];
+  });
+}
+
+/** One entry in an injury's history, or null when the record is not one. */
+export function toUpdate(injuryId: string, id: string, raw: unknown): InjuryUpdate | null {
+  if (!isObject(raw) || !isUpdateKind(raw.kind) || !isSeverity(raw.severity) || !isTime(raw.createdAt)) return null;
+  const update: InjuryUpdate = {
+    id,
+    injuryId,
+    kind: raw.kind,
+    severity: raw.severity,
+    attachments: attachmentsFromRecord(raw.attachments),
+    createdAt: raw.createdAt,
+  };
+  if (typeof raw.note === "string" && raw.note.length > 0) update.note = raw.note;
+  return update;
+}
+
+/** An injury's history, oldest first. */
+export function toUpdates(injuryId: string, value: unknown): InjuryUpdate[] {
+  if (!isObject(value)) return [];
+  return Object.entries(value)
+    .flatMap(([id, raw]) => {
+      const update = toUpdate(injuryId, id, raw);
+      return update ? [update] : [];
+    })
+    .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+}
+
+/** The record to store for a new injury. The athlete and the id are the path, so they are not stored. */
+export function injuryRecord(injury: Injury): Record<string, unknown> {
+  const { id: _id, athleteId: _athleteId, ...rest } = injury;
+  return rest;
+}
+
+/** The record to store for an entry in the history. The injury and the id are the path. */
+export function updateRecord(update: InjuryUpdate): Record<string, unknown> {
+  const { id: _id, injuryId: _injuryId, attachments, ...rest } = update;
+  return attachments.length > 0 ? { ...rest, attachments: attachmentsToRecord(attachments) } : rest;
+}

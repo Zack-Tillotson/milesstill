@@ -4,7 +4,7 @@ import { onValueCreated, onValueWritten } from "firebase-functions/v2/database";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { productionDeps } from "./lib/deps";
 import { refreshClientSummary, removeClientSummary } from "./summary/refresh";
-import { handleCommentCreated, handleMessageCreated } from "./notifications/handlers";
+import { handleCommentCreated, handleInjuryUpdateCreated, handleMessageCreated, handleNoteWritten, type NoteValue } from "./notifications/handlers";
 import { importConnectedAthletes } from "./garmin/importConnected";
 import type { Relationship } from "@milestill/coaching";
 
@@ -38,6 +38,8 @@ export const refreshSummaryOnComment = onValueCreated("/comments/{athleteId}/{lo
   refreshFor(event.params.athleteId),
 );
 
+export const refreshSummaryOnInjury = onValueWritten("/injuries/{athleteId}/{injuryId}", (event) => refreshFor(event.params.athleteId));
+
 export const refreshSummaryOnRelationship = onValueWritten("/relationships/{coachId}/{athleteId}", (event) =>
   handleRelationshipWritten(event.params, (event.data.after.val() ?? null) as Relationship | null, productionDeps()),
 );
@@ -48,6 +50,19 @@ export const notifyOnMessage = onValueCreated("/conversations/{athleteId}/messag
 
 export const notifyOnComment = onValueCreated("/comments/{athleteId}/{logId}/{commentId}", (event) =>
   handleCommentCreated(event.params, event.data.val(), productionDeps()),
+);
+
+export const notifyOnInjuryUpdate = onValueCreated("/injuryUpdates/{athleteId}/{injuryId}/{updateId}", (event) =>
+  handleInjuryUpdateCreated(event.params, event.data.val(), productionDeps()),
+);
+
+export const notifyOnNote = onValueWritten("/reflections/{athleteId}/{date}", (event) =>
+  handleNoteWritten(
+    event.params,
+    (event.data.before.val() ?? null) as NoteValue | null,
+    (event.data.after.val() ?? null) as NoteValue | null,
+    productionDeps(),
+  ),
 );
 
 /** Every hour (ADR-009, OQ-16). Each connected athlete is imported in its own try/catch. */

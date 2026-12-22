@@ -3,12 +3,18 @@
 import type { CoachingCallables } from "@milestill/coaching/contracts";
 import type { GarminCallables } from "@milestill/garmin/contracts";
 import type { IdentityCallables } from "@milestill/identity";
+import type { MediaCallables } from "@milestill/media/contracts";
 import type { RaceDayCallables } from "@milestill/race-day/contracts";
 import type { TrainingCallables } from "@milestill/training/contracts";
 import type { Access } from "./lib/auth";
 
 export type CallableName =
-  keyof IdentityCallables | keyof CoachingCallables | keyof TrainingCallables | keyof GarminCallables | keyof RaceDayCallables;
+  | keyof IdentityCallables
+  | keyof CoachingCallables
+  | keyof TrainingCallables
+  | keyof GarminCallables
+  | keyof RaceDayCallables
+  | keyof MediaCallables;
 
 export const access = {
   // identity
@@ -28,6 +34,8 @@ export const access = {
   // garmin
   connectGarmin: ["athlete"],
   disconnectGarmin: ["athlete"],
+  // media
+  getAttachmentUrls: ["athlete", "coach"],
   // race-day
   saveRaceEvent: ["athlete"],
   setCommenting: ["athlete"],

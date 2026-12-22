@@ -4,9 +4,11 @@
 import type { CoachingPorts } from "@milestill/coaching";
 import type { GarminPorts } from "@milestill/garmin";
 import type { IdentityPorts } from "@milestill/identity";
+import type { MediaPort } from "@milestill/media";
 import type { MessagingPorts } from "@milestill/messaging";
 import type { RaceDayPorts, RaceDayPublicPorts } from "@milestill/race-day";
 import type { TrainingPorts } from "@milestill/training";
+import type { WellbeingPorts } from "@milestill/wellbeing";
 import type { DemoRole } from "./accounts";
 
 /** Every domain's ports for the signed-in app. The app builds these from Firebase, or from the demo data. */
@@ -14,9 +16,11 @@ export type AppPorts = {
   identity: IdentityPorts;
   coaching: CoachingPorts;
   messaging: MessagingPorts;
+  media: MediaPort;
   garmin: GarminPorts;
   raceDay: RaceDayPorts;
   training: TrainingPorts;
+  wellbeing: WellbeingPorts;
 };
 
 export async function loadDemoPorts(role: DemoRole): Promise<AppPorts | null> {

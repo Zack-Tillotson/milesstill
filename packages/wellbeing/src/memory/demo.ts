@@ -1,0 +1,50 @@
+// Demo injuries for Storybook and the app's demo mode. Alex Chen has a calf that went from noticed to needing attention and
+// is now getting better, and a knee that healed. Jo Park has none. Times are built from "now", so the demo is never stale.
+import { sampleAttachments } from "@milestill/media";
+import { addDays, dateKeyOf } from "@milestill/shared";
+import type { Injury, InjuryUpdate } from "../model/records";
+import type { WellbeingSeed } from "./createMemoryWellbeingPorts";
+
+export const demoIds = { athlete: "athlete-alex", secondAthlete: "athlete-jo", calf: "injury-calf", knee: "injury-knee" } as const;
+
+const DAY = 24 * 60 * 60 * 1000;
+
+export function buildDemoWellbeing(now: Date = new Date()): Required<WellbeingSeed> {
+  const at = (daysAgo: number) => now.getTime() - daysAgo * DAY;
+  const today = dateKeyOf(now);
+
+  const calf: Injury = {
+    id: demoIds.calf,
+    athleteId: demoIds.athlete,
+    title: "Left calf",
+    severity: "managing",
+    status: "open",
+    startedOn: addDays(today, -6),
+    trend: "better",
+    createdAt: at(6),
+    updatedAt: at(1),
+  };
+  const knee: Injury = {
+    id: demoIds.knee,
+    athleteId: demoIds.athlete,
+    title: "Right knee",
+    severity: "noticed",
+    status: "healed",
+    startedOn: addDays(today, -60),
+    createdAt: at(60),
+    updatedAt: at(40),
+    healedAt: at(40),
+  };
+
+  const updates: InjuryUpdate[] = [
+    { id: "u-calf-1", injuryId: calf.id, kind: "reported", severity: "noticed", note: "Tight from the first kilometre. Eased off at 6 km.", attachments: [], createdAt: at(6) },
+    { id: "u-calf-2", injuryId: calf.id, kind: "update", severity: "needs-attention", note: "Worse after Thursday's tempo. It hurts to push off.", attachments: sampleAttachments(2, demoIds.athlete), createdAt: at(4) },
+    { id: "u-calf-3", injuryId: calf.id, kind: "update", severity: "managing", note: "Rested two days and rolled it. Walking is fine, running is not yet.", attachments: [], createdAt: at(1) },
+    { id: "u-knee-1", injuryId: knee.id, kind: "reported", severity: "noticed", note: "A twinge on downhills.", attachments: [], createdAt: at(60) },
+    { id: "u-knee-2", injuryId: knee.id, kind: "healed", severity: "noticed", note: "Gone for a fortnight.", attachments: [], createdAt: at(40) },
+  ];
+  return { injuries: [calf, knee], updates };
+}
+
+/** The demo seed for the day the module loads. */
+export const demoWellbeing = /* @__PURE__ */ buildDemoWellbeing();

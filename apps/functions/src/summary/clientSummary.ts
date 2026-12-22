@@ -8,11 +8,13 @@
 //   its day has a log (dayStatusFor "done", the rule the week strip uses), and missed when its day is past with no log.
 //   Two planned runs on one day count twice. A log with no planned run is not counted here.
 // - An unread message is an athlete message sent after the coach's latest message in the conversation.
+// - An open injury is an injury whose status is "open". The worst is the most serious severity among them (D-116).
 // - An unread comment is an athlete comment on a run, made in the last 14 days, after the coach's latest comment on
 //   that run. Comments on runs that were not created in the window are not read.
 import type { ClientSummary } from "@milestill/coaching";
 import { addDays, type DateKey } from "@milestill/shared";
 import { dayStatusFor, type PlannedWorkout, type RunLog } from "@milestill/training/model";
+import { worstOpenSeverity, type Injury } from "@milestill/wellbeing/model";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const SUMMARY_WINDOW_DAYS = 7;
@@ -49,6 +51,8 @@ export type ClientSummaryInput = {
   messages: readonly SummaryMessage[];
   /** Comments on the runs logged in the last 14 days. Order does not matter. */
   comments: readonly SummaryComment[];
+  /** The athlete's injuries, open and healed. Only the status and severity are read. */
+  injuries?: readonly Pick<Injury, "status" | "severity">[];
 };
 
 export function computeClientSummary(input: ClientSummaryInput): ClientSummary {
@@ -79,6 +83,10 @@ export function computeClientSummary(input: ClientSummaryInput): ClientSummary {
       comment.createdAt > (coachLastComment.get(comment.logId) ?? -Infinity),
   ).length;
 
+  const injuries = input.injuries ?? [];
+  const openInjuries = injuries.filter((injury) => injury.status === "open").length;
+  const worstInjury = worstOpenSeverity(injuries);
+
   return {
     athleteId: input.athleteId,
     displayName: input.athleteDisplayName,
@@ -88,6 +96,8 @@ export function computeClientSummary(input: ClientSummaryInput): ClientSummary {
     completedRuns7d,
     unreadMessages,
     unreadComments,
+    // Left out when there are none, so a row for an athlete with no injuries is the row it has always been.
+    ...(openInjuries > 0 && worstInjury ? { openInjuries, worstInjury } : {}),
     updatedAt: input.now,
   };
 }

@@ -2,7 +2,7 @@
 // satisfies these types. Tests use the in-memory fakes in ./testing, so the handlers run without an
 // emulator. Nothing else in the functions package reaches the Admin SDK directly.
 import { randomUUID } from "node:crypto";
-import { adminAuth, adminDb } from "./admin";
+import { adminAuth, adminDb, adminStorage } from "./admin";
 import { createGarminClient, type GarminClient } from "@milestill/garmin/client";
 import { garminDataKeyFromEnv } from "./garminCrypto";
 
@@ -57,10 +57,18 @@ export interface AuthLike {
   revokeRefreshTokens(uid: string): Promise<void>;
 }
 
+/** Cloud Storage, as far as the callables need it: a link that lets someone read one photo until it expires. */
+export interface StorageLike {
+  /** A V4 signed URL for reading the object at `path`, valid until `expiresAt` (epoch milliseconds). */
+  signedReadUrl(path: string, expiresAt: number): Promise<string>;
+}
+
 /** Everything a callable reads or writes outside its own input. */
 export type Deps = {
   db: DatabaseLike;
   auth: AuthLike;
+  /** Cloud Storage. */
+  storage: StorageLike;
   /** Epoch milliseconds. */
   now(): number;
   /** A new UUID v4 for a record id. */
@@ -76,6 +84,12 @@ export function productionDeps(): Deps {
   return {
     db: adminDb() as unknown as DatabaseLike,
     auth: adminAuth() as unknown as AuthLike,
+    storage: {
+      async signedReadUrl(path, expiresAt) {
+        const [url] = await adminStorage().bucket().file(path).getSignedUrl({ version: "v4", action: "read", expires: expiresAt });
+        return url;
+      },
+    },
     now: () => Date.now(),
     newId: () => randomUUID(),
     garminDataKey: garminDataKeyFromEnv,

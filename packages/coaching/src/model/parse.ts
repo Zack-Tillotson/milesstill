@@ -1,7 +1,7 @@
 // Turns what the database returns into typed records. Unknown or malformed data yields null (or a
 // safe default), so a bad record never reaches a view as if it were valid.
 import { isDateKey } from "@milestill/shared";
-import { INVITATION_STATUSES, type ClientSummary, type CoachProfile, type Invitation, type Offering } from "./records";
+import { INVITATION_STATUSES, isInjurySeverity, type ClientSummary, type CoachProfile, type Invitation, type Offering } from "./records";
 
 type Obj = Record<string, unknown>;
 
@@ -59,6 +59,8 @@ export function parseClientSummaries(value: unknown): ClientSummary[] {
       completedRuns7d: num(entry.completedRuns7d),
       unreadMessages: num(entry.unreadMessages),
       unreadComments: num(entry.unreadComments),
+      ...(num(entry.openInjuries) > 0 ? { openInjuries: num(entry.openInjuries) } : {}),
+      ...(isInjurySeverity(entry.worstInjury) ? { worstInjury: entry.worstInjury } : {}),
       updatedAt: num(entry.updatedAt),
     });
   }

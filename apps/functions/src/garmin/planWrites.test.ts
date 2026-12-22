@@ -124,3 +124,58 @@ describe("sameLog", () => {
     expect(sameLog(a, { ...b, distanceMetres: 2 })).toBe(false);
   });
 });
+
+describe("planImportWrites taking over a manual log (D-118)", () => {
+  const activity = (externalId: string, date: string, metres: number): GarminImportedActivity =>
+    ({ externalId, startTime: 1, date, distanceMetres: metres, durationSeconds: Math.round(metres * 0.33), zoneSeconds: [0, 0, 100, 5000, 0] }) as GarminImportedActivity;
+  const manualLog = (id: string, date: string, extra: Partial<RunLog> = {}): KnownLog => ({
+    id,
+    date: date as KnownLog["date"],
+    log: { id, athleteId: ATHLETE, date: date as RunLog["date"], source: "manual", distanceMetres: 9800, durationSeconds: 3300, comment: "Felt good.", createdAt: 1, updatedAt: 1, ...extra },
+  });
+  const plan = (activities: GarminImportedActivity[], manual: KnownLog[], workoutsByDate = {}) =>
+    planImportWrites({ athleteId: ATHLETE, activities, known: new Map(), manual, workoutsByDate, now: NOW, newId });
+
+  it("makes the manual log a Garmin log instead of adding a second run", () => {
+    const result = plan([activity("g1", "2026-12-18", 10000)], [manualLog("m1", "2026-12-18", { plannedWorkoutId: "w-easy", matchedBy: "athlete" })], { "2026-12-18": [easy("2026-12-18")] });
+    expect(result.created).toEqual([]);
+    expect(result.updated).toBe(1);
+    expect(result.linked).toBe(1);
+    const written = result.writes[`logs/${ATHLETE}/2026-12-18/m1`];
+    expect(written).toMatchObject({ id: "m1", source: "garmin", externalId: "g1", distanceMetres: 9800, comment: "Felt good.", plannedWorkoutId: "w-easy" });
+    expect(written.original).toMatchObject({ distanceMetres: 10000, zone: 4 });
+    expect(Object.keys(result.writes)).toEqual([`logs/${ATHLETE}/2026-12-18/m1`]);
+  });
+
+  it("takes over the only manual run of the day when the distance is about the same, with no workout planned", () => {
+    const result = plan([activity("g1", "2026-12-18", 10000)], [manualLog("m1", "2026-12-18")]);
+    expect(result.linked).toBe(1);
+    expect(result.created).toEqual([]);
+  });
+
+  it("adds a new run when the manual run was a different length, so both stay", () => {
+    const result = plan([activity("g1", "2026-12-18", 20000)], [manualLog("m1", "2026-12-18")]);
+    expect(result.linked).toBe(0);
+    expect(result.created).toHaveLength(1);
+    expect(result.writes[`logs/${ATHLETE}/2026-12-18/m1`]).toBeUndefined();
+  });
+
+  it("takes each manual log once: a second activity that day is a new run", () => {
+    const result = plan([activity("g1", "2026-12-18", 10000), activity("g2", "2026-12-18", 10100)], [manualLog("m1", "2026-12-18", { plannedWorkoutId: "w-easy" })], { "2026-12-18": [easy("2026-12-18")] });
+    expect(result.linked).toBe(1);
+    expect(result.created).toHaveLength(1);
+  });
+
+  it("leaves a manual log on another day alone", () => {
+    const result = plan([activity("g1", "2026-12-18", 10000)], [manualLog("m1", "2026-12-17")]);
+    expect(result.linked).toBe(0);
+    expect(result.created).toHaveLength(1);
+  });
+
+  it("does nothing different when there is no manual log", () => {
+    const result = plan([activity("g1", "2026-12-18", 10000)], []);
+    expect(result).toMatchObject({ linked: 0, updated: 0 });
+    expect(result.created).toHaveLength(1);
+  });
+});
+

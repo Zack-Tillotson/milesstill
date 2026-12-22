@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { SessionProvider, type Role } from "@milestill/identity";
+import { MediaStory } from "@milestill/media";
 import { MessagingProvider } from "../MessagingProvider";
 import { createMemoryMessagingPorts } from "../memory/createMemoryMessagingPorts";
 import type { MessagingSeed } from "../memory/demo";
@@ -18,7 +19,9 @@ export function StoryHarness({ uid, roles, seed, children }: Props) {
   const [ports] = useState(() => createMemoryMessagingPorts({ ...seed, currentUserId: uid }));
   return (
     <SessionProvider session={{ uid, roles }}>
-      <MessagingProvider ports={ports}>{children}</MessagingProvider>
+      <MediaStory>
+        <MessagingProvider ports={ports}>{children}</MessagingProvider>
+      </MediaStory>
     </SessionProvider>
   );
 }

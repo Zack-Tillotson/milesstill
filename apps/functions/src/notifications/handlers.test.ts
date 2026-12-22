@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { athleteCoachPath, coachProfilePath, logPath, notificationsPath } from "@milestill/firebase/paths";
 import { seedAccount, testEnv, type TestEnv } from "../lib/testing";
-import { findLogDate, handleCommentCreated, handleMessageCreated, notifyImported, notifyPlanAssigned } from "./handlers";
+import { findLogDate, handleCommentCreated, handleInjuryUpdateCreated, handleMessageCreated, handleNoteWritten, notifyImported, notifyPlanAssigned } from "./handlers";
 
 const NOW = Date.UTC(2026, 11, 20, 12);
 
@@ -127,3 +127,88 @@ describe("findLogDate", () => {
     expect(findLogDate(null, "a")).toBeUndefined();
   });
 });
+
+describe("handleInjuryUpdateCreated", () => {
+  it("tells the coach an injury was reported, with a link to the athlete's Health tab, and never what the note says", async () => {
+    const env = testEnv(NOW);
+    pair(env);
+    await handleInjuryUpdateCreated({ athleteId: "ath" }, { kind: "reported", note: "Sharp pain, secret detail." }, env.deps);
+    const [note] = notesOf(env, "coach");
+    expect(note).toMatchObject({ kind: "injury", title: "Alex Chen reported an injury", link: "/app/coach/athlete/?a=ath&t=health" });
+    expect(JSON.stringify(env.db.value(notificationsPath("coach")))).not.toContain("secret detail");
+    expect(notesOf(env, "ath")).toEqual([]);
+  });
+
+  it("says what changed: an update, and a healed injury", async () => {
+    const env = testEnv(NOW);
+    pair(env);
+    await handleInjuryUpdateCreated({ athleteId: "ath" }, { kind: "healed" }, env.deps);
+    expect(notesOf(env, "coach")[0].title).toBe("Alex Chen marked an injury as healed");
+    const second = testEnv(NOW);
+    pair(second);
+    await handleInjuryUpdateCreated({ athleteId: "ath" }, { kind: "update" }, second.deps);
+    expect(notesOf(second, "coach")[0].title).toBe("Alex Chen updated an injury");
+  });
+
+  it("collapses several updates in a few minutes into one notice", async () => {
+    const env = testEnv(NOW);
+    pair(env);
+    await handleInjuryUpdateCreated({ athleteId: "ath" }, { kind: "reported" }, env.deps);
+    env.advance(60_000);
+    await handleInjuryUpdateCreated({ athleteId: "ath" }, { kind: "update" }, env.deps);
+    expect(notesOf(env, "coach")).toEqual([expect.objectContaining({ title: "New injury updates from Alex Chen" })]);
+  });
+
+  it("writes nothing for an athlete with no coach, or an entry that is not an injury update", async () => {
+    const env = testEnv(NOW);
+    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    await handleInjuryUpdateCreated({ athleteId: "ath" }, { kind: "reported" }, env.deps);
+    expect(env.db.value(notificationsPath("coach"))).toBeNull();
+    pair(env);
+    await handleInjuryUpdateCreated({ athleteId: "ath" }, { kind: "edited" }, env.deps);
+    await handleInjuryUpdateCreated({ athleteId: "ath" }, null, env.deps);
+    expect(env.db.value(notificationsPath("coach"))).toBeNull();
+  });
+});
+
+describe("handleNoteWritten", () => {
+  it("tells the coach when the athlete writes a note, with a link to the Health tab", async () => {
+    const env = testEnv(NOW);
+    pair(env);
+    await handleNoteWritten({ athleteId: "ath" }, null, { feeling: 5, comment: "Heavy legs.", updatedAt: 1 } as never, env.deps);
+    expect(notesOf(env, "coach")).toEqual([expect.objectContaining({ kind: "note", title: "Alex Chen added a note", link: "/app/coach/athlete/?a=ath&t=health" })]);
+  });
+
+  it("tells the coach about a note that is only photos", async () => {
+    const env = testEnv(NOW);
+    pair(env);
+    await handleNoteWritten({ athleteId: "ath" }, null, { attachments: { "0": { id: "p1" } } }, env.deps);
+    expect(notesOf(env, "coach")).toHaveLength(1);
+  });
+
+  it("tells nobody about a note that was cleared, or saved without changing", async () => {
+    const env = testEnv(NOW);
+    pair(env);
+    const note = { feeling: 5, comment: "Heavy legs." };
+    await handleNoteWritten({ athleteId: "ath" }, note, null, env.deps);
+    await handleNoteWritten({ athleteId: "ath" }, note, { ...note, updatedAt: 99 } as never, env.deps);
+    expect(env.db.value(notificationsPath("coach"))).toBeNull();
+  });
+
+  it("tells the coach again when the note changes, collapsing the notices that come close together", async () => {
+    const env = testEnv(NOW);
+    pair(env);
+    await handleNoteWritten({ athleteId: "ath" }, null, { comment: "Heavy." }, env.deps);
+    env.advance(30_000);
+    await handleNoteWritten({ athleteId: "ath" }, { comment: "Heavy." }, { comment: "Heavy. Better by the end." }, env.deps);
+    expect(notesOf(env, "coach")).toEqual([expect.objectContaining({ title: "New notes from Alex Chen" })]);
+  });
+
+  it("writes nothing for an athlete with no coach", async () => {
+    const env = testEnv(NOW);
+    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    await handleNoteWritten({ athleteId: "ath" }, null, { comment: "Hi." }, env.deps);
+    expect(env.db.value(notificationsPath("coach"))).toBeNull();
+  });
+});
+

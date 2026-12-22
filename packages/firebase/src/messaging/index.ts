@@ -12,7 +12,7 @@ import {
   notificationsPath,
 } from "../paths";
 import {
-  checkCommentText,
+  checkComment,
   checkMessageText,
   COMMENT_MAX_LENGTH,
   MESSAGE_MAX_LENGTH,
@@ -24,6 +24,7 @@ import {
   type Message,
   type MessagingPorts,
 } from "@milestill/messaging";
+import { attachmentsFromRecord, attachmentsToRecord } from "@milestill/media/model";
 import { databaseStore, type MessagingStore } from "./store";
 
 /** The display name stored on a comment is at most this long, the same limit as the rules. */
@@ -53,15 +54,19 @@ function parseMessage(id: string, raw: Raw): Message | null {
 }
 
 function parseComment(id: string, raw: Raw): LogComment | null {
-  if (
-    typeof raw.authorId !== "string" ||
-    typeof raw.authorDisplayName !== "string" ||
-    typeof raw.text !== "string" ||
-    typeof raw.createdAt !== "number"
-  ) {
-    return null;
-  }
-  return { id, authorId: raw.authorId, authorDisplayName: raw.authorDisplayName, text: raw.text, createdAt: raw.createdAt };
+  if (typeof raw.authorId !== "string" || typeof raw.authorDisplayName !== "string" || typeof raw.createdAt !== "number") return null;
+  // The text is missing from a comment that is only photos.
+  const text = typeof raw.text === "string" ? raw.text : "";
+  const attachments = attachmentsFromRecord(raw.attachments);
+  if (text.length === 0 && attachments.length === 0) return null;
+  return {
+    id,
+    authorId: raw.authorId,
+    authorDisplayName: raw.authorDisplayName,
+    text,
+    ...(attachments.length > 0 ? { attachments } : {}),
+    createdAt: raw.createdAt,
+  };
 }
 
 function parseNotification(id: string, raw: Raw): AppNotification | null {
@@ -123,15 +128,30 @@ export function messagingPortsOver(store: MessagingStore, uid: string): Messagin
         );
       },
 
-      async add({ athleteId, logId, text, authorDisplayName }) {
-        const checked = checkCommentText(text, COMMENT_MAX_LENGTH);
-        if (!checked.ok) throw new Error(checked.reason === "empty" ? "Write a comment first." : "That comment is too long.");
+      async add({ athleteId, logId, text, authorDisplayName, attachments = [] }) {
+        const checked = checkComment(text, attachments, COMMENT_MAX_LENGTH);
+        if (!checked.ok) throw new Error(checked.reason === "empty" ? "Write a comment, or add a photo." : "That comment is too long.");
         const name = authorDisplayName.trim().slice(0, AUTHOR_NAME_MAX_LENGTH);
         if (name.length === 0) throw new Error("A comment needs a name.");
 
         const id = store.newKey(logCommentsPath(athleteId, logId));
-        const comment: LogComment = { id, authorId: uid, authorDisplayName: name, text: checked.text, createdAt: Date.now() };
-        await store.write({ [logCommentPath(athleteId, logId, id)]: comment });
+        const comment: LogComment = {
+          id,
+          authorId: uid,
+          authorDisplayName: name,
+          text: checked.text,
+          ...(attachments.length > 0 ? { attachments: [...attachments] } : {}),
+          createdAt: Date.now(),
+        };
+        // The text is left out when there is none, and the photos are stored as a map by slot, which the rules can check.
+        const { text: _text, attachments: _photos, ...rest } = comment;
+        await store.write({
+          [logCommentPath(athleteId, logId, id)]: {
+            ...rest,
+            ...(checked.text ? { text: checked.text } : {}),
+            ...(attachments.length > 0 ? { attachments: attachmentsToRecord(attachments) } : {}),
+          },
+        });
         return comment;
       },
     },

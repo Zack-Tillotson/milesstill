@@ -37,13 +37,13 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 | `/race/?t=` | Anyone with the link | The Race Day follower page (V-25). | None. |
 | `/coaches/?c=` | Anyone with the link | A coach's public profile (V-11). | None. |
 | `/app/` | Athlete | This week's planned workouts (V-12). | Signed out: to `/sign-in/`. |
-| `/app/log/?w=` and `?l=` | Athlete | Log a run (V-13), or an existing or imported run (V-14) with its comments (C-02). | As `/app/`. |
+| `/app/check-in/` | Athlete | Check-in (C-05): the day's note with photos (V-30), and injuries (V-28), which open in place (V-29). | As `/app/`. |
+| `/app/log/?w=` and `?l=` | Athlete | Add a run by hand (V-13), or an existing or imported run (V-14) with its comments and photos (C-02). Not in the navigation. | As `/app/`. |
 | `/app/messages/` | Athlete | Conversation with the coach (V-20). | As `/app/`. |
-| `/app/progress/` | Athlete | Progress against the plan (V-15). | As `/app/`. |
 | `/app/garmin/` | Athlete | Connect, status, disconnect Garmin (V-23). | As `/app/`. |
 | `/app/race-day/?e=` | Athlete | Race events, sharing, check-ins, comment moderation (V-24). | As `/app/`. |
 | `/app/coach/` | Coach | Athletes and who needs attention (V-09). | As `/app/`. |
-| `/app/coach/athlete/?a=` | Coach | One athlete: week, progress, runs, messages, Garmin status, end coaching (C-01). | As `/app/`. |
+| `/app/coach/athlete/?a=&t=` | Coach | One athlete: week, progress, runs, health, messages, Garmin status, end coaching (C-01). `t` opens a tab. | As `/app/`. |
 | `/app/coach/plans/?p=` | Coach | Plan list and assignment (V-16), and the plan editor (V-17). | As `/app/`. |
 | `/app/coach/invitations/` | Coach | Create and revoke invitations (V-08). | As `/app/`. |
 | `/app/coach/profile/` | Coach | The coach's profile and pricing (V-10). | As `/app/`. |
@@ -147,7 +147,7 @@ The rules are in `database.rules.json`. The full list of paths and rules is in `
 2. **Access by claim.** A role rule checks the claims: `auth.token.roles.<role> === true` and `auth.token.status === 'active'` (ADR-023). The rules never read the database copies of roles or status to decide access.
 3. **Owner or participant only.** A user reads their own records. An athlete and their coach read the athlete's records, and only while the relationship is `active`. The rules check the relationship, so an ended one grants nothing.
 4. **Server-owned paths are written by functions.** Roles, status, applications, invitations, relationships, `athleteCoach`, summaries, assigned plans, drafts, the Garmin key, race links, and comment limits have no client write. The Admin SDK bypasses the rules, so the function is the check (HLD section 8).
-5. **Shape enforced where the client writes.** Profiles, coach profiles, manual logs, messages, comments, check-ins, and notification read and dismissed times are checked for fields, types, and lengths.
+5. **Shape enforced where the client writes.** Profiles, coach profiles, manual logs, messages, comments, check-ins, notes, injuries and their updates, photos, and notification read and dismissed times are checked for fields, types, and lengths.
 6. **Sent records are kept.** Messages and log comments can be created, but not edited or deleted. Garmin logs cannot be deleted from the client. The `original` of an import is fixed once set.
 
 **Rules by area** (summary; the full list is in `rules.md`):
@@ -162,7 +162,11 @@ The rules are in `database.rules.json`. The full list of paths and rules is in `
 | Plans and workouts | The athlete, and the coach while active. | None. |
 | Drafts (`planDrafts`) | The coach only. | None (functions write drafts, D-092). |
 | Logs | The athlete, and the coach while active. | The athlete: create, edit, and delete manual logs. Edit own Garmin logs, but not `source`, `externalId`, or `original`. |
-| Conversations and comments | The two participants. | The two participants: create only. Text 1 to 4,000 (messages) and 1 to 2,000 (comments) characters, not only spaces. |
+| Conversations and comments | The two participants. | The two participants: create only. Text 1 to 4,000 (messages) and 1 to 2,000 (comments) characters, not only spaces. A comment may be photos alone: it needs text or a photo. |
+| Notes (`reflections`) | The athlete, and the coach while active. | The athlete: a feeling, a comment or photos, one record a day. |
+| Injuries (`injuries`) | The athlete, and the coach while active. | The athlete: create and change, never delete. A healed injury is final. The start day and creation time are fixed. |
+| Injury updates (`injuryUpdates`) | The athlete, and the coach while active. | The athlete: create only. The first entry only with a new injury, and later ones only while it is open. |
+| Photos on a record | Described in the record. The photo itself is not readable by a client (see Storage rules). | A map of slots 0 to 3, each `{ id, path, contentType, bytes, width, height, alt? }`. The path must be `photos/{the writer's uid}/{id}`, JPEG, PNG or WebP, 5 MB at most. |
 | Notifications | The owner. | The owner sets `readAt` once, then `dismissedAt` once (after `readAt`). Functions create. The owner cannot delete. |
 | Garmin status | The athlete, and the coach while active (read-only). | None. The key (`private/garmin`) has no client read or write. |
 | Race Day events | The athlete, and the coach while active. | None. Functions write events. |
@@ -172,7 +176,9 @@ The rules are in `database.rules.json`. The full list of paths and rules is in `
 
 **Suspended owner.** The owner's profile write is refused when `auth.token.status === 'suspended'` (D-101). The first sign-in still works, because a new account has no status claim. The owner can still read their own roles, status, and application while suspended, so the app can explain the state.
 
-The rules are tested in `packages/firebase/rules/`, against the Realtime Database emulator (`pnpm test:rules`, 116 tests in 7 files). There is a test file per domain: `database`, `identity`, `coaching`, `training`, `messaging`, `garmin`, and `race-day`. The domain tests check each role the domain has, such as the owner, the coach of the athlete, another coach, another athlete, and a signed-out visitor. The first profile suite was run with a deliberately weakened read rule, and two tests failed as expected, so the tests are sensitive to the rule.
+**Storage rules.** `storage.rules` allows one write path, `photos/{uid}/{id}`, to its own `uid` when the account is an active athlete or coach, for a new object up to 5 MB of type JPEG, PNG or WebP. The author can delete. No client reads, updates or overwrites. Everything else is refused. Readers use `getAttachmentUrls` (section 11.1).
+
+The rules are tested in `packages/firebase/rules/`, against the Realtime Database and Storage emulators (`pnpm test:rules`, 173 tests in 10 files, 10 of them for Storage). There is a test file per domain: `database`, `identity`, `coaching`, `training`, `messaging`, `garmin`, and `race-day`. The domain tests check each role the domain has, such as the owner, the coach of the athlete, another coach, another athlete, and a signed-out visitor. The first profile suite was run with a deliberately weakened read rule, and two tests failed as expected, so the tests are sensitive to the rule.
 
 ## 6. Validation
 
@@ -189,7 +195,17 @@ The rules are tested in `packages/firebase/rules/`, against the Realtime Databas
 | Field | Limit | Enforced in |
 | --- | --- | --- |
 | Message text | 1 to 4,000 characters, not only spaces. The rule counts spaces only, so tabs and newlines pass the rule. | Client (trimmed), rule |
-| Log comment | 0 to 2,000 characters | Client, rule |
+| Log comment | 0 to 2,000 characters, and then it needs a photo | Client, rule |
+| Check-in note | A feeling 1 to 10, a comment of 1 to 2,000 characters, or a photo: at least one | Client, rule |
+| Injury title | 1 to 80 characters | Client, rule |
+| Injury severity | `noticed`, `managing` or `needs-attention` | Client, rule |
+| Injury start day | A real day, not in the future (client) | Client, rule |
+| Injury update note | 1 to 2,000 characters when present | Client, rule |
+| Photos on one note, comment or update | 4 at most (slots 0 to 3) | Client, rule |
+| Photo size | 25 MB picked; resized to 2048 px on the longest side and re-encoded as a JPEG; 5 MB at most stored | Client, Storage rule |
+| Photo type | JPEG, PNG or WebP | Storage rule, database rule |
+| Photo description (alt) | 1 to 200 characters when present | Client, rule |
+| Photo links asked for in one call | 1 to 8 | Function |
 | Run distance | 0 to 1,000,000 m. A run needs a distance and time above zero (client). | Client, function, rule |
 | Run duration | 1 to 1,000,000 s (rule). Above zero (client). | Client, rule |
 | Run zone | 1 to 5, absent when none | Client, rule |
@@ -227,7 +243,7 @@ The function validators (`apps/functions/src/lib/validate.ts`) name the field in
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `apps/web/.env.local` | web build; browser | Required. |
 | `NEXT_PUBLIC_FIREBASE_DATABASE_URL` | `apps/web/.env.local` | web build; browser | Required. |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | `apps/web/.env.local` | web build; browser | Required. |
-| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | `apps/web/.env.local` | web build; browser | Required. Storage is not used yet. |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | `apps/web/.env.local` | web build; browser | Required. Photos are uploaded to this bucket (D-117). |
 | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | `apps/web/.env.local` | web build; browser | Required. Messaging is not used yet. |
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | `apps/web/.env.local` | web build; browser | Required. |
 | `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | `apps/web/.env.local` | none | Optional. Analytics is not used. |
@@ -262,11 +278,11 @@ The function validators (`apps/functions/src/lib/validate.ts`) name the field in
 
 | Command | What it runs | Result (2026-12-20) |
 | --- | --- | --- |
-| `pnpm -r test` | Unit tests in every package and app (table below) | 995 tests in 127 files, all passing |
-| `pnpm test:rules` | Database rules tests against the emulator, 7 files | 116 passing |
+| `pnpm -r test` | Unit tests in every package and app (table below) | 1,285 tests in 167 files, all passing |
+| `pnpm test:rules` | Database and Storage rules tests against the emulators, 10 files | 173 passing |
 | `pnpm test` | `turbo run test`, then `scripts/check-boundaries.mjs` | Unit tests, then the boundary check |
-| `pnpm check:boundaries` | Package dependency rule, and no Firebase or Next.js import in domain packages | "Package boundaries OK (9 packages)" |
-| `pnpm typecheck` | TypeScript across all 12 packages and apps (run with `--force`, not from the cache) | 12 tasks passing |
+| `pnpm check:boundaries` | Package dependency rule, and no Firebase or Next.js import in domain packages | "Package boundaries OK (11 packages)" |
+| `pnpm typecheck` | TypeScript across all 14 packages and apps (run with `--force`, not from the cache) | 14 tasks passing |
 | `pnpm --filter @milestill/functions build` | Bundles the functions | 84 KB. No React or Mantine strings. |
 | `pnpm build:hosting` | Builds Storybook and the app and combines them | Not run in this pass. The lead runs it. |
 
@@ -275,16 +291,18 @@ Unit tests by package:
 | Package or app | Files | Tests |
 | --- | --- | --- |
 | `shared` | 1 | 7 |
-| `core` | 20 | 69 |
+| `core` | 23 | 88 |
 | `identity` | 8 | 55 |
-| `coaching` | 7 | 60 |
-| `training` | 24 | 155 |
-| `messaging` | 3 | 46 |
+| `coaching` | 7 | 66 |
+| `training` | 41 | 261 |
+| `messaging` | 4 | 53 |
+| `media` | 5 | 27 |
+| `wellbeing` | 6 | 35 |
 | `garmin` | 9 | 95 |
 | `race-day` | 8 | 70 |
-| `firebase` | 15 | 104 |
-| `functions` | 27 | 283 |
-| `web` | 5 | 51 |
+| `firebase` | 18 | 134 |
+| `functions` | 30 | 326 |
+| `web` | 7 | 68 |
 
 **Storybook.** `pnpm --filter @milestill/storybook build-storybook` builds the stories for every package. The titles are `Package/Views/<Name>` and `Package/Components/<Name>`. The accessibility addon has not been run in a browser (OQ-H22).
 
@@ -355,6 +373,7 @@ The contracts are in `packages/<domain>/src/contracts.ts`. The browser adapters 
 | `assignPlan` | Coach, active relationship | `{ planId, athleteId }` | `{ assignedAt, workoutCount }` | Writes the plan and its workouts for the athlete, and removes this plan's older workouts in the old and new ranges. Keeps the draft. Writes the plan notification. |
 | `connectGarmin` | Athlete, owner only (`GARMIN_ALLOWED_UIDS`) | `{ apiKey }` | `{ status }` | Checks the key with Garmin, encrypts it, writes the key and `garminStatus`. A refused key stores nothing. |
 | `disconnectGarmin` | Athlete | none | `{ status }` | Deletes the key and sets `disconnected`. Keeps the last import time. |
+| `getAttachmentUrls` | Athlete or coach, active | `{ athleteId, paths }` (1 to 8) | `{ urls: { [path]: { url, expiresAt } } }` | The caller must be that athlete, or their coach with an active relationship. Each photo must be in the athlete's folder, in a folder of a coach the athlete has had (an athlete), or in the coach's own (a coach). Returns a 15-minute V4 signed URL for each, or refuses all of them with one message. |
 | `saveRaceEvent` | Athlete | `{ eventId?, name, date, coachNotes?, shareFields, commentsEnabled?, active? }` | `RaceEvent` (with `linkId`) | Create: a new event, its link, and the owner index. Update: the event's own fields. Check-ins are kept. A blank note is cleared. Commenting starts off on create (D-089). |
 | `setCommenting` | Athlete, own event | `{ eventId, commentsEnabled }` | `{ commentsEnabled }` | Turns follower comments on or off. |
 | `hideComment` | Athlete, own event | `{ eventId, commentId, status: visible \| hidden }` | `{ status }` | A deleted comment is refused. |
@@ -370,6 +389,9 @@ These are not callables, so they have no access rule in `policy.ts`. Each is a t
 | `refreshSummaryOnLog`, `refreshSummaryOnWorkout` | Write to `logs/{athleteId}/{date}/{logId}`, `workouts/{athleteId}/{date}/{workoutId}` | Recomputes the athlete's row for their coach (`coachDashboards`). Nothing when there is no coach. |
 | `refreshSummaryOnMessage`, `refreshSummaryOnComment` | Create under `conversations/{athleteId}/messages/`, `comments/{athleteId}/{logId}/` | As above. |
 | `refreshSummaryOnRelationship` | Write to `relationships/{coachId}/{athleteId}` | An active relationship gets its row. An ended or removed one loses it. |
+| `refreshSummaryOnInjury` | Write to `injuries/{athleteId}/{injuryId}` | As above. Adds the open injuries and the worst severity to the row. |
+| `notifyOnInjuryUpdate` | Create under `injuryUpdates/{athleteId}/{injuryId}/` | Notifies the coach (`kind: injury`): reported, updated or healed, without the note. Collapses within five minutes. Links to the athlete's Health tab. |
+| `notifyOnNote` | Write to `reflections/{athleteId}/{date}` | Notifies the coach (`kind: note`) when a note says something new. Clearing a note, or saving it unchanged, tells nobody. Collapses within five minutes. |
 | `notifyOnMessage` | Create under `conversations/{athleteId}/messages/` | Notifies the other party (`kind: message`), or updates a collapsed one. |
 | `notifyOnComment` | Create under `comments/{athleteId}/{logId}/` | Notifies the other party (`kind: comment`). Links to the run with `?l=<date>_<logId>`. |
 | `importGarminActivities` | Every 60 minutes, 540-second timeout | Imports each athlete whose `garminStatus.state` is `connected`. Three at a time. Each athlete in its own try and catch. |
@@ -418,13 +440,21 @@ The views are in the domain packages (`packages/<domain>/src/views/<Name>/`). Ea
 | V-25 | `RaceFollowerView` | `/race/?t=` | race-day | Loading, live race, comments off, not found, ended, rate limited, posting a comment |
 | V-26 | `RunListView` | Inside C-01 (no route) | training | Default, selectable, empty, loading, error |
 | V-27 | `GarminStatusView` | Inside C-01 (no route) | garmin | Connected, needs reconnect, not connected, loading, load error, card only |
+| V-28 | `InjuriesView` | Inside C-05 and C-01 | wellbeing | Default, no injuries, read only for coach, loading, error. Report form inside. |
+| V-29 | `InjuryDetailView` | Inside C-05 and C-01 | wellbeing | Open, healed, read only for coach, not found, loading, error |
+| V-30 | `DayCheckInView` | Inside C-05 | training | Default with recent notes, first time |
+| V-31 | `DayNotesView` | Inside C-01 (day detail and run detail) | training | Notes, photos, none (shows nothing) |
+| V-32 | `RecentNotesView` | Inside C-01 (Health tab) | training | With notes and photos, no notes, loading, error |
+
+Shared components: `AttachmentPicker` and `AttachmentGallery` (media), `SeverityBadge` and `SeverityPicker` (wellbeing), and `RunNotes` (training), which now holds photos.
 
 Composition views in `apps/web/src/views/`:
 
 | ID | View | Route | Combines | States |
 | --- | --- | --- | --- | --- |
-| C-01 | `CoachAthleteView` | `/app/coach/athlete/?a=` | V-12, V-15, V-20, V-26, V-27, V-21, and the end coaching control | Tabs: week, progress, runs, messages, Garmin. Runs show 28 days. |
-| C-02 | `LogEntryView` | `/app/log/` | V-13, V-14, V-21 | Form, saved (the saved date, back to this week, log another run), imported, not found |
+| C-01 | `CoachAthleteView` | `/app/coach/athlete/?a=&t=` | V-12, V-15, V-20, V-26, V-27, V-21, V-28, V-29, V-31, V-32, and the end coaching control | Tabs: week, progress, runs, health, messages, Garmin. Runs show 28 days. Health shows injuries (read only) and the last 28 days of notes. |
+| C-02 | `LogEntryView` | `/app/log/` | V-13, V-14, V-21 | Form, saved (the saved date, back to this week, add another run), imported, not found. A run's notes are saved after the run, so a notes failure never makes a second run. |
+| C-05 | `CheckInView` | `/app/check-in/` | V-30, V-28, V-29 | The day's note and recent notes, then injuries. An injury opens in place of the list. |
 | C-03 | `ShellView` and `NotAvailableView` | Every `/app/` page | V-22, `AccountStatusView` | Loading, status page, normal shell, not available |
 | C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | Landing rebuilt on one page column, with the animated hero (`HeroScene`) and a sample progress page (`PlanProgressPreview`). Footer links to the story and log in; terms and privacy not built. |
 
@@ -436,8 +466,9 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 - **Production.** `demoModeFrom` returns `off` when `NODE_ENV` is `production`. The demo ports load through a dynamic import that a production build does not reach. `apps/web/src/demo/mode.test.ts` checks both.
 - **Accounts.** `athlete` is Alex Chen (`athlete-alex`). `coach` is Sam Rivera (`coach-sam`). `admin` is Sam Rivera with the coach and admin roles. Jo Park (`athlete-jo`) is a second athlete of Sam's, with no messages, and a pending application.
 - **Switch.** The header badge is a menu of plain links, so each choice loads the page again. "Turn demo off" goes to `/?demo=off`. Sign out in demo mode clears the tab's role and goes to `/`.
+- **Photos in the demo.** The media port is in memory: an uploaded photo is kept as a `data:` link for the tab, and a photo from a seed is a drawn sample (two ridge lines and a sun). No photograph is shipped. Alex has a calf injury with three entries and photos, a healed knee, and notes on days with and without a run.
 - **Public pages.** `/invite/`, `/coaches/`, and `/race/` use the in-memory ports in demo mode.
-- **Consistency.** `apps/web/src/demo/seeds.test.ts` checks that the seed data agrees across packages: the roster, the identity users, the plans and logs, the drafts, the conversations, the comments on real logs, the notification links, Garmin, and Race Day.
+- **Consistency.** `apps/web/src/demo/seeds.test.ts` checks that the seed data agrees across packages: the roster, the identity users, the plans and logs, the drafts, the conversations, the comments on real logs, the notification links, Garmin, Race Day, the injuries and their history, and that every demo photo is in its author's folder.
 - **Bundle.** After `next build`, the messaging, identity, and demo UI strings are absent from the output. The training demo seed is marked pure, so a production build drops it. Checked once at build; the check is not automated.
 
 ## 14. Change log
@@ -455,3 +486,4 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-21 | 0.9 | Hero timings: the trail draws over 4.4 s, and the sun rises linearly once the pan has settled. |
 | 2026-12-21 | 1.0 | Hero scene reduced to line art: the sun is static, the trail is removed, and the only animation is the ridges' endless slow scroll, animated on the compositor, with a pause control and no motion under reduced motion (D-114). |
 | 2026-12-21 | 1.1 | Web app manifest, install icons and Apple icon, iOS home screen metadata, and `scripts/build-app-icons.mjs` (section 2, D-115). |
+| 2026-12-21 | 1.2 | Check-in, injuries and photos (D-116 to D-118, ADR-024). New packages `media` and `wellbeing`, Storage rules and the photo rules, `getAttachmentUrls`, the injury triggers and notices, the Health tab, and Garmin-first logging (an import takes over a matching manual log). Sections 2, 5, 6, 7, 9, 11, 12 and 13 updated. |

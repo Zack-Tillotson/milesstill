@@ -205,3 +205,54 @@ describe("notifications: the owner reads them, marks them read, and dismisses th
     await assertFails(set(ref(t.as(ATHLETE, claims.athlete), `notifications/${OTHER_ATHLETE}/n-9`), { ...notification, id: "n-9" }));
   });
 });
+
+describe("log comments: photos", () => {
+  const photo = (id: string, uid: string, overrides: Record<string, unknown> = {}) => ({
+    id,
+    path: `photos/${uid}/${id}`,
+    contentType: "image/jpeg",
+    bytes: 120_000,
+    width: 800,
+    height: 600,
+    ...overrides,
+  });
+  const noText = (authorId: string, attachments: Record<string, unknown>, id = "c-1") => {
+    const { text: _text, ...rest } = comment(authorId, { id });
+    return { ...rest, attachments };
+  };
+
+  it("lets the athlete post a comment that is only photos, and the coach one with text and photos", async () => {
+    await t.seed(relationship(COACH, ATHLETE));
+    await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), commentPath("c-1")), noText(ATHLETE, { "0": photo("p1", ATHLETE) })));
+    await assertSucceeds(
+      set(ref(t.as(COACH, claims.coach), commentPath("c-2")), comment(COACH, { id: "c-2", authorDisplayName: "Coach", attachments: { "0": photo("p2", COACH) } })),
+    );
+  });
+
+  it("still refuses a comment with neither text nor a photo", async () => {
+    await t.seed(relationship(COACH, ATHLETE));
+    const { text: _text, ...bare } = comment(ATHLETE);
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), commentPath("c-1")), bare));
+  });
+
+  it("refuses a photo that is in someone else's folder, so a coach cannot post the athlete's photo or the reverse", async () => {
+    await t.seed(relationship(COACH, ATHLETE));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), commentPath("c-1")), noText(ATHLETE, { "0": photo("p1", COACH) })));
+    await assertFails(set(ref(t.as(COACH, claims.coach), commentPath("c-2")), noText(COACH, { "0": photo("p2", ATHLETE) }, "c-2")));
+  });
+
+  it("allows four photos and refuses a fifth, which has no slot", async () => {
+    await t.seed(relationship(COACH, ATHLETE));
+    const four = Object.fromEntries(["a", "b", "c", "d"].map((id, i) => [String(i), photo(id, ATHLETE)]));
+    await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), commentPath("c-1")), noText(ATHLETE, four)));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), commentPath("c-2")), noText(ATHLETE, { ...four, "4": photo("e", ATHLETE) }, "c-2")));
+  });
+
+  it("refuses a photo the storage rules would refuse", async () => {
+    await t.seed(relationship(COACH, ATHLETE));
+    for (const bad of [{ contentType: "image/svg+xml" }, { bytes: 5 * 1024 * 1024 + 1 }, { width: 0 }]) {
+      await assertFails(set(ref(t.as(ATHLETE, claims.athlete), commentPath("c-1")), noText(ATHLETE, { "0": photo("p1", ATHLETE, bad) })));
+    }
+  });
+});
+

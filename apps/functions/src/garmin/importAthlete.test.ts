@@ -142,3 +142,29 @@ describe("importAthleteRuns", () => {
     expect(env.db.value("logs/ath/2026-12-16")).toBeTruthy();
   });
 });
+
+describe("importAthleteRuns and a run logged by hand", () => {
+  it("takes over the run the athlete logged for the same workout, keeping their figures and comment, and does not notify for it", async () => {
+    const { env, deps } = await setup();
+    env.db.seed("workouts/ath/2026-12-18/w-easy", { id: "w-easy", planId: "p", athleteId: "ath", date: "2026-12-18", title: "Easy", type: "easy", distanceMetres: 10000 });
+    env.db.seed("logs/ath/2026-12-18/manual-1", {
+      id: "manual-1", athleteId: "ath", date: "2026-12-18", source: "manual", plannedWorkoutId: "w-easy", matchedBy: "athlete",
+      distanceMetres: 9500, durationSeconds: 3100, comment: "Felt good.", createdAt: 1, updatedAt: 1,
+    });
+
+    const result = await runAt(deps);
+
+    expect(result).toEqual({ result: "imported", created: 3, updated: 1 });
+    const taken = env.db.value("logs/ath/2026-12-18/manual-1");
+    expect(taken).toMatchObject({ id: "manual-1", source: "garmin", distanceMetres: 9500, comment: "Felt good.", plannedWorkoutId: "w-easy" });
+    expect(taken.externalId).toBeTruthy();
+    expect(taken.original.distanceMetres).toBeGreaterThan(10000);
+    // The athlete already has that run, so only the other three are announced.
+    const notes = Object.values(env.db.value("notifications/ath") as Record<string, { title: string }>);
+    expect(notes).toEqual([expect.objectContaining({ title: "3 runs were imported from Garmin" })]);
+    // A second run changes nothing: the log is known by its Garmin id now.
+    env.setNow(NOW + 3_600_000);
+    expect(await runAt(deps)).toEqual({ result: "imported", created: 0, updated: 0 });
+  });
+});
+

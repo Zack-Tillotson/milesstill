@@ -1,24 +1,31 @@
-// The athlete's notes on a day's run: how it felt and any comment (D-111). They are kept per day, apart from the run's
-// figures, so they can be written before the run is imported and are not touched when it is. Pure.
+// The athlete's notes on a day: how it felt, a comment, and photos (D-111, D-116). They are kept per day, apart from the run's
+// figures, so they can be written before the run is imported and are not touched when it is. A day need not have a run: a
+// note is also how the athlete tells their coach something outside a workout. Pure.
 import type { DateKey } from "@milestill/shared";
+import { ATTACHMENT_LIMITS, type Attachment } from "@milestill/media/model";
 import type { Feeling, RunLog } from "./records";
 import { isFeeling } from "./records";
 
 export const NOTE_LIMITS = { maxCommentLength: 2000 } as const;
 
-/** The notes on one day. Either part may be missing. */
-export type DayNotes = { feeling?: Feeling; comment?: string };
+/** The notes on one day. Any part may be missing, but not all of them. */
+export type DayNotes = { feeling?: Feeling; comment?: string; attachments?: Attachment[] };
 
-/** What the notes form holds: empty fields are null or "". */
-export type NotesForm = { feeling: Feeling | null; comment: string };
+/** What the notes form holds: empty fields are null, "" or an empty list. */
+export type NotesForm = { feeling: Feeling | null; comment: string; attachments: Attachment[] };
 
-export type NotesErrors = { feeling?: string; comment?: string };
+export type NotesErrors = { feeling?: string; comment?: string; attachments?: string };
+
+/** Whether a day has anything in its notes. */
+export function hasNotes(notes: DayNotes | undefined): boolean {
+  return notes !== undefined && (notes.feeling !== undefined || Boolean(notes.comment) || (notes.attachments?.length ?? 0) > 0);
+}
 
 /** The record as stored, one per athlete per day. Written by the athlete. */
 export type StoredNotes = DayNotes & { updatedAt: number };
 
 export function notesFormOf(notes: DayNotes | undefined): NotesForm {
-  return { feeling: notes?.feeling ?? null, comment: notes?.comment ?? "" };
+  return { feeling: notes?.feeling ?? null, comment: notes?.comment ?? "", attachments: [...(notes?.attachments ?? [])] };
 }
 
 /** The stored notes for a form, or null when the form is empty (so the day has no record). */
@@ -27,7 +34,8 @@ export function notesFromForm(form: NotesForm): DayNotes | null {
   const notes: DayNotes = {};
   if (isFeeling(form.feeling)) notes.feeling = form.feeling;
   if (comment) notes.comment = comment;
-  return notes.feeling === undefined && notes.comment === undefined ? null : notes;
+  if (form.attachments.length > 0) notes.attachments = [...form.attachments];
+  return hasNotes(notes) ? notes : null;
 }
 
 export function validateNotes(form: NotesForm): NotesErrors {
@@ -36,6 +44,7 @@ export function validateNotes(form: NotesForm): NotesErrors {
   if (form.comment.trim().length > NOTE_LIMITS.maxCommentLength) {
     errors.comment = `Keep the comment under ${NOTE_LIMITS.maxCommentLength.toLocaleString("en-GB")} characters.`;
   }
+  if (form.attachments.length > ATTACHMENT_LIMITS.maxPerItem) errors.attachments = `Add up to ${ATTACHMENT_LIMITS.maxPerItem} photos.`;
   return errors;
 }
 
@@ -51,6 +60,8 @@ export function dayNotesFor(date: DateKey, notes: ReadonlyMap<DateKey, DayNotes>
   const result: DayNotes = {};
   if (feeling !== undefined) result.feeling = feeling;
   if (comment !== undefined) result.comment = comment;
+  // Photos only ever come from the notes record: a log has none.
+  if (stored.attachments && stored.attachments.length > 0) result.attachments = stored.attachments;
   return result;
 }
 

@@ -164,6 +164,33 @@ export function applyImport(
   return next;
 }
 
+/**
+ * A run the athlete logged by hand, taken over by the Garmin activity that is the same run (D-118). It becomes a Garmin log:
+ * it gets the activity's id and its figures as `original`, so the athlete can reset to them. The athlete's own figures stay, so
+ * a run that differs from Garmin shows as edited. Their notes, their comment and the workout they chose stay too.
+ */
+export function linkManualLog(
+  manual: RunLog,
+  input: { activity: ImportedActivity; workouts: readonly PlannedWorkout[]; now: number },
+): RunLog {
+  const { activity } = input;
+  const zone = dominantZone(activity.zoneSeconds);
+  const original: LogOriginal = { distanceMetres: activity.distanceMetres, durationSeconds: activity.durationSeconds, startTime: activity.startTime };
+  if (zone !== undefined) original.zone = zone;
+  const match: MatchResult = matchActivityToWorkout(activity, input.workouts, manual);
+  const next: RunLog = {
+    ...manual,
+    source: "garmin",
+    externalId: activity.externalId,
+    original,
+    matchedBy: match.matchedBy,
+    updatedAt: input.now,
+  };
+  if (match.plannedWorkoutId) next.plannedWorkoutId = match.plannedWorkoutId;
+  else delete next.plannedWorkoutId;
+  return next;
+}
+
 function originalOf(log: RunLog): LogOriginal {
   const original: LogOriginal = { distanceMetres: log.distanceMetres, durationSeconds: log.durationSeconds };
   if (log.zone !== undefined) original.zone = log.zone;

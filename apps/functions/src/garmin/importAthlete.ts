@@ -43,9 +43,9 @@ export async function importAthleteRuns(deps: Deps, athleteId: string, options: 
     const source = createGarminActivitySource({ client: deps.garmin, getKey: async () => apiKey, retry: options.retry });
     const activities = await source.listActivities(range);
 
-    const known = await readKnownLogs(deps, athleteId, range);
+    const { known, manual } = await readKnownLogs(deps, athleteId, range);
     const workoutsByDate = await readWorkoutsByDate(deps, athleteId, range);
-    const plan = planImportWrites({ athleteId, activities, known, workoutsByDate, now, newId: deps.newId });
+    const plan = planImportWrites({ athleteId, activities, known, manual, workoutsByDate, now, newId: deps.newId });
 
     if (Object.keys(plan.writes).length > 0) await deps.db.ref().update(cleanAll(plan.writes));
     const recorded = await markImportSucceeded(deps, athleteId, now, status);
@@ -75,16 +75,21 @@ async function readApiKey(deps: Deps, athleteId: string): Promise<string> {
   }
 }
 
-/** The logs of the range that carry a Garmin activity id, keyed by that id. */
-async function readKnownLogs(deps: Deps, athleteId: string, range: DateRange): Promise<Map<string, KnownLog>> {
+/**
+ * The logs of the range. Those that carry a Garmin activity id are keyed by that id. Those the athlete made by hand (no id)
+ * are listed apart, because a new activity that is the same run may take one over.
+ */
+async function readKnownLogs(deps: Deps, athleteId: string, range: DateRange): Promise<{ known: Map<string, KnownLog>; manual: KnownLog[] }> {
   const byDate = (await deps.db.ref(logsPath(athleteId)).orderByKey().startAt(range.from).endAt(range.to).get()).val() as Dated<RunLog>;
   const known = new Map<string, KnownLog>();
+  const manual: KnownLog[] = [];
   for (const [date, byId] of Object.entries(byDate ?? {})) {
     for (const [id, log] of Object.entries(byId ?? {})) {
       if (log.externalId) known.set(log.externalId, { id, date: date as DateKey, log });
+      else if (log.source === "manual") manual.push({ id, date: date as DateKey, log });
     }
   }
-  return known;
+  return { known, manual };
 }
 
 async function readWorkoutsByDate(deps: Deps, athleteId: string, range: DateRange): Promise<Record<DateKey, PlannedWorkout[]>> {

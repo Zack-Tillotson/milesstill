@@ -108,6 +108,7 @@ export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, lo
           {entries.map((entry) => (
             <li key={entry.key}>
               <WeekEntryCard
+              athleteId={athleteId}
                 entry={entry}
                 readOnly={readOnly}
                 logHref={logHref}

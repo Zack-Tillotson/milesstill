@@ -1,8 +1,10 @@
 // Reads what the database holds into the training records. The database is not trusted: a value that does not
 // have the right shape is left out, so bad data shows as missing, never as a crash or a wrong figure.
 import { isDateKey, type DateKey } from "@milestill/shared";
+import { attachmentsFromRecord, attachmentsToRecord } from "@milestill/media/model";
 import {
   MATCH_SOURCES,
+  hasNotes,
   isFeeling,
   isHeartRateZone,
   isLogSource,
@@ -169,7 +171,7 @@ export function toDrafts(value: unknown): PlanDraft[] {
     .filter((draft): draft is PlanDraft => draft !== null);
 }
 
-/** The notes on each day of a range. A day whose record holds no valid feeling or comment is left out. */
+/** The notes on each day of a range. A day whose record holds no valid feeling, comment or photo is left out. */
 export function toNotes(value: unknown): Map<DateKey, DayNotes> {
   const byDate = new Map<DateKey, DayNotes>();
   if (!isObject(value)) return byDate;
@@ -179,7 +181,17 @@ export function toNotes(value: unknown): Map<DateKey, DayNotes> {
     if (isFeeling(raw.feeling)) notes.feeling = raw.feeling;
     const comment = text(raw.comment);
     if (comment) notes.comment = comment;
-    if (notes.feeling !== undefined || notes.comment !== undefined) byDate.set(date, notes);
+    const attachments = attachmentsFromRecord(raw.attachments);
+    if (attachments.length > 0) notes.attachments = attachments;
+    if (hasNotes(notes)) byDate.set(date, notes);
   }
   return byDate;
+}
+
+/** The record to store for a day's notes: the notes, with the photos as a map by id, and when they were saved. */
+export function notesRecord(notes: DayNotes, updatedAt: number): Record<string, unknown> {
+  const { attachments, ...rest } = notes;
+  const record: Record<string, unknown> = { ...rest, updatedAt };
+  if (attachments && attachments.length > 0) record.attachments = attachmentsToRecord(attachments);
+  return record;
 }

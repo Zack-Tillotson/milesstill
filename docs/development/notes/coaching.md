@@ -95,7 +95,7 @@ The signed-in routes (`/app/coach/`, `/app/coach/invitations/`, `/app/coach/prof
 4. An athlete's name on an invitation is optional and kept on the coach's list only ("No name given" when blank). It is not shown to the athlete.
 5. "Needs attention" is missed runs in the last 7 days, or any unread message or comment. The list sorts attention first, then by name. Attention is shown as text ("Needs attention", "Missed a run", "Unread messages") as well as colour.
 6. Profile limits are assumptions, not from the PRD: name 100, bio 2000, photo URL 2048, qualification 200 (max 20), offering name 100, description 500, price text 100 (max 20 offerings).
-7. Photo: https URL only, pasted by the coach. No upload (per the brief).
+7. Photo: https URL only, pasted by the coach. No upload for a coach's profile photo (per the brief). Photos on notes, comments and injuries are a separate feature (FR-022, `packages/media`).
 8. Pricing is free text. The platform does not process payments (ADR-006). The public page says so in words.
 9. The public profile shows all saved fields. Nothing in the profile is private.
 10. Signed-out visitors can read `coachProfiles` (rule above). The invitation preview is always via the callable.

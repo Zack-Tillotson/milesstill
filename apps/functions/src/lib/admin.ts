@@ -3,6 +3,7 @@
 import { getApps, initializeApp, type AppOptions, type App } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getDatabase } from "firebase-admin/database";
+import { getStorage } from "firebase-admin/storage";
 
 // The default app is "[DEFAULT]". Another app can already exist (the runtime may register one), so "any app exists"
 // is not the same as "the default app exists": checking the name is what keeps every callable working.
@@ -20,4 +21,8 @@ export function adminDb(): ReturnType<typeof getDatabase> {
 
 export function adminAuth(): ReturnType<typeof getAuth> {
   return getAuth(adminApp());
+}
+
+export function adminStorage(): ReturnType<typeof getStorage> {
+  return getStorage(adminApp());
 }

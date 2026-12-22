@@ -3,6 +3,7 @@
 import { createMemoryCoachingPorts, demoCoaching, type CoachingPorts, type CoachingSeed } from "@milestill/coaching";
 import { createMemoryGarminPorts, demoGarmin, type GarminMemorySeed } from "@milestill/garmin";
 import { createMemoryIdentityPorts, demoIdentity, type IdentitySeed } from "@milestill/identity";
+import { createMemoryMediaPorts } from "@milestill/media";
 import {
   buildDemoMessaging,
   createMemoryMessagingPorts,
@@ -13,6 +14,7 @@ import {
 import { createMemoryRaceDayPorts, demoRaceDay, type RaceDayPublicPorts, type RaceDaySeed } from "@milestill/race-day";
 import { createMemoryTrainingPorts, demoTrainingSeed, type DemoSeed as TrainingDemoSeed } from "@milestill/training";
 import { dateKeyOf } from "@milestill/shared";
+import { buildDemoWellbeing, createMemoryWellbeingPorts, type WellbeingSeed } from "@milestill/wellbeing";
 import { DEMO_IDS, demoAccountFor, type DemoRole } from "./accounts";
 import type { AppPorts } from "./ports";
 
@@ -23,6 +25,7 @@ export type DemoSeeds = {
   messaging: MessagingSeed;
   garmin: GarminMemorySeed;
   raceDay: RaceDaySeed;
+  wellbeing: Required<WellbeingSeed>;
 };
 
 const HOUR = 60 * 60 * 1000;
@@ -86,6 +89,7 @@ export function demoSeeds(role: DemoRole, now: Date = new Date()): DemoSeeds {
     },
     garmin: { ...demoGarmin, athleteId: DEMO_IDS.athlete },
     raceDay: demoRaceDay,
+    wellbeing: buildDemoWellbeing(now),
   };
 }
 
@@ -96,9 +100,11 @@ export function buildDemoPorts(role: DemoRole, now: Date = new Date()): AppPorts
     identity: createMemoryIdentityPorts(seeds.identity),
     coaching: createMemoryCoachingPorts(seeds.coaching),
     messaging: createMemoryMessagingPorts(seeds.messaging),
+    media: createMemoryMediaPorts({ uid: demoAccountFor(role).user.uid }),
     garmin: createMemoryGarminPorts(seeds.garmin),
     raceDay: createMemoryRaceDayPorts(seeds.raceDay),
     training: createMemoryTrainingPorts(seeds.training),
+    wellbeing: createMemoryWellbeingPorts(seeds.wellbeing, { athleteId: DEMO_IDS.athlete }),
   };
 }
 

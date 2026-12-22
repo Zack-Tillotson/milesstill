@@ -2,6 +2,7 @@
 // memory for tests and Storybook. Writes are direct database writes under the rules (D-076), so there are no callables.
 // The signed-in user is the sender or author: the implementation knows who they are (the adapter's uid, or the memory
 // seed's currentUserId), so a view cannot send as someone else.
+import type { Attachment } from "@milestill/media/model";
 import type { AppNotification, LogComment, Message } from "./model/records";
 
 export type Unsubscribe = () => void;
@@ -28,8 +29,8 @@ export type CommentPort = {
     onComments: (comments: LogComment[]) => void,
     onError?: (error: Error) => void,
   ): Unsubscribe;
-  /** Adds a comment as the signed-in user. */
-  add(input: { athleteId: string; logId: string; text: string; authorDisplayName: string }): Promise<LogComment>;
+  /** Adds a comment as the signed-in user. It needs text, a photo, or both. */
+  add(input: { athleteId: string; logId: string; text: string; authorDisplayName: string; attachments?: readonly Attachment[] }): Promise<LogComment>;
 };
 
 export type NotificationPort = {

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { SessionProvider, type Role } from "@milestill/identity";
+import { MediaStory } from "@milestill/media";
 import { TrainingProvider } from "../TrainingProvider";
 import type { TrainingPorts } from "../ports";
 
@@ -19,7 +20,9 @@ export function TrainingStory({
 }) {
   return (
     <SessionProvider session={{ uid, roles }}>
-      <TrainingProvider ports={ports}>{children}</TrainingProvider>
+      <MediaStory>
+        <TrainingProvider ports={ports}>{children}</TrainingProvider>
+      </MediaStory>
     </SessionProvider>
   );
 }

@@ -1,6 +1,6 @@
 // In-memory messaging ports for stories, tests, and demo mode. They behave like the database: writes are visible to
 // live subscribers at once, and reads and writes are asynchronous.
-import { checkMessageText, checkCommentText } from "../model/text";
+import { checkMessageText, checkComment } from "../model/text";
 import { COMMENT_MAX_LENGTH, MESSAGE_MAX_LENGTH, type AppNotification, type LogComment, type Message } from "../model/records";
 import { messageRecord } from "../model/conversation";
 import type { MessagingPorts, Unsubscribe } from "../ports";
@@ -94,9 +94,9 @@ export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): Messa
           onError,
         );
       },
-      async add({ athleteId, logId, text, authorDisplayName }) {
-        const checked = checkCommentText(text, COMMENT_MAX_LENGTH);
-        if (!checked.ok) throw new Error(checked.reason === "empty" ? "Write a comment first." : "That comment is too long.");
+      async add({ athleteId, logId, text, authorDisplayName, attachments = [] }) {
+        const checked = checkComment(text, attachments, COMMENT_MAX_LENGTH);
+        if (!checked.ok) throw new Error(checked.reason === "empty" ? "Write a comment, or add a photo." : "That comment is too long.");
         return behave(behaviour.writes, () => {
           const key = `${athleteId}/${logId}`;
           const comment: LogComment = {
@@ -104,6 +104,7 @@ export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): Messa
             authorId: data.currentUserId,
             authorDisplayName,
             text: checked.text,
+            ...(attachments.length > 0 ? { attachments: [...attachments] } : {}),
             createdAt: Date.now(),
           };
           comments.set(key, [...(comments.get(key) ?? []), comment]);

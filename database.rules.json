@@ -205,18 +205,140 @@
         ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
         "$date": {
           ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId",
-          ".validate": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.hasChild('updatedAt') && (newData.hasChild('feeling') || newData.hasChild('comment'))",
+          ".validate": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.hasChild('updatedAt') && (newData.hasChild('feeling') || newData.hasChild('comment') || newData.hasChild('attachments'))",
           "feeling": {
             ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10 && newData.val() % 1 === 0"
           },
           "comment": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2000"
           },
+          "attachments": {
+            ".validate": "newData.hasChildren()",
+            "$slot": {
+              ".validate": "$slot.matches(/^[0-3]$/) && newData.hasChildren(['id', 'path', 'contentType', 'bytes', 'width', 'height'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,64}$/)"
+              },
+              "path": {
+                ".validate": "newData.isString() && newData.val() === 'photos/' + auth.uid + '/' + newData.parent().child('id').val()"
+              },
+              "contentType": {
+                ".validate": "newData.isString() && newData.val().matches(/^image\\/(jpeg|png|webp)$/)"
+              },
+              "bytes": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 5242880 && newData.val() % 1 === 0"
+              },
+              "width": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20000 && newData.val() % 1 === 0"
+              },
+              "height": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20000 && newData.val() % 1 === 0"
+              },
+              "alt": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
           "updatedAt": {
             ".validate": "newData.isNumber()"
           },
           "$other": {
             ".validate": false
+          }
+        }
+      }
+    },
+    "injuries": {
+      "$athleteId": {
+        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        "$injuryId": {
+          ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId && newData.exists()",
+          ".validate": "newData.hasChildren(['title', 'severity', 'status', 'startedOn', 'createdAt', 'updatedAt']) && (!data.exists() || data.child('status').val() === 'open') && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val()) && (!data.exists() || newData.child('startedOn').val() === data.child('startedOn').val()) && (newData.child('status').val() !== 'healed' || newData.hasChild('healedAt'))",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "severity": {
+            ".validate": "newData.isString() && (newData.val() === 'noticed' || newData.val() === 'managing' || newData.val() === 'needs-attention')"
+          },
+          "status": {
+            ".validate": "newData.isString() && (newData.val() === 'open' || newData.val() === 'healed')"
+          },
+          "startedOn": {
+            ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+          },
+          "trend": {
+            ".validate": "newData.isString() && (newData.val() === 'better' || newData.val() === 'same' || newData.val() === 'worse')"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "healedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "injuryUpdates": {
+      "$athleteId": {
+        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        "$injuryId": {
+          "$updateId": {
+            ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['kind', 'severity', 'createdAt']) && (newData.child('kind').val() === 'reported' ? !root.child('injuries/' + $athleteId + '/' + $injuryId).exists() : root.child('injuries/' + $athleteId + '/' + $injuryId + '/status').val() === 'open')",
+            "kind": {
+              ".validate": "newData.isString() && (newData.val() === 'reported' || newData.val() === 'update' || newData.val() === 'healed')"
+            },
+            "severity": {
+              ".validate": "newData.isString() && (newData.val() === 'noticed' || newData.val() === 'managing' || newData.val() === 'needs-attention')"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2000"
+            },
+            "attachments": {
+              ".validate": "newData.hasChildren()",
+              "$slot": {
+                ".validate": "$slot.matches(/^[0-3]$/) && newData.hasChildren(['id', 'path', 'contentType', 'bytes', 'width', 'height'])",
+                "id": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,64}$/)"
+                },
+                "path": {
+                  ".validate": "newData.isString() && newData.val() === 'photos/' + auth.uid + '/' + newData.parent().child('id').val()"
+                },
+                "contentType": {
+                  ".validate": "newData.isString() && newData.val().matches(/^image\\/(jpeg|png|webp)$/)"
+                },
+                "bytes": {
+                  ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 5242880 && newData.val() % 1 === 0"
+                },
+                "width": {
+                  ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20000 && newData.val() % 1 === 0"
+                },
+                "height": {
+                  ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20000 && newData.val() % 1 === 0"
+                },
+                "alt": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }
@@ -275,7 +397,7 @@
         "$logId": {
           "$commentId": {
             ".write": "(auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId && root.child('relationships/' + root.child('athleteCoach/' + $athleteId).val() + '/' + $athleteId + '/status').val() === 'active' || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active') && newData.exists() && !data.exists()",
-            ".validate": "newData.hasChildren(['id', 'authorId', 'authorDisplayName', 'text', 'createdAt'])",
+            ".validate": "newData.hasChildren(['id', 'authorId', 'authorDisplayName', 'createdAt']) && (newData.hasChild('text') || newData.hasChild('attachments'))",
             "id": {
               ".validate": "newData.val() === $commentId"
             },
@@ -287,6 +409,36 @@
             },
             "text": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2000 && !newData.val().matches(/^ *$/)"
+            },
+            "attachments": {
+              ".validate": "newData.hasChildren()",
+              "$slot": {
+                ".validate": "$slot.matches(/^[0-3]$/) && newData.hasChildren(['id', 'path', 'contentType', 'bytes', 'width', 'height'])",
+                "id": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,64}$/)"
+                },
+                "path": {
+                  ".validate": "newData.isString() && newData.val() === 'photos/' + auth.uid + '/' + newData.parent().child('id').val()"
+                },
+                "contentType": {
+                  ".validate": "newData.isString() && newData.val().matches(/^image\\/(jpeg|png|webp)$/)"
+                },
+                "bytes": {
+                  ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 5242880 && newData.val() % 1 === 0"
+                },
+                "width": {
+                  ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20000 && newData.val() % 1 === 0"
+                },
+                "height": {
+                  ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20000 && newData.val() % 1 === 0"
+                },
+                "alt": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
             },
             "createdAt": {
               ".validate": "newData.isNumber()"

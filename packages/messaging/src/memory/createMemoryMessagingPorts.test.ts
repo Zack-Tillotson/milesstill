@@ -182,3 +182,22 @@ describe("notification port", () => {
     expect(list.find((n) => n.id === "n03")?.readAt).toBe(readAt);
   });
 });
+
+describe("comment photos", () => {
+  const photo = { id: "p1", path: "photos/coach-sam/p1", contentType: "image/jpeg" as const, bytes: 1000, width: 800, height: 600 };
+
+  it("adds a comment that is only photos, and keeps the photos on it", async () => {
+    const ports = createMemoryMessagingPorts({ comments: {} });
+    const added = await ports.comments.add({ athleteId: athlete, logId: "log-x", text: "  ", authorDisplayName: "Sam", attachments: [photo] });
+    expect(added).toMatchObject({ text: "", attachments: [photo] });
+    const list = await firstValue<{ attachments?: unknown[] }[]>((onValue, onError) => ports.comments.subscribe(athlete, "log-x", onValue, onError));
+    expect(list).toHaveLength(1);
+    expect(list[0].attachments).toEqual([photo]);
+  });
+
+  it("refuses a comment with no text and no photo", async () => {
+    const ports = createMemoryMessagingPorts({ comments: {} });
+    await expect(ports.comments.add({ athleteId: athlete, logId: "log-x", text: " ", authorDisplayName: "Sam" })).rejects.toThrow(/photo/);
+  });
+});
+

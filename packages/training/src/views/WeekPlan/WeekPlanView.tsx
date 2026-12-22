@@ -139,6 +139,7 @@ export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHr
       {header}
       <WeekStrip days={weekDaysForStrip} selected={selected} onSelect={setSelected} ariaLabel="Days of this week" />
       <DayDetail
+        athleteId={athleteId}
         date={selected}
         status={statuses[selected]}
         workouts={dayWorkouts}

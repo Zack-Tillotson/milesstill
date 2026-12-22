@@ -25,5 +25,5 @@ export {
 } from "./model/records";
 export { countUnread, bellItems, sortNewestFirst, visibleNotifications, BELL_LIST_LIMIT } from "./model/notifications";
 export { groupMessagesByDay, dayHeading, dayKeyOf, clockTime, stampText, type MessageDay } from "./model/days";
-export { checkMessageText, checkCommentText, checkText, charactersLeft, type TextCheck } from "./model/text";
+export { checkMessageText, checkCommentText, checkComment, checkText, charactersLeft, type TextCheck } from "./model/text";
 export { messageRecord, metaAfterMessage, isOwnMessage, MESSAGE_LIMIT } from "./model/conversation";

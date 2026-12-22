@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
     "@milestill/coaching",
     "@milestill/training",
     "@milestill/messaging",
+    "@milestill/media",
+    "@milestill/wellbeing",
     "@milestill/garmin",
     "@milestill/race-day",
   ],

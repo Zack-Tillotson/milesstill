@@ -154,3 +154,19 @@ describe("computeClientSummary: comments", () => {
     expect(summary.unreadComments).toBe(0);
   });
 });
+
+describe("computeClientSummary and injuries", () => {
+  it("counts the open injuries and names the worst, ignoring healed ones", () => {
+    const summary = computeClientSummary(input({ injuries: [{ status: "open", severity: "noticed" }, { status: "open", severity: "managing" }, { status: "healed", severity: "needs-attention" }] }));
+    expect(summary).toMatchObject({ openInjuries: 2, worstInjury: "managing" });
+  });
+
+  it("leaves the fields out when no injury is open, so the row is the row it has always been", () => {
+    for (const injuries of [undefined, [], [{ status: "healed" as const, severity: "needs-attention" as const }]]) {
+      const summary = computeClientSummary(input({ injuries }));
+      expect(summary).not.toHaveProperty("openInjuries");
+      expect(summary).not.toHaveProperty("worstInjury");
+    }
+  });
+});
+

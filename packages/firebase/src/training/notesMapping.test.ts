@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { toNotes } from "./mapping";
+import { attachmentPath, attachmentsToRecord, type Attachment } from "@milestill/media/model";
+import { notesRecord, toNotes } from "./mapping";
+
+const photo = (id: string, extra: Partial<Attachment> = {}): Attachment => ({ id, path: attachmentPath("ath1", id), contentType: "image/jpeg", bytes: 1000, width: 800, height: 600, ...extra });
 
 describe("toNotes", () => {
   it("reads each day's feeling and comment, keyed by date", () => {
@@ -21,3 +24,31 @@ describe("toNotes", () => {
     expect(toNotes(null).size).toBe(0);
   });
 });
+
+describe("toNotes with photos", () => {
+  it("reads the photos on a day, in order", () => {
+    const stored = attachmentsToRecord([photo("b"), photo("a", { alt: "My knee" })]);
+    const notes = toNotes({ "2027-01-04": { attachments: stored, updatedAt: 1 } });
+    expect(notes.get("2027-01-04")?.attachments?.map((a) => a.id)).toEqual(["b", "a"]);
+    expect(notes.get("2027-01-04")?.attachments?.[1].alt).toBe("My knee");
+  });
+
+  it("keeps a day that is only photos, and drops a photo that is not valid", () => {
+    const stored = { ...attachmentsToRecord([photo("ok")]), "1": { id: "bad", path: "photos/ath1/other", contentType: "image/png", bytes: 1, width: 1, height: 1 } };
+    expect(toNotes({ "2027-01-04": { attachments: stored, updatedAt: 1 } }).get("2027-01-04")?.attachments).toHaveLength(1);
+    expect(toNotes({ "2027-01-04": { attachments: { "0": 5 }, updatedAt: 1 } }).size).toBe(0);
+  });
+});
+
+describe("notesRecord", () => {
+  it("stores the notes with when they were saved", () => {
+    expect(notesRecord({ feeling: 6, comment: "Heavy." }, 99)).toEqual({ feeling: 6, comment: "Heavy.", updatedAt: 99 });
+  });
+
+  it("stores photos as a map by id, and nothing for none", () => {
+    const record = notesRecord({ attachments: [photo("a"), photo("b")] }, 1);
+    expect(Object.keys(record.attachments as object)).toEqual(["0", "1"]);
+    expect(notesRecord({ feeling: 3, attachments: [] }, 1)).not.toHaveProperty("attachments");
+  });
+});
+

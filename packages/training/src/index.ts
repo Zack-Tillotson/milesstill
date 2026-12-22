@@ -12,6 +12,9 @@ export { LogRunView, type LogRunViewProps } from "./views/LogRun/LogRunView";
 export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/ImportedRunView";
 export { ProgressView, type ProgressViewProps } from "./views/Progress/ProgressView";
 export { TrainingView, type TrainingViewProps } from "./views/Training/TrainingView";
+export { DayNotesView, type DayNotesViewProps } from "./views/DayNotes/DayNotesView";
+export { DayCheckInView, type DayCheckInViewProps } from "./views/DayCheckIn/DayCheckInView";
+export { RecentNotesView, type RecentNotesViewProps } from "./views/RecentNotes/RecentNotesView";
 export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
 export { CoachPlansView, type CoachPlansViewProps } from "./views/CoachPlans/CoachPlansView";
 export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
@@ -47,11 +50,12 @@ export { trainingCallableNames, type PlanInput, type PlannedWorkoutInput, type T
 export { DAY_STATUSES, dayStatusFor, weekStatusFor, type DayStatus } from "./model/status";
 export { adherencePercent, progressSummary, weeklyVolume, type ProgressSummary, type WeekVolume } from "./model/volume";
 export { formatPace, paceSecondsPerUnit, type PaceUnit } from "./model/pace";
-export { matchActivityToWorkout, type MatchResult } from "./model/matching";
+export { SAME_RUN_DISTANCE_TOLERANCE, findManualMatch, matchActivityToWorkout, type MatchResult } from "./model/matching";
 export {
   applyImport,
   editRunLog,
   isEdited,
+  linkManualLog,
   newRunLog,
   resetPatch,
   type CreateLogInput,
@@ -60,6 +64,7 @@ export {
 export {
   NOTE_LIMITS,
   dayNotesFor,
+  hasNotes,
   feelingByDate,
   notesFormOf,
   notesFromForm,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { coachingCallableNames } from "@milestill/coaching";
 import { garminCallableNames } from "@milestill/garmin";
 import { identityCallableNames } from "@milestill/identity";
+import { mediaCallableNames } from "@milestill/media";
 import { raceDayCallableNames } from "@milestill/race-day";
 import { trainingCallableNames } from "@milestill/training";
 import { access } from "./policy";
@@ -13,14 +14,18 @@ const allNames = [
   ...trainingCallableNames,
   ...garminCallableNames,
   ...raceDayCallableNames,
+  ...mediaCallableNames,
 ];
 
 /** Database triggers and the scheduled import. They run on events, not on a client's call, so they have no access rule. */
 const BACKGROUND = [
   "importGarminActivities",
   "notifyOnComment",
+  "notifyOnInjuryUpdate",
   "notifyOnMessage",
+  "notifyOnNote",
   "refreshSummaryOnComment",
+  "refreshSummaryOnInjury",
   "refreshSummaryOnLog",
   "refreshSummaryOnMessage",
   "refreshSummaryOnRelationship",

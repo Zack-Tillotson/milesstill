@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Photos on notes, comments and injury updates (D-116, D-117).
+//
+// A photo is written by its author, to photos/{author uid}/{photo id}, and is never read by a client. Storage rules cannot read
+// the Realtime Database, so they cannot tell whether a coach is the athlete's coach. A reader instead asks the getAttachmentUrls
+// function, which checks the coaching relationship and returns a link that works for 15 minutes.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /photos/{uid}/{photoId} {
+      // A new object only (`resource == null`), so a photo is never overwritten. By the author, an active athlete or coach, a photo of the types the app makes (it re-encodes every photo as a JPEG),
+      // up to 5 MB. The size and the type are checked here because the browser's own checks can be skipped.
+      allow create: if request.auth != null
+        && resource == null
+        && request.auth.uid == uid
+        && request.auth.token.status == 'active'
+        && (request.auth.token.roles.athlete == true || request.auth.token.roles.coach == true)
+        && photoId.matches('[A-Za-z0-9_-]{1,64}')
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      // The author can take a photo off again, for example before saving the note it was for.
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      // No client reads a photo directly, and a photo is never overwritten.
+      allow read, update: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

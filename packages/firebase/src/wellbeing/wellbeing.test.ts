@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import { attachmentPath, type Attachment } from "@milestill/media/model";
+import type { Injury, InjuryUpdate } from "@milestill/wellbeing";
+import { wellbeingPortsOver } from "./index";
+import { toInjuries, toInjury, toUpdates } from "./mapping";
+import type { WellbeingStore } from "./store";
+
+/** A store over a plain object, applying multi-path writes the way the database does. */
+function fakeStore(initial: Record<string, unknown> = {}) {
+  const root: Record<string, unknown> = JSON.parse(JSON.stringify(initial));
+  const listeners = new Set<() => void>();
+  const writes: Record<string, unknown>[] = [];
+  let counter = 0;
+
+  const read = (path: string): unknown => path.split("/").reduce<unknown>((node, key) => (node && typeof node === "object" ? (node as Record<string, unknown>)[key] : undefined), root);
+  const set = (path: string, value: unknown) => {
+    const keys = path.split("/");
+    let node = root;
+    for (const key of keys.slice(0, -1)) node = (node[key] ??= {}) as Record<string, unknown>;
+    node[keys.at(-1)!] = value;
+  };
+
+  const store: WellbeingStore = {
+    newKey: (path) => `${path.split("/").at(-1)}-k${++counter}`,
+    read: async (path) => read(path),
+    watch(path, deliver) {
+      const send = () => deliver(read(path) ?? null);
+      listeners.add(send);
+      send();
+      return () => listeners.delete(send);
+    },
+    async write(values) {
+      writes.push(values);
+      for (const [path, value] of Object.entries(values)) set(path, JSON.parse(JSON.stringify(value)));
+      listeners.forEach((send) => send());
+    },
+  };
+  return { store, writes, root, read };
+}
+
+const photo = (id: string): Attachment => ({ id, path: attachmentPath("ath1", id), contentType: "image/jpeg", bytes: 1000, width: 800, height: 600 });
+const NOW = 1_700_000_000_000;
+
+describe("the injuries port over the database", () => {
+  it("reports an injury and its first entry in one write, without the ids in the records", async () => {
+    const { store, writes, root } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).injuries;
+    const injury = await port.report({ title: " Left calf ", severity: "noticed", startedOn: "2026-12-18", note: "Tight.", attachments: [photo("p1")] });
+
+    expect(writes).toHaveLength(1);
+    expect(Object.keys(writes[0]).sort()).toEqual([`injuries/ath1/${injury.id}`, `injuryUpdates/ath1/${injury.id}/${Object.keys((root.injuryUpdates as any).ath1[injury.id])[0]}`].sort());
+    const stored = (root.injuries as any).ath1[injury.id];
+    expect(stored).toEqual({ title: "Left calf", severity: "noticed", status: "open", startedOn: "2026-12-18", createdAt: NOW, updatedAt: NOW });
+    const entry = Object.values((root.injuryUpdates as any).ath1[injury.id])[0] as Record<string, unknown>;
+    expect(entry).toEqual({ kind: "reported", severity: "noticed", note: "Tight.", createdAt: NOW, attachments: { "0": photo("p1") } });
+  });
+
+  it("adds an update by writing only the injury's severity, trend and time, and the new entry", async () => {
+    const { store, writes } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).injuries;
+    const injury = await port.report({ title: "Knee", severity: "noticed", startedOn: "2026-12-18" });
+    await port.addUpdate(injury.id, { severity: "needs-attention", note: "Worse." });
+
+    const keys = Object.keys(writes[1]);
+    expect(keys).toContain(`injuries/ath1/${injury.id}/severity`);
+    expect(keys).toContain(`injuries/ath1/${injury.id}/trend`);
+    expect(keys).toContain(`injuries/ath1/${injury.id}/updatedAt`);
+    expect(keys.filter((k) => k.startsWith("injuryUpdates/"))).toHaveLength(1);
+    expect(keys.some((k) => k.endsWith("/title") || k.endsWith("/startedOn") || k.endsWith("/createdAt"))).toBe(false);
+    expect(writes[1][`injuries/ath1/${injury.id}/trend`]).toBe("worse");
+  });
+
+  it("heals an injury by writing its status and when, and a last entry", async () => {
+    const { store, writes } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).injuries;
+    const injury = await port.report({ title: "Knee", severity: "managing", startedOn: "2026-12-18" });
+    await port.markHealed(injury.id, { note: "Gone." });
+    expect(writes[1][`injuries/ath1/${injury.id}/status`]).toBe("healed");
+    expect(writes[1][`injuries/ath1/${injury.id}/healedAt`]).toBe(NOW);
+    const entry = Object.entries(writes[1]).find(([k]) => k.startsWith("injuryUpdates/"))![1] as Record<string, unknown>;
+    expect(entry).toMatchObject({ kind: "healed", severity: "managing", note: "Gone." });
+  });
+
+  it("refuses to update an injury that is not there, or one that has healed", async () => {
+    const { store } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).injuries;
+    await expect(port.addUpdate("nope", { severity: "noticed" })).rejects.toThrow(/not found/);
+    const injury = await port.report({ title: "Knee", severity: "managing", startedOn: "2026-12-18" });
+    await port.markHealed(injury.id, {});
+    await expect(port.addUpdate(injury.id, { severity: "noticed" })).rejects.toThrow(/healed/);
+  });
+
+  it("reads back what it wrote, as records with their ids and the athlete", async () => {
+    const { store } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).injuries;
+    const injury = await port.report({ title: "Knee", severity: "managing", startedOn: "2026-12-18", attachments: [photo("p1")] });
+    await port.addUpdate(injury.id, { severity: "noticed" });
+
+    const injuries = await new Promise<Injury[]>((resolve) => port.subscribe("ath1", resolve));
+    expect(injuries).toEqual([{ ...injury, severity: "noticed", trend: "better", updatedAt: NOW }]);
+    const updates = await new Promise<InjuryUpdate[]>((resolve) => port.subscribeUpdates("ath1", injury.id, resolve));
+    expect(updates.map((u) => u.kind)).toEqual(["reported", "update"]);
+    expect(updates[0].attachments).toEqual([photo("p1")]);
+  });
+});
+
+describe("reading injuries from the database", () => {
+  const good = { title: "Knee", severity: "managing", status: "open", startedOn: "2026-12-18", createdAt: 1, updatedAt: 2 };
+
+  it("reads a valid record, with the athlete and id from where it is stored", () => {
+    expect(toInjury("ath1", "i1", good)).toEqual({ id: "i1", athleteId: "ath1", ...good });
+  });
+
+  it("leaves out a record with a bad severity, status, date or title, and anything that is not an object", () => {
+    for (const bad of [{ severity: "bad" }, { status: "gone" }, { startedOn: "x" }, { title: "" }, { title: "x".repeat(81) }, { createdAt: "now" }]) {
+      expect(toInjury("ath1", "i1", { ...good, ...bad }), JSON.stringify(bad)).toBeNull();
+    }
+    expect(toInjury("ath1", "i1", "text")).toBeNull();
+    expect(toInjuries("ath1", { ok: good, broken: { title: 5 } }).map((i) => i.id)).toEqual(["ok"]);
+    expect(toInjuries("ath1", null)).toEqual([]);
+  });
+
+  it("reads a trend and a healed time when they are valid, and drops them when they are not", () => {
+    expect(toInjury("ath1", "i1", { ...good, trend: "better", healedAt: 9 })).toMatchObject({ trend: "better", healedAt: 9 });
+    const odd = toInjury("ath1", "i1", { ...good, trend: "sideways", healedAt: "soon" })!;
+    expect(odd).not.toHaveProperty("trend");
+    expect(odd).not.toHaveProperty("healedAt");
+  });
+
+  it("reads the history oldest first, and leaves out an entry that is not one", () => {
+    const history = toUpdates("i1", {
+      b: { kind: "update", severity: "managing", createdAt: 20 },
+      a: { kind: "reported", severity: "noticed", createdAt: 10, note: "Tight." },
+      bad: { kind: "edited", severity: "noticed", createdAt: 30 },
+    });
+    expect(history.map((u) => u.id)).toEqual(["a", "b"]);
+    expect(history[0]).toMatchObject({ injuryId: "i1", note: "Tight.", attachments: [] });
+  });
+});

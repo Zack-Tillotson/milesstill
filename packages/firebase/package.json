@@ -19,10 +19,12 @@
     "@milestill/coaching": "workspace:*",
     "@milestill/garmin": "workspace:*",
     "@milestill/identity": "workspace:*",
+    "@milestill/media": "workspace:*",
     "@milestill/messaging": "workspace:*",
     "@milestill/race-day": "workspace:*",
     "@milestill/shared": "workspace:*",
     "@milestill/training": "workspace:*",
+    "@milestill/wellbeing": "workspace:*",
     "firebase": "^13.5.1"
   },
   "devDependencies": {

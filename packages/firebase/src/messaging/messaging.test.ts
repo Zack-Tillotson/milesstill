@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { messagingPortsOver } from "./index";
 import type { MessagingStore } from "./store";
 import type { Message, LogComment, AppNotification } from "@milestill/messaging";
+import { attachmentPath, type Attachment } from "@milestill/media/model";
 
 type Write = Record<string, unknown>;
 
@@ -272,3 +273,44 @@ describe("notifications", () => {
     expect(seen[0]).toHaveLength(2);
   });
 });
+
+describe("comments with photos", () => {
+  const photo = (id: string): Attachment => ({ id, path: attachmentPath("coach1", id), contentType: "image/jpeg", bytes: 1000, width: 800, height: 600 });
+
+  it("stores the photos as a map by slot, and leaves the text out when there is none", async () => {
+    const { store, writes } = fakeStore();
+    const comment = await messagingPortsOver(store, "coach1").comments.add({ athleteId: "ath1", logId: "log1", text: "  ", authorDisplayName: "Sam", attachments: [photo("p1"), photo("p2")] });
+    const stored = writes[0]["comments/ath1/log1/k1"] as Record<string, unknown>;
+    expect(stored).not.toHaveProperty("text");
+    expect(Object.keys(stored.attachments as object)).toEqual(["0", "1"]);
+    expect(comment).toMatchObject({ text: "", attachments: [photo("p1"), photo("p2")] });
+  });
+
+  it("keeps the text beside the photos when there is some", async () => {
+    const { store, writes } = fakeStore();
+    await messagingPortsOver(store, "coach1").comments.add({ athleteId: "ath1", logId: "log1", text: "Look at the heel.", authorDisplayName: "Sam", attachments: [photo("p1")] });
+    expect(writes[0]["comments/ath1/log1/k1"]).toMatchObject({ text: "Look at the heel.", attachments: { "0": photo("p1") } });
+  });
+
+  it("refuses a comment with no text and no photo, and one with more than four photos", async () => {
+    const { store } = fakeStore();
+    const ports = messagingPortsOver(store, "coach1");
+    await expect(ports.comments.add({ athleteId: "ath1", logId: "l", text: " ", authorDisplayName: "Sam" })).rejects.toThrow(/photo/);
+    await expect(
+      ports.comments.add({ athleteId: "ath1", logId: "l", text: "x", authorDisplayName: "Sam", attachments: ["a", "b", "c", "d", "e"].map(photo) }),
+    ).rejects.toThrow();
+  });
+
+  it("reads a comment that is only photos, and leaves out one with neither", async () => {
+    const { store } = fakeStore({
+      "comments/ath1/log1/c1": { authorId: "coach1", authorDisplayName: "Sam", createdAt: 10, attachments: { "0": photo("p1") } },
+      "comments/ath1/log1/c2": { authorId: "coach1", authorDisplayName: "Sam", createdAt: 20 },
+    });
+    const seen: LogComment[][] = [];
+    const off = messagingPortsOver(store, "ath1").comments.subscribe("ath1", "log1", (c) => seen.push(c));
+    await flush();
+    off();
+    expect(seen[0]).toEqual([{ id: "c1", authorId: "coach1", authorDisplayName: "Sam", text: "", attachments: [photo("p1")], createdAt: 10 }]);
+  });
+});
+

@@ -32,13 +32,16 @@ packages/
   identity/      Who a person is and what roles they hold. Roles, approval, suspension.
   coaching/      Coaches, athletes, invitations, the coach-athlete relationship.
   training/      Plans, templates, planned workouts, run logs, matching, progress.
-  messaging/     Conversations between coach and athlete, comments, notifications.
+  messaging/     Conversations between coach and athlete, comments (with photos), notifications.
+  media/         Photos on notes, comments and injuries: the rules, the picker and gallery, the upload port.
+  wellbeing/     Injuries: reported, updated over time, and healed.
   garmin/        Garmin Personal API client, connection, scheduled import.
   race-day/      Race events, check-ins, the follower page and its comments.
 scripts/         Build, deploy, test, and boundary checks. See scripts/README.md.
 docs/            Design documents and brand. The source of truth. See docs/README.md.
 firebase.json    Firebase Hosting and emulator configuration.
 database.rules.json   Realtime Database security rules.
+storage.rules         Cloud Storage security rules (photos).
 ```
 
 Each folder has its own README that says what it is for and how it is laid out.

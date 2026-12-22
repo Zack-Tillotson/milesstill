@@ -67,3 +67,70 @@ describe("reflections: the athlete's notes on a day's run", () => {
     await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path("yesterday")), notes()));
   });
 });
+
+const photo = (id: string, uid = ATHLETE, overrides: Record<string, unknown> = {}) => ({
+  id,
+  path: `photos/${uid}/${id}`,
+  contentType: "image/jpeg",
+  bytes: 120_000,
+  width: 800,
+  height: 600,
+  ...overrides,
+});
+/** Photos as a record stores them: a map by slot, "0" to "3". */
+const slots = (...photos: Record<string, unknown>[]) => Object.fromEntries(photos.map((p, i) => [String(i), p]));
+
+describe("reflections: photos on a note", () => {
+  const withPhotos = (attachments: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({ updatedAt: 1, attachments, ...extra });
+
+  it("lets the athlete save a note that is only photos, and a note with text and photos", async () => {
+    await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(slots(photo("p1")))));
+    await assertSucceeds(
+      set(ref(t.as(ATHLETE, claims.athlete), path("2026-12-21")), withPhotos(slots(photo("p1"), photo("p2", ATHLETE, { alt: "My left knee" })), { feeling: 5, comment: "Sore." })),
+    );
+  });
+
+  it("lets the athlete's active coach read the photos' descriptions, and never write them", async () => {
+    await t.seed({ ...relationship(COACH, ATHLETE), [path()]: withPhotos(slots(photo("p1"))) });
+    await assertSucceeds(get(ref(t.as(COACH, claims.coach), `${path()}/attachments`)));
+    await assertFails(set(ref(t.as(COACH, claims.coach), `${path()}/attachments/1`), photo("p2", COACH)));
+  });
+
+  it("allows four photos and refuses a fifth, which has no slot", async () => {
+    const four = slots(photo("a"), photo("b"), photo("c"), photo("d"));
+    await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(four)));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path("2026-12-21")), withPhotos({ ...four, "4": photo("e") })));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path("2026-12-22")), withPhotos({ first: photo("a") })));
+  });
+
+  it("refuses a photo that is not under the writer's own folder, or whose path is not its id", async () => {
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(slots(photo("p1", OTHER_ATHLETE)))));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(slots(photo("p1", ATHLETE, { path: `photos/${ATHLETE}/other` })))));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(slots(photo("p1", ATHLETE, { path: "https://example.com/x.jpg" })))));
+  });
+
+  it("refuses a type, size or dimension the storage rules would refuse", async () => {
+    for (const bad of [
+      { contentType: "image/svg+xml" },
+      { contentType: "text/html" },
+      { bytes: 5 * 1024 * 1024 + 1 },
+      { bytes: 0 },
+      { width: 0 },
+      { height: 20001 },
+      { alt: "" },
+      { alt: "x".repeat(201) },
+    ]) {
+      await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(slots(photo("p1", ATHLETE, bad)))));
+    }
+  });
+
+  it("refuses a photo with a missing part, an extra part, or a link where there should be a path", async () => {
+    const { bytes: _bytes, ...missing } = photo("p1");
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(slots(missing))));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(slots(photo("p1", ATHLETE, { url: "https://example.com/x.jpg" })))));
+  });
+
+  it("still needs a feeling, a comment or a photo", async () => {
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path()), { updatedAt: 1 }));
+  });
+});

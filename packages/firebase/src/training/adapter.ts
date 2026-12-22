@@ -27,7 +27,7 @@ import {
   workoutsPath,
 } from "../paths";
 import type { TrainingStore } from "./store";
-import { toDrafts, toDraft, toLog, toLogs, toNotes, toPlans, toWorkouts } from "./mapping";
+import { notesRecord, toDrafts, toDraft, toLog, toLogs, toNotes, toPlans, toWorkouts } from "./mapping";
 
 /** What the adapter needs: the store, the two callables, and the clock (injected so tests can fix it). */
 export type TrainingBackend = {
@@ -101,7 +101,7 @@ export function buildTrainingPorts(backend: TrainingBackend): TrainingPorts {
         return store.subscribeRange(reflectionsPath(athleteId), from, to, (value) => onData(toNotes(value)), onError);
       },
       async save(athleteId, date, value) {
-        const record = value ? { ...value, updatedAt: now() } : null;
+        const record = value ? notesRecord(value, now()) : null;
         await store.write(reflectionPath(athleteId, date), record);
       },
     },

@@ -1,6 +1,7 @@
 // Sample messaging data for stories, tests, and the app's demo mode. The coach is Sam Rivera and the athlete Alex Chen.
 // The ids match the other domains' demo data (coach-sam, athlete-alex). The app's demo mode passes a real run's
 // log id to buildDemoMessaging, so its comments sit on a run that exists in the training demo.
+import { sampleAttachments } from "@milestill/media";
 import { dateKeyOf, type DateKey } from "@milestill/shared";
 import type { AppNotification, LogComment, Message } from "../model/records";
 
@@ -83,6 +84,8 @@ export function demoComments(now = new Date()): LogComment[] {
       authorId: demoIds.athlete,
       authorDisplayName: demoNames.athlete,
       text: "Heat was building after 12 km. I took water at every station.",
+      // A photo of the course, from the athlete's own folder.
+      attachments: sampleAttachments(1, demoIds.athlete),
       createdAt: at(0, 9, 25, now),
     },
     {

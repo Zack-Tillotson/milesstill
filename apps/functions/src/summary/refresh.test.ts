@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, logCommentPath, logPath, relationshipPath, workoutPath } from "@milestill/firebase/paths";
+import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, injuryPath, logCommentPath, logPath, relationshipPath, workoutPath } from "@milestill/firebase/paths";
 import { testEnv, type TestEnv } from "../lib/testing";
 import { refreshClientSummary, removeClientSummary } from "./refresh";
 import { utcDateKey } from "./clientSummary";
@@ -85,3 +85,39 @@ describe("removeClientSummary", () => {
     expect(env.db.value(clientSummaryPath("coach", "ath"))).toBeNull();
   });
 });
+
+describe("refreshClientSummary and injuries", () => {
+  const injury = (severity: string, status = "open") => ({ title: "Left calf", severity, status, startedOn: "2026-12-18", createdAt: 1, updatedAt: 1, ...(status === "healed" ? { healedAt: 2 } : {}) });
+
+  it("writes the open injuries and the worst one on the coach's row", async () => {
+    const env = testEnv(NOW);
+    withRelationship(env);
+    env.db.seed(injuryPath("ath", "i1"), injury("managing"));
+    env.db.seed(injuryPath("ath", "i2"), injury("needs-attention"));
+    env.db.seed(injuryPath("ath", "i3"), injury("needs-attention", "healed"));
+    await refreshClientSummary(env.deps, "ath");
+    expect(env.db.value(clientSummaryPath("coach", "ath"))).toMatchObject({ openInjuries: 2, worstInjury: "needs-attention" });
+  });
+
+  it("changes when an injury is updated, and drops the fields when the last one heals", async () => {
+    const env = testEnv(NOW);
+    withRelationship(env);
+    env.db.seed(injuryPath("ath", "i1"), injury("needs-attention"));
+    await refreshClientSummary(env.deps, "ath");
+    env.db.seed(injuryPath("ath", "i1"), injury("managing"));
+    await refreshClientSummary(env.deps, "ath");
+    expect(env.db.value(clientSummaryPath("coach", "ath"))).toMatchObject({ worstInjury: "managing" });
+    env.db.seed(injuryPath("ath", "i1"), injury("managing", "healed"));
+    await refreshClientSummary(env.deps, "ath");
+    expect(env.db.value(clientSummaryPath("coach", "ath"))).not.toHaveProperty("openInjuries");
+  });
+
+  it("ignores an injury record that is not valid", async () => {
+    const env = testEnv(NOW);
+    withRelationship(env);
+    env.db.seed(injuryPath("ath", "i1"), { title: "x", severity: "dire", status: "open" });
+    await refreshClientSummary(env.deps, "ath");
+    expect(env.db.value(clientSummaryPath("coach", "ath"))).not.toHaveProperty("openInjuries");
+  });
+});
+

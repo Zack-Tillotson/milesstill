@@ -52,6 +52,17 @@ export type Relationship = {
   endedAt?: number;
 };
 
+/**
+ * How serious an athlete's worst open injury is. The same three steps as the wellbeing package, written out here because
+ * coaching does not import it: the dashboard row is written by a function, and this is the part the coach's list needs.
+ */
+export const INJURY_SEVERITIES = ["noticed", "managing", "needs-attention"] as const;
+export type InjurySeverity = (typeof INJURY_SEVERITIES)[number];
+
+export function isInjurySeverity(value: unknown): value is InjurySeverity {
+  return typeof value === "string" && (INJURY_SEVERITIES as readonly string[]).includes(value);
+}
+
 /** `coachDashboards/{coachId}/{athleteId}`. Written by a function, read by the coach in one subscription. */
 export type ClientSummary = {
   athleteId: string;
@@ -62,6 +73,10 @@ export type ClientSummary = {
   completedRuns7d: number;
   unreadMessages: number;
   unreadComments: number;
+  /** How many injuries are open. Absent from a row written before injuries existed, which reads as none. */
+  openInjuries?: number;
+  /** The worst severity among the open injuries. Absent when none are open. */
+  worstInjury?: InjurySeverity;
   updatedAt: number;
 };
 

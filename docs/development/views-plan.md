@@ -19,6 +19,7 @@ Consequences for the plan:
 
 - The coach's athlete dashboard counts (missed runs, last log) are read from the denormalised `coachDashboards` summaries, written by a function that uses `training`. `coaching` never imports `training`.
 - Log comments live in `messaging`, and a log view lives in `training`. The log page is a composition (C-02), so `training` never imports `messaging`.
+- Injuries live in `wellbeing`, and the day's notes in `training`. The Check-in page is a composition (C-05), so neither imports the other. Photos are `media`, which both may use.
 
 ## Shared UI first (`packages/core`)
 
@@ -90,6 +91,11 @@ Views need these, so the lead builds them before the work packages start. They a
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | V-23 | `GarminView` (athlete only: connect form, status, disconnect, last import, failures) | `/app/garmin/` | FR-014, FR-015, FR-019 | `GarminConnectionRepository`, `GarminStatusRepository` (own) | `connectGarmin`, `disconnectGarmin`, scheduled import | 2 | Built |
 | V-27 | `GarminStatusView` (read-only: connection state, last import, failures; no key, no controls) | used by C-01 | FR-018, FR-019 | `GarminStatusRepository` (read) | none | 2 | Built |
+| V-28 | `InjuriesView` (wellbeing: open and healed injuries, report form; read only for a coach) | inside C-05 and C-01 | FR-021 | `InjuryPort` (live) | none. Direct writes under rules (D-116) | 1 | Built |
+| V-29 | `InjuryDetailView` (wellbeing: one injury's history, update form, mark healed) | inside C-05 and C-01 | FR-021 | `InjuryPort` (live) | none | 1 | Built |
+| V-30 | `DayCheckInView` (training: the day's note, with photos, and recent notes) | inside C-05 | FR-020, FR-022 | `NotesPort` (live) | none | 1 | Built |
+| V-31 | `DayNotesView` (training: one day's notes as the coach reads them) | inside C-01 | FR-020 | `NotesPort` (live) | none | 1 | Built |
+| V-32 | `RecentNotesView` (training: the last 28 days of notes, for the coach) | inside C-01 (Health tab) | FR-020 | `NotesPort` (live) | none | 1 | Built |
 
 ### Race Day (`@milestill/race-day`)
 
@@ -107,7 +113,8 @@ Shared UI only, listed above. No views.
 | ID | View | Route | Combines | Requirements | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | C-01 | `CoachAthleteView` (one athlete: week, progress, messages, imports, Garmin status, comments) | `/app/coach/athlete/?a=` | V-12 (with `athleteId`), V-15, V-20, V-26, V-27, V-21 | FR-006, FR-007, FR-018 | 1 | Built |
-| C-02 | `LogEntryView` (routes `?w=` to V-13, `?l=` to V-14, with comments) | `/app/log/` | V-13, V-14, V-21 | FR-009, FR-016, FR-017 | 1 | Built |
+| C-05 | `CheckInView` (the day's note and injuries; an injury opens in place) | `/app/check-in/` | V-30, V-28, V-29 | FR-020, FR-021, FR-022 | 1 | Built |
+| C-02 | `LogEntryView` (routes `?w=` to V-13, `?l=` to V-14, with comments; "Add a run by hand") | `/app/log/` | V-13, V-14, V-21 | FR-009, FR-016, FR-017 | 1 | Built |
 | C-03 | `ShellView` and `NotAvailableView` | the `/app/` shell | V-22 in the header | FR-013 | 1 | Built |
 | C-04 | `LandingView`, `SiteHeader`, footer | `/` and the public header | none | NFR-007 | 1 | Landing rebuilt (hero scene, sample progress, skip link); footer links to the story and log in; terms and privacy not built |
 
@@ -172,6 +179,9 @@ Every requirement in `docs/features.json` has at least one view.
 | FR-007 Coach-athlete communication | V-20, V-21, C-01 (database rules, D-076) |
 | FR-008 View plan and communicate | V-12, V-20 |
 | FR-009 Log training events | V-13, C-02 |
+| FR-020 Check-in notes | V-30, V-31, V-32, C-05, C-01 |
+| FR-021 Report and track injuries | V-28, V-29, C-05, C-01 |
+| FR-022 Photos on notes, comments and injuries | `AttachmentPicker`, `AttachmentGallery`, V-21, V-28, V-29, V-30 |
 | FR-010 Progress and volume | V-15 |
 | FR-011 Race Day | V-24, V-25 |
 | FR-012 Registration and onboarding | V-01, V-04, V-05, V-07, V-03 |

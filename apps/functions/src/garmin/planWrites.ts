@@ -3,9 +3,11 @@
 //
 // - A new activity (not yet a log) becomes a Garmin log. `planImport` says which activities are new. Its own
 //   log shape is not written: `applyImport` is the rule for what is written, and it adds `original`.
+// - A new activity that is the same run as one the athlete logged by hand takes that log over (D-118): it becomes a Garmin
+//   log with the activity's figures as `original`, and keeps the athlete's figures, notes and workout. It is not a new run.
 // - A known activity updates its existing log through `applyImport`: the athlete's edits and manual match stay,
 //   the automatic match is recomputed, and `original` is never overwritten. A log that changes nothing is not written.
-import { applyImport, type PlannedWorkout, type RunLog } from "@milestill/training/model";
+import { applyImport, findManualMatch, linkManualLog, type PlannedWorkout, type RunLog } from "@milestill/training/model";
 import { logPath } from "@milestill/firebase/paths";
 import type { DateKey } from "@milestill/shared";
 import { planImport, type GarminImportedActivity } from "@milestill/garmin/source";
@@ -18,14 +20,18 @@ export type ImportWritePlan = {
   writes: Record<string, RunLog>;
   /** The logs this run adds, in the order of the activities. */
   created: RunLog[];
-  /** How many existing logs change. */
+  /** How many existing logs change, including manual logs a Garmin run took over. */
   updated: number;
+  /** How many of the updates are manual logs taken over by a Garmin run. */
+  linked: number;
 };
 
 export function planImportWrites(input: {
   athleteId: string;
   activities: readonly GarminImportedActivity[];
   known: ReadonlyMap<string, KnownLog>;
+  /** The athlete's logs in the range that were made by hand: no Garmin id. A new activity may take one over. */
+  manual?: readonly KnownLog[];
   workoutsByDate: Readonly<Record<DateKey, readonly PlannedWorkout[]>>;
   now: number;
   newId: () => string;
@@ -42,6 +48,14 @@ export function planImportWrites(input: {
   const writes: Record<string, RunLog> = {};
   const created: RunLog[] = [];
   let updated = 0;
+  let linked = 0;
+
+  // The manual logs a new activity may take over, by day. Each can be taken once.
+  const takenIds = new Set<string>();
+  const manualByDate = new Map<DateKey, KnownLog[]>();
+  for (const entry of input.manual ?? []) manualByDate.set(entry.date, [...(manualByDate.get(entry.date) ?? []), entry]);
+  const activitiesByDate = new Map<DateKey, number>();
+  for (const activity of unique) activitiesByDate.set(activity.date, (activitiesByDate.get(activity.date) ?? 0) + 1);
 
   for (const activity of unique) {
     const workouts = workoutsByDate[activity.date] ?? [];
@@ -55,13 +69,24 @@ export function planImportWrites(input: {
       continue;
     }
     if (!newIds.has(activity.externalId)) continue;
+
+    const free = (manualByDate.get(activity.date) ?? []).filter((entry) => !takenIds.has(entry.id));
+    const same = findManualMatch(activity, workouts, free, activitiesByDate.get(activity.date) ?? 1);
+    if (same) {
+      takenIds.add(same.id);
+      writes[logPath(athleteId, same.date, same.id)] = linkManualLog(same.log, { activity, workouts, now });
+      updated++;
+      linked++;
+      continue;
+    }
+
     const id = input.newId();
     const log = applyImport(undefined, { athleteId, id, activity, workouts, now });
     writes[logPath(athleteId, log.date, id)] = log;
     created.push(log);
   }
 
-  return { writes, created, updated };
+  return { writes, created, updated, linked };
 }
 
 /** Equal in every field except `updatedAt`. Missing and undefined count as the same. */

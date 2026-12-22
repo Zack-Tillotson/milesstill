@@ -1,6 +1,6 @@
 "use client";
 
-import { Anchor, Button, Group, Paper, Stack, Text } from "@mantine/core";
+import { Anchor, Group, Paper, Stack, Text } from "@mantine/core";
 import { CoachNote, Num, StatusBadge, formatDistance, formatDuration } from "@milestill/core";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
 import { RunNotes } from "../../../components/RunNotes/RunNotes";
@@ -24,6 +24,8 @@ const STATUS_BADGE: Record<DayStatus, { status: "success" | "warning" | "error" 
 };
 
 type Props = {
+  /** The athlete whose week this is. Their notes' photos are opened on their behalf. */
+  athleteId: string;
   entry: WeekEntry;
   readOnly: boolean;
   logHref?: (workoutId: string) => string;
@@ -44,8 +46,8 @@ function plannedFigures(workout: PlannedWorkout): string[] {
 }
 
 // One workout in the week: the day it falls on, its type and title, what was planned, the coach's note, and the run
-// logged against it. The athlete can log it from here when it has not been done.
-export function WeekEntryCard({ entry, readOnly, logHref, editLogHref, notes = {}, onSaveNotes }: Props) {
+// logged against it. Runs come from Garmin; when one is missing the athlete can add it by hand from here.
+export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref, notes = {}, onSaveNotes }: Props) {
   const { workout, logs, date, status } = entry;
   const badge = STATUS_BADGE[status];
   const dateLabel = `${weekdayLabel(date)} ${formatDayMonth(date)}`;
@@ -107,16 +109,15 @@ export function WeekEntryCard({ entry, readOnly, logHref, editLogHref, notes = {
 
         {notesApply ? (
           <div style={{ borderTop: "1px solid var(--milestill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
-            <RunNotes notes={notes} onSave={readOnly ? undefined : onSaveNotes} runPending={logs.length === 0} />
+            <RunNotes athleteId={athleteId} notes={notes} onSave={readOnly ? undefined : onSaveNotes} runPending={logs.length === 0} />
           </div>
         ) : null}
 
+        {/* A run normally arrives from Garmin. Adding one by hand is the way for a run Garmin did not record, so it is a quiet link. */}
         {canLog && workout && logHref ? (
-          <Group>
-            <Button component="a" href={logHref(workout.id)} size="md">
-              Log this run
-            </Button>
-          </Group>
+          <Anchor href={logHref(workout.id)} size="sm">
+            Add this run by hand
+          </Anchor>
         ) : null}
       </Stack>
     </Paper>

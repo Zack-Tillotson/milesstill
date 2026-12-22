@@ -157,6 +157,7 @@ export function ImportedRunView({ logId, date, athleteId: athleteIdProp, onSaved
       ) : null}
 
       <RunNotes
+        athleteId={athleteId}
         notes={dayNotesFor(log.date, dayNotes.data ?? new Map<DateKey, DayNotes>(), [log])}
         onSave={(value) => ports.notes.save(athleteId, log.date, value)}
       />
