@@ -146,7 +146,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) is the one list of page
 
 | Area | Route | Feature | Roles | Phase | Build status |
 | --- | --- | --- | --- | --- | --- |
-| Public | `/` | Public front page: the story, how it works, the beliefs, the coach's voice, the people behind you, and an invitation to log in (identity.md section 5a, Frame layout). Header: Log in, or Open app when signed in. | Anyone | 1 | Built |
+| Public | `/` | Public front page: an animated dusk-scene hero with the promise and the invitation to log in; a sample of the Training progress page (sample data, labelled as such); the story, how it works, the beliefs, the coach's voice, the people behind you, and a closing band (identity.md section 5a, Frame layout). Header: Log in, or Open app when signed in. A skip link goes to the content. | Anyone | 1 | Built |
 | Public | `/sign-in/` | Google sign-in. A signed-in user goes on to `/app/`. | Anyone | 1 | Built |
 | Public | `/invite/?i=` | Accept a coach's invitation (FR-004). `i` is the invitation UUID. | Anyone with the link | 1 | Built |
 | Public | `/race/?t=` | Race Day follower page: read, and comment (FR-011). `t` is the link UUID. | Anyone with the link | 3 | Built |
@@ -179,7 +179,7 @@ Dynamic records are chosen by query parameter. Each route names its parameter in
 - **Access.** A page the roles do not allow is replaced by a "not available to your account" view inside the shell. The page itself is not rendered.
 - **Skip link.** The first focusable element moves focus to the main content (NFR-002).
 - **Account status.** The shell waits until roles and account status are both known. A `pending` or `suspended` account sees a status page in place of the app. An account with no status is a new account: it gets the normal shell, with the account pages and "Become a coach". The bell and the Account item are hidden for it (D-080).
-- **Footer.** Terms of Service, Privacy, accessibility statement, support contact. Required for the dispute process (RISK-001) and for NFR-004. Not built yet.
+- **Footer.** The public pages' footer is the wordmark and links to the story and to log in. Terms of Service, Privacy, the accessibility statement and a support contact are required for the dispute process (RISK-001) and for NFR-004, and are not built yet; they join the footer when their pages exist.
 
 ### 7.3 Demo mode
 
@@ -534,3 +534,8 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-20 | 0.13 | Built the MVP domains, the functions, and the rules, and folded the build notes into the design. §7: routes marked built, demo mode (§7.3). §8: claims as a map (ADR-023), the status gate, the last-admin lock, owner-only Garmin. §9: storage and domain model to the build, keyed by `athleteId`. §10: two-claim invitation accept, ending coaching, the hourly import (ADR-019), Race Day callables (ADR-020), the roster summary, the notifications. §12: ADR index; ADR-009, ADR-010 superseded; ADR-014 claim encoding superseded; new ADR-019 to ADR-023. §13 and §14: open items and risks. §14a: the Garmin, demo, and emulator variables. |
 | 2026-12-21 | 0.14 | Brand applied to the public pages. The logo is drawn from the SVG files in `docs/brand/logo/` (`Wordmark`, `BrandMark`). The front page is built: an ink band with the dusk ridge hero (`DuskRidge`), then the story, how it works, the beliefs, the coach's voice, the people behind you, and a closing band. The favicon and Apple icon come from the app icon. |
 | 2026-12-21 | 0.15 | Notifications can be dismissed. The owner sets `dismissedAt` once, after `readAt`; the bell hides dismissed items and the record stays. "Clear all" dismisses every item. The owner still cannot delete a notification. |
+| 2026-12-21 | 0.16 | Front page rebuilt from the foundation up: one page column shared by the header, every section and the footer; an animated hero scene (`HeroScene`, one lime point, reduced motion shows the final frame); a product section showing a sample Training progress page built from the real components; the sign-in button is never disabled. `DuskRidge` removed (replaced by `HeroScene`). |
+| 2026-12-21 | 0.17 | The hero scene (`HeroScene`) is a large yellow sun behind the light purple ridge, not a lime point, and the scene pans in from the side. The trail is thicker. Decision D-113. |
+| 2026-12-21 | 0.18 | The hero's sun rises after the camera pan has settled, and the pan is slower. Everything ends within five seconds (WCAG 2.2.2). Decision D-113. |
+| 2026-12-21 | 0.19 | The hero's sun rises at a constant speed, and the trail is drawn over 4.4 s, twice as slow as before. Everything still ends within five seconds. Decision D-113. |
+| 2026-12-21 | 0.20 | Footer simplified: the wordmark and links only. The non-commercial wording is removed from the front page; the Garmin limit (ADR-004, RISK-003) is unchanged. |

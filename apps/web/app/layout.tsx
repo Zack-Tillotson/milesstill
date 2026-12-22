@@ -6,6 +6,8 @@ import "@fontsource-variable/manrope";
 import { AppProviders } from "../src/AppProviders";
 
 export const metadata: Metadata = {
+  // The base for relative URLs in the metadata (canonical, social cards). It is the production site.
+  metadataBase: new URL("https://miles-still.web.app"),
   title: "Miles Still",
   description: "We keep track. You keep going. A record of the ordinary miles, and how they felt.",
   applicationName: "Miles Still",

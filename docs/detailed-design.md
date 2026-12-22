@@ -31,7 +31,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 
 | Route | Who can see it | What it shows | Redirects |
 | --- | --- | --- | --- |
-| `/` | Anyone | The public front page (`apps/web/src/views/Landing/`): an ink hero with the dusk ridge, then the story, how it works, the five beliefs, the coach's note, the people behind you, and a closing band. Header: **Log in** when signed out, **Open app** when signed in. | None. A signed-in user still sees the front page. |
+| `/` | Anyone | The public front page (`apps/web/src/views/Landing/`): an ink hero with the animated dusk scene (`HeroScene`), a sample Training progress page (`PlanProgressPreview`, labelled as sample data), the story, how it works, the five beliefs, the coach's note, the people behind you, and a closing band. Header: **Log in** when signed out, **Open app** when signed in. A skip link goes to the content. | None. A signed-in user still sees the front page. |
 | `/sign-in/` | Anyone | The Google sign-in button (V-01). | Signed in: to `/app/`. |
 | `/invite/?i=` | Anyone with the link | The invitation: preview, then accept when signed in (V-07). | None. |
 | `/race/?t=` | Anyone with the link | The Race Day follower page (V-25). | None. |
@@ -68,7 +68,7 @@ Routes are static pages (ADR-003). Each route is pre-rendered, and decides what 
 
 | Auth status | Header button | Points to |
 | --- | --- | --- |
-| `loading` | Log in (disabled) | Not clickable until the state is known |
+| `loading` | Log in (outlined) | `/sign-in/`. Never disabled, so it works before the state is known. |
 | `signed-out` | Log in (outlined) | `/sign-in/` |
 | `signed-in` | Open app | `/app/` |
 
@@ -424,7 +424,7 @@ Composition views in `apps/web/src/views/`:
 | C-01 | `CoachAthleteView` | `/app/coach/athlete/?a=` | V-12, V-15, V-20, V-26, V-27, V-21, and the end coaching control | Tabs: week, progress, runs, messages, Garmin. Runs show 28 days. |
 | C-02 | `LogEntryView` | `/app/log/` | V-13, V-14, V-21 | Form, saved (the saved date, back to this week, log another run), imported, not found |
 | C-03 | `ShellView` and `NotAvailableView` | Every `/app/` page | V-22, `AccountStatusView` | Loading, status page, normal shell, not available |
-| C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | Landing built. Footer not built. |
+| C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | Landing rebuilt on one page column, with the animated hero (`HeroScene`) and a sample progress page (`PlanProgressPreview`). Footer links to the story and log in; terms and privacy not built. |
 
 ## 13. Demo mode
 
@@ -447,3 +447,7 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-20 | 0.3 | Plan templates deferred (D-075). The admin templates page is not in the navigation. The route registry marks it deferred. |
 | 2026-12-20 | 0.4 | The built MVP, folded in from the build notes. §2: all routes as built, the account status and the shell. §3.4: account status. §5: rules by area, the claim checks, the suspended owner. §6: field limits as assumptions. §7 and §8: configuration and dependencies. §9: test counts. §10: open items. New §11 (functions), §12 (domain views), §13 (demo mode). Matches HLD 0.13 and ADR-019 to ADR-023. |
 | 2026-12-21 | 0.5 | The front page and the brand on public pages. Logo drawn from `docs/brand/logo/` through generated data (`scripts/build-logo-data.mjs`, tested against the files). New core components: `Wordmark`, `BrandMark`, `DuskRidge`. Tokens: `rule`, `brandViolet`, and the `--milestill-*` CSS variables. The header and the front page use the same column. |
+| 2026-12-21 | 0.6 | Front page rebuilt: one page column for the header, sections and footer; animated hero scene (`HeroScene`, reduced motion shows the final frame); a sample Training progress section (`PlanProgressPreview`, fixed sample data); CTA never disabled; footer links only to pages that exist. `DuskRidge` removed. `ghostOnInk` moved to core (`ink.ts`). |
+| 2026-12-21 | 0.7 | Hero scene: yellow sun behind the far ridge (D-113), horizontal pan in on load, thicker trail. The scene is a single component with a story, and it is decorative only. |
+| 2026-12-21 | 0.8 | Hero timings: the pan takes 3.2 s, then the sun rises. Both end within five seconds (tested). |
+| 2026-12-21 | 0.9 | Hero timings: the trail draws over 4.4 s, and the sun rises linearly once the pan has settled. |

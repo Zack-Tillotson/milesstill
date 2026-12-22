@@ -1,44 +1,40 @@
 import Link from "next/link";
-import { Button, Container, Group, Stack, Text, Title } from "@mantine/core";
-import { DuskRidge } from "@milestill/core";
-import type { CSSProperties, ReactNode } from "react";
+import { Button, Title } from "@mantine/core";
+import { HeroScene, ghostOnInk } from "@milestill/core";
+import type { ReactNode } from "react";
+import { PageContainer } from "../../Shared/PageContainer";
+import classes from "../Landing.module.css";
 import { Eyebrow } from "./Eyebrow";
 
-// The brand's front page opens on an ink band (identity.md, section 5a: "Frame"). The dusk ridge sits at the
-// foot of the band, and its one lime point of light is the only boom on the page.
-// A white outline button for ink surfaces. The primary action stays the interactive blue.
-const ghostOnInk = {
-  "--button-color": "#FFFFFF",
-  "--button-bd": "1px solid #FFFFFF",
-  "--button-hover": "rgba(255, 255, 255, 0.12)",
-} as CSSProperties;
-
+// The front page opens on an ink band (identity.md, section 5a: "Frame"). Behind the copy is the dusk scene: three
+// ridges, a dotted route along the middle one, and one lime point of light at the end of it. That light is the only
+// boom on the page (D-107). The scene fills the foot of the band, and the copy sits above it.
 export function Hero({ action }: { action: ReactNode }) {
   return (
-    <section aria-labelledby="hero-title" style={{ background: "var(--milestill-ink)", color: "#FFFFFF", overflow: "hidden" }}>
-      <Container size="lg" pt={{ base: 48, sm: 80 }} pb={{ base: 32, sm: 48 }}>
-        <Stack gap="lg" maw={760}>
+    <section aria-labelledby="hero-title" className={classes.hero}>
+      <div className={classes.scene}>
+        <HeroScene />
+      </div>
+      <PageContainer>
+        <div className={classes.heroContent}>
           <Eyebrow tone="lilac">A record of the ordinary miles</Eyebrow>
-          <Title id="hero-title" order={1} fz={{ base: 36, sm: 44 }} fw={800} lh={1.05} c="#FFFFFF">
+          <Title id="hero-title" order={1} className={classes.heroTitle}>
             We keep track.
             <br />
             You keep going.
           </Title>
-          <Text size="lg" maw={560} style={{ color: "var(--milestill-lilac)" }}>
+          <p className={classes.heroLead}>
             Miles Still is for the Tuesday eight kilometres in the rain, the long run that went slower than planned, and the
             week nobody sees. It keeps an honest record of what you did and how it felt.
-          </Text>
-          <Group gap="md" mt="xs">
+          </p>
+          <div className={classes.heroActions}>
             {action}
-            <Button component={Link} href="#story" variant="outline" size="lg" style={ghostOnInk}>
-              Read the story
+            <Button component={Link} href="#story" variant="outline" size="lg" className={classes.cta} style={ghostOnInk}>
+              Our story
             </Button>
-          </Group>
-        </Stack>
-      </Container>
-      <div style={{ marginTop: 48 }}>
-        <DuskRidge />
-      </div>
+          </div>
+        </div>
+      </PageContainer>
     </section>
   );
 }

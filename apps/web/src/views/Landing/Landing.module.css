@@ -1,0 +1,335 @@
+/* The front page's layout. Phone first: one column, then a heading column beside the content from 768 px. */
+
+/* Sections --------------------------------------------------------------- */
+
+.section {
+  padding-block: 48px;
+}
+
+.divided {
+  border-top: 1px solid var(--milestill-rule);
+}
+
+.split {
+  display: grid;
+  gap: 24px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.body {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+
+.lead {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.muted {
+  margin: 0;
+  line-height: 1.65;
+  color: var(--mantine-color-dimmed);
+}
+
+.pull {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--milestill-violet);
+}
+
+@media (min-width: 48em) {
+  .section {
+    padding-block: 64px;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 48px;
+  }
+
+  .heading {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+}
+
+/* Hero ------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--milestill-ink);
+  color: var(--milestill-on-ink);
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 640px;
+  padding-block: 48px 300px;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.5rem + 4.4vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: var(--milestill-on-ink);
+}
+
+.heroLead {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--milestill-lilac);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* The two hero buttons fit side by side on a phone: a little smaller there, and the full size from 768 px. */
+@media (max-width: 47.99em) {
+  .cta {
+    height: 44px;
+    padding-inline: 14px;
+    font-size: 0.9375rem;
+  }
+}
+
+/* The scene fades in from the ink at its top, so its edge never shows as a line. */
+.scene {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 280px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
+}
+
+/* From 768 px the copy sits on the ink, and the scene takes the band below it, so no text lies on the ridges. */
+@media (min-width: 48em) {
+  .heroContent {
+    padding-block: 96px 0;
+    min-height: clamp(760px, calc(100svh - 61px), 900px);
+  }
+
+  .scene {
+    top: 560px;
+    height: auto;
+  }
+}
+
+/* Product showcase ------------------------------------------------------- */
+
+.stage {
+  padding: 16px;
+  border-radius: var(--mantine-radius-lg);
+  background: var(--milestill-note);
+}
+
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--milestill-rule);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+  box-shadow: 0 1px 2px rgba(18, 22, 26, 0.06), 0 12px 32px rgba(18, 22, 26, 0.1);
+}
+
+.frameBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--milestill-rule);
+}
+
+.frameBody {
+  padding: 16px;
+}
+
+.caption {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--mantine-color-dimmed);
+}
+
+@media (min-width: 48em) {
+  .stage {
+    padding: 32px;
+  }
+
+  .frameBody {
+    padding: 24px;
+  }
+}
+
+/* How it works ----------------------------------------------------------- */
+
+.steps {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* On a phone each step is a row: the icon beside the number, the title and the text. From 768 px they are three columns,
+   with the icon above. */
+.step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  /* Keep each step's rows at their own height. Otherwise the grid stretches the rows of the shorter steps. */
+  align-content: start;
+}
+
+.stepIcon {
+  display: block;
+  line-height: 0;
+}
+
+.stepText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stepNumber {
+  margin-right: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-dimmed);
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.stepBody {
+  margin: 0;
+  line-height: 1.6;
+}
+
+@media (min-width: 48em) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Beliefs ---------------------------------------------------------------- */
+
+.beliefs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.belief {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  padding-block: 20px;
+  border-top: 1px solid var(--milestill-rule);
+}
+
+.beliefNumber {
+  min-width: 32px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--milestill-violet);
+}
+
+.beliefText {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Closing band and footer ------------------------------------------------ */
+
+.closing {
+  background: var(--milestill-ink);
+  color: var(--milestill-on-ink);
+}
+
+.closingInner {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+  max-width: 720px;
+  padding-block: 64px;
+}
+
+.closingTitle {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--milestill-on-ink);
+}
+
+.closingLead {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--milestill-lilac);
+}
+
+.footer {
+  border-top: 1px solid var(--milestill-rule);
+  padding-block: 32px;
+}
+
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.footerNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

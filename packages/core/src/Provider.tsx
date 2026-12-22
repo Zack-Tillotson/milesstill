@@ -21,6 +21,12 @@ const brandIconRules = `
   [aria-disabled="true"] [data-milestill-icon] { color: var(--mantine-color-dimmed); }
 `;
 
+// In dark mode the page is the brand's dark background (tokens.json, color.dark.bg), not Mantine's default grey.
+// Only the page: cards and inputs keep Mantine's dark surfaces.
+const pageRules = `
+  :root[data-mantine-color-scheme="dark"] body { background-color: var(--milestill-ink); }
+`;
+
 // One provider for the app and for Storybook, so both render the same theme.
 export function MilesStillProvider({ children, forceColorScheme }: Props) {
   return (
@@ -30,7 +36,7 @@ export function MilesStillProvider({ children, forceColorScheme }: Props) {
       defaultColorScheme="auto"
       forceColorScheme={forceColorScheme}
     >
-      <style dangerouslySetInnerHTML={{ __html: brandIconRules }} />
+      <style dangerouslySetInnerHTML={{ __html: brandIconRules + pageRules }} />
       {children}
     </MantineProvider>
   );

@@ -109,7 +109,7 @@ Shared UI only, listed above. No views.
 | C-01 | `CoachAthleteView` (one athlete: week, progress, messages, imports, Garmin status, comments) | `/app/coach/athlete/?a=` | V-12 (with `athleteId`), V-15, V-20, V-26, V-27, V-21 | FR-006, FR-007, FR-018 | 1 | Built |
 | C-02 | `LogEntryView` (routes `?w=` to V-13, `?l=` to V-14, with comments) | `/app/log/` | V-13, V-14, V-21 | FR-009, FR-016, FR-017 | 1 | Built |
 | C-03 | `ShellView` and `NotAvailableView` | the `/app/` shell | V-22 in the header | FR-013 | 1 | Built |
-| C-04 | `LandingView`, `SiteHeader`, footer | `/` and the public header | none | NFR-007 | 1 | Landing built; footer not started |
+| C-04 | `LandingView`, `SiteHeader`, footer | `/` and the public header | none | NFR-007 | 1 | Landing rebuilt (hero scene, sample progress, skip link); footer links to the story and log in; terms and privacy not built |
 
 `PlaceholderView` and `Home/HomeView.tsx` are removed when the last placeholder is replaced. Nothing else uses them.
 

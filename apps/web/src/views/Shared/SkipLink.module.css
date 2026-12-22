@@ -1,0 +1,15 @@
+/* Off screen until it takes keyboard focus, then above everything. */
+.skipLink {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 1000;
+  padding: 8px 12px;
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.skipLink:focus {
+  top: 8px;
+}

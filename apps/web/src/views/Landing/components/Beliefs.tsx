@@ -1,5 +1,5 @@
-import { Container, Stack, Text, Title } from "@mantine/core";
-import { Eyebrow } from "./Eyebrow";
+import classes from "../Landing.module.css";
+import { SplitSection } from "./SplitSection";
 
 const beliefs = [
   "Consistency beats the single big day.",
@@ -9,41 +9,19 @@ const beliefs = [
   "The people behind you are often what keeps the plan going.",
 ];
 
-// What we believe (story.md). Violet numerals, a rule between each belief, and no decoration.
+// What we believe (story.md). Violet numerals, a rule between each belief, and no decoration. The list keeps its role,
+// because some screen readers drop it once the markers are removed.
 export function Beliefs() {
   return (
-    <section aria-labelledby="beliefs-title" style={{ borderTop: "1px solid var(--milestill-rule)" }}>
-      <Container size="sm" py={{ base: 64, sm: 96 }}>
-        <Stack gap="lg">
-          <div>
-            <Eyebrow>What we believe</Eyebrow>
-            <Title id="beliefs-title" order={2} fz={{ base: 32, sm: 44 }} fw={800} lh={1.05}>
-              Five things we hold to.
-            </Title>
-          </div>
-          <Stack gap={0} component="ol" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {beliefs.map((belief, index) => (
-              <li
-                key={belief}
-                style={{
-                  display: "flex",
-                  gap: 20,
-                  alignItems: "baseline",
-                  padding: "20px 0",
-                  borderTop: "1px solid var(--milestill-rule)",
-                }}
-              >
-                <Text component="span" fz={20} fw={800} style={{ color: "var(--milestill-violet)", minWidth: 32, fontVariantNumeric: "tabular-nums" }}>
-                  {String(index + 1).padStart(2, "0")}
-                </Text>
-                <Text component="span" fz={20} fw={600} lh={1.4}>
-                  {belief}
-                </Text>
-              </li>
-            ))}
-          </Stack>
-        </Stack>
-      </Container>
-    </section>
+    <SplitSection titleId="beliefs-title" eyebrow="What we believe" title="Five things we hold to.">
+      <ol className={classes.beliefs} role="list">
+        {beliefs.map((belief, index) => (
+          <li key={belief} className={classes.belief}>
+            <span className={classes.beliefNumber}>{String(index + 1).padStart(2, "0")}</span>
+            <span className={classes.beliefText}>{belief}</span>
+          </li>
+        ))}
+      </ol>
+    </SplitSection>
   );
 }

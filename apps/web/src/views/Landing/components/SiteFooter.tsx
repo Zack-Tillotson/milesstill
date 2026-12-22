@@ -1,23 +1,31 @@
-import { Container, Group, Stack, Text } from "@mantine/core";
+import Link from "next/link";
 import { Wordmark } from "@milestill/core";
+import { PageContainer } from "../../Shared/PageContainer";
+import classes from "../Landing.module.css";
 
-// The footer states what the product is, and what it is not. Links to terms and privacy come with those pages.
+// The footer is the wordmark and a short set of links. It links only to pages that exist. Terms and privacy come with those pages.
 export function SiteFooter() {
   return (
-    <footer style={{ borderTop: "1px solid var(--milestill-rule)" }}>
-      <Container size="lg" py="xl">
-        <Group justify="space-between" align="flex-end" gap="lg">
-          <Stack gap="xs" maw={520}>
-            <Wordmark variant="auto" height={24} />
-            <Text size="sm" c="dimmed" lh={1.5}>
-              Miles Still is a personal, non-commercial app. Payments are handled between coaches and athletes, outside the product.
-            </Text>
-          </Stack>
-          <Text size="sm" fw={600} style={{ color: "var(--milestill-violet)" }}>
-            Keep track. Keep going.
-          </Text>
-        </Group>
-      </Container>
+    <footer className={classes.footer}>
+      <PageContainer>
+        <div className={classes.footerInner}>
+          <Wordmark variant="auto" height={24} />
+          <nav aria-label="Footer">
+            <ul className={classes.footerNav}>
+              <li>
+                <Link href="#story" style={{ color: "var(--milestill-violet)" }}>
+                  The story
+                </Link>
+              </li>
+              <li>
+                <Link href="/sign-in/" style={{ color: "var(--milestill-violet)" }}>
+                  Log in
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </PageContainer>
     </footer>
   );
 }

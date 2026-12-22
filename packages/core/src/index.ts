@@ -22,4 +22,5 @@ export { icons, type IconName } from "./icons";
 export { brandIcon, type BrandIconProps } from "./icons/brandIcon";
 export { Wordmark, type WordmarkVariant } from "./components/Wordmark/Wordmark";
 export { BrandMark, type BrandMarkVariant } from "./components/BrandMark/BrandMark";
-export { DuskRidge } from "./components/DuskRidge/DuskRidge";
+export { HeroScene } from "./components/HeroScene/HeroScene";
+export { ghostOnInk } from "./ink";

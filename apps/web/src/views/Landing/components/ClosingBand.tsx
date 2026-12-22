@@ -1,21 +1,21 @@
-import { Button, Container, Stack, Text, Title } from "@mantine/core";
+import { Title } from "@mantine/core";
 import type { ReactNode } from "react";
+import { PageContainer } from "../../Shared/PageContainer";
+import classes from "../Landing.module.css";
 
 // The closing band repeats the frame: ink, lilac for the tagline, and the promise. No second boom on the page.
 export function ClosingBand({ action }: { action: ReactNode }) {
   return (
-    <section aria-labelledby="closing-title" style={{ background: "var(--milestill-ink)", color: "#FFFFFF" }}>
-      <Container size="lg" py={{ base: 64, sm: 96 }}>
-        <Stack gap="lg" align="flex-start" maw={720}>
-          <Title id="closing-title" order={2} fz={{ base: 36, sm: 52 }} fw={800} lh={1.05} c="#FFFFFF">
+    <section aria-labelledby="closing-title" className={classes.closing}>
+      <PageContainer>
+        <div className={classes.closingInner}>
+          <Title id="closing-title" order={2} className={classes.closingTitle}>
             There are miles still to go.
           </Title>
-          <Text size="lg" style={{ color: "var(--milestill-lilac)" }}>
-            We keep track. You keep going.
-          </Text>
+          <p className={classes.closingLead}>We keep track. You keep going.</p>
           {action}
-        </Stack>
-      </Container>
+        </div>
+      </PageContainer>
     </section>
   );
 }

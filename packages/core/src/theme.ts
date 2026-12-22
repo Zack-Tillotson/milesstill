@@ -45,12 +45,15 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   // Brand colours for layout code that needs them outside a Mantine component (the public pages).
   variables: {
     "--milestill-ink": brand.ink,
+    "--milestill-on-ink": "#FFFFFF",
+    "--milestill-ink-rule": "rgba(207, 198, 245, 0.18)",
     "--milestill-lilac": brand.lilac,
     "--milestill-lime": brand.lime,
   },
   light: {
     "--milestill-violet": brandViolet.light,
     "--milestill-rule": rule.light,
+    "--milestill-note": brand.note,
     "--mantine-color-dimmed": textMuted.light,
     "--mantine-color-error": shades.error[6],
     "--mantine-color-interactive-on-filled": lightMode.onInteractive,
@@ -58,6 +61,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   dark: {
     "--milestill-violet": brandViolet.dark,
     "--milestill-rule": rule.dark,
+    "--milestill-note": brand.noteDark,
     "--mantine-color-dimmed": textMuted.dark,
     "--mantine-color-error": darkMode.error,
     "--mantine-color-interactive-filled": darkMode.interactive,
