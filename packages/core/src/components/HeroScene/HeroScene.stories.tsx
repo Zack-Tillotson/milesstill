@@ -18,14 +18,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// The front page's hero scene. The ridges pan in from the side, the nearest fastest, and the trail is drawn. Then the sun rises from behind the far ridge. Once. Reload the story to see it again.
+// The front page's hero scene. The ridges scroll sideways for ever, slowly, the near one faster. The sun stays still.
 export const Default: Story = {};
 
-// Phone width: the scene crops from the sides and keeps the sun in view.
+// Stopped where it is, as it is when the visitor presses pause.
+export const Paused: Story = { args: { paused: true } };
+
+// Phone width: the scene is sized by its height, so the ridges look the same and the box shows less of them.
 export const Phone: Story = {
   decorators: [
     (Story) => (
-      <Box h={260} maw={390} style={{ background: "var(--milestill-ink)" }}>
+      <Box h={280} maw={390} style={{ background: "var(--milestill-ink)" }}>
         <Story />
       </Box>
     ),

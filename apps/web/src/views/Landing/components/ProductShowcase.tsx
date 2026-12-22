@@ -12,17 +12,15 @@ export function ProductShowcase() {
         The graph sets the distance planned against the distance you ran, week by week. Below it, each week says how many workouts
         you did, and how the runs felt.
       </p>
-      <div className={classes.stage}>
-        <div className={classes.frame}>
-          <div className={classes.frameBar}>
-            <Text fw={700}>Training</Text>
-            <Badge variant="light" color="gray">
-              Sample plan
-            </Badge>
-          </div>
-          <div className={classes.frameBody}>
-            <PlanProgressPreview />
-          </div>
+      <div className={classes.frame}>
+        <div className={classes.frameBar}>
+          <Text fw={700}>Training</Text>
+          <Badge variant="light" color="gray">
+            Sample plan
+          </Badge>
+        </div>
+        <div className={classes.frameBody}>
+          <PlanProgressPreview />
         </div>
       </div>
       <p className={classes.caption}>A sample plan, not anyone&rsquo;s data.</p>

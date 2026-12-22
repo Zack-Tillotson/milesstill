@@ -6,7 +6,7 @@ import {
   CalendarX, Camera, CaretDown, ChalkboardTeacher, ChartLine, Check, CheckCircle, ChatCircle, ChatCircleText,
   Bell, DotsThree, DownloadSimple, Eye, EyeSlash, Flag, FlagCheckered, Funnel, Gauge, Gear, GoogleLogo,
   Heartbeat, HandsClapping, Info, Key, Lightning, MagnifyingGlass, MapPin, Moon, Mountains, Notebook,
-  NotePencil, PencilSimple, PersonSimpleRun, PlugsConnected, Plus, ShareNetwork, SignOut, Smiley, Sun,
+  NotePencil, Pause, PencilSimple, PersonSimpleRun, PlugsConnected, Play, Plus, ShareNetwork, SignOut, Smiley, Sun,
   Timer, Trash, Trophy, User, UserPlus, Users, Warning, WarningCircle, Watch, X, Ruler,
 } from "@phosphor-icons/react";
 import {
@@ -63,6 +63,8 @@ const rawIcons = {
   remove: Trash,
   done: Check,
   close: X,
+  pause: Pause,
+  play: Play,
   search: MagnifyingGlass,
   filter: Funnel,
   more: DotsThree,

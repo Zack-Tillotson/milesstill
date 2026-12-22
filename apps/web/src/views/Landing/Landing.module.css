@@ -119,15 +119,26 @@
   }
 }
 
-/* The scene fades in from the ink at its top, so its edge never shows as a line. */
 .scene {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   z-index: 0;
   height: 280px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
+}
+
+/* The pause control for the scene's scroll (WCAG 2.2.2). With reduced motion the scene does not move, so there is nothing to pause. */
+.sceneToggle {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneToggle {
+    display: none;
+  }
 }
 
 /* From 768 px the copy sits on the ink, and the scene takes the band below it, so no text lies on the ridges. */
@@ -145,18 +156,11 @@
 
 /* Product showcase ------------------------------------------------------- */
 
-.stage {
-  padding: 16px;
-  border-radius: var(--mantine-radius-lg);
-  background: var(--milestill-note);
-}
-
 .frame {
   overflow: hidden;
   border: 1px solid var(--milestill-rule);
-  border-radius: var(--mantine-radius-lg);
+  border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-body);
-  box-shadow: 0 1px 2px rgba(18, 22, 26, 0.06), 0 12px 32px rgba(18, 22, 26, 0.1);
 }
 
 .frameBar {
@@ -179,10 +183,6 @@
 }
 
 @media (min-width: 48em) {
-  .stage {
-    padding: 32px;
-  }
-
   .frameBody {
     padding: 24px;
   }

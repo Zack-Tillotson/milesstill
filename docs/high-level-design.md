@@ -539,3 +539,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-21 | 0.18 | The hero's sun rises after the camera pan has settled, and the pan is slower. Everything ends within five seconds (WCAG 2.2.2). Decision D-113. |
 | 2026-12-21 | 0.19 | The hero's sun rises at a constant speed, and the trail is drawn over 4.4 s, twice as slow as before. Everything still ends within five seconds. Decision D-113. |
 | 2026-12-21 | 0.20 | Footer simplified: the wordmark and links only. The non-commercial wording is removed from the front page; the Garmin limit (ADR-004, RISK-003) is unchanged. |
+| 2026-12-21 | 0.21 | The hero is minimal line art: two lilac ridge lines that scroll sideways for ever, slowly, with a pause control, and one flat yellow sun that does not move. The trail is removed. The product frame has no panel or shadow. Decision D-114, which supersedes the moving sun of D-113. |
