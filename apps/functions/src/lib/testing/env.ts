@@ -1,12 +1,12 @@
 // A test environment: a fake database, a fake Auth, a clock the test moves, and sequential UUIDs.
 // Handlers run through `handle(request, env.deps)`, so every access check, input check, and write runs.
 import { randomBytes } from "node:crypto";
-import { createGarminClient, type FetchLike } from "@milestill/garmin/client";
+import { createGarminClient, type FetchLike } from "@milesstill/garmin/client";
 import type { Deps } from "../deps";
 import { FakeAuth } from "./fakeAuth";
 import { FakeDatabase } from "./fakeDatabase";
-import type { Role } from "@milestill/identity";
-import { userProfilePath, userRolesPath, userStatusPath } from "@milestill/firebase/paths";
+import type { Role } from "@milesstill/identity";
+import { userProfilePath, userRolesPath, userStatusPath } from "@milesstill/firebase/paths";
 
 /** A UUID v4 shape for the n-th generated id. */
 export function uuidFor(n: number): string {

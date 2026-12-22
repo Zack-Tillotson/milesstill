@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { createRaceDayPublicPorts } from "@milestill/firebase";
-import { RaceDayProvider, type RaceDayPublicPorts } from "@milestill/race-day";
-import { LoadingState } from "@milestill/core";
+import { createRaceDayPublicPorts } from "@milesstill/firebase";
+import { RaceDayProvider, type RaceDayPublicPorts } from "@milesstill/race-day";
+import { LoadingState } from "@milesstill/core";
 import { firebaseApp } from "../../app/firebase";
 import { useAuth } from "../auth/AuthProvider";
 import { loadDemoRaceDayPublic } from "../demo/ports";

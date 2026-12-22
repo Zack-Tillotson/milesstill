@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Button, Group, Stack, TextInput, Title } from "@mantine/core";
-import { ErrorState } from "@milestill/core";
+import { ErrorState } from "@milesstill/core";
 import { newCheckInDraft, validateCheckInDraft, type CheckInDraft, type CheckInErrors } from "../../../model/checkInForm";
 import { useRaceDayPorts } from "../../../RaceDayProvider";
 

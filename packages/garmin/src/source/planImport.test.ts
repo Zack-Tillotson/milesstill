@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { planImport } from "./planImport";
 import type { GarminImportedActivity } from "./convert";
-import type { PlannedWorkout } from "@milestill/training";
+import type { PlannedWorkout } from "@milesstill/training";
 
 const activity = (overrides: Partial<GarminImportedActivity> & { externalId: string }): GarminImportedActivity => ({
   startTime: Date.parse("2026-12-18T07:00:00Z"),

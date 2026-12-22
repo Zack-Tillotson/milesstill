@@ -6,7 +6,7 @@ export function StorySection() {
   return (
     <SplitSection id="story" titleId="story-title" eyebrow="The story" title="Most of running is not the race.">
       <p className={classes.lead}>
-        It is the Tuesday eight kilometres in the rain, the long run that goes slower than planned, the week nobody sees.
+        It is the Tuesday five miles in the rain, the long run that goes slower than planned, the week nobody sees.
       </p>
       <p className={classes.lead}>
         Miles Still is for those miles. It keeps a record of what you did and how it felt, honestly, so a hard stretch shows up as a

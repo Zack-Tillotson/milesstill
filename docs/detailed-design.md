@@ -131,6 +131,16 @@ Path: `users/{uid}/profile`
 | `photoURL` | string | no | Up to 2048 characters. Omitted when the Google account has no photo. |
 | `createdAt` | number | yes | Set by the database's server timestamp. Written once; it cannot change. |
 
+### 4.3 Preferences
+
+Path: `users/{uid}/preferences`. Written by the owner from the Account view (D-120).
+
+| Field | Type | Required | Rule |
+| --- | --- | --- | --- |
+| `units` | string | yes | `mi` or `km`. Miles when nothing is stored. Any other value is refused by the rules, and a bad stored value reads as the default. |
+
+The owner writes it directly, without a function, since the rules check the owner, the value and a suspended account. Admins can read it through the user list, as they can read the profile. Coaches never read it: a coach sees an athlete's runs in the coach's own unit.
+
 Roles and status are **not** in this record. Only server code may write them (HLD section 8), and they will be stored under `users/{uid}/roles` and `users/{uid}/status`, which the owner cannot write.
 
 ### 4.2 Creation
@@ -270,7 +280,7 @@ The function validators (`apps/functions/src/lib/validate.ts`) name the field in
 | `@mantine/hooks` | 9.9.x | `packages/core`, `apps/web`, `apps/storybook` | `useDisclosure` for the shell's navigation toggle, and other hooks. |
 | `@storybook/react-vite` | 11.0.x | `packages/core`, `packages/messaging` (dev) | Types for the stories. Other packages write their stories as plain objects, without it. |
 | `vitest` | 5.1.x | Every package and app with tests (dev) | Unit tests. |
-| `@milestill/*` workspace packages | 0.1.0 | Internal | The domain split (HLD section 5). `apps/functions` lists the domain packages as dev dependencies, because the bundle contains them. |
+| `@milesstill/*` workspace packages | 0.1.0 | Internal | The domain split (HLD section 5). `apps/functions` lists the domain packages as dev dependencies, because the bundle contains them. |
 
 **Java 21 or newer** is required to run the database emulator, which the rules tests use (D-068). `pnpm test:rules` finds a JDK 21 and starts the emulator on port 9100.
 
@@ -283,7 +293,7 @@ The function validators (`apps/functions/src/lib/validate.ts`) name the field in
 | `pnpm test` | `turbo run test`, then `scripts/check-boundaries.mjs` | Unit tests, then the boundary check |
 | `pnpm check:boundaries` | Package dependency rule, and no Firebase or Next.js import in domain packages | "Package boundaries OK (11 packages)" |
 | `pnpm typecheck` | TypeScript across all 14 packages and apps (run with `--force`, not from the cache) | 14 tasks passing |
-| `pnpm --filter @milestill/functions build` | Bundles the functions | 84 KB. No React or Mantine strings. |
+| `pnpm --filter @milesstill/functions build` | Bundles the functions | 84 KB. No React or Mantine strings. |
 | `pnpm build:hosting` | Builds Storybook and the app and combines them | Not run in this pass. The lead runs it. |
 
 Unit tests by package:
@@ -304,7 +314,7 @@ Unit tests by package:
 | `functions` | 30 | 326 |
 | `web` | 7 | 68 |
 
-**Storybook.** `pnpm --filter @milestill/storybook build-storybook` builds the stories for every package. The titles are `Package/Views/<Name>` and `Package/Components/<Name>`. The accessibility addon has not been run in a browser (OQ-H22).
+**Storybook.** `pnpm --filter @milesstill/storybook build-storybook` builds the stories for every package. The titles are `Package/Views/<Name>` and `Package/Components/<Name>`. The accessibility addon has not been run in a browser (OQ-H22).
 
 **Functions.** The handlers run in unit tests against in-memory fakes of the database, Auth, the clock, and Garmin (a fake `fetch`). They have not run on the emulators (OQ-H20).
 
@@ -374,7 +384,7 @@ The contracts are in `packages/<domain>/src/contracts.ts`. The browser adapters 
 | `connectGarmin` | Athlete, owner only (`GARMIN_ALLOWED_UIDS`) | `{ apiKey }` | `{ status }` | Checks the key with Garmin, encrypts it, writes the key and `garminStatus`. A refused key stores nothing. |
 | `disconnectGarmin` | Athlete | none | `{ status }` | Deletes the key and sets `disconnected`. Keeps the last import time. |
 | `getAttachmentUrls` | Athlete or coach, active | `{ athleteId, paths }` (1 to 8) | `{ urls: { [path]: { url, expiresAt } } }` | The caller must be that athlete, or their coach with an active relationship. Each photo must be in the athlete's folder, in a folder of a coach the athlete has had (an athlete), or in the coach's own (a coach). Returns a 15-minute V4 signed URL for each, or refuses all of them with one message. |
-| `saveRaceEvent` | Athlete | `{ eventId?, name, date, coachNotes?, shareFields, commentsEnabled?, active? }` | `RaceEvent` (with `linkId`) | Create: a new event, its link, and the owner index. Update: the event's own fields. Check-ins are kept. A blank note is cleared. Commenting starts off on create (D-089). |
+| `saveRaceEvent` | Athlete | `{ eventId?, name, date, coachNotes?, units?, goalDistanceMetres?, goalPaceSecondsPerKm?, shareFields, commentsEnabled?, active? }` | `RaceEvent` (with `linkId`) | Create: a new event, its link, and the owner index. Update: the event's own fields. Check-ins are kept. A blank note is cleared. `units` is `mi` or `km`; the three settings are kept when left out and cleared by `null` (D-120). Commenting starts off on create (D-089). |
 | `setCommenting` | Athlete, own event | `{ eventId, commentsEnabled }` | `{ commentsEnabled }` | Turns follower comments on or off. |
 | `hideComment` | Athlete, own event | `{ eventId, commentId, status: visible \| hidden }` | `{ status }` | A deleted comment is refused. |
 | `postRaceComment` | Public | `{ linkId, authorName, text }` | `{ commentId, createdAt }` | Live link, commenting on, rate limit, then a visible comment. A refused comment writes nothing. |
@@ -415,7 +425,7 @@ The views are in the domain packages (`packages/<domain>/src/views/<Name>/`). Ea
 | ID | View | Route | Package | States |
 | --- | --- | --- | --- | --- |
 | V-01 | `SignInView` | `/sign-in/` | identity | Signed out, signing in, error (sign-in messages, section 3.2) |
-| V-02 | `AccountView` | `/app/account/` | identity | Default, no profile yet, loading, error |
+| V-02 | `AccountView` | `/app/account/` | identity | Default, no profile yet, loading, error. The distance unit choice (miles or kilometres). |
 | V-03 | `AccountStatusView` | Shell, for `pending` and `suspended` | identity | Pending, suspended |
 | V-04 | `ApplyCoachView` | `/app/apply/` | identity | Apply, pending, decided, error |
 | V-05 | `AdminApplicationsView` | `/app/admin/applications/` | identity | List, empty, loading, error, not an admin |
@@ -462,7 +472,7 @@ Composition views in `apps/web/src/views/`:
 
 Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is for development only.
 
-- **Turn on.** `?demo=athlete`, `?demo=coach`, or `?demo=admin` sets the role for the tab (kept in `sessionStorage` under `milestill.demo`). `?demo=off` clears it, and turns demo off for that load. Without a URL value: the remembered role, then `NEXT_PUBLIC_DEMO`, then off.
+- **Turn on.** `?demo=athlete`, `?demo=coach`, or `?demo=admin` sets the role for the tab (kept in `sessionStorage` under `milesstill.demo`). `?demo=off` clears it, and turns demo off for that load. Without a URL value: the remembered role, then `NEXT_PUBLIC_DEMO`, then off.
 - **Production.** `demoModeFrom` returns `off` when `NODE_ENV` is `production`. The demo ports load through a dynamic import that a production build does not reach. `apps/web/src/demo/mode.test.ts` checks both.
 - **Accounts.** `athlete` is Alex Chen (`athlete-alex`). `coach` is Sam Rivera (`coach-sam`). `admin` is Sam Rivera with the coach and admin roles. Jo Park (`athlete-jo`) is a second athlete of Sam's, with no messages, and a pending application.
 - **Switch.** The header badge is a menu of plain links, so each choice loads the page again. "Turn demo off" goes to `/?demo=off`. Sign out in demo mode clears the tab's role and goes to `/`.
@@ -476,14 +486,16 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | Date | Version | Change |
 | --- | --- | --- |
 | 2026-12-20 | 0.1 | First version: sign-in, sign-out, profile creation, routes, security rules and their tests, configuration. |
-| 2026-12-20 | 0.2 | Signed-in shell and routes under `/app/`: a route registry drives navigation, access, and placeholder pages (section 2, HLD 7.1, ADR-018). Roles read live from `users/{uid}/roles`. Development role override with `?roles=`. The Role type moved to `@milestill/identity`. Test counts updated. |
+| 2026-12-20 | 0.2 | Signed-in shell and routes under `/app/`: a route registry drives navigation, access, and placeholder pages (section 2, HLD 7.1, ADR-018). Roles read live from `users/{uid}/roles`. Development role override with `?roles=`. The Role type moved to `@milesstill/identity`. Test counts updated. |
 | 2026-12-20 | 0.3 | Plan templates deferred (D-075). The admin templates page is not in the navigation. The route registry marks it deferred. |
 | 2026-12-20 | 0.4 | The built MVP, folded in from the build notes. §2: all routes as built, the account status and the shell. §3.4: account status. §5: rules by area, the claim checks, the suspended owner. §6: field limits as assumptions. §7 and §8: configuration and dependencies. §9: test counts. §10: open items. New §11 (functions), §12 (domain views), §13 (demo mode). Matches HLD 0.13 and ADR-019 to ADR-023. |
-| 2026-12-21 | 0.5 | The front page and the brand on public pages. Logo drawn from `docs/brand/logo/` through generated data (`scripts/build-logo-data.mjs`, tested against the files). New core components: `Wordmark`, `BrandMark`, `DuskRidge`. Tokens: `rule`, `brandViolet`, and the `--milestill-*` CSS variables. The header and the front page use the same column. |
+| 2026-12-21 | 0.5 | The front page and the brand on public pages. Logo drawn from `docs/brand/logo/` through generated data (`scripts/build-logo-data.mjs`, tested against the files). New core components: `Wordmark`, `BrandMark`, `DuskRidge`. Tokens: `rule`, `brandViolet`, and the `--milesstill-*` CSS variables. The header and the front page use the same column. |
 | 2026-12-21 | 0.6 | Front page rebuilt: one page column for the header, sections and footer; animated hero scene (`HeroScene`, reduced motion shows the final frame); a sample Training progress section (`PlanProgressPreview`, fixed sample data); CTA never disabled; footer links only to pages that exist. `DuskRidge` removed. `ghostOnInk` moved to core (`ink.ts`). |
 | 2026-12-21 | 0.7 | Hero scene: yellow sun behind the far ridge (D-113), horizontal pan in on load, thicker trail. The scene is a single component with a story, and it is decorative only. |
 | 2026-12-21 | 0.8 | Hero timings: the pan takes 3.2 s, then the sun rises. Both end within five seconds (tested). |
 | 2026-12-21 | 0.9 | Hero timings: the trail draws over 4.4 s, and the sun rises linearly once the pan has settled. |
+| 2026-12-22 | 0.10 | Units (D-120): `users/{uid}/preferences` (section 4.3), the unit and goals on `saveRaceEvent`, and the Account view's unit choice. |
+| 2026-12-21 | 1.0 | Internal name and repository corrected to `milesstill` (D-119): the `@milesstill/*` packages, the root package, the `milesstill.demo` session key, and the repository. |
 | 2026-12-21 | 1.0 | Hero scene reduced to line art: the sun is static, the trail is removed, and the only animation is the ridges' endless slow scroll, animated on the compositor, with a pause control and no motion under reduced motion (D-114). |
 | 2026-12-21 | 1.1 | Web app manifest, install icons and Apple icon, iOS home screen metadata, and `scripts/build-app-icons.mjs` (section 2, D-115). |
 | 2026-12-21 | 1.2 | Check-in, injuries and photos (D-116 to D-118, ADR-024). New packages `media` and `wellbeing`, Storage rules and the photo rules, `getAttachmentUrls`, the injury triggers and notices, the Health tab, and Garmin-first logging (an import takes over a matching manual log). Sections 2, 5, 6, 7, 9, 11, 12 and 13 updated. |

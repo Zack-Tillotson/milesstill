@@ -1,20 +1,20 @@
 // Builds the demo data and the in-memory ports for every domain. Loaded only by ./ports.ts, in demo mode.
 // Every id comes from DEMO_IDS, and seeds.test.ts checks that each package's own demo data agrees with it.
-import { createMemoryCoachingPorts, demoCoaching, type CoachingPorts, type CoachingSeed } from "@milestill/coaching";
-import { createMemoryGarminPorts, demoGarmin, type GarminMemorySeed } from "@milestill/garmin";
-import { createMemoryIdentityPorts, demoIdentity, type IdentitySeed } from "@milestill/identity";
-import { createMemoryMediaPorts } from "@milestill/media";
+import { createMemoryCoachingPorts, demoCoaching, type CoachingPorts, type CoachingSeed } from "@milesstill/coaching";
+import { createMemoryGarminPorts, demoGarmin, type GarminMemorySeed } from "@milesstill/garmin";
+import { createMemoryIdentityPorts, demoIdentity, type IdentitySeed } from "@milesstill/identity";
+import { createMemoryMediaPorts } from "@milesstill/media";
 import {
   buildDemoMessaging,
   createMemoryMessagingPorts,
   type AppNotification,
   type DemoLog,
   type MessagingSeed,
-} from "@milestill/messaging";
-import { createMemoryRaceDayPorts, demoRaceDay, type RaceDayPublicPorts, type RaceDaySeed } from "@milestill/race-day";
-import { createMemoryTrainingPorts, demoTrainingSeed, type DemoSeed as TrainingDemoSeed } from "@milestill/training";
-import { dateKeyOf } from "@milestill/shared";
-import { buildDemoWellbeing, createMemoryWellbeingPorts, type WellbeingSeed } from "@milestill/wellbeing";
+} from "@milesstill/messaging";
+import { createMemoryRaceDayPorts, demoRaceDay, type RaceDayPublicPorts, type RaceDaySeed } from "@milesstill/race-day";
+import { createMemoryTrainingPorts, demoTrainingSeed, type DemoSeed as TrainingDemoSeed } from "@milesstill/training";
+import { dateKeyOf } from "@milesstill/shared";
+import { buildDemoWellbeing, createMemoryWellbeingPorts, type WellbeingSeed } from "@milesstill/wellbeing";
 import { DEMO_IDS, demoAccountFor, type DemoRole } from "./accounts";
 import type { AppPorts } from "./ports";
 

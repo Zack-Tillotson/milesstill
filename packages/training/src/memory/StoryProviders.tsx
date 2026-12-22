@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { SessionProvider, type Role } from "@milestill/identity";
-import { MediaStory } from "@milestill/media";
+import { SessionProvider, type Role } from "@milesstill/identity";
+import { MediaStory } from "@milesstill/media";
 import { TrainingProvider } from "../TrainingProvider";
 import type { TrainingPorts } from "../ports";
 

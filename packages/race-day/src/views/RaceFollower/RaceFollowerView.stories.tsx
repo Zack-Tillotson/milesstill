@@ -90,3 +90,9 @@ export const PostingComment = {
   decorators: [withFollower({ ...demoRaceDay, followerPosts: "pending" })],
   play: postAComment,
 };
+
+// A race the athlete set to kilometres. Everyone sees kilometres, whatever their own setting.
+export const InKilometres = {
+  args: { linkId: DEMO_ENDED_LINK },
+  decorators: [withFollower(demoRaceDay)],
+};

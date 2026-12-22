@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Paper, Stack, Text, Title } from "@mantine/core";
-import { ErrorState, LoadingState, StatusBadge } from "@milestill/core";
+import { ErrorState, LoadingState, StatusBadge } from "@milesstill/core";
 import { useGarminPorts } from "../../GarminProvider";
 import type { GarminStatus } from "../../model/records";
 import { formatWhen, reasonOf, stateOf } from "../../model/connection";

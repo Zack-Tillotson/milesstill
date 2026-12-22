@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Anchor, Button, Card, Container, Group, Stack, Text } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, Num, PageHeader, StatusBadge } from "@milestill/core";
+import { EmptyState, ErrorState, LoadingState, Num, PageHeader, StatusBadge } from "@milesstill/core";
 import { useCoachingPorts } from "../../CoachingProvider";
 import { formatDateKey } from "../../format";
 import { attentionReasons, countNeedingAttention, needsAttention, sortClientSummaries, type AttentionReason } from "../../model/clients";

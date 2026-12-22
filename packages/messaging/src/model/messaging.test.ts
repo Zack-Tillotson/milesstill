@@ -3,7 +3,7 @@ import { countUnread, bellItems, sortNewestFirst, visibleNotifications, BELL_LIS
 import { dayHeading, dayKeyOf, groupMessagesByDay, stampText, clockTime, isoTime } from "./days";
 import { checkComment, checkCommentText, checkMessageText, charactersLeft, checkText, normaliseText } from "./text";
 import { messageRecord, metaAfterMessage, isOwnMessage, MESSAGE_LIMIT } from "./conversation";
-import { attachmentPath, type Attachment } from "@milestill/media/model";
+import { attachmentPath, type Attachment } from "@milesstill/media/model";
 import { COMMENT_MAX_LENGTH, MESSAGE_MAX_LENGTH, type Message } from "./records";
 
 // Local-time constructors, so the tests read the same in any time zone.

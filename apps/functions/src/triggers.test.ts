@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientSummaryPath, relationshipPath } from "@milestill/firebase/paths";
+import { clientSummaryPath, relationshipPath } from "@milesstill/firebase/paths";
 import { testEnv } from "./lib/testing";
 import { handleRelationshipWritten } from "./triggers";
 

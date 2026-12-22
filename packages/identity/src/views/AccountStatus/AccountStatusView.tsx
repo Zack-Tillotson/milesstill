@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Container, Stack, Text, Title } from "@mantine/core";
-import { icons } from "@milestill/core";
+import { icons } from "@milesstill/core";
 
 export type AccountStatusViewProps = {
   /** Why the app is closed to this account: an application still waiting, or a suspension. */

@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { Alert, Anchor, Button, Group, Stack, TextInput } from "@mantine/core";
-import { ErrorState, PageHeader, formatDistance, formatDuration, icons } from "@milestill/core";
-import type { DateKey } from "@milestill/shared";
+import { ErrorState, PageHeader, formatDistance, formatDuration, icons } from "@milesstill/core";
+import type { DateKey } from "@milesstill/shared";
 import { RunLogFields, type RunLogForm as Values } from "../../../components/RunLogFields/RunLogFields";
 import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
 import { hasErrors, validateRunLog, type LogErrors } from "../../../model/logValidation";
@@ -12,6 +12,7 @@ import type { PlannedWorkout, RunLog } from "../../../model/records";
 import type { LogPort, NotesPort } from "../../../ports";
 import { notesFromForm } from "../../../model/notes";
 import { formatLongDate } from "../../../model/week";
+import { useUnits } from "@milesstill/identity";
 
 type Props = {
   athleteId: string;
@@ -29,6 +30,7 @@ type Props = {
 
 // The log form itself. It is mounted once per workout, so a new workout starts with fresh values.
 export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMissing, backHref, onSaved }: Props) {
+  const { units } = useUnits();
   const [date, setDate] = useState<DateKey>(workout?.date ?? today);
   const [values, setValues] = useState<Values>({
     distanceMetres: workout?.distanceMetres ?? null,
@@ -100,7 +102,7 @@ export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMiss
       {workout ? (
         <Alert variant="light" color="gray" icon={<icons.plannedRun aria-hidden="true" size={20} weight="duotone" />} title={workout.title}>
           {WORKOUT_TYPE_LABELS[workout.type]} on {formatLongDate(workout.date)}.
-          {workout.distanceMetres !== undefined ? ` Planned ${formatDistance(workout.distanceMetres, "km")}` : ""}
+          {workout.distanceMetres !== undefined ? ` Planned ${formatDistance(workout.distanceMetres, units)}` : ""}
           {workout.durationSeconds !== undefined ? ` in about ${formatDuration(workout.durationSeconds)}` : ""}.
         </Alert>
       ) : null}
@@ -133,7 +135,7 @@ export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMiss
             onChange={(event) => setDate(event.currentTarget.value)}
             error={errors.date}
           />
-          <RunLogFields value={values} onChange={setValues} errors={errors} disabled={saving || saved !== null} />
+          <RunLogFields value={values} onChange={setValues} errors={errors} disabled={saving || saved !== null} unit={units} />
 
           {saveError ? <ErrorState message={saveError} /> : null}
 

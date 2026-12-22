@@ -1,4 +1,4 @@
-# @milestill/coaching
+# @milesstill/coaching
 
 The coach's business: profile, invitations, the coach-athlete relationship, and the athlete list.
 
@@ -41,7 +41,7 @@ Views take links and ids as props and read data through a port from context. The
 
 ## May depend on
 
-`shared`, `identity` and `core`. It must not import `firebase`, `next`, or `@milestill/firebase`. `pnpm check:boundaries` enforces this.
+`shared`, `identity` and `core`. It must not import `firebase`, `next`, or `@milesstill/firebase`. `pnpm check:boundaries` enforces this.
 
 ## Commands
 

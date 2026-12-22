@@ -56,7 +56,7 @@ const ready = new Promise((resolve, reject) => {
 let status = 1;
 try {
   await ready;
-  const tests = spawnSync("pnpm", ["--filter", "@milestill/firebase", "run", "test:rules:run"], {
+  const tests = spawnSync("pnpm", ["--filter", "@milesstill/firebase", "run", "test:rules:run"], {
     stdio: "inherit",
     env: { ...process.env, FIREBASE_DATABASE_EMULATOR_HOST: `127.0.0.1:${PORT}`, FIREBASE_STORAGE_EMULATOR_HOST: `127.0.0.1:${STORAGE_PORT}` },
   });

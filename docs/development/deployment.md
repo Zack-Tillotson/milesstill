@@ -96,7 +96,7 @@ Functions deploy to `us-central1` by default. The database is `miles-still-defau
 Every role check reads the claims set on the account. The first account is made owner by the grant-role script, which needs the account to have signed in once:
 
 ```bash
-pnpm --filter @milestill/functions grant-role -- you@example.com admin,coach,athlete
+pnpm --filter @milesstill/functions grant-role -- you@example.com admin,coach,athlete
 ```
 
 Then sign out of the app and sign in again, so the new claims are read.

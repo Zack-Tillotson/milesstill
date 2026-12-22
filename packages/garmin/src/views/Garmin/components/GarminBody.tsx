@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, Stack } from "@mantine/core";
-import { StatusBadge } from "@milestill/core";
+import { StatusBadge } from "@milesstill/core";
 import type { GarminStatus } from "../../../model/records";
 import { stateOf } from "../../../model/connection";
 import { ConnectedPanel } from "./ConnectedPanel";

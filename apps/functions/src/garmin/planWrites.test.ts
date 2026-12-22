@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { toImportedActivity, type GarminImportedActivity } from "@milestill/garmin/source";
-import type { PlannedWorkout, RunLog } from "@milestill/training/model";
-import { applyImport, editRunLog } from "@milestill/training/model";
+import { toImportedActivity, type GarminImportedActivity } from "@milesstill/garmin/source";
+import type { PlannedWorkout, RunLog } from "@milesstill/training/model";
+import { applyImport, editRunLog } from "@milesstill/training/model";
 import { loadActivityFixture, type FakeActivity } from "../lib/testing";
 import { planImportWrites, sameLog, type KnownLog } from "./planWrites";
 

@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, Stack, Text, TextInput, Textarea } from "@mantine/core";
-import { AttachmentPicker } from "@milestill/media";
-import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { AttachmentPicker } from "@milesstill/media";
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { INJURY_LIMITS } from "../../../model/records";
 import { hasErrors, validateReport, type InjuryErrors, type ReportForm } from "../../../model/injury";
 import type { Injury } from "../../../model/records";

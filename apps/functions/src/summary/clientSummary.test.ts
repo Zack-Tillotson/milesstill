@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PlannedWorkout, RunLog } from "@milestill/training/model";
+import type { PlannedWorkout, RunLog } from "@milesstill/training/model";
 import { computeClientSummary, windowBeforeToday, type ClientSummaryInput } from "./clientSummary";
 
 const TODAY = "2026-12-20";

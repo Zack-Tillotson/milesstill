@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Paper, Stack, Text, Title } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, icons } from "@milestill/core";
-import { addDays, dateKeyOf, type DateKey } from "@milestill/shared";
+import { EmptyState, ErrorState, LoadingState, icons } from "@milesstill/core";
+import { addDays, dateKeyOf, type DateKey } from "@milesstill/shared";
 import { RunNotes } from "../../components/RunNotes/RunNotes";
 import { useLiveValue } from "../../hooks/useData";
 import { hasNotes, type DayNotes } from "../../model/notes";

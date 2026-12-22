@@ -6,7 +6,7 @@
 | **Version** | 0.17 |
 | **Date** | 2026-12-20 |
 | **Owner** | Product owner |
-| **Product name** | "Miles Still", chosen 2026-12-20. Trademark, domain, and app-store checks are open (OQ-24). The GitHub repository is `milestill`, renamed from `lastseen` and then `longwalk` (OQ-27). |
+| **Product name** | "Miles Still", chosen 2026-12-20. Trademark, domain, and app-store checks are open (OQ-24). The internal name is `milesstill`, and the GitHub repository is `milesstill` (D-119). Earlier it was `longwalk`, `lastseen` (OQ-27). |
 | **Sources** | `docs/app-prompt.md` (project brief), `docs/features.json` (feature inventory), product owner decisions (section 14) |
 | **Next document** | System design: `docs/high-level-design.md` |
 
@@ -182,7 +182,7 @@ The core athlete experience: follow the plan, log activity, track progress.
 **FR-009 Log training events** (high, user_input)
 *As an athlete, I want to record a run Garmin did not, so that my coach sees the full picture.* Garmin is the record (FR-015). Adding a run by hand is the secondary way, and a later Garmin import of the same run takes over the manual log instead of adding a second (D-118).
 - An athlete can select a planned workout and mark it as complete.
-- When logging, the athlete can record actual metrics: distance (kilometres or miles; the athlete chooses, OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).
+- When logging, the athlete can record actual metrics: distance, time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21). Distances show in miles by default, or in kilometres when the athlete chooses them in their account. A race can set its own unit for everyone who views it, and a single workout can be flipped for one visit (D-120).
 - The athlete can optionally add a comment and a feeling score from 1 to 10 (section 14).
 
 **FR-020 Check-in notes** (high, user_input)
@@ -203,6 +203,13 @@ The core athlete experience: follow the plan, log activity, track progress.
 - A note, a comment or an injury update can carry up to four photos (JPEG, PNG or WebP). Each is resized in the browser to 2048 px, and the camera's location is removed.
 - A comment can be photos alone.
 - Photos are private. The athlete and their active coach can open them, through a link that works for 15 minutes.
+
+**FR-023 Distance units** (medium, user_input)
+*As an athlete, I want my distances in miles or kilometres, so that the app reads the way I think.*
+- The athlete chooses miles or kilometres in their account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.
+- Every distance and pace follows the chosen unit: plans, runs, progress, the run list and the coach's view of an athlete's runs (in the coach's own unit).
+- A race event can set its own unit, for everyone who views it. It can also have a distance and a goal pace. Followers see the race's unit and distance, not the goal pace.
+- A single workout can be flipped to the other unit for the current visit. That never changes the account setting.
 
 **FR-010 View training progress and volume** (medium, user_input)
 *As an athlete, I want to see my progress, so that I stay motivated and can show my coach.*
@@ -435,3 +442,5 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | 2026-12-20 | 0.16 | Brand identity v0.1 relabelled as a pre-session draft. Brand working session started (`docs/brand/decisions.md`): story, personality, visual identity and communication style, logo. |
 | 2026-12-20 | 0.16 | Internal name `milestill`. GitHub repository renamed to `milestill` (D-061, D-062). |
 | 2026-12-20 | 0.17 | FR-001 (plan templates) deferred after the MVP (D-075). Coaches see Garmin information read-only; messages are sent under database rules (D-076). |
+| 2026-12-21 | 0.18 | Internal name corrected to `milesstill` (the earlier `milestill` misspelled "Miles Still"). The GitHub repository is renamed to `milesstill` (D-119). |
+| 2026-12-22 | 0.19 | Units: miles by default, and each account chooses kilometres or miles. A race can set its own unit and goal distance and pace. A workout can be flipped for one visit (D-120, FR-023). |

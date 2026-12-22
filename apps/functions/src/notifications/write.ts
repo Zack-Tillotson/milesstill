@@ -1,7 +1,7 @@
 // Writes one in-app notification (OQ-07, HLD 10.5). The database work is here; the text is built by texts.ts and
 // the collapse rule is in collapse.ts. Functions only: clients read notifications and set `readAt`, nothing else.
-import { notificationPath, notificationsPath } from "@milestill/firebase/paths";
-import type { AppNotification } from "@milestill/messaging";
+import { notificationPath, notificationsPath } from "@milesstill/firebase/paths";
+import type { AppNotification } from "@milesstill/messaging";
 import { clean } from "../lib/accounts";
 import type { Deps } from "../lib/deps";
 import { COLLAPSE_SCAN_LIMIT, findCollapsible, notificationIdAt, type StoredNotification } from "./collapse";

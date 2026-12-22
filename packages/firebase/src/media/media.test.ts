@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mediaPortsOver, type MediaBackend } from "./index";
-import { attachmentPath, isAttachment, type Attachment } from "@milestill/media";
+import { attachmentPath, isAttachment, type Attachment } from "@milesstill/media";
 
 function fakeBackend(overrides: Partial<MediaBackend> = {}) {
   const puts: { path: string; size: number; contentType: string }[] = [];

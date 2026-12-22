@@ -1,5 +1,5 @@
 {
-  "name": "@milestill/wellbeing",
+  "name": "@milesstill/wellbeing",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -15,10 +15,10 @@
   },
   "dependencies": {
     "@mantine/core": "^9.9.1",
-    "@milestill/core": "workspace:*",
-    "@milestill/identity": "workspace:*",
-    "@milestill/media": "workspace:*",
-    "@milestill/shared": "workspace:*"
+    "@milesstill/core": "workspace:*",
+    "@milesstill/identity": "workspace:*",
+    "@milesstill/media": "workspace:*",
+    "@milesstill/shared": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.2.0",

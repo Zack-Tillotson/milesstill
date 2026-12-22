@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Checkbox, Group, Modal, NumberInput, Select, Stack, Text, TextInput, Textarea } from "@mantine/core";
-import { ConfirmButton, DistanceField, DurationField, HeartRateZonePicker } from "@milestill/core";
+import { ConfirmButton, DistanceField, DurationField, HeartRateZonePicker } from "@milesstill/core";
 import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
 import { formatDayMonth, weekdayIndex } from "../../../model/week";
 import type { DateRange } from "../../../model/records";
@@ -10,7 +10,8 @@ import { WORKOUT_TYPES, isWorkoutType, type HeartRateZone } from "../../../model
 import { needsDistanceOrTime, validateWorkout, type EditorWorkout } from "../../../model/planForm";
 import type { WorkoutInput } from "../../../model/planEditor";
 import { MAX_REPEAT_WEEKS, WEEKDAY_NAMES, checkRepeat } from "../../../model/repeat";
-import { isDateKey } from "@milestill/shared";
+import { isDateKey } from "@milesstill/shared";
+import { useUnits } from "@milesstill/identity";
 
 type Props = {
   heading: string;
@@ -31,6 +32,7 @@ const TYPE_OPTIONS = WORKOUT_TYPES.map((type) => ({ value: type, label: WORKOUT_
 
 // The form for one workout. It checks the fields when Save is pressed, and shows the messages next to them.
 export function WorkoutDialog({ heading, initial, range, repeatable = false, onClose, onSave, onRemove }: Props) {
+  const { units } = useUnits();
   const [form, setForm] = useState<WorkoutInput>(initial);
   const [submitted, setSubmitted] = useState(false);
   const [repeatDays, setRepeatDays] = useState<number[]>(() => (isDateKey(initial.date) ? [weekdayIndex(initial.date)] : []));
@@ -91,6 +93,7 @@ export function WorkoutDialog({ heading, initial, range, repeatable = false, onC
         />
         <DistanceField
           label="Distance"
+          unit={units}
           value={form.distanceMetres}
           onChange={(metres) => set("distanceMetres", metres)}
           error={show(errors.distanceMetres)}

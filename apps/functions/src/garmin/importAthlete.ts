@@ -1,12 +1,12 @@
 // One athlete's import run (HLD 10.3, FR-015 to FR-017, FR-019, ADR-009). The Garmin calls go through the activity
 // source; everything else is the database. Each run is its own unit: it never throws to the caller, so one
 // athlete's failure cannot stop the others (the scheduler checks the result).
-import { canImport, nextGarminState, safeFailureReason, type GarminState, type GarminStatus } from "@milestill/garmin/model/records";
-import { createGarminActivitySource, type GarminActivitySourceOptions } from "@milestill/garmin/source";
-import { GarminRateLimitError } from "@milestill/garmin/client";
-import { garminStatusPath, logsPath, privateGarminPath, workoutsPath } from "@milestill/firebase/paths";
-import type { DateKey } from "@milestill/shared";
-import type { PlannedWorkout, RunLog, DateRange } from "@milestill/training/model";
+import { canImport, nextGarminState, safeFailureReason, type GarminState, type GarminStatus } from "@milesstill/garmin/model/records";
+import { createGarminActivitySource, type GarminActivitySourceOptions } from "@milesstill/garmin/source";
+import { GarminRateLimitError } from "@milesstill/garmin/client";
+import { garminStatusPath, logsPath, privateGarminPath, workoutsPath } from "@milesstill/firebase/paths";
+import type { DateKey } from "@milesstill/shared";
+import type { PlannedWorkout, RunLog, DateRange } from "@milesstill/training/model";
 import * as logger from "firebase-functions/logger";
 import { clean, readPath } from "../lib/accounts";
 import type { Deps } from "../lib/deps";

@@ -1,6 +1,6 @@
 "use client";
 
-import { TrainingView } from "@milestill/training";
+import { TrainingView } from "@milesstill/training";
 
 // The athlete's training (FR-008, FR-010): this week's workouts, then progress. Links carry the planned workout id (`w`)
 // or a log reference (`l`).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { garminStatusPath, privateGarminPath } from "@milestill/firebase/paths";
+import { garminStatusPath, privateGarminPath } from "@milesstill/firebase/paths";
 import { sealGarminKey } from "../lib/garminCrypto";
 import { fakeGarminFetch, loadActivityFixture, seedAccount, testEnv, type FakeActivity, type TestEnv } from "../lib/testing";
 import { importAthleteRuns } from "./importAthlete";

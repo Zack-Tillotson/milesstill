@@ -1,4 +1,4 @@
-// Public API of @milestill/training. See README.md for what this package owns.
+// Public API of @milesstill/training. See README.md for what this package owns.
 
 // Ports, the provider, and the in-memory implementation and demo data.
 export { TrainingProvider, useTrainingPorts } from "./TrainingProvider";
@@ -93,3 +93,6 @@ export {
 export { LOG_SOURCE_LABELS, WORKOUT_TYPE_LABELS, zoneLabel } from "./model/labels";
 export { WORKOUT_TYPE_ICONS, WorkoutTypeIcon } from "./components/WorkoutTypeIcon/WorkoutTypeIcon";
 export { PlanProgressPreview } from "./components/PlanProgressPreview/PlanProgressPreview";
+export { FlippableRunFigures } from "./components/WorkoutUnitToggle/FlippableRunFigures";
+export { WorkoutUnitToggle } from "./components/WorkoutUnitToggle/WorkoutUnitToggle";
+export { useWorkoutUnit } from "./components/WorkoutUnitToggle/useWorkoutUnit";

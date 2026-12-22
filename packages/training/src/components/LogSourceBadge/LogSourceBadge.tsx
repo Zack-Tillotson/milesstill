@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Group } from "@mantine/core";
-import { icons } from "@milestill/core";
+import { icons } from "@milesstill/core";
 import type { LogSource } from "../../model/records";
 import { LOG_SOURCE_LABELS } from "../../model/labels";
 

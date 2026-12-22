@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachmentPath, attachmentsToRecord, type Attachment } from "@milestill/media/model";
+import { attachmentPath, attachmentsToRecord, type Attachment } from "@milesstill/media/model";
 import { notesRecord, toNotes } from "./mapping";
 
 const photo = (id: string, extra: Partial<Attachment> = {}): Attachment => ({ id, path: attachmentPath("ath1", id), contentType: "image/jpeg", bytes: 1000, width: 800, height: 600, ...extra });

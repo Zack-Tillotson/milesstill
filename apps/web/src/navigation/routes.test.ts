@@ -2,7 +2,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { icons } from "@milestill/core";
+import { icons } from "@milesstill/core";
 import { appRoutes, publicRoutes } from "./routes";
 
 const appDir = fileURLToPath(new URL("../../app", import.meta.url));

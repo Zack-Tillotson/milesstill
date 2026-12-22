@@ -1,6 +1,6 @@
 // The plan's progress, from its planned workouts and the runs logged against it. Pure: no clock reads, so the caller
 // passes today. Used by the athlete's progress graph and calendar, and by the coach's view of a plan (planned only).
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 import type { DateRange, WorkoutType } from "./records";
 import { inclusiveDays, planWeeks } from "./planGrid";
 import { weekStartOf } from "./week";
@@ -12,7 +12,7 @@ export type PlanWorkoutLike = { date: DateKey; type: WorkoutType; distanceMetres
 export type ProgressLog = { date: DateKey; distanceMetres: number; feeling?: number | null };
 
 /** A point on the graph: `day` counts days from the start of the plan (the end of day 1 is day 1). */
-export type ProgressPoint = { day: number; km: number };
+export type ProgressPoint = { day: number; metres: number };
 
 export type ProgressSeries = {
   /** The length of the plan in days. */
@@ -23,8 +23,8 @@ export type ProgressSeries = {
   planned: ProgressPoint[];
   /** The completed distance, from the start up to today. Null when there is no actual progress to show (no runs yet, or a plan that has not started). */
   actual: ProgressPoint[] | null;
-  plannedKm: number;
-  actualKm: number;
+  plannedMetres: number;
+  actualMetres: number;
 };
 
 export type PlanWeekRow = {
@@ -36,16 +36,14 @@ export type PlanWeekRow = {
   planned: number;
   /** Planned workouts with a run logged on their day, counted at most once per planned workout. */
   completed: number;
-  plannedKm: number;
-  actualKm: number;
+  plannedMetres: number;
+  actualMetres: number;
   /** How many runs in the week gave a feeling, and their average on 1 to 10 (null when none did). */
   feelingCount: number;
   averageFeeling: number | null;
   /** True for the week that contains today. */
   current: boolean;
 };
-
-const KM = 1000;
 
 function dayIndex(range: DateRange, date: DateKey): number {
   return inclusiveDays(range.from, date) - 1;
@@ -77,32 +75,28 @@ export function progressSeries(range: DateRange, workouts: readonly PlanWorkoutL
     actualByDay[dayIndex(range, log.date)] += Math.max(0, log.distanceMetres);
   }
 
-  const planned: ProgressPoint[] = [{ day: 0, km: 0 }];
+  const planned: ProgressPoint[] = [{ day: 0, metres: 0 }];
   let runningPlanned = 0;
   for (let day = 0; day < totalDays; day += 1) {
     runningPlanned += plannedByDay[day];
-    planned.push({ day: day + 1, km: runningPlanned / KM });
+    planned.push({ day: day + 1, metres: runningPlanned });
   }
 
   const elapsed = elapsedDays(range, totalDays, today);
   let actual: ProgressPoint[] | null = null;
-  let actualKm = 0;
+  let actualMetres = 0;
   if (elapsed >= 0) {
-    actual = [{ day: 0, km: 0 }];
+    actual = [{ day: 0, metres: 0 }];
     let runningActual = 0;
     for (let day = 0; day <= elapsed; day += 1) {
       runningActual += actualByDay[day];
-      actual.push({ day: day + 1, km: runningActual / KM });
+      actual.push({ day: day + 1, metres: runningActual });
     }
-    actualKm = runningActual / KM;
-    if (!loggedAny) actual = [{ day: 0, km: 0 }];
+    actualMetres = runningActual;
+    if (!loggedAny) actual = [{ day: 0, metres: 0 }];
   }
 
-  return { totalDays, totalWeeks, planned, actual, plannedKm: runningPlannedKm(plannedByDay), actualKm };
-}
-
-function runningPlannedKm(byDay: readonly number[]): number {
-  return byDay.reduce((sum, metres) => sum + metres, 0) / KM;
+  return { totalDays, totalWeeks, planned, actual, plannedMetres: plannedByDay.reduce((sum, metres) => sum + metres, 0), actualMetres };
 }
 
 export type WeekRowsOptions = {
@@ -156,8 +150,8 @@ export function planWeekRows(
       lastDay: days[days.length - 1],
       planned,
       completed,
-      plannedKm: weekWorkouts.reduce((sum, w) => sum + Math.max(0, w.distanceMetres ?? 0), 0) / KM,
-      actualKm: weekLogs.reduce((sum, l) => sum + Math.max(0, l.distanceMetres), 0) / KM,
+      plannedMetres: weekWorkouts.reduce((sum, w) => sum + Math.max(0, w.distanceMetres ?? 0), 0),
+      actualMetres: weekLogs.reduce((sum, l) => sum + Math.max(0, l.distanceMetres), 0),
       feelingCount: feelings.length,
       averageFeeling,
       current: week.weekStart === currentWeek,

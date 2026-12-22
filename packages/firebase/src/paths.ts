@@ -1,7 +1,7 @@
 // Every database path the app uses, in one place. Adapters, Cloud Functions, and the rules tests all
 // build paths with these functions, so a path is spelled once (HLD section 9.1, and the storage shapes
 // agreed for the data model). The user's own roles and profile paths are in roles.ts and profile.ts.
-import { isDateKey, type DateKey } from "@milestill/shared";
+import { isDateKey, type DateKey } from "@milesstill/shared";
 
 // The user's roles and profile live in their own files. They are re-exported here so every path is
 // available from one module, for functions that import only this subpath.
@@ -31,6 +31,8 @@ export const applicationsPath = "applications";
 
 // users/{uid}/status: written by functions only.
 export const userStatusPath = (uid: string) => `users/${id(uid, "uid")}/status`;
+/** The user's own choices, such as the unit for distances (D-120). */
+export const userPreferencesPath = (uid: string) => `users/${id(uid, "uid")}/preferences`;
 
 // applications/{uid}
 export const applicationPath = (uid: string) => `applications/${id(uid, "uid")}`;

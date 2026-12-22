@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { raceCommentLimitPath, raceCommentPath, raceCommentsPath, raceEventOwnerPath, raceEventPath, raceLinkPath } from "@milestill/firebase/paths";
-import { raceDeactivationAt } from "@milestill/race-day";
+import { raceCommentLimitPath, raceCommentPath, raceCommentsPath, raceEventOwnerPath, raceEventPath, raceLinkPath } from "@milesstill/firebase/paths";
+import { raceDeactivationAt } from "@milesstill/race-day";
 import { asUser, expectCode, seedAccount, testEnv, uuidFor, type TestEnv } from "../lib/testing";
 import { RACE_COMMENT_LIMITS, getRacePublic, hideComment, postRaceComment, saveRaceEvent, setCommenting } from "./raceDay";
 
@@ -53,6 +53,40 @@ describe("saveRaceEvent", () => {
     expect(linkId).toMatch(/^[0-9a-f-]{36}$/);
     expect(env.db.value(raceLinkPath(linkId))).toEqual({ athleteId: "ath", eventId });
     expect(env.db.value(raceEventOwnerPath(eventId))).toBe("ath");
+  });
+
+  it("saves the race's unit and goals, and keeps them when an update leaves them out", async () => {
+    const { env, eventId } = await eventEnv();
+    const shareFields = { notes: true, checkIns: true };
+    const set = await saveRaceEvent.handle(
+      asUser("ath", { eventId, name: "Harbour Marathon", date: "2027-01-10", shareFields, units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 }),
+      env.deps,
+    );
+    expect(set).toMatchObject({ units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 });
+    const kept = await saveRaceEvent.handle(asUser("ath", { eventId, name: "Harbour Marathon 2", date: "2027-01-10", shareFields }), env.deps);
+    expect(kept).toMatchObject({ units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 });
+    expect(env.db.value(raceEventPath("ath", eventId))).toMatchObject({ units: "km" });
+  });
+
+  it("clears the unit and goals when they are sent as null, so the viewer's own setting applies again", async () => {
+    const { env, eventId } = await eventEnv();
+    const shareFields = { notes: true, checkIns: true };
+    await saveRaceEvent.handle(asUser("ath", { eventId, name: "Harbour Marathon", date: "2027-01-10", shareFields, units: "mi", goalDistanceMetres: 10_000 }), env.deps);
+    const cleared = await saveRaceEvent.handle(
+      asUser("ath", { eventId, name: "Harbour Marathon", date: "2027-01-10", shareFields, units: null, goalDistanceMetres: null }),
+      env.deps,
+    );
+    expect(cleared).not.toHaveProperty("units");
+    expect(cleared).not.toHaveProperty("goalDistanceMetres");
+    expect(env.db.value(raceEventPath("ath", eventId))).not.toHaveProperty("units");
+  });
+
+  it("refuses a unit that is not miles or kilometres, and a goal pace out of range", async () => {
+    const env = testEnv();
+    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    const shareFields = { notes: false, checkIns: false };
+    await expectCode(saveRaceEvent.handle(asUser("ath", { name: "5K", date: "2027-01-10", shareFields, units: "yards" }), env.deps), "invalid-argument");
+    await expectCode(saveRaceEvent.handle(asUser("ath", { name: "5K", date: "2027-01-10", shareFields, goalPaceSecondsPerKm: 0 }), env.deps), "invalid-argument");
   });
 
   it("starts with commenting off and the link active when not told otherwise", async () => {

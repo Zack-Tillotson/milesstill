@@ -1,6 +1,6 @@
 // Injury records (D-116). Plain JSON-safe types. Timestamps are epoch milliseconds, dates are DateKeys.
-import type { DateKey } from "@milestill/shared";
-import type { Attachment } from "@milestill/media/model";
+import type { DateKey } from "@milesstill/shared";
+import type { Attachment } from "@milesstill/media/model";
 
 /**
  * How much an injury matters right now, in the athlete's own words. Three steps, so it is quick to say and easy to compare:

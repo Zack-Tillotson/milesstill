@@ -4,8 +4,8 @@
 // To add a page: add an entry here, add app/<path>/page.tsx, and add the view under src/views.
 // The tests in routes.test.ts fail if the registry and the page files disagree.
 
-import type { Role } from "@milestill/identity";
-import type { IconName } from "@milestill/core";
+import type { Role } from "@milesstill/identity";
+import type { IconName } from "@milesstill/core";
 
 export type RouteSection = "athlete" | "coach" | "admin" | "account";
 

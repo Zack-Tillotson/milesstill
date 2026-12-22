@@ -1,8 +1,10 @@
 "use client";
 
 import { Alert, Stack, Text, Title } from "@mantine/core";
-import { CoachNote, Num } from "@milestill/core";
+import { CoachNote, Num } from "@milesstill/core";
+import { useUnits } from "@milesstill/identity";
 import { formatLocalDateTime, formatWeekdayDateKey } from "../../../model/dates";
+import { raceFigures } from "../../../model/goals";
 import type { PublicRace } from "../../../model/records";
 import { CommentForm } from "./CommentForm";
 
@@ -15,11 +17,20 @@ type Props = {
 
 // What a follower sees once the race loads. Only what the athlete shared appears (PRD NFR-005).
 export function RaceBody({ race, linkId, onPosted, onGone }: Props) {
+  // The race's own unit applies to everyone. Without one, a signed-in viewer sees their setting, and a visitor sees miles.
+  const { units: viewerUnits } = useUnits();
+  const figures = raceFigures({ goalDistanceMetres: race.goalDistanceMetres }, race.units ?? viewerUnits);
   return (
     <Stack gap="xl">
       <Stack gap={4}>
         <Title order={1}>{race.name}</Title>
         <Text c="dimmed">{formatWeekdayDateKey(race.date)}</Text>
+        {figures.map((figure) => (
+          <Text key={figure.term}>
+            <Text component="span" c="dimmed">{figure.term} </Text>
+            <Num fw={600}>{figure.value}</Num>
+          </Text>
+        ))}
       </Stack>
 
       {race.coachNotes ? <CoachNote>{race.coachNotes}</CoachNote> : null}

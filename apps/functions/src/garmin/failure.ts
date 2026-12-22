@@ -1,6 +1,6 @@
 // What an import failure does to the connection status (FR-019, HLD 10.3 step 6). Pure. The reasons are fixed
 // sentences: they never include a key, a token, or Garmin's response body (RISK-007).
-import { GarminAuthError, GarminHttpError, GarminNetworkError, GarminRateLimitError } from "@milestill/garmin/client";
+import { GarminAuthError, GarminHttpError, GarminNetworkError, GarminRateLimitError } from "@milesstill/garmin/client";
 
 export const AUTH_FAILURE_REASON = "Garmin rejected the key. Connect Garmin again with a new key.";
 export const KEY_FAILURE_REASON = "The stored Garmin key could not be read. Connect Garmin again with a new key.";

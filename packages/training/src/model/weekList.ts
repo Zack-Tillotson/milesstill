@@ -1,5 +1,5 @@
 // The week as a list of workouts, not days (FR-008). A day with nothing planned or logged has no entry. Pure.
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 import type { PlannedWorkout, RunLog } from "./records";
 import { dayStatusFor, type DayStatus } from "./status";
 

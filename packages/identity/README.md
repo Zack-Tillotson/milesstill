@@ -1,4 +1,4 @@
-# @milestill/identity
+# @milesstill/identity
 
 Who a person is and what they may do. Roles, the policy that says which role opens which area, coach applications and their approval, and suspension. Also the sign-in views.
 

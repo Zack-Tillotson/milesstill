@@ -24,6 +24,16 @@
           "$other": {
             ".validate": false
           }
+        },
+        "preferences": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && auth.token.status !== 'suspended'",
+          ".validate": "newData.hasChildren(['units'])",
+          "units": {
+            ".validate": "newData.val() === 'mi' || newData.val() === 'km'"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },

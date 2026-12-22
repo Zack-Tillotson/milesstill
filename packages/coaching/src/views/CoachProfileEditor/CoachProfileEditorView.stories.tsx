@@ -8,7 +8,7 @@ const meta: StoryMeta<typeof CoachProfileEditorView> = {
   component: CoachProfileEditorView,
   args: {
     coachId: demoIds.coachId,
-    profileUrlFor: (coachId: string) => `https://milestill.example/coaches/?c=${coachId}`,
+    profileUrlFor: (coachId: string) => `https://milesstill.example/coaches/?c=${coachId}`,
   },
   decorators: [(Story) => <PortsFrame seed={demoCoaching}><Story /></PortsFrame>],
 };

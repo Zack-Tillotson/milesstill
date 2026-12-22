@@ -1,7 +1,7 @@
 "use client";
 
-import { CoachInvitationsView } from "@milestill/coaching";
-import { useSession } from "@milestill/identity";
+import { CoachInvitationsView } from "@milesstill/coaching";
+import { useSession } from "@milesstill/identity";
 import { useOrigin } from "../../../../src/data/useOrigin";
 
 // The coach's invitations. The link is built from this site's origin.

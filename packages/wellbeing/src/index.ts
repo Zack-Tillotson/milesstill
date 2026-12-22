@@ -1,4 +1,4 @@
-// Public API of @milestill/wellbeing. See README.md for what this package owns.
+// Public API of @milesstill/wellbeing. See README.md for what this package owns.
 export { WellbeingProvider, useWellbeingPorts } from "./WellbeingProvider";
 export type { InjuryPort, WellbeingPorts, Unsubscribe } from "./ports";
 export { createMemoryWellbeingPorts, type WellbeingMemoryOptions, type WellbeingSeed } from "./memory/createMemoryWellbeingPorts";

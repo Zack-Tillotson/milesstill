@@ -1,4 +1,4 @@
-// The pure rules and record types of @milestill/training, without the views or the React providers.
+// The pure rules and record types of @milesstill/training, without the views or the React providers.
 // Server code (apps/functions, packages/garmin) imports from here, so its bundle carries no React or Mantine.
 // The public index (src/index.ts) re-exports the same rules for the app.
 export {

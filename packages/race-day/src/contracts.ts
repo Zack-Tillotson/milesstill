@@ -1,5 +1,6 @@
 // Callable contracts for Race Day (apps/functions implements them, packages/firebase calls them).
-import type { DateKey } from "@milestill/shared";
+import type { DistanceUnit } from "@milesstill/core";
+import type { DateKey } from "@milesstill/shared";
 import type { PublicRace, RaceComment, RaceEvent } from "./model/records";
 
 export type RaceDayCallables = {
@@ -10,6 +11,12 @@ export type RaceDayCallables = {
       name: string;
       date: DateKey;
       coachNotes?: string;
+      /** The unit for this race. Null clears it (each viewer's own setting applies). Omitted keeps what is stored. */
+      units?: DistanceUnit | null;
+      /** The race distance in metres. Null clears it. Omitted keeps what is stored. */
+      goalDistanceMetres?: number | null;
+      /** The goal pace in seconds per kilometre. Null clears it. Omitted keeps what is stored. */
+      goalPaceSecondsPerKm?: number | null;
       shareFields: { notes: boolean; checkIns: boolean };
       commentsEnabled?: boolean;
       /** False deactivates the link. Its result is the same as the one-month expiry: the link stops working. */

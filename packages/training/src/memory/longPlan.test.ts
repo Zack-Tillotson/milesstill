@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays } from "@milestill/shared";
+import { addDays } from "@milesstill/shared";
 import { LONG_PLAN_POSITIONS, LONG_PLAN_WEEKS, longPlanSeed } from "./longPlan";
 
 const today = "2026-12-21";

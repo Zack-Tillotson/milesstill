@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MilesStillProvider } from "@milestill/core";
+import { MilesStillProvider } from "@milesstill/core";
 import { GarminStatusCard } from "./GarminStatusView";
 import { formatWhen } from "../../model/connection";
 

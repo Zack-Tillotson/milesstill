@@ -1,7 +1,7 @@
 // Stories for V-23. Each runs against the in-memory ports, so no network or database is involved.
 // The meta type is local: packages/garmin does not depend on Storybook, and CSF objects need no import.
 import type { ComponentType } from "react";
-import { SessionProvider } from "@milestill/identity";
+import { SessionProvider } from "@milesstill/identity";
 import { GarminProvider } from "../../GarminProvider";
 import { createMemoryGarminPorts, demoGarmin, DEMO_ATHLETE_ID, DEMO_NOW, type GarminMemorySeed } from "../../memory";
 import type { GarminPorts } from "../../ports";

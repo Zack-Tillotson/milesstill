@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { relationshipPath } from "@milestill/firebase/paths";
-import { SIGNED_URL_LIFETIME_MS } from "@milestill/media/contracts";
+import { relationshipPath } from "@milesstill/firebase/paths";
+import { SIGNED_URL_LIFETIME_MS } from "@milesstill/media/contracts";
 import { asUser, expectCode, seedAccount, testEnv, type TestEnv } from "../lib/testing";
 import { getAttachmentUrls } from "./media";
 

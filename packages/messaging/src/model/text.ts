@@ -1,5 +1,5 @@
 // Text that people type into a message or a comment. Pure: no React, no I/O.
-import { ATTACHMENT_LIMITS, type Attachment } from "@milestill/media/model";
+import { ATTACHMENT_LIMITS, type Attachment } from "@milesstill/media/model";
 import { COMMENT_MAX_LENGTH, MESSAGE_MAX_LENGTH } from "./records";
 
 export type TextCheck =

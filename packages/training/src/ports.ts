@@ -3,7 +3,7 @@
 //
 // Every read of a person's data takes the athlete id (or the coach id) explicitly. The database rules decide
 // access; these ports only say what to ask for.
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 import type { TrainingCallables } from "./contracts";
 import type { CreateLogInput, LogPatch } from "./model/runLog";
 import type { DayNotes } from "./model/notes";

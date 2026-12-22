@@ -331,6 +331,20 @@
           "source": "inferred",
           "status": "built",
           "status_note": "A suspended account can still complete Google sign-in. The shell then shows the suspended message, and every role callable and role rule refuses it. Refresh tokens are revoked on suspension."
+        },
+        {
+          "id": "FR-023",
+          "title": "Distance units",
+          "description": "Athletes choose miles or kilometres. Miles by default. A race and a single workout can differ, as D-120 describes.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "The athlete chooses miles or kilometres in the account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.",
+            "Every distance and pace follows the chosen unit. A coach sees an athlete's runs in the coach's own unit.",
+            "A race event can set its own unit for everyone who views it, with an optional distance and goal pace. Followers see the race's unit and distance, not the goal pace.",
+            "A single workout can be flipped to the other unit for the current visit, without changing the account setting."
+          ],
+          "source": "user_input",
+          "status": "built"
         }
       ],
       "non_functional_requirements": [

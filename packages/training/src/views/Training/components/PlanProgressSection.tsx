@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Stack, Text } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, icons } from "@milestill/core";
-import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { EmptyState, ErrorState, LoadingState, icons } from "@milesstill/core";
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useLiveValue } from "../../../hooks/useData";
 import { useTrainingPorts } from "../../../TrainingProvider";
 import { PlanProgressChart } from "../../../components/PlanProgressChart/PlanProgressChart";
@@ -14,6 +14,7 @@ import { weekEntries } from "../../../model/weekList";
 import { dayNotesFor, feelingByDate, type DayNotes } from "../../../model/notes";
 import { weekDays } from "../../../model/week";
 import { WeekEntryCard } from "./WeekEntryCard";
+import { useUnits } from "@milesstill/identity";
 
 export type PlanProgressSectionProps = {
   athleteId: string;
@@ -25,6 +26,7 @@ export type PlanProgressSectionProps = {
 // The athlete's progress over the whole plan (FR-010): a graph of planned against completed distance by week, and a
 // calendar of the weeks, latest first. Opening a week shows its workouts.
 export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: PlanProgressSectionProps) {
+  const { units } = useUnits();
   const ports = useTrainingPorts();
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
   const range = plan ? { from: plan.startDate, to: plan.endDate } : null;
@@ -98,12 +100,12 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
 
   return (
     <Stack gap="lg">
-      <PlanProgressChart series={series} showActual label={`Planned and completed distance over ${plan.name}`} />
+      <PlanProgressChart series={series} showActual unit={units} label={`Planned and completed distance over ${plan.name}`} />
       <Stack gap="sm">
         <Text component="h3" fw={700} m={0}>
           By week
         </Text>
-        <PlanWeekCalendar rows={rows} showActual renderWeek={renderWeek} />
+        <PlanWeekCalendar rows={rows} showActual unit={units} renderWeek={renderWeek} />
       </Stack>
     </Stack>
   );

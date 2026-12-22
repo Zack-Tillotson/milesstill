@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Button, Group, Paper, Stack, Text, TextInput, Title } from "@mantine/core";
-import { ErrorState, Num, StatusBadge } from "@milestill/core";
+import { ErrorState, Num, StatusBadge } from "@milesstill/core";
 import { formatShortDate } from "../../../model/format";
 import { applicationStatusLabel, applicationStatusTone } from "../../../model/labels";
 import type { CoachApplication, ApplicationDecision } from "../../../model/records";

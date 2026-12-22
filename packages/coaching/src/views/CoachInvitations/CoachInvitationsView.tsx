@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Container, Group, Stack, Text, TextInput } from "@mantine/core";
-import { ConfirmButton, CopyLinkField, EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge } from "@milestill/core";
+import { ConfirmButton, CopyLinkField, EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge } from "@milesstill/core";
 import { useCoachingPorts } from "../../CoachingProvider";
 import { formatInstant } from "../../format";
 import { ATHLETE_LABEL_MAX, actionErrorMessage, cleanAthleteLabel, invitationRows, type InvitationRow } from "../../model/invitations";

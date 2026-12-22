@@ -8,7 +8,7 @@ export type BrandIconProps = IconProps & { color?: string };
 // Buttons and disabled controls take their own text colour, through the same global rule.
 export function brandIcon(Icon: PhosphorIcon) {
   function BrandIcon({ weight = "duotone", color, style, ...rest }: BrandIconProps) {
-    return <Icon weight={weight} data-milestill-icon="" style={color ? { color, ...style } : style} {...rest} />;
+    return <Icon weight={weight} data-milesstill-icon="" style={color ? { color, ...style } : style} {...rest} />;
   }
   BrandIcon.displayName = `BrandIcon(${Icon.displayName ?? "Icon"})`;
   return BrandIcon;

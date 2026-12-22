@@ -1,13 +1,13 @@
 // Typed calls to the Cloud Functions in each domain's contract. The contract (in the domain package)
 // names every callable, its input, and its output. These wrappers only add the types.
 import type { FirebaseApp } from "firebase/app";
-import type { CallableContract } from "@milestill/shared";
-import type { CoachingCallables } from "@milestill/coaching";
-import type { GarminCallables } from "@milestill/garmin";
-import type { RaceDayCallables } from "@milestill/race-day";
-import type { TrainingCallables } from "@milestill/training";
-import type { IdentityCallables } from "@milestill/identity";
-import type { MediaCallables } from "@milestill/media/contracts";
+import type { CallableContract } from "@milesstill/shared";
+import type { CoachingCallables } from "@milesstill/coaching";
+import type { GarminCallables } from "@milesstill/garmin";
+import type { RaceDayCallables } from "@milesstill/race-day";
+import type { TrainingCallables } from "@milesstill/training";
+import type { IdentityCallables } from "@milesstill/identity";
+import type { MediaCallables } from "@milesstill/media/contracts";
 import { callFunction } from "./data";
 
 /** Call one named callable from a contract, with its input and output types. */

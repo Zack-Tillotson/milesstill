@@ -73,5 +73,6 @@ describe("demo code in a production build", () => {
     const ports = await loadDemoPorts("athlete");
     expect(ports).not.toBeNull();
     expect(Object.keys(ports ?? {}).sort()).toEqual(["coaching", "garmin", "identity", "media", "messaging", "raceDay", "training", "wellbeing"]);
-  });
+    // It loads every package's demo data on a cold start, which can pass the default 5 seconds when the suite runs in parallel.
+  }, 30_000);
 });

@@ -1,7 +1,7 @@
 // A fake `fetch` for the Garmin client. It answers the token endpoint and the activity search the way Garmin
 // does for the paths the import uses, honours the search's date range, and records each call (so a test can check
 // that the key went only in the Authorization header). Not bundled.
-import type { FetchLike } from "@milestill/garmin/client";
+import type { FetchLike } from "@milesstill/garmin/client";
 
 export type FakeActivity = { activityId: number; startTimeLocal: string; activityType: { typeKey: string }; [key: string]: unknown };
 

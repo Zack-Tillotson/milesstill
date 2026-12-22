@@ -1,4 +1,4 @@
-# @milestill/media
+# @milesstill/media
 
 Photos on notes, comments and injury updates: the rules for them, the picker and the gallery, and the port that uploads and reads them.
 
@@ -28,8 +28,8 @@ Built: the model, the browser image preparation (`src/browser/prepareImage.ts`),
 ```text
 src/
   index.ts                 The public API.
-  model/                   Pure rules. Also exported as @milestill/media/model for server code.
-  contracts.ts             The callable contract. Also exported as @milestill/media/contracts.
+  model/                   Pure rules. Also exported as @milesstill/media/model for server code.
+  contracts.ts             The callable contract. Also exported as @milesstill/media/contracts.
   ports.ts                 MediaPort.
   MediaProvider.tsx        Provides the port to the components.
   browser/                 Resizing and re-encoding a picked photo.

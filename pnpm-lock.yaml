@@ -204,34 +204,34 @@ importers:
         specifier: ^7.4.1
         version: 7.4.1(firebase-admin@14.7.0(@firebase/app-compat@0.5.24)(@firebase/app@0.16.8))
     devDependencies:
-      '@milestill/coaching':
+      '@milesstill/coaching':
         specifier: workspace:*
         version: link:../../packages/coaching
-      '@milestill/firebase':
+      '@milesstill/firebase':
         specifier: workspace:*
         version: link:../../packages/firebase
-      '@milestill/garmin':
+      '@milesstill/garmin':
         specifier: workspace:*
         version: link:../../packages/garmin
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../../packages/identity
-      '@milestill/media':
+      '@milesstill/media':
         specifier: workspace:*
         version: link:../../packages/media
-      '@milestill/messaging':
+      '@milesstill/messaging':
         specifier: workspace:*
         version: link:../../packages/messaging
-      '@milestill/race-day':
+      '@milesstill/race-day':
         specifier: workspace:*
         version: link:../../packages/race-day
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@milestill/training':
+      '@milesstill/training':
         specifier: workspace:*
         version: link:../../packages/training
-      '@milestill/wellbeing':
+      '@milesstill/wellbeing':
         specifier: workspace:*
         version: link:../../packages/wellbeing
       '@types/node':
@@ -258,7 +258,7 @@ importers:
       '@mantine/hooks':
         specifier: ^9.9.1
         version: 9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@phosphor-icons/react':
@@ -295,37 +295,37 @@ importers:
       '@mantine/hooks':
         specifier: ^9.9.1
         version: 9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/coaching':
+      '@milesstill/coaching':
         specifier: workspace:*
         version: link:../../packages/coaching
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@milestill/firebase':
+      '@milesstill/firebase':
         specifier: workspace:*
         version: link:../../packages/firebase
-      '@milestill/garmin':
+      '@milesstill/garmin':
         specifier: workspace:*
         version: link:../../packages/garmin
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../../packages/identity
-      '@milestill/media':
+      '@milesstill/media':
         specifier: workspace:*
         version: link:../../packages/media
-      '@milestill/messaging':
+      '@milesstill/messaging':
         specifier: workspace:*
         version: link:../../packages/messaging
-      '@milestill/race-day':
+      '@milesstill/race-day':
         specifier: workspace:*
         version: link:../../packages/race-day
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@milestill/training':
+      '@milesstill/training':
         specifier: workspace:*
         version: link:../../packages/training
-      '@milestill/wellbeing':
+      '@milesstill/wellbeing':
         specifier: workspace:*
         version: link:../../packages/wellbeing
       '@phosphor-icons/react':
@@ -359,13 +359,13 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../core
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../identity
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -427,31 +427,31 @@ importers:
 
   packages/firebase:
     dependencies:
-      '@milestill/coaching':
+      '@milesstill/coaching':
         specifier: workspace:*
         version: link:../coaching
-      '@milestill/garmin':
+      '@milesstill/garmin':
         specifier: workspace:*
         version: link:../garmin
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../identity
-      '@milestill/media':
+      '@milesstill/media':
         specifier: workspace:*
         version: link:../media
-      '@milestill/messaging':
+      '@milesstill/messaging':
         specifier: workspace:*
         version: link:../messaging
-      '@milestill/race-day':
+      '@milesstill/race-day':
         specifier: workspace:*
         version: link:../race-day
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
-      '@milestill/training':
+      '@milesstill/training':
         specifier: workspace:*
         version: link:../training
-      '@milestill/wellbeing':
+      '@milesstill/wellbeing':
         specifier: workspace:*
         version: link:../wellbeing
       firebase:
@@ -473,16 +473,16 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../core
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../identity
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
-      '@milestill/training':
+      '@milesstill/training':
         specifier: workspace:*
         version: link:../training
     devDependencies:
@@ -510,10 +510,10 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../core
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -541,10 +541,10 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../core
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -575,19 +575,19 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/coaching':
+      '@milesstill/coaching':
         specifier: workspace:*
         version: link:../coaching
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../core
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../identity
-      '@milestill/media':
+      '@milesstill/media':
         specifier: workspace:*
         version: link:../media
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -618,16 +618,16 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/coaching':
+      '@milesstill/coaching':
         specifier: workspace:*
         version: link:../coaching
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../core
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../identity
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -664,19 +664,19 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/coaching':
+      '@milesstill/coaching':
         specifier: workspace:*
         version: link:../coaching
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../core
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../identity
-      '@milestill/media':
+      '@milesstill/media':
         specifier: workspace:*
         version: link:../media
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -704,16 +704,16 @@ importers:
       '@mantine/core':
         specifier: ^9.9.1
         version: 9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@milestill/core':
+      '@milesstill/core':
         specifier: workspace:*
         version: link:../core
-      '@milestill/identity':
+      '@milesstill/identity':
         specifier: workspace:*
         version: link:../identity
-      '@milestill/media':
+      '@milesstill/media':
         specifier: workspace:*
         version: link:../media
-      '@milestill/shared':
+      '@milesstill/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:

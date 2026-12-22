@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Box } from "@mantine/core";
-import { sampleAttachments } from "@milestill/media";
-import { addDays, dateKeyOf } from "@milestill/shared";
+import { sampleAttachments } from "@milesstill/media";
+import { addDays, dateKeyOf } from "@milesstill/shared";
 import { DayCheckInView } from "./DayCheckInView";
 import { TrainingStory } from "../../memory/StoryProviders";
 import { createMemoryTrainingPorts } from "../../memory/memoryTraining";

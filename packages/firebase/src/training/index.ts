@@ -1,6 +1,6 @@
 // The training ports over Firebase (HLD section 9). Reads and manual writes go to the database under the rules;
 // drafts and assignment go through the callables (HLD section 8).
-import type { TrainingPorts } from "@milestill/training";
+import type { TrainingPorts } from "@milesstill/training";
 import { callTraining } from "../callables";
 import type { DataDeps } from "../data";
 import { buildTrainingPorts } from "./adapter";

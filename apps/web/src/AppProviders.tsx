@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MilesStillProvider } from "@milestill/core";
+import { MilesStillProvider } from "@milesstill/core";
 import { AuthProvider } from "./auth/AuthProvider";
 import { DataProviders } from "./data/DataProviders";
 

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Stack } from "@mantine/core";
-import { ErrorState, LoadingState } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { dateKeyOf } from "@milestill/shared";
+import { ErrorState, LoadingState } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
+import { dateKeyOf } from "@milesstill/shared";
 import { useAsyncValue } from "../../hooks/useData";
 import { useTrainingPorts } from "../../TrainingProvider";
 import type { RunLog } from "../../model/records";

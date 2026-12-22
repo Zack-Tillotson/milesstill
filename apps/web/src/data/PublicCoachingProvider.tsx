@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { createCoachingPublicPorts } from "@milestill/firebase";
-import { CoachingProvider, type CoachingPorts } from "@milestill/coaching";
-import { LoadingState } from "@milestill/core";
+import { createCoachingPublicPorts } from "@milesstill/firebase";
+import { CoachingProvider, type CoachingPorts } from "@milesstill/coaching";
+import { LoadingState } from "@milesstill/core";
 import { firebaseApp } from "../../app/firebase";
 import { useAuth } from "../auth/AuthProvider";
 import { loadDemoCoachingPublic } from "../demo/ports";

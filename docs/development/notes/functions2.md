@@ -24,9 +24,9 @@ Tests: `apps/functions` has 27 files and 282 tests (it had 13 files and 174). Th
 | `packages/training/src/model/index.ts` (new) | Re-exports the pure rules and records (no views). | The functions bundle must not carry React or Mantine. Importing the training index pulls in every view. |
 | `packages/training/package.json` | `exports`: adds `./model` and `./contracts`. | Subpath for the above. |
 | `packages/garmin/package.json` | `exports`: adds `./client`, `./source`, `./model/records`, `./contracts`. | Subpaths for the functions. The garmin index also pulls in the views. |
-| `packages/garmin/src/source/{convert,createGarminActivitySource,planImport}.ts` | Import from `@milestill/training/model` instead of the training index. | Same reason. The garmin source must not pull in training's views. |
-| `pnpm-lock.yaml` | One importer line: `@milestill/messaging` for `apps/functions`. | The functions use the `AppNotification` and `NotificationKind` types. The public registry works (`pnpm install --registry=https://registry.npmjs.org/`). |
-| `apps/functions/package.json` | `devDependencies`: `@milestill/messaging` (type-only use). | As above. |
+| `packages/garmin/src/source/{convert,createGarminActivitySource,planImport}.ts` | Import from `@milesstill/training/model` instead of the training index. | Same reason. The garmin source must not pull in training's views. |
+| `pnpm-lock.yaml` | One importer line: `@milesstill/messaging` for `apps/functions`. | The functions use the `AppNotification` and `NotificationKind` types. The public registry works (`pnpm install --registry=https://registry.npmjs.org/`). |
+| `apps/functions/package.json` | `devDependencies`: `@milesstill/messaging` (type-only use). | As above. |
 
 No change to `packages/coaching`, `packages/race-day`, `packages/messaging`, `packages/firebase`, `database.rules.json`, `packages/*/src/contracts.ts`, `records.ts`, or any view.
 
@@ -55,11 +55,11 @@ No change to `packages/coaching`, `packages/race-day`, `packages/messaging`, `pa
 
 ## Bundle: React and Mantine are still in it (not met)
 
-`pnpm --filter @milestill/functions build` produces a bundle that still contains React and Mantine (about 415 KB, `lib/index.js`). After this work, the new code imports no view. The remaining sources are:
+`pnpm --filter @milesstill/functions build` produces a bundle that still contains React and Mantine (about 415 KB, `lib/index.js`). After this work, the new code imports no view. The remaining sources are:
 
-- `src/callables/coaching.ts`: imports values from `@milestill/coaching` (the index, which exports the views).
-- `src/callables/raceDay.ts`: imports values from `@milestill/race-day` (the index).
-- `@milestill/identity` is pulled in through those two indexes.
+- `src/callables/coaching.ts`: imports values from `@milesstill/coaching` (the index, which exports the views).
+- `src/callables/raceDay.ts`: imports values from `@milesstill/race-day` (the index).
+- `@milesstill/identity` is pulled in through those two indexes.
 
 Fix (two lines per package, outside my allow-list): add `"./model": "./src/model/index.ts"` (and `"./contracts"`) to the `exports` of `packages/coaching` and `packages/race-day`, then switch those two callables to the subpaths. I can make that switch as soon as the exports exist.
 
@@ -92,7 +92,7 @@ The database emulator starts with the JDK discovery from `scripts/test-rules.mjs
 
 ## Verification
 
-- `pnpm --filter @milestill/functions typecheck`, `test` (282 tests), `build`: pass. The bundle check above is not met.
+- `pnpm --filter @milesstill/functions typecheck`, `test` (282 tests), `build`: pass. The bundle check above is not met.
 - `pnpm typecheck` (12 packages), `pnpm -r test` (all packages pass; functions 282), `node scripts/check-boundaries.mjs` (passes), `pnpm test:rules` (116 pass; no rules changed).
 
 _Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

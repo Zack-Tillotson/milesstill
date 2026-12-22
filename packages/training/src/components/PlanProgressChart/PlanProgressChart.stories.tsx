@@ -23,13 +23,18 @@ function weekDate(week: number): string {
 const series = progressSeries(RANGE, planned, logged, "2027-02-14");
 
 export const PlannedAndCompleted = {
-  args: { series, showActual: true, label: "Planned and completed distance over the plan" },
+  args: { unit: "mi", series, showActual: true, label: "Planned and completed distance over the plan" },
 };
 
 export const PlannedOnly = {
-  args: { series, showActual: false, label: "Planned distance over the plan" },
+  args: { unit: "mi", series, showActual: false, label: "Planned distance over the plan" },
 };
 
 export const NothingCompletedYet = {
-  args: { series: progressSeries(RANGE, planned, [], "2027-01-06"), showActual: true, label: "Planned and completed distance over the plan" },
+  args: { unit: "mi", series: progressSeries(RANGE, planned, [], "2027-01-06"), showActual: true, label: "Planned and completed distance over the plan" },
+};
+
+// The same plan in kilometres: the axis, its label and the caption follow the unit.
+export const InKilometres = {
+  args: { unit: "km", series, showActual: true, label: "Planned and completed distance over the plan" },
 };

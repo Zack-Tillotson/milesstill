@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MilesStillProvider } from "@milestill/core";
+import { MilesStillProvider } from "@milesstill/core";
 import { WellbeingStory } from "./StoryProviders";
 import { createMemoryWellbeingPorts } from "./createMemoryWellbeingPorts";
 import type { WellbeingPorts } from "../ports";

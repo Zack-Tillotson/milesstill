@@ -1,14 +1,14 @@
 // The data a signed-in page reads in demo mode, and the public pages' ports. The demo data is loaded with a dynamic
 // import, and only when demo mode is on. A production build returns null before the import, so the demo data is never
 // requested there.
-import type { CoachingPorts } from "@milestill/coaching";
-import type { GarminPorts } from "@milestill/garmin";
-import type { IdentityPorts } from "@milestill/identity";
-import type { MediaPort } from "@milestill/media";
-import type { MessagingPorts } from "@milestill/messaging";
-import type { RaceDayPorts, RaceDayPublicPorts } from "@milestill/race-day";
-import type { TrainingPorts } from "@milestill/training";
-import type { WellbeingPorts } from "@milestill/wellbeing";
+import type { CoachingPorts } from "@milesstill/coaching";
+import type { GarminPorts } from "@milesstill/garmin";
+import type { IdentityPorts } from "@milesstill/identity";
+import type { MediaPort } from "@milesstill/media";
+import type { MessagingPorts } from "@milesstill/messaging";
+import type { RaceDayPorts, RaceDayPublicPorts } from "@milesstill/race-day";
+import type { TrainingPorts } from "@milesstill/training";
+import type { WellbeingPorts } from "@milesstill/wellbeing";
 import type { DemoRole } from "./accounts";
 
 /** Every domain's ports for the signed-in app. The app builds these from Firebase, or from the demo data. */

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@mantine/core";
-import { Wordmark, ghostOnInk } from "@milestill/core";
+import { Wordmark, ghostOnInk } from "@milesstill/core";
 import { useAuth } from "../../auth/AuthProvider";
 import { PageContainer } from "./PageContainer";
 
@@ -19,8 +19,8 @@ export function SiteHeader({ tone = "light" }: Props) {
   return (
     <header
       style={{
-        background: ink ? "var(--milestill-ink)" : undefined,
-        borderBottom: `1px solid ${ink ? "var(--milestill-ink-rule)" : "var(--milestill-rule)"}`,
+        background: ink ? "var(--milesstill-ink)" : undefined,
+        borderBottom: `1px solid ${ink ? "var(--milesstill-ink-rule)" : "var(--milesstill-rule)"}`,
       }}
     >
       <PageContainer>

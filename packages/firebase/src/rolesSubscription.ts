@@ -1,6 +1,6 @@
 import type { FirebaseApp } from "firebase/app";
 import { getDatabase, onValue, ref } from "firebase/database";
-import { parseRoles, type Role } from "@milestill/identity";
+import { parseRoles, type Role } from "@milesstill/identity";
 import { userRolesPath } from "./roles";
 
 /**

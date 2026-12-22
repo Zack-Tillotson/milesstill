@@ -1,5 +1,5 @@
 // Draft data for the editor's stories that show an invalid plan. Kept out of the story file, which holds the stories.
-import { addDays } from "@milestill/shared";
+import { addDays } from "@milesstill/shared";
 import type { PlanDraft } from "../../model/records";
 
 /** A copy of a draft with a blank name and one workout dated two weeks after the plan ends, so both fail validation. */

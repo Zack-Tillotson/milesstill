@@ -1,10 +1,10 @@
 // In-memory Race Day ports. Reads and writes behave like the database and functions: the same rules,
 // the same errors, and subscriptions that call back on every change. Used by stories and tests.
-import { isDateKey } from "@milestill/shared";
+import { isDateKey } from "@milesstill/shared";
 import type { RaceDayPorts, RaceEventPort, RaceFollowerPort, SaveRaceEventInput } from "../ports";
 import { RaceFollowerError } from "../model/errors";
 import { ownerComments, sortCheckIns, sortRaceEvents } from "../model/eventList";
-import { isRaceLinkLive, projectPublicRace, raceDeactivationAt, type CheckIn, type CheckInInput, type RaceComment, type RaceEvent } from "../model/records";
+import { isRaceLinkLive, mergeEventSettings, projectPublicRace, raceDeactivationAt, type CheckIn, type CheckInInput, type RaceComment, type RaceEvent } from "../model/records";
 import { validateCommentDraft } from "../model/followerForm";
 
 export type RaceDaySeed = {
@@ -96,12 +96,14 @@ export function createMemoryRaceDayPorts(seed: RaceDaySeed = {}): RaceDayPorts {
       if (!isDateKey(input.date)) throw new Error("The race date is not a real date.");
       const coachNotes = input.coachNotes?.trim() ?? "";
       if (input.eventId === undefined) {
+        const settings = mergeEventSettings(undefined, input);
         const created: RaceEvent = {
           id: randomId(),
           athleteId,
           name: input.name,
           date: input.date,
           ...(coachNotes ? { coachNotes } : {}),
+          ...withoutUndefined(settings),
           linkId: randomId(),
           shareFields: input.shareFields,
           commentsEnabled: input.commentsEnabled ?? true,
@@ -116,12 +118,13 @@ export function createMemoryRaceDayPorts(seed: RaceDaySeed = {}): RaceDayPorts {
       // Omitted notes keep the existing ones. Blank notes clear them.
       const existing = requireEvent(input.eventId);
       const notes = input.coachNotes === undefined ? existing.coachNotes : coachNotes;
-      const { coachNotes: _previous, ...rest } = existing;
+      const { coachNotes: _previous, units: _units, goalDistanceMetres: _distance, goalPaceSecondsPerKm: _pace, ...rest } = existing;
       const updated: RaceEvent = {
         ...rest,
         name: input.name,
         date: input.date,
         ...(notes ? { coachNotes: notes } : {}),
+        ...withoutUndefined(mergeEventSettings(existing, input)),
         shareFields: input.shareFields,
         commentsEnabled: input.commentsEnabled ?? existing.commentsEnabled,
         active: input.active ?? existing.active,
@@ -199,4 +202,9 @@ export function createMemoryRaceDayPorts(seed: RaceDaySeed = {}): RaceDayPorts {
   };
 
   return { events: events_, follower };
+}
+
+/** Only the fields that have a value, so a cleared setting is left off the record rather than set to undefined. */
+function withoutUndefined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(Object.entries(value).filter(([, field]) => field !== undefined)) as Partial<T>;
 }

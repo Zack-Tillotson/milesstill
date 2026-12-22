@@ -6,7 +6,7 @@ import { DEMO_ROLES, type DemoRole } from "./accounts";
 export type DemoMode = DemoRole | "off";
 
 /** The sessionStorage key that remembers the demo role for the tab. */
-export const DEMO_STORAGE_KEY = "milestill.demo";
+export const DEMO_STORAGE_KEY = "milesstill.demo";
 
 const isDemoRole = (value: string | null | undefined): value is DemoRole =>
   typeof value === "string" && (DEMO_ROLES as readonly string[]).includes(value);

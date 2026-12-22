@@ -1,5 +1,5 @@
 // Callable contracts for training (apps/functions implements them, packages/firebase calls them).
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 import type { PlannedWorkout, WorkoutType } from "./model/records";
 
 /** The plan fields a coach edits. Templates are deferred (D-075), so a plan starts from scratch. */

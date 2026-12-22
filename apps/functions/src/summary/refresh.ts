@@ -1,11 +1,11 @@
 // Recomputes one coach's dashboard summary for one athlete from the database (FR-006). Every trigger calls this,
 // and it reads the whole window each time, so a burst of changes needs no counters and no ordering (the last write
 // holds the state read by the last read).
-import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, injuriesPath, logCommentsPath, logsPath, relationshipPath, workoutsPath } from "@milestill/firebase/paths";
-import type { Relationship } from "@milestill/coaching";
-import { isSeverity } from "@milestill/wellbeing/model";
-import { addDays, type DateKey } from "@milestill/shared";
-import type { PlannedWorkout, RunLog } from "@milestill/training/model";
+import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, injuriesPath, logCommentsPath, logsPath, relationshipPath, workoutsPath } from "@milesstill/firebase/paths";
+import type { Relationship } from "@milesstill/coaching";
+import { isSeverity } from "@milesstill/wellbeing/model";
+import { addDays, type DateKey } from "@milesstill/shared";
+import type { PlannedWorkout, RunLog } from "@milesstill/training/model";
 import { readPath } from "../lib/accounts";
 import type { Deps } from "../lib/deps";
 import { COMMENT_WINDOW_DAYS, SUMMARY_WINDOW_DAYS, computeClientSummary, utcDateKey, type SummaryComment, type SummaryMessage } from "./clientSummary";

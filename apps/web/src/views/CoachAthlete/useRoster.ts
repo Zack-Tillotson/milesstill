@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useCoachingPorts, type ClientSummary } from "@milestill/coaching";
+import { useCoachingPorts, type ClientSummary } from "@milesstill/coaching";
 
 export type RosterState =
   | { status: "loading" }

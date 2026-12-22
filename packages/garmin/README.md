@@ -1,4 +1,4 @@
-# @milestill/garmin
+# @milesstill/garmin
 
 Getting runs from Garmin: the Personal API client, the connection, and the scheduled import.
 
@@ -49,7 +49,7 @@ Views take links and callbacks as props. They read data through a port from Reac
 
 ## May depend on
 
-`shared`, `identity`, `training` and `core`. It must not import `firebase`, `next`, or `@milestill/firebase`. `pnpm check:boundaries` enforces this.
+`shared`, `identity`, `training` and `core`. It must not import `firebase`, `next`, or `@milesstill/firebase`. `pnpm check:boundaries` enforces this.
 
 ## Commands
 

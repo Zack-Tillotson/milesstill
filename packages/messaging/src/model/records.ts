@@ -1,4 +1,4 @@
-import type { Attachment } from "@milestill/media/model";
+import type { Attachment } from "@milesstill/media/model";
 
 // Messaging records (HLD sections 9.1 and 10.5). Plain JSON-safe types. Timestamps are epoch milliseconds.
 // Messages, comments, and notifications are direct database writes under the rules (D-076), except

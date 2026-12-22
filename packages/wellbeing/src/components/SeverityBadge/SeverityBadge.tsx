@@ -1,6 +1,6 @@
 "use client";
 
-import { StatusBadge } from "@milestill/core";
+import { StatusBadge } from "@milesstill/core";
 import { SEVERITY_LABELS, type Severity } from "../../model/records";
 
 // Status is never colour alone (D-025): each step has its colour, its icon and its words. Noticed is information, managing is

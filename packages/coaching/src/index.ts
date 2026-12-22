@@ -1,4 +1,4 @@
-// Public API of @milestill/coaching. See README.md for what this package owns.
+// Public API of @milesstill/coaching. See README.md for what this package owns.
 export {
   INJURY_SEVERITIES,
   INVITATION_LIFETIME_MS,

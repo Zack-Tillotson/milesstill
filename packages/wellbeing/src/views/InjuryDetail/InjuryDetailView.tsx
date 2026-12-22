@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Alert, Anchor, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { ConfirmButton, EmptyState, ErrorState, LoadingState, StatusBadge, icons } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { AttachmentGallery } from "@milestill/media";
+import { ConfirmButton, EmptyState, ErrorState, LoadingState, StatusBadge, icons } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
+import { AttachmentGallery } from "@milesstill/media";
 import { useLive } from "../../hooks/useLive";
 import { dayOf, historyOf, shortDate, TREND_LABELS, trendsByUpdate } from "../../model/injury";
 import type { Injury, InjuryUpdate, UpdateKind } from "../../model/records";

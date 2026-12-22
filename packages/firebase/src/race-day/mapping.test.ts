@@ -13,6 +13,21 @@ const eventRecord = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+describe("eventFromValue race settings", () => {
+  it("reads the unit and the goals, and drops a unit that is not miles or kilometres", () => {
+    const event = eventFromValue("ath1", "e1", eventRecord({ units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 }));
+    expect(event).toMatchObject({ units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 });
+    expect(eventFromValue("ath1", "e1", eventRecord({ units: "yards" }))).not.toHaveProperty("units");
+  });
+
+  it("leaves the settings off when none are stored", () => {
+    const event = eventFromValue("ath1", "e1", eventRecord()) ?? {};
+    expect(event).not.toHaveProperty("units");
+    expect(event).not.toHaveProperty("goalDistanceMetres");
+    expect(event).not.toHaveProperty("goalPaceSecondsPerKm");
+  });
+});
+
 describe("eventFromValue", () => {
   it("reads a stored event and sets its id and athlete from the path", () => {
     expect(eventFromValue("ath1", "e1", eventRecord({ coachNotes: "Gels at 30" }))).toEqual({

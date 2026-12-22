@@ -1,16 +1,16 @@
 {
-  "name": "milestill",
+  "name": "milesstill",
   "private": true,
   "scripts": {
-    "dev": "turbo run dev --filter=@milestill/web --filter=@milestill/storybook",
+    "dev": "turbo run dev --filter=@milesstill/web --filter=@milesstill/storybook",
     "build": "turbo run build",
     "test": "turbo run test && node scripts/check-boundaries.mjs",
     "typecheck": "turbo run typecheck",
-    "storybook": "turbo run storybook --filter=@milestill/storybook",
-    "build-storybook": "turbo run build-storybook --filter=@milestill/storybook",
-    "dev:web": "turbo run dev --filter=@milestill/web",
-    "dev:storybook": "turbo run dev --filter=@milestill/storybook",
-    "build:hosting": "STORYBOOK_BASE=/brand/ turbo run build-storybook --filter=@milestill/storybook && turbo run build --filter=@milestill/web && node scripts/assemble-hosting.mjs",
+    "storybook": "turbo run storybook --filter=@milesstill/storybook",
+    "build-storybook": "turbo run build-storybook --filter=@milesstill/storybook",
+    "dev:web": "turbo run dev --filter=@milesstill/web",
+    "dev:storybook": "turbo run dev --filter=@milesstill/storybook",
+    "build:hosting": "STORYBOOK_BASE=/brand/ turbo run build-storybook --filter=@milesstill/storybook && turbo run build --filter=@milesstill/web && node scripts/assemble-hosting.mjs",
     "deploy": "pnpm run build:hosting && sh scripts/stage-functions.sh --install && firebase deploy --only hosting,database,storage,functions",
     "test:rules": "node scripts/test-rules.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs"

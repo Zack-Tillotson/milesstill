@@ -1,5 +1,5 @@
 // Calendar and clock text for Race Day. Written by hand so the output does not depend on the runner's locale.
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

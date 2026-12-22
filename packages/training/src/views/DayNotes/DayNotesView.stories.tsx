@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Box } from "@mantine/core";
-import { sampleAttachments } from "@milestill/media";
+import { sampleAttachments } from "@milesstill/media";
 import { DayNotesView } from "./DayNotesView";
 import { TrainingStory } from "../../memory/StoryProviders";
 import { createMemoryTrainingPorts } from "../../memory/memoryTraining";

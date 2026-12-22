@@ -1,7 +1,7 @@
 "use client";
 
 import { Stack, Text, Title } from "@mantine/core";
-import { CopyLinkField } from "@milestill/core";
+import { CopyLinkField } from "@milesstill/core";
 import { deactivationStatement, linkStatusOf } from "../../../model/deactivation";
 import type { RaceEvent } from "../../../model/records";
 

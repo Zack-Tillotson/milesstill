@@ -1,9 +1,9 @@
 // The text and link of each in-app notification (OQ-07). Pure. Plain, unfussy sentences with no exclamation marks.
 // A link is a route in the app (docs/development/notes/messaging.md). A collapsed notification says "new" and
 // names the sender, so an updated notification reads correctly without a count.
-import type { NotificationKind } from "@milestill/messaging";
-import { logRef } from "@milestill/training/model";
-import type { DateKey } from "@milestill/shared";
+import type { NotificationKind } from "@milesstill/messaging";
+import { logRef } from "@milesstill/training/model";
+import type { DateKey } from "@milesstill/shared";
 
 export type NotificationText = { title: string; body?: string };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { attachmentPath, type Attachment } from "@milestill/media/model";
-import type { Injury, InjuryUpdate } from "@milestill/wellbeing";
+import { attachmentPath, type Attachment } from "@milesstill/media/model";
+import type { Injury, InjuryUpdate } from "@milesstill/wellbeing";
 import { wellbeingPortsOver } from "./index";
 import { toInjuries, toInjury, toUpdates } from "./mapping";
 import type { WellbeingStore } from "./store";

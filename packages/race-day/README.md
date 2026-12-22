@@ -1,4 +1,4 @@
-# @milestill/race-day
+# @milesstill/race-day
 
 Race Day: the event, check-ins, the follower link, and follower comments.
 
@@ -39,7 +39,7 @@ Views take links and callbacks as props. They read data through a port from Reac
 
 ## May depend on
 
-`shared`, `identity`, `coaching` and `core`. It must not import `firebase`, `next`, or `@milestill/firebase`. `pnpm check:boundaries` enforces this.
+`shared`, `identity`, `coaching` and `core`. It must not import `firebase`, `next`, or `@milesstill/firebase`. `pnpm check:boundaries` enforces this.
 
 ## Commands
 

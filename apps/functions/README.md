@@ -1,4 +1,4 @@
-# @milestill/functions
+# @milesstill/functions
 
 The Cloud Functions for Firebase: every privileged write and every public endpoint (HLD section 8, ADR-013). The browser never writes roles, approvals, invitations, Garmin keys, or Race Day links. It calls one of these functions, and the function checks the caller before it writes.
 
@@ -52,10 +52,10 @@ Roles are read from `users/{uid}/roles` and status from `users/{uid}/status`, on
 Run from the repository root.
 
 ```bash
-pnpm --filter @milestill/functions test       # unit tests
-pnpm --filter @milestill/functions typecheck  # TypeScript
-pnpm --filter @milestill/functions build      # bundle to lib/index.js (the predeploy step)
-pnpm --filter @milestill/functions grant-role -- <email> admin,coach,athlete
+pnpm --filter @milesstill/functions test       # unit tests
+pnpm --filter @milesstill/functions typecheck  # TypeScript
+pnpm --filter @milesstill/functions build      # bundle to lib/index.js (the predeploy step)
+pnpm --filter @milesstill/functions grant-role -- <email> admin,coach,athlete
 ```
 
 `grant-role` sets `users/{uid}/roles`, `users/{uid}/status`, and the role claims. The account must have signed in once. Against the emulators, set `FIREBASE_DATABASE_EMULATOR_HOST` and `FIREBASE_AUTH_EMULATOR_HOST` first. The emulator ports are in `firebase.json` (functions 5101, database 9100).
@@ -92,8 +92,8 @@ These run on events and on a schedule. None is a callable, so none has an access
 ## Build and deploy notes
 
 - The build bundles the workspace packages into one file. The domain packages are TypeScript source (`main` points at `src/index.ts`), so Node cannot run them unbundled.
-- `firebase-admin` and `firebase-functions` are left external, and are the only runtime dependencies. The `@milestill/*` packages are in `devDependencies` because the bundle contains them.
-- This package imports `@milestill/identity` through its `./roles` and `./model/*` subpaths, never the index. The index pulls in the views, and the bundle must not carry React or Mantine. `@milestill/training`, `@milestill/garmin`, and `@milestill/messaging` are imported through subpaths too (`/model`, `/client`, `/source`, `/contracts`). `@milestill/coaching` and `@milestill/race-day` are imported through `/model` and `/contracts` as well, so the bundle carries no React or Mantine (checked by searching `lib/index.js`).
+- `firebase-admin` and `firebase-functions` are left external, and are the only runtime dependencies. The `@milesstill/*` packages are in `devDependencies` because the bundle contains them.
+- This package imports `@milesstill/identity` through its `./roles` and `./model/*` subpaths, never the index. The index pulls in the views, and the bundle must not carry React or Mantine. `@milesstill/training`, `@milesstill/garmin`, and `@milesstill/messaging` are imported through subpaths too (`/model`, `/client`, `/source`, `/contracts`). `@milesstill/coaching` and `@milesstill/race-day` are imported through `/model` and `/contracts` as well, so the bundle carries no React or Mantine (checked by searching `lib/index.js`).
 - Deploying is not set up. Before the first deploy, the deployed folder needs its own `package.json` without `workspace:` dependencies, because the Firebase CLI installs dependencies from it. Nothing has been deployed.
 
 ## Rules for this package
@@ -101,6 +101,6 @@ These run on events and on a schedule. None is a callable, so none has an access
 - Every callable keeps its access rule in `policy.ts`. A new callable needs a contract entry, a rule, and a handler. The type check fails if one is missing.
 - Input is checked before any database read or write, and each error names the field, never the value.
 - Keys, tokens, and personal data are never logged or returned (HLD section 11).
-- Domain packages may not import this package. This package may import every domain package and `@milestill/firebase/paths`, which has no client SDK.
+- Domain packages may not import this package. This package may import every domain package and `@milesstill/firebase/paths`, which has no client SDK.
 
 Design references: `docs/high-level-design.md` sections 8 and 10, ADR-008, ADR-009, ADR-010, ADR-013, ADR-015. `docs/development/views-plan.md` lists the functions and the views that call them.

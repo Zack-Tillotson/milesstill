@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MilesStillProvider } from "@milestill/core";
+import { MilesStillProvider } from "@milesstill/core";
 import type { AuthStatus } from "../../auth/AuthProvider";
 
 let status: AuthStatus = "loading";
@@ -23,7 +23,8 @@ describe("LandingView", () => {
       const html = render(authStatus);
       // The stylesheet mentions :disabled, so look at the links themselves.
       expect(html).not.toMatch(/<a [^>]*(disabled|data-disabled)/);
-      expect(html).toContain("Log in with Google");
+      expect(html).toContain(">Log in<");
+      expect(html).not.toContain("Log in with Google");
     }
   });
 

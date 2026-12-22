@@ -41,7 +41,7 @@ const displayName = {
 
 // These never import the Firebase SDK, the Firebase adapter, or Next.js.
 const pure = ["shared", "identity", "coaching", "training", "messaging", "media", "wellbeing", "garmin", "race-day"];
-const forbiddenImports = /(^|\/)(firebase|@firebase\/[^"']*|next|next\/[^"']*|@milestill\/firebase)(\/[^"']*)?$/;
+const forbiddenImports = /(^|\/)(firebase|@firebase\/[^"']*|next|next\/[^"']*|@milesstill\/firebase)(\/[^"']*)?$/;
 
 const problems = [];
 const packagesDir = join(root, "packages");
@@ -61,15 +61,15 @@ for (const name of readdirSync(packagesDir)) {
 
   const pkg = JSON.parse(readFileSync(manifest, "utf8"));
   const deps = Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies })
-    .filter((d) => d.startsWith("@milestill/"))
-    .map((d) => d.slice("@milestill/".length));
+    .filter((d) => d.startsWith("@milesstill/"))
+    .map((d) => d.slice("@milesstill/".length));
 
   if (!(name in allowed)) {
     problems.push(`packages/${name}: not listed in scripts/check-boundaries.mjs. Add it with its allowed dependencies.`);
     continue;
   }
   for (const dep of deps) {
-    if (!allowed[name].includes(dep)) problems.push(`packages/${name} depends on @milestill/${dep}, which it may not.`);
+    if (!allowed[name].includes(dep)) problems.push(`packages/${name} depends on @milesstill/${dep}, which it may not.`);
   }
 
   const srcDir = join(dir, "src");

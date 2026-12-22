@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PageHeader, ErrorState, LoadingState } from "@milestill/core";
-import { useSession } from "@milestill/identity";
+import { PageHeader, ErrorState, LoadingState } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
 import { useGarminPorts } from "../../GarminProvider";
 import type { GarminStatus } from "../../model/records";
 import { GarminBody, type GarminAction } from "./components/GarminBody";

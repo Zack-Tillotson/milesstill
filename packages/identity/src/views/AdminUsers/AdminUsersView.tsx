@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Stack } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, PageHeader } from "@milestill/core";
+import { EmptyState, ErrorState, LoadingState, PageHeader } from "@milesstill/core";
 import { useSubscription } from "../../hooks/useSubscription";
 import { useIdentityPorts } from "../../IdentityProvider";
 import { sortUsers } from "../../model/users";

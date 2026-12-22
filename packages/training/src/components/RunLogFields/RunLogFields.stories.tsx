@@ -23,9 +23,9 @@ export default meta;
 const empty: RunLogForm = { distanceMetres: null, durationSeconds: null, zone: null, feeling: null, comment: "" };
 
 // The fields hold their own state here, so they can be tried by hand.
-function Stateful({ initial = empty }: { initial?: RunLogForm }) {
+function Stateful({ initial = empty, unit = "mi" }: { initial?: RunLogForm; unit?: "mi" | "km" }) {
   const [value, setValue] = useState<RunLogForm>(initial);
-  return <RunLogFields value={value} onChange={setValue} />;
+  return <RunLogFields value={value} onChange={setValue} unit={unit} />;
 }
 
 export const Empty = {};
@@ -40,6 +40,7 @@ export const WithErrors = {
   args: {
     value: empty,
     onChange: () => undefined,
+    unit: "mi",
     errors: { distanceMetres: "Enter the distance.", durationSeconds: "Enter the time.", feeling: "Choose a feeling from 1 to 10." },
   },
   render: (args: RunLogFieldsProps) => <RunLogFields {...args} />,

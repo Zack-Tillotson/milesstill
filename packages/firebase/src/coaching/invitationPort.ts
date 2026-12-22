@@ -3,7 +3,7 @@ import type { FirebaseApp } from "firebase/app";
 import { onValue, orderByChild, equalTo, query, ref, type Database } from "firebase/database";
 import { callCoaching } from "../callables";
 import { invitationsPath } from "../paths";
-import { parseInvitation, type Invitation, type InvitationPort, type InvitationPreview } from "@milestill/coaching";
+import { parseInvitation, type Invitation, type InvitationPort, type InvitationPreview } from "@milesstill/coaching";
 import { isNotFound, toError } from "./errors";
 
 export function createInvitationPort(app: FirebaseApp, db: Database): InvitationPort {

@@ -1,4 +1,4 @@
-# @milestill/storybook
+# @milesstill/storybook
 
 Storybook 11 with the Vite builder. It runs and builds the stories written beside the components in `packages/*`. It adds no stories of its own.
 

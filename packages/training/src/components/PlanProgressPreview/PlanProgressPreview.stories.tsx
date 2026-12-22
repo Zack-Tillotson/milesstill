@@ -14,4 +14,7 @@ export default {
 };
 
 /** A fixed sample plan, halfway through: the graph and the latest three weeks. Used on the front page. */
-export const Default = {};
+export const Default = { args: { unit: "mi" } };
+
+// The sample in kilometres, for a signed-in athlete who chose them. The front page uses miles.
+export const Kilometres = { args: { unit: "km" } };

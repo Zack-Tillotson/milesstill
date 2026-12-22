@@ -1,4 +1,4 @@
-# @milestill/core
+# @milesstill/core
 
 The brand and the shared UI. Mantine theme, brand tokens, the icon set, formatters, and the components every feature uses. It contains no business logic and depends on no other workspace package.
 

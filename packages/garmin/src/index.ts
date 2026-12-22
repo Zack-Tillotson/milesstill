@@ -1,4 +1,4 @@
-// Public API of @milestill/garmin. See README.md for what this package owns.
+// Public API of @milesstill/garmin. See README.md for what this package owns.
 export {
   FAILURE_REASON_MAX_LENGTH,
   GARMIN_STATES,

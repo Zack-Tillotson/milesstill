@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 // The config subpath has no React or domain code, so the config loader can read it.
-import { readFirebaseConfig } from "@milestill/firebase/config";
+import { readFirebaseConfig } from "@milesstill/firebase/config";
 
 // Fail the build before anything is compiled if the Firebase config is missing or blank.
 // Next.js loads .env.local before it reads this file, so the values are already set here.
@@ -20,17 +20,17 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // Every workspace package ships TypeScript source, so Next compiles it.
   transpilePackages: [
-    "@milestill/core",
-    "@milestill/firebase",
-    "@milestill/shared",
-    "@milestill/identity",
-    "@milestill/coaching",
-    "@milestill/training",
-    "@milestill/messaging",
-    "@milestill/media",
-    "@milestill/wellbeing",
-    "@milestill/garmin",
-    "@milestill/race-day",
+    "@milesstill/core",
+    "@milesstill/firebase",
+    "@milesstill/shared",
+    "@milesstill/identity",
+    "@milesstill/coaching",
+    "@milesstill/training",
+    "@milesstill/messaging",
+    "@milesstill/media",
+    "@milesstill/wellbeing",
+    "@milesstill/garmin",
+    "@milesstill/race-day",
   ],
   images: { unoptimized: true },
 };

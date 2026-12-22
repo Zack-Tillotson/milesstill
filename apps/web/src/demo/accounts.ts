@@ -1,7 +1,7 @@
 // The three demo accounts. Their ids are the ids every domain's demo data uses (coach-sam, athlete-alex, athlete-jo),
 // and seeds.test.ts checks that the packages' seeds agree with them.
-import type { AuthUserInfo } from "@milestill/firebase";
-import type { Role } from "@milestill/identity";
+import type { AuthUserInfo } from "@milesstill/firebase";
+import type { Role } from "@milesstill/identity";
 
 export const DEMO_ROLES = ["athlete", "coach", "admin"] as const;
 export type DemoRole = (typeof DEMO_ROLES)[number];

@@ -2,8 +2,8 @@
 //   roles:  a map with only the roles the account holds, e.g. { coach: true, athlete: true }
 //   status: "active" | "suspended" | "pending", when the account has one
 // `setCustomUserClaims` replaces every claim, so each write sends the whole account state.
-import { ROLES, type Role } from "@milestill/identity/roles";
-import type { UserStatus } from "@milestill/identity/model/records";
+import { ROLES, type Role } from "@milesstill/identity/roles";
+import type { UserStatus } from "@milesstill/identity/model/records";
 import type { AuthLike } from "./deps";
 
 export type RoleClaims = { admin?: true; coach?: true; athlete?: true };

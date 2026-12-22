@@ -2,15 +2,16 @@
 // sign-in: the link UUID is the only key a follower has.
 import {
   isRaceLinkLive,
+  mergeEventSettings,
   projectPublicRace,
   raceDeactivationAt,
   type CheckIn,
   type RaceComment,
   type RaceEvent,
   type RaceLink,
-} from "@milestill/race-day/model";
-import type { RaceDayCallables } from "@milestill/race-day/contracts";
-import { raceCommentLimitPath, raceCommentPath, raceCommentsPath, raceEventOwnerPath, raceEventPath, raceLinkPath } from "@milestill/firebase/paths";
+} from "@milesstill/race-day/model";
+import type { RaceDayCallables } from "@milesstill/race-day/contracts";
+import { raceCommentLimitPath, raceCommentPath, raceCommentsPath, raceEventOwnerPath, raceEventPath, raceLinkPath } from "@milesstill/firebase/paths";
 import { callableDefiner } from "../lib/callable";
 import { clean, uidOf } from "../lib/accounts";
 import type { Deps } from "../lib/deps";
@@ -46,6 +47,9 @@ function eventFields(event: StoredRaceEvent): RaceEvent {
   return fields;
 }
 
+// The units a race can be shown in (D-120). Kept here, not imported, so the functions bundle stays small.
+const RACE_UNITS = ["mi", "km"] as const;
+
 export const saveRaceEvent = define("saveRaceEvent", {
   access: access.saveRaceEvent,
   parse: (data) => {
@@ -56,6 +60,9 @@ export const saveRaceEvent = define("saveRaceEvent", {
       name: v.requireString(input, "name", { max: 120 }),
       date: v.requireDateKey(input, "date"),
       coachNotes: v.optionalString(input, "coachNotes", { max: 2000 }),
+      units: v.nullableEnum(input, "units", RACE_UNITS),
+      goalDistanceMetres: v.nullableNumber(input, "goalDistanceMetres", { min: 1, max: 1_000_000 }),
+      goalPaceSecondsPerKm: v.nullableNumber(input, "goalPaceSecondsPerKm", { min: 1, max: 3600 }),
       shareFields: {
         notes: v.requireBoolean(shareFields, "notes"),
         checkIns: v.requireBoolean(shareFields, "checkIns"),
@@ -76,30 +83,37 @@ export const saveRaceEvent = define("saveRaceEvent", {
       // Updates only the event's own fields. The check-ins under it are left as they are.
       // Coach notes: omitted keeps the stored note, blank clears it, text replaces it.
       const nextNotes = input.coachNotes === undefined ? existing.coachNotes : input.coachNotes.trim() || undefined;
+      const settings = mergeEventSettings(existing, input);
       const event: RaceEvent = clean({
         ...eventFields(existing),
         name: input.name.trim(),
         date: input.date,
         coachNotes: nextNotes,
+        ...settings,
         shareFields: input.shareFields,
         commentsEnabled: input.commentsEnabled ?? existing.commentsEnabled,
         active: input.active ?? existing.active,
         deactivatesAt: raceDeactivationAt(input.date),
       });
       // A missing note is sent as null, which removes the field in the update.
-      await deps.db.ref(raceEventPath(athleteId, eventId)).update(clean({ ...event, coachNotes: nextNotes ?? null }));
+      // Missing settings are sent as null, which removes them in the update. Otherwise the stored value would stay.
+      await deps.db
+        .ref(raceEventPath(athleteId, eventId))
+        .update(clean({ ...event, coachNotes: nextNotes ?? null, units: settings.units ?? null, goalDistanceMetres: settings.goalDistanceMetres ?? null, goalPaceSecondsPerKm: settings.goalPaceSecondsPerKm ?? null }));
       return event;
     }
 
     // A new event gets its own id and a link UUID the athlete shares offline (A3). Commenting starts off.
     const eventId = deps.newId();
     const linkId = deps.newId();
+    const settings = mergeEventSettings(undefined, input);
     const event: RaceEvent = clean({
       id: eventId,
       athleteId,
       name: input.name.trim(),
       date: input.date,
       coachNotes,
+      ...settings,
       linkId,
       shareFields: input.shareFields,
       commentsEnabled: input.commentsEnabled ?? false,

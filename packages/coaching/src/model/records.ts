@@ -1,5 +1,5 @@
 // Coaching records (HLD section 9.1 and 9.2). Plain JSON-safe types. Timestamps are epoch milliseconds.
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 
 /** `coachProfiles/{coachId}`. Readable by any signed-in user (public fields only). Written by the coach. */
 export type Offering = {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Alert, Button, Card, Container, Fieldset, Group, Stack, Text, TextInput, Textarea } from "@mantine/core";
-import { CopyLinkField, ErrorState, LoadingState, PageHeader, icons } from "@milestill/core";
+import { CopyLinkField, ErrorState, LoadingState, PageHeader, icons } from "@milesstill/core";
 import { useCoachingPorts } from "../../CoachingProvider";
 import {
   BIO_MAX,

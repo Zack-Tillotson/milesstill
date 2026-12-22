@@ -1,8 +1,8 @@
 // Who is calling, and whether they may. Roles come from `users/{uid}/roles` through the Admin SDK
 // (HLD section 8). The database is the source the functions trust. Each check reads the account fresh,
 // so a revoked role or a suspension applies on the next call.
-import { hasAccess, parseRoles, type Role } from "@milestill/identity/roles";
-import { userRolesPath, userStatusPath } from "@milestill/firebase/paths";
+import { hasAccess, parseRoles, type Role } from "@milesstill/identity/roles";
+import { userRolesPath, userStatusPath } from "@milesstill/firebase/paths";
 import type { DatabaseLike } from "./deps";
 import { permissionDenied, unauthenticated } from "./errors";
 

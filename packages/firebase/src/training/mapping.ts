@@ -1,7 +1,7 @@
 // Reads what the database holds into the training records. The database is not trusted: a value that does not
 // have the right shape is left out, so bad data shows as missing, never as a crash or a wrong figure.
-import { isDateKey, type DateKey } from "@milestill/shared";
-import { attachmentsFromRecord, attachmentsToRecord } from "@milestill/media/model";
+import { isDateKey, type DateKey } from "@milesstill/shared";
+import { attachmentsFromRecord, attachmentsToRecord } from "@milesstill/media/model";
 import {
   MATCH_SOURCES,
   hasNotes,
@@ -16,7 +16,7 @@ import {
   type DayNotes,
   type PlannedWorkout,
   type RunLog,
-} from "@milestill/training";
+} from "@milesstill/training";
 
 type Json = Record<string, unknown>;
 

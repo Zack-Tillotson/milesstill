@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
-import { DistanceField, DurationField, FeelingScale, HeartRateZonePicker, Num } from "@milestill/core";
+import { DistanceField, DurationField, FeelingScale, HeartRateZonePicker, Num, unitLabel, type DistanceUnit } from "@milesstill/core";
 import { isFeeling, type Feeling, type HeartRateZone } from "../../model/records";
 import { formatPace } from "../../model/pace";
 import type { LogErrors } from "../../model/logValidation";
@@ -22,12 +22,14 @@ type Props = {
   disabled?: boolean;
   /** Show the feeling and comment. Left out when they are kept elsewhere, as notes on the day (see RunNotes). Default true. */
   withNotes?: boolean;
+  /** The unit the distance is typed in, and the pace is worked out per. */
+  unit: DistanceUnit;
 };
 
 // The fields every run log has: distance, time, zone, feeling and a comment. The pace is worked out from the
 // first two and shown under them. Zone and feeling are optional.
-export function RunLogFields({ value, onChange, errors = {}, disabled, withNotes = true }: Props) {
-  const pace = formatPace(value.distanceMetres ?? 0, value.durationSeconds ?? 0);
+export function RunLogFields({ value, onChange, errors = {}, disabled, withNotes = true, unit }: Props) {
+  const pace = formatPace(value.distanceMetres ?? 0, value.durationSeconds ?? 0, unit);
 
   return (
     <Stack gap="md">
@@ -37,7 +39,8 @@ export function RunLogFields({ value, onChange, errors = {}, disabled, withNotes
         value={value.distanceMetres}
         onChange={(distanceMetres) => onChange({ ...value, distanceMetres })}
         error={errors.distanceMetres}
-        description="Kilometres"
+        description={unitLabel(unit)}
+        unit={unit}
       />
       <DurationField
         label="Time"

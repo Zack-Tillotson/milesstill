@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milestill/firebase/paths";
+import { planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
 import { asUser, expectCode, seedAccount, testEnv, uuidFor, type TestEnv } from "../lib/testing";
 import { assignPlan, savePlan } from "./training";
 

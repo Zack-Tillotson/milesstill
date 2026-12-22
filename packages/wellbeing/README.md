@@ -1,4 +1,4 @@
-# @milestill/wellbeing
+# @milesstill/wellbeing
 
 Injuries: an athlete reports one, updates it as it gets better or worse, and closes it when it has healed. Their coach reads them.
 
@@ -29,7 +29,7 @@ Built: `InjuriesView`, `InjuryDetailView`, `SeverityBadge` and `SeverityPicker`,
 ```text
 src/
   index.ts                 The public API.
-  model/                   Pure rules. Also exported as @milestill/wellbeing/model for server code.
+  model/                   Pure rules. Also exported as @milesstill/wellbeing/model for server code.
   ports.ts                 InjuryPort and WellbeingPorts.
   WellbeingProvider.tsx    Provides the ports to the views.
   hooks/useLive.ts         A live subscription with loading and error states.

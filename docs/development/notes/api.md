@@ -9,7 +9,7 @@ Working notes from the API work package (branch `wp/api`). The lead folds these 
 | Records (types, guards, rules) | `packages/<domain>/src/model/records.ts` for identity, coaching, training, messaging, garmin, race-day |
 | Callable contracts | `packages/<domain>/src/contracts.ts` for identity, coaching, training, garmin, race-day. Messaging has none (D-076) |
 | Callable contract shape | `packages/shared/src/callables.ts` (`CallableSpec`, `CallableContract`) |
-| Database paths | `packages/firebase/src/paths.ts`, imported as `@milestill/firebase/paths` by functions |
+| Database paths | `packages/firebase/src/paths.ts`, imported as `@milesstill/firebase/paths` by functions |
 | Typed browser calls | `packages/firebase/src/callables.ts`: `callIdentity`, `callCoaching`, `callTraining`, `callGarmin`, `callRaceDay` |
 | Functions skeleton | `apps/functions` (see its README). Every callable exported; bodies throw `unimplemented` after the access and input checks |
 
@@ -124,7 +124,7 @@ These are what the lead must confirm or change.
 
 **D4. `apps/functions` is not in `check-boundaries.mjs`.** The check only walks `packages/`, and no domain package depends on the functions package, so no rule was needed.
 
-**D5. The functions bundle includes React.** `@milestill/identity`'s index exports the session provider. The functions import `parseRoles` from that index, so React is bundled (about 96 KB in total). A `./roles` subpath would remove it. Not done, because the brief names the index.
+**D5. The functions bundle includes React.** `@milesstill/identity`'s index exports the session provider. The functions import `parseRoles` from that index, so React is bundled (about 96 KB in total). A `./roles` subpath would remove it. Not done, because the brief names the index.
 
 ## Tests
 

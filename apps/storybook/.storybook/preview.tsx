@@ -1,7 +1,7 @@
 import type { Preview } from "@storybook/react-vite";
 import "@mantine/core/styles.css";
 import "@fontsource-variable/manrope";
-import { MilesStillProvider } from "@milestill/core";
+import { MilesStillProvider } from "@milesstill/core";
 
 // Every story renders inside the app's theme. The colour-scheme toolbar switches light and dark.
 const preview: Preview = {

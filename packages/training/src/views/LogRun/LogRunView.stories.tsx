@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Box } from "@mantine/core";
-import { dateKeyOf } from "@milestill/shared";
+import { dateKeyOf } from "@milesstill/shared";
 import { LogRunView, type LogRunViewProps } from "./LogRunView";
 import { TrainingStory } from "../../memory/StoryProviders";
 import { createMemoryTrainingPorts } from "../../memory/memoryTraining";

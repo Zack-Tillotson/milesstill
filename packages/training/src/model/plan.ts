@@ -1,5 +1,5 @@
 // Plans: which plan is active, and how a coach's draft is shaped when it is saved (FR-005). Pure.
-import { isDateKey, type DateKey } from "@milestill/shared";
+import { isDateKey, type DateKey } from "@milesstill/shared";
 import type { PlanInput, PlannedWorkoutInput } from "../contracts";
 import { isValidPlanRange, isWorkoutType, type Plan, type PlanDraft, type PlannedWorkout } from "./records";
 

@@ -21,3 +21,8 @@ export function useSession(): Session {
   if (!session) throw new Error("useSession must be used inside SessionProvider.");
   return session;
 }
+
+/** The session when there is one, and null on a public page (the landing page, a race link) where nobody is signed in. */
+export function useOptionalSession(): Session | null {
+  return useContext(SessionContext);
+}

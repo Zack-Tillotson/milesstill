@@ -1,10 +1,10 @@
 // Reads and writes an account's roles and status. Every change goes to two places in one step: the
 // database mirror (`users/{uid}/roles`, `users/{uid}/status`, which the browser reads) and the claims
 // (which the rules read). The database is the check the functions make (HLD section 8, A7).
-import { isUserStatus, type UserStatus } from "@milestill/identity/model/records";
-import type { UserSummary } from "@milestill/identity";
-import { parseRoles, type Role } from "@milestill/identity/roles";
-import { userProfilePath, userRolesPath, userStatusPath } from "@milestill/firebase/paths";
+import { isUserStatus, type UserStatus } from "@milesstill/identity/model/records";
+import type { UserSummary } from "@milesstill/identity";
+import { parseRoles, type Role } from "@milesstill/identity/roles";
+import { userProfilePath, userRolesPath, userStatusPath } from "@milesstill/firebase/paths";
 import { syncClaims } from "./claims";
 import type { AuthUser, DatabaseLike, Deps } from "./deps";
 import { notFound } from "./errors";

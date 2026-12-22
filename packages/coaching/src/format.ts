@@ -1,5 +1,5 @@
 // Display formats for dates in coaching views. Pure. Dates in the app are shown in British English.
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {

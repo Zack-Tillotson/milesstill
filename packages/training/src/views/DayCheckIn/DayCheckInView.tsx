@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Stack, Text, TextInput, Title, UnstyledButton } from "@mantine/core";
-import { Num } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { addDays, dateKeyOf, isDateKey, type DateKey } from "@milestill/shared";
+import { Num } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
+import { addDays, dateKeyOf, isDateKey, type DateKey } from "@milesstill/shared";
 import { RunNotes } from "../../components/RunNotes/RunNotes";
 import { useLiveValue } from "../../hooks/useData";
 import { hasNotes, type DayNotes } from "../../model/notes";
@@ -105,7 +105,7 @@ export function DayCheckInView({ athleteId: athleteIdProp, initialDate }: DayChe
           </Title>
           <Stack gap={0} component="ul" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {recent.map(([day, value]) => (
-              <li key={day} style={{ borderTop: "1px solid var(--milestill-rule)" }}>
+              <li key={day} style={{ borderTop: "1px solid var(--milesstill-rule)" }}>
                 <UnstyledButton
                   onClick={() => setDate(day)}
                   aria-pressed={day === date}

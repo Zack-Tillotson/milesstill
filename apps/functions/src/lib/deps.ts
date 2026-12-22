@@ -3,7 +3,7 @@
 // emulator. Nothing else in the functions package reaches the Admin SDK directly.
 import { randomUUID } from "node:crypto";
 import { adminAuth, adminDb, adminStorage } from "./admin";
-import { createGarminClient, type GarminClient } from "@milestill/garmin/client";
+import { createGarminClient, type GarminClient } from "@milesstill/garmin/client";
 import { garminDataKeyFromEnv } from "./garminCrypto";
 
 export interface SnapshotLike {

@@ -11,8 +11,8 @@ import {
   subscribeToRoles,
   subscribeToStatus,
   type AuthUserInfo,
-} from "@milestill/firebase";
-import type { Role, UserStatus } from "@milestill/identity";
+} from "@milesstill/firebase";
+import type { Role, UserStatus } from "@milesstill/identity";
 import { firebaseApp } from "../../app/firebase";
 import { demoAccountFor, type DemoRole } from "../demo/accounts";
 import { clearDemoMode, readDemoMode } from "../demo/mode";

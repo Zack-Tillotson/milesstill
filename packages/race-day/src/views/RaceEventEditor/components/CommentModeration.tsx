@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Group, Paper, Stack, Switch, Text, Title } from "@mantine/core";
-import { ConfirmButton, EmptyState, ErrorState, LoadingState, StatusBadge } from "@milestill/core";
+import { ConfirmButton, EmptyState, ErrorState, LoadingState, StatusBadge } from "@milesstill/core";
 import { formatLocalDateTime } from "../../../model/dates";
 import { ownerComments } from "../../../model/eventList";
 import type { RaceComment } from "../../../model/records";

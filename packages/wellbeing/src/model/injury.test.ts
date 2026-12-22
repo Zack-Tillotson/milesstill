@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachmentPath, type Attachment } from "@milestill/media/model";
+import { attachmentPath, type Attachment } from "@milesstill/media/model";
 import {
   hasErrors,
   healInjury,

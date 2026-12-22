@@ -1,6 +1,6 @@
 // The one query parameter that names an existing log: `l=<date>_<logId>` (see docs/development/notes/training.md).
 // The date comes first because the database path needs it, and the id can be any key without "/" or "_" in its date.
-import { isDateKey, type DateKey } from "@milestill/shared";
+import { isDateKey, type DateKey } from "@milesstill/shared";
 
 const FORBIDDEN = /[.#$[\]/]/;
 

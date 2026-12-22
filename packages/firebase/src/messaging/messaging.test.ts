@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { messagingPortsOver } from "./index";
 import type { MessagingStore } from "./store";
-import type { Message, LogComment, AppNotification } from "@milestill/messaging";
-import { attachmentPath, type Attachment } from "@milestill/media/model";
+import type { Message, LogComment, AppNotification } from "@milesstill/messaging";
+import { attachmentPath, type Attachment } from "@milesstill/media/model";
 
 type Write = Record<string, unknown>;
 

@@ -91,11 +91,11 @@ The training test count rose from 98 to 155 (the athlete side's notes list 98 fo
 
 ## Verification
 
-- `pnpm --filter @milestill/training typecheck` and `pnpm typecheck`: pass.
-- `pnpm --filter @milestill/web typecheck`: passes.
+- `pnpm --filter @milesstill/training typecheck` and `pnpm typecheck`: pass.
+- `pnpm --filter @milesstill/web typecheck`: passes.
 - `pnpm -r test`: all packages pass.
 - `node scripts/check-boundaries.mjs`: passes.
-- `pnpm --filter @milestill/storybook build-storybook`: builds. The titles are in `index.json` as listed above.
+- `pnpm --filter @milesstill/storybook build-storybook`: builds. The titles are in `index.json` as listed above.
 - Browser check (headless Chromium, the built Storybook, not part of the repo): each story's expected text is in the rendered DOM, and the `play` steps reach their states (validation messages appear after Save, the assign confirmation runs, the dialog opens from "Add workout"). The phone layout (390px) was checked by screenshot for the editor, the list and the workout dialog. The accessibility addon was not run in a browser, so the stories still need one pass in Storybook.
 - `pnpm test:rules`: not run; no rules changed.
 

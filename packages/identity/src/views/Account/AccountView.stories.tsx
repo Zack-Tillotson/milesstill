@@ -79,3 +79,14 @@ export const LoadError = {
     }),
   ],
 };
+
+// An athlete who chose kilometres. The distances choice shows it selected.
+export const Kilometres = {
+  decorators: [
+    withIdentity({
+      uid: "athlete-alex",
+      roles: ["athlete"],
+      ports: createMemoryIdentityPorts({ ...demoIdentity, currentUid: "athlete-alex", preferences: { "athlete-alex": { units: "km" } } }),
+    }),
+  ],
+};

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Button, Group, Stack, Switch, Text, Textarea, TextInput, Title } from "@mantine/core";
-import { ErrorState } from "@milestill/core";
+import { Button, Group, Radio, Stack, Switch, Text, Textarea, TextInput, Title } from "@mantine/core";
+import { DistanceField, DurationField, ErrorState, unitLabel, type DistanceUnit } from "@milesstill/core";
+import { useUnits } from "@milesstill/identity";
 import { draftFromEvent, newEventDraft, validateEventDraft, type EventDraft, type EventErrors } from "../../../model/eventForm";
+import { paceForUnit, paceToSecondsPerKm } from "../../../model/goals";
 import type { RaceEvent } from "../../../model/records";
 import { useRaceDayPorts } from "../../../RaceDayProvider";
 
@@ -16,6 +18,8 @@ type Props = {
 // The race details and sharing switches, saved through saveRaceEvent (the function mints the link on create).
 export function EventForm({ event, onSaved }: Props) {
   const { events } = useRaceDayPorts();
+  // The race shows in its own unit when the athlete chose one, and in their own setting when not (D-120).
+  const { units: viewerUnits } = useUnits();
   const [draft, setDraft] = useState<EventDraft>(() => (event ? draftFromEvent(event) : newEventDraft()));
   const [errors, setErrors] = useState<EventErrors>({});
   const [saving, setSaving] = useState(false);
@@ -27,6 +31,10 @@ export function EventForm({ event, onSaved }: Props) {
   useEffect(() => {
     if (commentsFromServer !== undefined) setDraft((d) => ({ ...d, commentsEnabled: commentsFromServer }));
   }, [commentsFromServer]);
+
+  const unit: DistanceUnit = draft.units ?? viewerUnits;
+  // The goal pace is stored per kilometre; the field shows it per the unit the race is in.
+  const goalPaceInUnit = draft.goalPaceSecondsPerKm === null ? null : paceForUnit(draft.goalPaceSecondsPerKm, unit);
 
   const set = <K extends keyof EventDraft>(key: K, value: EventDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -86,6 +94,36 @@ export function EventForm({ event, onSaved }: Props) {
           error={errors.coachNotes}
           autosize
           minRows={3}
+        />
+
+        <Title order={2} size="h3" mt="sm">
+          Distances
+        </Title>
+        <Radio.Group
+          label="Show this race in"
+          description="Everyone who views the race sees this unit, followers included. Mine uses your own setting."
+          value={draft.units ?? "mine"}
+          onChange={(value) => set("units", value === "mi" || value === "km" ? value : null)}
+        >
+          <Group mt="xs" gap="lg">
+            <Radio value="mine" label={`Mine (${unitLabel(viewerUnits)})`} />
+            <Radio value="mi" label="Miles" />
+            <Radio value="km" label="Kilometres" />
+          </Group>
+        </Radio.Group>
+        <DistanceField
+          label="Race distance (optional)"
+          unit={unit}
+          value={draft.goalDistanceMetres}
+          onChange={(metres) => set("goalDistanceMetres", metres)}
+          error={errors.goalDistance}
+        />
+        <DurationField
+          label="Goal pace (optional)"
+          value={goalPaceInUnit}
+          onChange={(seconds) => set("goalPaceSecondsPerKm", seconds === null ? null : paceToSecondsPerKm(seconds, unit))}
+          error={errors.goalPace}
+          description={`Minutes and seconds per ${unit === "mi" ? "mile" : "kilometre"}, for example 8:22`}
         />
 
         <Title order={2} size="h3" mt="sm">

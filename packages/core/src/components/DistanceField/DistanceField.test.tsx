@@ -9,8 +9,8 @@ function render(props: React.ComponentProps<typeof DistanceField>) {
 }
 
 describe("DistanceField", () => {
-  it("shows metres converted to kilometres by default", () => {
-    const html = render({ label: "Distance", value: 8000, onChange: () => undefined });
+  it("shows metres converted to kilometres", () => {
+    const html = render({ label: "Distance", value: 8000, unit: "km", onChange: () => undefined });
     expect(html).toContain('value="8"');
     expect(html).toContain(">km</span>");
     expect(html).toContain('aria-label="Distance (km)"');
@@ -21,10 +21,10 @@ describe("DistanceField", () => {
     expect(html).toContain(">mi</span>");
   });
   it("shows an empty input for null", () => {
-    expect(render({ label: "Distance", value: null, onChange: () => undefined })).not.toMatch(/value="\d/);
+    expect(render({ label: "Distance", value: null, unit: "km", onChange: () => undefined })).not.toMatch(/value="\d/);
   });
   it("shows the error", () => {
-    expect(render({ label: "Distance", value: 0, error: "Enter a distance", onChange: () => undefined })).toContain(
+    expect(render({ label: "Distance", value: 0, unit: "km", error: "Enter a distance", onChange: () => undefined })).toContain(
       "Enter a distance",
     );
   });

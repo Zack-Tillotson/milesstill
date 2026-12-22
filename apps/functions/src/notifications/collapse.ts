@@ -3,7 +3,7 @@
 //
 // The window is measured from the notification's creation, not its last update, so a long run of messages gives
 // at most one new notification every five minutes. The updated notification keeps its place in the bell.
-import type { AppNotification, NotificationKind } from "@milestill/messaging";
+import type { AppNotification, NotificationKind } from "@milesstill/messaging";
 
 export const COLLAPSE_WINDOW_MS = 5 * 60 * 1000;
 

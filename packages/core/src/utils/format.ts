@@ -1,12 +1,32 @@
-import { METRES_PER_MILE } from "./distance";
+import { metresToUnit } from "./distance";
 
 export type DistanceUnit = "km" | "mi";
+
+/** The units an account can choose, miles first: the brand speaks in miles. */
+export const DISTANCE_UNITS: readonly DistanceUnit[] = ["mi", "km"];
+
+/** The unit when nobody has chosen one: an account with no setting, a signed-out visitor, the homepage. */
+export const DEFAULT_UNIT: DistanceUnit = "mi";
+
+/** The unit spelled out, for labels and descriptions: "Miles", "Kilometres". */
+export function unitLabel(unit: DistanceUnit): string {
+  return unit === "mi" ? "Miles" : "Kilometres";
+}
+
+/** The other unit, for a toggle. */
+export function otherUnit(unit: DistanceUnit): DistanceUnit {
+  return unit === "mi" ? "km" : "mi";
+}
+
+/** True for a value that is one of the two units. Use it when reading a stored or typed value. */
+export function isDistanceUnit(value: unknown): value is DistanceUnit {
+  return value === "mi" || value === "km";
+}
 
 /** Format a distance in metres in the athlete's unit, to one decimal place. "8.0 km", "5.0 mi". */
 export function formatDistance(metres: number, unit: DistanceUnit): string {
   if (!Number.isFinite(metres) || metres < 0) throw new RangeError("metres must be a finite, non-negative number");
-  const value = unit === "km" ? metres / 1000 : metres / METRES_PER_MILE;
-  return `${value.toFixed(1)} ${unit}`;
+  return `${metresToUnit(metres, unit).toFixed(1)} ${unit}`;
 }
 
 /** Format a duration in seconds as "47:10", or "1:02:44" from one hour. */

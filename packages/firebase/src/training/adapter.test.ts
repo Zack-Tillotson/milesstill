@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PlannedWorkout, RunLog } from "@milestill/training";
-import { resetPatch, editRunLog } from "@milestill/training";
+import type { PlannedWorkout, RunLog } from "@milesstill/training";
+import { resetPatch, editRunLog } from "@milesstill/training";
 import { buildTrainingPorts } from "./adapter";
 import { createFakeTrainingStore, type FakeTrainingStore } from "./fakeDatabase";
 import { toLogs, toWorkouts } from "./mapping";

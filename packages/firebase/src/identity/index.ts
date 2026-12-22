@@ -1,10 +1,11 @@
 // The Firebase implementation of the identity ports. Reads go through the database SDK; every write
 // calls a callable (contracts.ts), so the function re-checks the caller. See docs/development/feature-guide.md.
-import { get, onValue, ref } from "firebase/database";
-import type { AdminPort, ApplicationPort, IdentityPorts, ProfilePort, Unsubscribe } from "@milestill/identity";
+import { get, onValue, ref, set } from "firebase/database";
+import { parsePreferences } from "@milesstill/identity/model/preferences";
+import type { AdminPort, ApplicationPort, IdentityPorts, PreferencesPort, ProfilePort, Unsubscribe } from "@milesstill/identity";
 import { callIdentity } from "../callables";
 import type { DataDeps } from "../data";
-import { applicationPath, applicationsPath, userProfilePath, userRolesPath, userStatusPath, usersPath } from "../paths";
+import { applicationPath, applicationsPath, userPreferencesPath, userProfilePath, userRolesPath, userStatusPath, usersPath } from "../paths";
 import { toApplication, toApplications, toUserSummaries, toUserSummary } from "./mapping";
 
 export function createIdentityPorts(deps: DataDeps): IdentityPorts {
@@ -35,6 +36,17 @@ export function createIdentityPorts(deps: DataDeps): IdentityPorts {
     },
   };
 
+  // The user's own choices. The owner writes them straight to the database: the rules check the owner, the
+  // unit and a suspended account, and nothing here needs a function to re-check.
+  const preferences: PreferencesPort = {
+    subscribe: (uid, onChange, onError) => watch(userPreferencesPath(uid), parsePreferences)(onChange, onError),
+    async save(uid, next) {
+      const checked = parsePreferences(next);
+      if (!checked) throw new Error("Choose miles or kilometres.");
+      await set(ref(db, userPreferencesPath(uid)), checked);
+    },
+  };
+
   const applications: ApplicationPort = {
     async get(uid) {
       return toApplication(uid, await readValue(applicationPath(uid)));
@@ -56,5 +68,5 @@ export function createIdentityPorts(deps: DataDeps): IdentityPorts {
     setStatus: (input) => callIdentity(app, "setStatus", input),
   };
 
-  return { profiles, applications, admin };
+  return { profiles, preferences, applications, admin };
 }

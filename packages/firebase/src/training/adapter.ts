@@ -1,7 +1,7 @@
 // The training ports over the database and the training callables. Every rule that decides what a stored record
-// means is in @milestill/training (model/); this file only reads, writes and calls.
-import { dateKeyOf, type DateKey } from "@milestill/shared";
-import type { DayNotes } from "@milestill/training";
+// means is in @milesstill/training (model/); this file only reads, writes and calls.
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
+import type { DayNotes } from "@milesstill/training";
 import {
   activePlanFor,
   editRunLog,
@@ -14,7 +14,7 @@ import {
   type SaveDraftResult,
   type TrainingPorts,
   type Unsubscribe,
-} from "@milestill/training";
+} from "@milesstill/training";
 import {
   logPath,
   logsDayPath,

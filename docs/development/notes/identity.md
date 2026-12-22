@@ -98,8 +98,8 @@ For the lead and other agents. Nothing outside this package was changed for them
 2. **Functions (`apps/functions`, functions agent).**
    - `submitApplication`: refuse when `applications/{uid}` already exists (A2).
    - `decideApplication`: approval grants `coach`, sets `users/{uid}/status = active`, and sets the claims in the same step (api notes A7). Rejection sets `status = active` and grants no role (A12).
-   - `setRoles` and `setStatus`: refuse a change that would leave no active admin (A8). The same rule as `wouldLeaveNoActiveAdmin` in `@milestill/identity`.
-3. **Functions bundle size (functions agent, and api notes D5).** `apps/functions` imports `parseRoles` from the `@milestill/identity` index. That index now exports the views, Mantine, and `@milestill/core`, so the functions bundle grows by all of them. Asked for: a `./roles` subpath in `packages/identity/package.json` (`"./roles": "./src/roles.ts"`) and the functions importing it. The subpath is not added here because nothing in this branch would use it, and the functions package is not mine to change.
+   - `setRoles` and `setStatus`: refuse a change that would leave no active admin (A8). The same rule as `wouldLeaveNoActiveAdmin` in `@milesstill/identity`.
+3. **Functions bundle size (functions agent, and api notes D5).** `apps/functions` imports `parseRoles` from the `@milesstill/identity` index. That index now exports the views, Mantine, and `@milesstill/core`, so the functions bundle grows by all of them. Asked for: a `./roles` subpath in `packages/identity/package.json` (`"./roles": "./src/roles.ts"`) and the functions importing it. The subpath is not added here because nothing in this branch would use it, and the functions package is not mine to change.
 4. **Shell (lead).** The shell should render `AccountStatusView` (`state: "pending"` or `"suspended"`) in place of the app when `users/{uid}/status` says so, with `onSignOut` from `useAuth()`. The shell and `AuthProvider` are not touched here.
 5. **Design documents (lead).** HLD and DLD views table: V-01 moved to `packages/identity`; V-02 to V-06 built; the admin-list reads and the `usersPath` and `applicationsPath` builders; the "Become a coach" link and status copy. `docs/features.json`: FR-002, FR-012, FR-013 now have views in code. Not edited here.
 6. **`packages/firebase/src/index.ts`.** One line added: `export { createIdentityPorts } from "./identity";`. It is the shared index, so the lead should know.
@@ -109,8 +109,8 @@ For the lead and other agents. Nothing outside this package was changed for them
 For `apps/web/src/data/DataProviders.tsx` (the lead mounts it, inside `SessionProvider`, so the views under `/app/` and the account and admin routes can read ports):
 
 ```tsx
-// import { createIdentityPorts, dataDeps } from "@milestill/firebase";
-// import { IdentityProvider, SessionProvider } from "@milestill/identity";
+// import { createIdentityPorts, dataDeps } from "@milesstill/firebase";
+// import { IdentityProvider, SessionProvider } from "@milesstill/identity";
 const identityPorts = useMemo(() => (deps ? createIdentityPorts(deps) : null), [deps]);
 // ...inside SessionProvider, around children:
 // {identityPorts ? <IdentityProvider ports={identityPorts}>{children}</IdentityProvider> : children}
@@ -124,14 +124,14 @@ Run in the worktree on `wp/identity`:
 
 | Check | Result |
 | --- | --- |
-| `pnpm --filter @milestill/identity typecheck` | pass |
-| `pnpm --filter @milestill/identity test` | 52 tests in 8 files (16 existing, 36 new) |
-| `pnpm --filter @milestill/firebase test` | 45 tests in 8 files (new: `identity/mapping.test.ts`, `identity/index.test.ts`) |
+| `pnpm --filter @milesstill/identity typecheck` | pass |
+| `pnpm --filter @milesstill/identity test` | 52 tests in 8 files (16 existing, 36 new) |
+| `pnpm --filter @milesstill/firebase test` | 45 tests in 8 files (new: `identity/mapping.test.ts`, `identity/index.test.ts`) |
 | `pnpm typecheck` | pass, all packages |
 | `pnpm -r test` | pass, all packages |
 | `pnpm test:rules` | pass, 15 tests |
 | `node scripts/check-boundaries.mjs` | pass |
-| `pnpm --filter @milestill/storybook build-storybook` | pass. 36 `Identity/Views/*` entries in `apps/storybook/storybook-static/index.json` |
+| `pnpm --filter @milesstill/storybook build-storybook` | pass. 36 `Identity/Views/*` entries in `apps/storybook/storybook-static/index.json` |
 
 Storybook was also loaded in headless Chromium for all 36 identity stories (no console errors, the expected text on each), and two of the dense views were checked at 360px width.
 

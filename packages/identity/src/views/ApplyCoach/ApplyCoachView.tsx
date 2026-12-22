@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
-import { ErrorState, LoadingState, Num, PageHeader, StatusBadge, icons } from "@milestill/core";
+import { ErrorState, LoadingState, Num, PageHeader, StatusBadge, icons } from "@milesstill/core";
 import { useLoad } from "../../hooks/useLoad";
 import { useIdentityPorts } from "../../IdentityProvider";
 import { applicationStatusLabel, applicationStatusTone } from "../../model/labels";

@@ -2,10 +2,10 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCoachingPorts } from "@milestill/coaching";
-import { ErrorState, LoadingState } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { CoachPlansView, PlanEditorView, type RosterAthlete } from "@milestill/training";
+import { useCoachingPorts } from "@milesstill/coaching";
+import { ErrorState, LoadingState } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
+import { CoachPlansView, PlanEditorView, type RosterAthlete } from "@milesstill/training";
 
 const LIST_HREF = "/app/coach/plans/";
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { CoachAthletesView } from "@milestill/coaching";
-import { useSession } from "@milestill/identity";
+import { CoachAthletesView } from "@milesstill/coaching";
+import { useSession } from "@milesstill/identity";
 
 // The coach's athletes. Rendered inside the signed-in shell, so the session exists.
 export default function Page() {

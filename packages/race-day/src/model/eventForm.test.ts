@@ -10,6 +10,9 @@ describe("newEventDraft", () => {
       name: "",
       date: "",
       coachNotes: "",
+      units: null,
+      goalDistanceMetres: null,
+      goalPaceSecondsPerKm: null,
       shareNotes: false,
       shareCheckIns: false,
       commentsEnabled: true,
@@ -26,10 +29,30 @@ describe("validateEventDraft", () => {
         name: "Coastal Marathon",
         date: "2027-10-10",
         coachNotes: "Gels at 30 km",
+        units: null,
+        goalDistanceMetres: null,
+        goalPaceSecondsPerKm: null,
         shareFields: { notes: true, checkIns: false },
         commentsEnabled: true,
         active: true,
       },
+    });
+  });
+
+  it("sends the race's unit, distance and goal pace, and clears them with null", () => {
+    const draft = { ...valid, units: "mi" as const, goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 };
+    expect(validateEventDraft(draft)).toMatchObject({ ok: true, value: { units: "mi", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 } });
+    expect(validateEventDraft(valid)).toMatchObject({ ok: true, value: { units: null, goalDistanceMetres: null, goalPaceSecondsPerKm: null } });
+  });
+
+  it("refuses a distance or a pace of zero or less", () => {
+    expect(validateEventDraft({ ...valid, goalDistanceMetres: 0 })).toEqual({
+      ok: false,
+      errors: { goalDistance: "Enter a distance above zero, or leave it empty." },
+    });
+    expect(validateEventDraft({ ...valid, goalPaceSecondsPerKm: -5 })).toEqual({
+      ok: false,
+      errors: { goalPace: "Enter a pace above zero, or leave it empty." },
     });
   });
 
@@ -68,10 +91,32 @@ describe("draftFromEvent", () => {
       name: "Ridge",
       date: "2027-03-01",
       coachNotes: "",
+      units: null,
+      goalDistanceMetres: null,
+      goalPaceSecondsPerKm: null,
       shareNotes: false,
       shareCheckIns: true,
       commentsEnabled: false,
       active: false,
     });
+  });
+
+  it("reads the race's unit and goals back into the form", () => {
+    const event: RaceEvent = {
+      id: "e2",
+      athleteId: "a1",
+      name: "Ridge",
+      date: "2027-03-01",
+      linkId: "link",
+      units: "km",
+      goalDistanceMetres: 21_097.5,
+      goalPaceSecondsPerKm: 300,
+      shareFields: { notes: false, checkIns: false },
+      commentsEnabled: true,
+      active: true,
+      deactivatesAt: raceDeactivationAt("2027-03-01"),
+      createdAt: 1,
+    };
+    expect(draftFromEvent(event)).toMatchObject({ units: "km", goalDistanceMetres: 21_097.5, goalPaceSecondsPerKm: 300 });
   });
 });

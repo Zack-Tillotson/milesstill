@@ -1,6 +1,6 @@
 // Volume, adherence and the progress summary (FR-010, FR-018). Pure. A planned run counts as done when a
 // log exists on its date (the date rule of FR-016). Rest workouts are not runs.
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 import type { PlannedWorkout, RunLog } from "./records";
 import { inRange, weekRange, weekStartOf } from "./week";
 

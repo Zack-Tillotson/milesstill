@@ -1,9 +1,9 @@
 // Identity callables (contract: packages/identity/src/contracts.ts).
-import type { CoachApplication, IdentityCallables, Role, UserStatus } from "@milestill/identity";
-import { ROLE_GRANTED_ON_APPROVAL, canDecideApplication, canSetUserStatus } from "@milestill/identity/model/records";
-import { wouldLeaveNoActiveAdmin } from "@milestill/identity/model/users";
-import { ROLES } from "@milestill/identity/roles";
-import { applicationPath } from "@milestill/firebase/paths";
+import type { CoachApplication, IdentityCallables, Role, UserStatus } from "@milesstill/identity";
+import { ROLE_GRANTED_ON_APPROVAL, canDecideApplication, canSetUserStatus } from "@milesstill/identity/model/records";
+import { wouldLeaveNoActiveAdmin } from "@milesstill/identity/model/users";
+import { ROLES } from "@milesstill/identity/roles";
+import { applicationPath } from "@milesstill/firebase/paths";
 import { callableDefiner } from "../lib/callable";
 import { transactFrom } from "../lib/transactions";
 import { commitAccount, authUser, clean, readAccountState, readUserSummaries, uidOf } from "../lib/accounts";

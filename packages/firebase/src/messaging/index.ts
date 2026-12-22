@@ -23,8 +23,8 @@ import {
   type LogComment,
   type Message,
   type MessagingPorts,
-} from "@milestill/messaging";
-import { attachmentsFromRecord, attachmentsToRecord } from "@milestill/media/model";
+} from "@milesstill/messaging";
+import { attachmentsFromRecord, attachmentsToRecord } from "@milesstill/media/model";
 import { databaseStore, type MessagingStore } from "./store";
 
 /** The display name stored on a comment is at most this long, the same limit as the rules. */

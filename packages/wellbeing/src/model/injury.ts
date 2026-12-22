@@ -1,7 +1,7 @@
 // The rules for injuries: building the records, their history, and what the athlete types. Pure: no React, no I/O.
 // The memory port and the database adapter both build records here, so they cannot disagree.
-import { ATTACHMENT_LIMITS, type Attachment } from "@milestill/media/model";
-import { dateKeyOf, isDateKey, type DateKey } from "@milestill/shared";
+import { ATTACHMENT_LIMITS, type Attachment } from "@milesstill/media/model";
+import { dateKeyOf, isDateKey, type DateKey } from "@milesstill/shared";
 import {
   INJURY_LIMITS,
   SEVERITIES,

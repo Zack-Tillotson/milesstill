@@ -10,15 +10,15 @@ type Props = {
   value: number | null;
   /** Called with metres. Null when the field is empty. */
   onChange: (metres: number | null) => void;
-  /** The unit the athlete reads and types in. Defaults to km. */
-  unit?: DistanceUnit;
+  /** The unit the athlete reads and types in. */
+  unit: DistanceUnit;
   error?: string;
   required?: boolean;
   description?: string;
 };
 
 // A distance input. The value stored is metres, whatever unit the athlete types in.
-export function DistanceField({ label, value, onChange, unit = "km", error, required, description }: Props) {
+export function DistanceField({ label, value, onChange, unit, error, required, description }: Props) {
   return (
     <NumberInput
       label={label}

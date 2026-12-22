@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { garminStatusPath, privateGarminPath } from "@milestill/firebase/paths";
+import { garminStatusPath, privateGarminPath } from "@milesstill/firebase/paths";
 import { openGarminKey, parseDataKey, sealGarminKey } from "../lib/garminCrypto";
 import { asUser, expectCode, seedAccount, testEnv, type TestEnv } from "../lib/testing";
 import { GARMIN_OWNER_ONLY_MESSAGE } from "../lib/garminAccess";

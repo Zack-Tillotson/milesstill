@@ -1,4 +1,4 @@
-import { CoachNote } from "@milestill/core";
+import { CoachNote } from "@milesstill/core";
 import classes from "../Landing.module.css";
 import { SplitSection } from "./SplitSection";
 

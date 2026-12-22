@@ -1,6 +1,7 @@
 // Race Day records (HLD sections 9.1, 9.2, 10.6; ADR-010). The follower page is the only unauthenticated
 // surface. Followers reach it through a function with the link UUID, never by reading the database.
-import type { DateKey } from "@milestill/shared";
+import type { DistanceUnit } from "@milesstill/core";
+import type { DateKey } from "@milesstill/shared";
 
 /** `raceEvents/{athleteId}/{eventId}`. Written by the athlete. The check-ins are a child path (below). */
 export type RaceEvent = {
@@ -9,6 +10,15 @@ export type RaceEvent = {
   name: string;
   date: DateKey;
   coachNotes?: string;
+  /**
+   * The unit this race is shown in, for everyone who views it (D-120). Absent: each viewer sees their own setting,
+   * and a follower with no account sees miles.
+   */
+  units?: DistanceUnit;
+  /** The race distance, in metres. Optional. */
+  goalDistanceMetres?: number;
+  /** The goal pace, in seconds per kilometre. It shows per mile when the race is in miles. Optional. */
+  goalPaceSecondsPerKm?: number;
   /** The UUID v4 the athlete shares offline. `raceLinks/{linkId}` maps it back to the event (functions only). */
   linkId: string;
   /** What followers may see beyond the event name and date (the athlete chooses, FR-011). */
@@ -58,10 +68,33 @@ export type PublicRace = {
   name: string;
   date: DateKey;
   coachNotes?: string;
+  /** The race's own unit, when the athlete chose one. Followers see it whatever their own setting. */
+  units?: DistanceUnit;
+  /** The race distance. The goal pace is not public: it stays with the athlete and the coach. */
+  goalDistanceMetres?: number;
   commentsEnabled: boolean;
   checkIns: PublicRaceCheckIn[];
   comments: PublicRaceComment[];
 };
+
+/** The settings a save may change. Omitted keeps the stored value, null clears it (D-120). */
+export type EventSettingsInput = {
+  units?: DistanceUnit | null;
+  goalDistanceMetres?: number | null;
+  goalPaceSecondsPerKm?: number | null;
+};
+
+/** The unit and goals an event holds. */
+export type EventSettings = Pick<RaceEvent, "units" | "goalDistanceMetres" | "goalPaceSecondsPerKm">;
+
+/** The unit and goals of an event after a save. A field that comes back undefined is removed. */
+export function mergeEventSettings(stored: EventSettings | undefined, input: EventSettingsInput): EventSettings {
+  return {
+    units: input.units === undefined ? stored?.units : (input.units ?? undefined),
+    goalDistanceMetres: input.goalDistanceMetres === undefined ? stored?.goalDistanceMetres : (input.goalDistanceMetres ?? undefined),
+    goalPaceSecondsPerKm: input.goalPaceSecondsPerKm === undefined ? stored?.goalPaceSecondsPerKm : (input.goalPaceSecondsPerKm ?? undefined),
+  };
+}
 
 export const MAX_RACE_COMMENT_LENGTH = 1000;
 export const MAX_AUTHOR_NAME_LENGTH = 60;
@@ -75,6 +108,8 @@ export function projectPublicRace(event: RaceEvent, checkIns: readonly CheckIn[]
     name: event.name,
     date: event.date,
     ...(event.shareFields.notes && event.coachNotes ? { coachNotes: event.coachNotes } : {}),
+    ...(event.units ? { units: event.units } : {}),
+    ...(event.goalDistanceMetres !== undefined ? { goalDistanceMetres: event.goalDistanceMetres } : {}),
     commentsEnabled: event.commentsEnabled,
     checkIns: event.shareFields.checkIns
       ? checkIns.map((c) => ({

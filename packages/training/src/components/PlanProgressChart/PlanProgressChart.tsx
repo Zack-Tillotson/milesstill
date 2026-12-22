@@ -3,7 +3,7 @@
 import { Text } from "@mantine/core";
 import type { ProgressPoint, ProgressSeries } from "../../model/planProgress";
 import { niceScale, weekTicks } from "../../model/chartScale";
-import { formatDistance } from "@milestill/core";
+import { formatDistance, metresToUnit, unitLabel, type DistanceUnit } from "@milesstill/core";
 
 const WIDTH = 640;
 const HEIGHT = 260;
@@ -18,21 +18,23 @@ type Props = {
   showActual: boolean;
   /** What the graph is, for screen readers, for example "Planned and completed distance over the plan". */
   label: string;
+  /** The unit up the y axis and in the caption. The series itself is in metres. */
+  unit: DistanceUnit;
 };
 
-// The plan's distance over its length (weeks on the x axis, kilometres up the y axis). The planned line runs across the
+// The plan's distance over its length (weeks on the x axis, kilometres or miles up the y axis). The planned line runs across the
 // whole plan. The completed distance is a filled area in another colour, and it stops at today.
-export function PlanProgressChart({ series, showActual, label }: Props) {
+export function PlanProgressChart({ series, showActual, label, unit }: Props) {
   const actual = showActual ? series.actual : null;
-  const topKm = Math.max(series.plannedKm, actual ? series.actualKm : 0, 1);
-  const scale = niceScale(topKm * 1000);
+  const topMetres = Math.max(series.plannedMetres, actual ? series.actualMetres : 0, 1000);
+  const scale = niceScale(topMetres, unit);
   const innerW = WIDTH - LEFT - RIGHT;
   const innerH = HEIGHT - TOP - BOTTOM;
   const x = (day: number) => LEFT + (Math.min(day, series.totalDays) / series.totalDays) * innerW;
-  const y = (km: number) => TOP + innerH - (Math.min(km, scale.maxKm) / scale.maxKm) * innerH;
+  const y = (value: number) => TOP + innerH - (Math.min(value, scale.max) / scale.max) * innerH;
 
   const linePath = (points: readonly ProgressPoint[]) =>
-    points.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.day).toFixed(1)} ${y(p.km).toFixed(1)}`).join(" ");
+    points.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.day).toFixed(1)} ${y(metresToUnit(p.metres, unit)).toFixed(1)}`).join(" ");
 
   const plannedPath = linePath(series.planned);
   let actualArea: string | null = null;
@@ -45,8 +47,8 @@ export function PlanProgressChart({ series, showActual, label }: Props) {
 
   const weeks = weekTicks(series.totalWeeks);
   const caption = showActual
-    ? `Planned ${formatDistance(series.plannedKm * 1000, "km")} over ${series.totalWeeks} ${series.totalWeeks === 1 ? "week" : "weeks"}. Completed ${formatDistance(series.actualKm * 1000, "km")} so far.`
-    : `Planned ${formatDistance(series.plannedKm * 1000, "km")} over ${series.totalWeeks} ${series.totalWeeks === 1 ? "week" : "weeks"}.`;
+    ? `Planned ${formatDistance(series.plannedMetres, unit)} over ${series.totalWeeks} ${series.totalWeeks === 1 ? "week" : "weeks"}. Completed ${formatDistance(series.actualMetres, unit)} so far.`
+    : `Planned ${formatDistance(series.plannedMetres, unit)} over ${series.totalWeeks} ${series.totalWeeks === 1 ? "week" : "weeks"}.`;
 
   return (
     <figure style={{ margin: 0 }}>
@@ -57,11 +59,11 @@ export function PlanProgressChart({ series, showActual, label }: Props) {
         aria-label={`${label}. ${caption}`}
         style={{ display: "block", overflow: "visible" }}
       >
-        {scale.ticks.map((km) => (
-          <g key={km}>
-            <line x1={LEFT} x2={WIDTH - RIGHT} y1={y(km)} y2={y(km)} stroke="var(--mantine-color-default-border)" strokeWidth={1} />
-            <text x={LEFT - 8} y={y(km)} textAnchor="end" dominantBaseline="middle" fontSize={12} fill="var(--mantine-color-dimmed)">
-              {km}
+        {scale.ticks.map((tick) => (
+          <g key={tick}>
+            <line x1={LEFT} x2={WIDTH - RIGHT} y1={y(tick)} y2={y(tick)} stroke="var(--mantine-color-default-border)" strokeWidth={1} />
+            <text x={LEFT - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={12} fill="var(--mantine-color-dimmed)">
+              {tick}
             </text>
           </g>
         ))}
@@ -74,12 +76,12 @@ export function PlanProgressChart({ series, showActual, label }: Props) {
           Weeks into the plan
         </text>
         <text x={12} y={TOP + innerH / 2} textAnchor="middle" fontSize={12} fill="var(--mantine-color-dimmed)" transform={`rotate(-90 12 ${TOP + innerH / 2})`}>
-          Kilometres
+          {unitLabel(unit)}
         </text>
 
-        {actualArea ? <path d={actualArea} fill="var(--milestill-lilac)" fillOpacity={0.55} /> : null}
+        {actualArea ? <path d={actualArea} fill="var(--milesstill-lilac)" fillOpacity={0.55} /> : null}
         <path d={plannedPath} fill="none" stroke="var(--mantine-color-text)" strokeWidth={2} strokeLinejoin="round" />
-        {actualLine ? <path d={actualLine} fill="none" stroke="var(--milestill-violet)" strokeWidth={2.5} strokeLinejoin="round" /> : null}
+        {actualLine ? <path d={actualLine} fill="none" stroke="var(--milesstill-violet)" strokeWidth={2.5} strokeLinejoin="round" /> : null}
       </svg>
       <Text component="figcaption" size="sm" c="dimmed" mt="xs">
         {caption}

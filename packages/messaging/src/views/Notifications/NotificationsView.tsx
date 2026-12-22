@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { useSession } from "@milestill/identity";
-import { NotificationBell } from "@milestill/core";
+import { useSession } from "@milesstill/identity";
+import { NotificationBell } from "@milesstill/core";
 import { useMessagingPorts } from "../../MessagingProvider";
 import { useLive } from "../../hooks/useLive";
 import { bellItems, countUnread, visibleNotifications } from "../../model/notifications";

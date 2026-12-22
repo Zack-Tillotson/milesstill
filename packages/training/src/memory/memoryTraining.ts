@@ -1,6 +1,6 @@
 // In-memory training ports for tests, Storybook and the demo mode. Same rules as the database adapter,
 // because both call the pure functions in model/. Calls resolve on the next tick, like a network call would.
-import { dateKeyOf } from "@milestill/shared";
+import { dateKeyOf } from "@milesstill/shared";
 import type { TrainingPorts, SaveDraftInput, SaveDraftResult, AssignResult, Unsubscribe } from "../ports";
 import { activePlanFor, buildPlanDraft } from "../model/plan";
 import type { DayNotes } from "../model/notes";

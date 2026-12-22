@@ -1,8 +1,8 @@
 "use client";
 
 import { Badge, Group, Stack, Text, UnstyledButton } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, Num, formatDistance, formatDuration, icons } from "@milestill/core";
-import type { DateKey } from "@milestill/shared";
+import { EmptyState, ErrorState, LoadingState, Num, formatDistance, formatDuration, icons } from "@milesstill/core";
+import type { DateKey } from "@milesstill/shared";
 import { LogSourceBadge } from "../../components/LogSourceBadge/LogSourceBadge";
 import { useLiveValue } from "../../hooks/useData";
 import { zoneLabel } from "../../model/labels";
@@ -10,6 +10,7 @@ import type { RunLog } from "../../model/records";
 import { isEdited } from "../../model/runLog";
 import { formatLongDate } from "../../model/week";
 import { useTrainingPorts } from "../../TrainingProvider";
+import { useUnits } from "@milesstill/identity";
 
 export type RunListViewProps = {
   /** Whose runs. A coach passes an athlete's id to see their logs (FR-018). */
@@ -24,6 +25,7 @@ export type RunListViewProps = {
 // Logs in a date range, newest first, read only (FR-018). Each row says where the run came from, whether it
 // matched a planned run, and its distance, time and zone.
 export function RunListView({ athleteId, from, to, onSelect }: RunListViewProps) {
+  const { units } = useUnits();
   const ports = useTrainingPorts();
   const logs = useLiveValue<RunLog[]>(
     (onData, onError) => ports.logs.subscribeLogs(athleteId, from, to, onData, onError),
@@ -55,7 +57,7 @@ export function RunListView({ athleteId, from, to, onSelect }: RunListViewProps)
               <LogSourceBadge source={log.source} edited={isEdited(log)} />
             </Group>
             <Group gap="lg" wrap="wrap">
-              <Num fw={600}>{formatDistance(log.distanceMetres, "km")}</Num>
+              <Num fw={600}>{formatDistance(log.distanceMetres, units)}</Num>
               <Num>{formatDuration(log.durationSeconds)}</Num>
               {log.zone ? <Num>{zoneLabel(log.zone)}</Num> : <Text size="sm" c="dimmed">No zone</Text>}
             </Group>

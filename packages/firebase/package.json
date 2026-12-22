@@ -1,5 +1,5 @@
 {
-  "name": "@milestill/firebase",
+  "name": "@milesstill/firebase",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,15 +16,15 @@
     "test:rules:run": "vitest run --config vitest.rules.config.ts"
   },
   "dependencies": {
-    "@milestill/coaching": "workspace:*",
-    "@milestill/garmin": "workspace:*",
-    "@milestill/identity": "workspace:*",
-    "@milestill/media": "workspace:*",
-    "@milestill/messaging": "workspace:*",
-    "@milestill/race-day": "workspace:*",
-    "@milestill/shared": "workspace:*",
-    "@milestill/training": "workspace:*",
-    "@milestill/wellbeing": "workspace:*",
+    "@milesstill/coaching": "workspace:*",
+    "@milesstill/garmin": "workspace:*",
+    "@milesstill/identity": "workspace:*",
+    "@milesstill/media": "workspace:*",
+    "@milesstill/messaging": "workspace:*",
+    "@milesstill/race-day": "workspace:*",
+    "@milesstill/shared": "workspace:*",
+    "@milesstill/training": "workspace:*",
+    "@milesstill/wellbeing": "workspace:*",
     "firebase": "^13.5.1"
   },
   "devDependencies": {

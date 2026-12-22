@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { RaceEventEditorView } from "@milestill/race-day";
+import { RaceEventEditorView } from "@milesstill/race-day";
 
 // The athlete's Race Day page. `?e=` picks a race, `?e=new` creates one, and no `e` shows the list (PRD FR-011).
 const BASE = "/app/race-day/";

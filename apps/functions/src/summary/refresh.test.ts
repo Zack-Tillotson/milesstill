@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, injuryPath, logCommentPath, logPath, relationshipPath, workoutPath } from "@milestill/firebase/paths";
+import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, injuryPath, logCommentPath, logPath, relationshipPath, workoutPath } from "@milesstill/firebase/paths";
 import { testEnv, type TestEnv } from "../lib/testing";
 import { refreshClientSummary, removeClientSummary } from "./refresh";
 import { utcDateKey } from "./clientSummary";

@@ -7,10 +7,10 @@
 //   log with the activity's figures as `original`, and keeps the athlete's figures, notes and workout. It is not a new run.
 // - A known activity updates its existing log through `applyImport`: the athlete's edits and manual match stay,
 //   the automatic match is recomputed, and `original` is never overwritten. A log that changes nothing is not written.
-import { applyImport, findManualMatch, linkManualLog, type PlannedWorkout, type RunLog } from "@milestill/training/model";
-import { logPath } from "@milestill/firebase/paths";
-import type { DateKey } from "@milestill/shared";
-import { planImport, type GarminImportedActivity } from "@milestill/garmin/source";
+import { applyImport, findManualMatch, linkManualLog, type PlannedWorkout, type RunLog } from "@milesstill/training/model";
+import { logPath } from "@milesstill/firebase/paths";
+import type { DateKey } from "@milesstill/shared";
+import { planImport, type GarminImportedActivity } from "@milesstill/garmin/source";
 
 /** A log already in the database for an activity the import has seen before. */
 export type KnownLog = { id: string; date: DateKey; log: RunLog };

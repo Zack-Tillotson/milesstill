@@ -1,6 +1,6 @@
 // Calendar helpers for the training views. A week runs Monday to Sunday (ISO). Pure: no clock reads, so
 // callers pass "today" explicitly.
-import { addDays, isDateKey, type DateKey } from "@milestill/shared";
+import { addDays, isDateKey, type DateKey } from "@milesstill/shared";
 import type { DateRange } from "./records";
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;

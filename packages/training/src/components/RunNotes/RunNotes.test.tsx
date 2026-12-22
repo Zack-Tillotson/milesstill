@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MilesStillProvider } from "@milestill/core";
-import { MediaStory, sampleAttachments } from "@milestill/media";
+import { MilesStillProvider } from "@milesstill/core";
+import { MediaStory, sampleAttachments } from "@milesstill/media";
 import { RunNotes } from "./RunNotes";
 
 type Props = Omit<Parameters<typeof RunNotes>[0], "athleteId">;

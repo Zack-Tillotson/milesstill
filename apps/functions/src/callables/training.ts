@@ -1,9 +1,9 @@
 // Training callables (contract: packages/training/src/contracts.ts).
-import type { TrainingCallables } from "@milestill/training/contracts";
-import { HEART_RATE_ZONES, WORKOUT_TYPES, isHeartRateZone, isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout } from "@milestill/training/model";
-import type { DateKey } from "@milestill/shared";
-import { planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milestill/firebase/paths";
-import type { Relationship } from "@milestill/coaching";
+import type { TrainingCallables } from "@milesstill/training/contracts";
+import { HEART_RATE_ZONES, WORKOUT_TYPES, isHeartRateZone, isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout } from "@milesstill/training/model";
+import type { DateKey } from "@milesstill/shared";
+import { planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
+import type { Relationship } from "@milesstill/coaching";
 import { callableDefiner } from "../lib/callable";
 import { notifyPlanAssigned } from "../notifications/handlers";
 import { clean, uidOf } from "../lib/accounts";

@@ -3,14 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Anchor, Paper, Stack, Tabs, Text, Title } from "@mantine/core";
-import { ConfirmButton, EmptyState, ErrorState, LoadingState, PageHeader, icons } from "@milestill/core";
-import { GarminStatusView } from "@milestill/garmin";
-import { ConversationView } from "@milestill/messaging";
-import { useCoachingPorts } from "@milestill/coaching";
-import { useSession } from "@milestill/identity";
-import { ProgressView, RecentNotesView, RunListView, WeekPlanView, type RunLog } from "@milestill/training";
-import { InjuriesView, InjuryDetailView } from "@milestill/wellbeing";
-import { addDays, dateKeyOf } from "@milestill/shared";
+import { ConfirmButton, EmptyState, ErrorState, LoadingState, PageHeader, icons } from "@milesstill/core";
+import { GarminStatusView } from "@milesstill/garmin";
+import { ConversationView } from "@milesstill/messaging";
+import { useCoachingPorts } from "@milesstill/coaching";
+import { useSession } from "@milesstill/identity";
+import { ProgressView, RecentNotesView, RunListView, WeekPlanView, type RunLog } from "@milesstill/training";
+import { InjuriesView, InjuryDetailView } from "@milesstill/wellbeing";
+import { addDays, dateKeyOf } from "@milesstill/shared";
 import { RunDetail } from "./components/RunDetail";
 import { useRoster } from "./useRoster";
 

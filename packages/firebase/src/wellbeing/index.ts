@@ -1,13 +1,13 @@
 // The wellbeing ports over the Realtime Database (D-116). Injuries and their history are written by the athlete, directly,
 // under the rules: an injury and its first entry in one update, and each later entry with the injury's new severity. The
-// records are built by the pure functions in @milestill/wellbeing/model, the same ones the memory ports use.
+// records are built by the pure functions in @milesstill/wellbeing/model, the same ones the memory ports use.
 import {
   healInjury,
   reportInjury,
   updateInjury,
   type InjuryPort,
   type WellbeingPorts,
-} from "@milestill/wellbeing";
+} from "@milesstill/wellbeing";
 import type { DataDeps } from "../data";
 import { injuriesPath, injuryPath, injuryUpdatePath, injuryUpdatesPath } from "../paths";
 import { injuryRecord, toInjuries, toInjury, toUpdates, updateRecord } from "./mapping";

@@ -30,7 +30,7 @@
   "functions": {
     "source": "dist/functions",
     "predeploy": [
-      "pnpm --filter @milestill/functions run build",
+      "pnpm --filter @milesstill/functions run build",
       "sh scripts/stage-functions.sh"
     ]
   }

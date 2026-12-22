@@ -1,4 +1,4 @@
-// Public API of @milestill/messaging. See README.md for what this package owns.
+// Public API of @milesstill/messaging. See README.md for what this package owns.
 export { MessagingProvider, useMessagingPorts } from "./MessagingProvider";
 export type { CommentPort, ConversationPort, MessagingPorts, NotificationPort, Unsubscribe } from "./ports";
 export { createMemoryMessagingPorts } from "./memory/createMemoryMessagingPorts";

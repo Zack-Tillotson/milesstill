@@ -1,7 +1,7 @@
 // Training records (HLD sections 9.1 and 9.2). Plain JSON-safe types.
 // Distances are metres, durations are seconds, timestamps are epoch milliseconds, dates are DateKeys.
-import type { DateKey } from "@milestill/shared";
-import { isDateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
+import { isDateKey } from "@milesstill/shared";
 
 /** `plans/{athleteId}/{planId}`. Written when a plan is assigned. Templates are deferred (D-075). */
 export type Plan = {

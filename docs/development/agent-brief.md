@@ -4,7 +4,7 @@ The common instructions for anyone (a person or an agent) building one domain pa
 
 ## Work in your own worktree
 
-Each build has its own git worktree and branch, for example `../milestill-wt/training` on `wp/training`. Work only there. Run every command with the worktree as the working directory. Commit on your branch when you are done, and do not touch `main` or another worktree. The lead merges branches.
+Each build has its own git worktree and branch, for example `../milesstill-wt/training` on `wp/training`. Work only there. Run every command with the worktree as the working directory. Commit on your branch when you are done, and do not touch `main` or another worktree. The lead merges branches.
 
 ## Read first
 
@@ -61,7 +61,7 @@ Run all of these in your worktree and fix what fails:
 2. `pnpm -r test`
 3. `pnpm test:rules` (needs Java 21+, already set up on this machine)
 4. `node scripts/check-boundaries.mjs`
-5. `pnpm --filter @milestill/storybook build-storybook`, then confirm your story titles in `apps/storybook/storybook-static/index.json`.
+5. `pnpm --filter @milesstill/storybook build-storybook`, then confirm your story titles in `apps/storybook/storybook-static/index.json`.
 6. Do not run `next build` or `pnpm build:hosting` (they share output folders). The lead runs them.
 
 Then commit on your branch with a clear message and the trailer `Co-Authored-By: Claude Code <noreply@anthropic.com>`.

@@ -1,4 +1,4 @@
-// Public API of @milestill/media. See README.md for what this package owns.
+// Public API of @milesstill/media. See README.md for what this package owns.
 export { MediaProvider, useMediaPort } from "./MediaProvider";
 export type { MediaPort, PreparedImage } from "./ports";
 export { AttachmentPicker } from "./components/AttachmentPicker/AttachmentPicker";

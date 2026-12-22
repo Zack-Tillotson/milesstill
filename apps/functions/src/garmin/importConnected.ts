@@ -1,6 +1,6 @@
 // The scheduled import (FR-015, ADR-009): every connected athlete, a few at a time. Each athlete runs in its own
 // try/catch (importAthleteRuns never throws, and this guards anyway), so one failure never stops the others.
-import type { GarminStatus } from "@milestill/garmin/model/records";
+import type { GarminStatus } from "@milesstill/garmin/model/records";
 import * as logger from "firebase-functions/logger";
 import { mapWithConcurrency } from "../lib/concurrency";
 import type { Deps } from "../lib/deps";

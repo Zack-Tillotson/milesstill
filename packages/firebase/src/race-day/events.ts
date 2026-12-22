@@ -2,7 +2,7 @@
 // directly (OQ-10). The rules decide what the athlete may read and write (database.rules.json).
 import type { FirebaseApp } from "firebase/app";
 import { get, onValue, push, ref, set } from "firebase/database";
-import type { CheckIn, RaceEventPort } from "@milestill/race-day";
+import type { CheckIn, RaceEventPort } from "@milesstill/race-day";
 import { raceCheckInsPath, raceCommentsPath, raceEventPath, raceEventsPath } from "../paths";
 import { callRaceDay } from "../callables";
 import type { DataDeps } from "../data";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "@milestill/identity";
+import { useSession } from "@milesstill/identity";
 import { NEW_RACE_EVENT } from "../../model/eventForm";
 import { EventEditor } from "./components/EventEditor";
 import { EventList } from "./components/EventList";

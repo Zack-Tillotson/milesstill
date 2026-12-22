@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RunLog } from "./records";
-import { attachmentPath, type Attachment } from "@milestill/media/model";
+import { attachmentPath, type Attachment } from "@milesstill/media/model";
 import { dayNotesFor, feelingByDate, hasNotes, notesFormOf, notesFromForm, validateNotes, type DayNotes, type NotesForm } from "./notes";
 
 const photo = (id: string): Attachment => ({ id, path: attachmentPath("a", id), contentType: "image/jpeg", bytes: 1000, width: 800, height: 600 });

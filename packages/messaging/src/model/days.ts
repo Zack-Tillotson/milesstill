@@ -1,7 +1,7 @@
 // Day grouping and time labels for a conversation. Pure: no React, no I/O.
 // Days are the calendar days in the viewer's time zone, as the message was sent.
 import type { Message } from "./records";
-import { addDays, dateKeyOf, type DateKey } from "@milestill/shared";
+import { addDays, dateKeyOf, type DateKey } from "@milesstill/shared";
 
 export type MessageDay = {
   /** The calendar day, YYYY-MM-DD. */

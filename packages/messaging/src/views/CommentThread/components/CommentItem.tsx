@@ -1,7 +1,7 @@
 "use client";
 
 import { Stack, Text } from "@mantine/core";
-import { AttachmentGallery } from "@milestill/media";
+import { AttachmentGallery } from "@milesstill/media";
 import type { LogComment } from "../../../model/records";
 import { isoTime, stampText } from "../../../model/days";
 

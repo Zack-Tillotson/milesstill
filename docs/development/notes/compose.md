@@ -18,7 +18,7 @@ It covers C-01 (`CoachAthleteView`), C-02 (`LogEntryView`), C-03 (the shell: acc
 | Providers | `apps/web/src/data/DataProviders.tsx` (mounts all six domains, including identity, which was not mounted before), `PublicCoachingProvider.tsx`, `PublicRaceDayProvider.tsx` (new), `apps/web/src/AppProviders.tsx` (new) |
 | Removed | `apps/web/src/views/Home/HomeView.tsx` (no route used it). `PlaceholderView` stays for `/app/coach/plans/` and `/app/admin/templates/` |
 
-The root layout now renders `AppProviders` (a client component), so the server does not evaluate `@milestill/core`'s icon set. Without this, every page returned 500 under `next dev` (Phosphor calls `createContext` in the server render).
+The root layout now renders `AppProviders` (a client component), so the server does not evaluate `@milesstill/core`'s icon set. Without this, every page returned 500 under `next dev` (Phosphor calls `createContext` in the server render).
 
 ## Routes and access
 
@@ -34,7 +34,7 @@ No change to `apps/web/src/navigation/routes.ts`. `/app/coach/athlete/` (`coach-
 
 ## Demo mode
 
-- **Turn on:** `?demo=athlete`, `?demo=coach`, `?demo=admin` (sets the role for the tab in `sessionStorage`, key `milestill.demo`). `?demo=off` clears it and turns demo off for that load. `NEXT_PUBLIC_DEMO` in `.env.local` is the fallback. Precedence: URL, then the tab, then the environment.
+- **Turn on:** `?demo=athlete`, `?demo=coach`, `?demo=admin` (sets the role for the tab in `sessionStorage`, key `milesstill.demo`). `?demo=off` clears it and turns demo off for that load. `NEXT_PUBLIC_DEMO` in `.env.local` is the fallback. Precedence: URL, then the tab, then the environment.
 - **Production:** `demoModeFrom` returns `"off"` when `NODE_ENV` is `production`. The demo ports are loaded through a dynamic import that is not reached there (`loadDemoPorts` returns null first). `apps/web/src/demo/mode.test.ts` checks both.
 - **Bundle check:** after `next build`, the messaging, identity, and demo UI strings are absent from `out/_next`. The application's demo module (`buildDemoPorts`) is absent too. The training demo data is still present, see Requested changes 1.
 - **Accounts:** `athlete` is Alex Chen (`athlete-alex`, role athlete). `coach` is Sam Rivera (`coach-sam`, role coach). `admin` is Sam Rivera with coach and admin. Sam's identity record follows the demo role.
@@ -99,8 +99,8 @@ Nothing in `database.rules.json` was changed here. The composition needs these, 
 | `pnpm typecheck --force` | pass (12 tasks, no cache) |
 | `pnpm -r test` | pass (all packages) |
 | `node scripts/check-boundaries.mjs` | pass (9 packages) |
-| `pnpm --filter @milestill/storybook build-storybook` | pass. New story `Identity/Views/Account`: New Account |
-| `pnpm --filter @milestill/web build` | pass. 23 routes prerendered |
+| `pnpm --filter @milesstill/storybook build-storybook` | pass. New story `Identity/Views/Account`: New Account |
+| `pnpm --filter @milesstill/web build` | pass. 23 routes prerendered |
 | `next dev --port 3200`, curl | all 23 routes return 200, including `/app/?demo=athlete` and `/app/coach/athlete/?a=athlete-alex&demo=coach`. The dev log has no errors after the layout fix |
 
 Not run: a browser walk-through of demo mode. The server renders every route, but the client flows (the demo sign-in, the tabs, the confirm button, the bell) have not been clicked through.

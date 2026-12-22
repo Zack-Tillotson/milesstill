@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Alert, Button, Stack, Text, Title } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, PageHeader, icons } from "@milestill/core";
-import { useSession } from "@milestill/identity";
+import { EmptyState, ErrorState, LoadingState, PageHeader, icons } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
 import { assignedNotice, buildPlanList, type RosterAthlete } from "../../model/planList";
 import { useTrainingPorts } from "../../TrainingProvider";
 import { DraftRow } from "./components/DraftRow";

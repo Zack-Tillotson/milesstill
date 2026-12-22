@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { EmptyState, icons, PageHeader } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { CommentThreadView } from "@milestill/messaging";
-import { ImportedRunView, LogRunView, formatLongDate, parseLogRef, type RunLog } from "@milestill/training";
+import { EmptyState, icons, PageHeader } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
+import { CommentThreadView } from "@milesstill/messaging";
+import { ImportedRunView, LogRunView, formatLongDate, parseLogRef, type RunLog } from "@milesstill/training";
 
 export type LogEntryViewProps = {
   /** The planned run to log (`?w=`). Undefined logs a run from nothing. */

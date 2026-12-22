@@ -14,7 +14,7 @@ python3 - "$ROOT/apps/functions/package.json" "$TARGET/package.json" <<'PY'
 import json, sys
 source = json.load(open(sys.argv[1]))
 manifest = {
-    "name": "milestill-functions",
+    "name": "milesstill-functions",
     "private": True,
     "type": "module",
     "main": "index.js",

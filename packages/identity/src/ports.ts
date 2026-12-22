@@ -2,6 +2,7 @@
 // tests and demo mode. The Firebase implementation (packages/firebase/src/identity) reads the database and
 // calls the callables in contracts.ts for every write. Views never see Firebase.
 import type { IdentityCallables } from "./contracts";
+import type { UserPreferences } from "./model/preferences";
 import type { CoachApplication, UserStatus } from "./model/records";
 import type { Role } from "./roles";
 
@@ -35,6 +36,14 @@ export type ProfilePort = {
   get(uid: string): Promise<UserSummary | null>;
 };
 
+/** The signed-in user's own choices, such as the unit for distances. Stored at users/{uid}/preferences. */
+export type PreferencesPort = {
+  /** Calls back with the stored preferences for `uid` (null when none are stored) now, and on each change. */
+  subscribe(uid: string, onChange: (preferences: UserPreferences | null) => void, onError?: (error: unknown) => void): Unsubscribe;
+  /** Saves the signed-in user's own preferences. The database rules refuse anyone else, and a suspended account. */
+  save(uid: string, preferences: UserPreferences): Promise<void>;
+};
+
 export type ApplicationPort = {
   /** The application for `uid`, or null. Reads applications/{uid}. */
   get(uid: string): Promise<CoachApplication | null>;
@@ -61,6 +70,7 @@ export type AdminPort = {
 
 export type IdentityPorts = {
   profiles: ProfilePort;
+  preferences: PreferencesPort;
   applications: ApplicationPort;
   admin: AdminPort;
 };

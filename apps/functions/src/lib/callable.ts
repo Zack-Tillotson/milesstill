@@ -1,7 +1,7 @@
 // Defines one callable: its access rule, its input check, and its work. Every callable in src/callables
 // is built here, so the auth, role, and validation order is the same for all of them.
 import { onCall } from "firebase-functions/v2/https";
-import type { CallableContract } from "@milestill/shared";
+import type { CallableContract } from "@milesstill/shared";
 import { authorize, readAccountFrom, type AuthRequest, type Access, type Caller } from "./auth";
 import { productionDeps, type Deps } from "./deps";
 

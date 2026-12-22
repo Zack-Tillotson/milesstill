@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Anchor, Group, Stack, Text } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, PageHeader } from "@milestill/core";
+import { EmptyState, ErrorState, LoadingState, PageHeader } from "@milesstill/core";
 import { formatWeekdayDateKey } from "../../../model/dates";
 import type { RaceEvent } from "../../../model/records";
 import { useRaceDayPorts } from "../../../RaceDayProvider";

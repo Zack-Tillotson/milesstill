@@ -1,6 +1,6 @@
 // Turns what the database returns into typed records. Unknown or malformed data yields null (or a
 // safe default), so a bad record never reaches a view as if it were valid.
-import { isDateKey } from "@milestill/shared";
+import { isDateKey } from "@milesstill/shared";
 import { INVITATION_STATUSES, isInjurySeverity, type ClientSummary, type CoachProfile, type Invitation, type Offering } from "./records";
 
 type Obj = Record<string, unknown>;

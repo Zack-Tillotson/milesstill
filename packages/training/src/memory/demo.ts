@@ -1,8 +1,8 @@
 // Demo data for Storybook and the app's demo mode. Alex Chen (the athlete) follows a 12-week marathon plan
 // that runs from two weeks ago, so the week around today has a plan, runs done, and a run still to do.
 // Sam Rivera (the coach) has a draft for Jo Park. Dates are built from "today", so the demo is never stale.
-import { addDays, dateKeyOf, type DateKey } from "@milestill/shared";
-import { sampleAttachments } from "@milestill/media";
+import { addDays, dateKeyOf, type DateKey } from "@milesstill/shared";
+import { sampleAttachments } from "@milesstill/media";
 import { weekStartOf } from "../model/week";
 import type { PlanDraft, PlannedWorkout, Plan, RunLog, WorkoutType, HeartRateZone } from "../model/records";
 import type { TrainingSeed } from "./memoryTraining";
@@ -44,7 +44,7 @@ function templateFor(dayIndex: number, week: number): Template | null {
     case 3:
       return {
         type: "tempo",
-        title: "Tempo: 8 km steady",
+        title: "Steady tempo",
         km: 12,
         zone: 3,
         notes: week === 0 ? "Settle into the steady part by the second kilometre." : undefined,

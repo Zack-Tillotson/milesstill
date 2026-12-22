@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Alert, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, StatusBadge, icons } from "@milestill/core";
-import { useSession } from "@milestill/identity";
+import { EmptyState, ErrorState, LoadingState, StatusBadge, icons } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
 import { useLive } from "../../hooks/useLive";
 import { dayOf, healedInjuries, openInjuries, shortDate, TREND_LABELS } from "../../model/injury";
 import type { Injury } from "../../model/records";

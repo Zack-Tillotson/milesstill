@@ -26,7 +26,7 @@ Route-level helpers in `apps/web`: `src/data/PublicCoachingProvider.tsx` (mounts
 - `parse.ts`: turns database values into records (`parseInvitation`, `parseClientSummaries`, `parseCoachProfile`). Malformed records are skipped, not shown.
 - `records.ts` and `contracts.ts` are unchanged.
 
-Tests: `@milestill/coaching` 58 tests in 7 files (records, clients, invitations, parse, profile, format, memory). `@milestill/firebase` 29 tests in 7 files (3 new in `coaching/errors.test.ts`).
+Tests: `@milesstill/coaching` 58 tests in 7 files (records, clients, invitations, parse, profile, format, memory). `@milesstill/firebase` 29 tests in 7 files (3 new in `coaching/errors.test.ts`).
 
 ## Data read and written
 
@@ -75,8 +75,8 @@ Errors: `getInvitationPreview` must return `not-found` for an unknown id. The ad
 **`apps/web/src/data/DataProviders.tsx`**: inside the signed-in branch, with the deps, add the coaching provider. Memoise the ports with the deps:
 
 ```tsx
-import { CoachingProvider } from "@milestill/coaching";
-import { createCoachingPorts } from "@milestill/firebase";
+import { CoachingProvider } from "@milesstill/coaching";
+import { createCoachingPorts } from "@milesstill/firebase";
 // ...
 const coaching = useMemo(() => (deps ? createCoachingPorts(deps) : null), [deps]);
 // in the signed-in return, wrapping children:

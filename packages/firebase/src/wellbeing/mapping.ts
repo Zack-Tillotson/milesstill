@@ -1,7 +1,7 @@
 // Reads what the database holds into the wellbeing records, and builds what to store. The database is not trusted: a value
 // that does not have the right shape is left out, so bad data shows as missing, never as a crash or a wrong figure.
-import { isDateKey } from "@milestill/shared";
-import { attachmentsFromRecord, attachmentsToRecord } from "@milestill/media/model";
+import { isDateKey } from "@milesstill/shared";
+import { attachmentsFromRecord, attachmentsToRecord } from "@milesstill/media/model";
 import {
   INJURY_LIMITS,
   isInjuryStatus,
@@ -10,7 +10,7 @@ import {
   isUpdateKind,
   type Injury,
   type InjuryUpdate,
-} from "@milestill/wellbeing/model";
+} from "@milesstill/wellbeing/model";
 
 type Json = Record<string, unknown>;
 

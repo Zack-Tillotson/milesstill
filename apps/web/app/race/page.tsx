@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { RaceFollowerView } from "@milestill/race-day";
+import { RaceFollowerView } from "@milesstill/race-day";
 import { PublicRaceDayProvider } from "../../src/data/PublicRaceDayProvider";
 import { SiteHeader } from "../../src/views/Shared/SiteHeader";
 

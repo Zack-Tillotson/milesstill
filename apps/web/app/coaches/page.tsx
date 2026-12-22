@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { PublicCoachProfileView } from "@milestill/coaching";
+import { PublicCoachProfileView } from "@milesstill/coaching";
 import { PublicCoachingProvider } from "../../src/data/PublicCoachingProvider";
 import { SiteHeader } from "../../src/views/Shared/SiteHeader";
 

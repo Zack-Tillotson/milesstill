@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MilesStillProvider } from "@milestill/core";
+import { MilesStillProvider } from "@milesstill/core";
 import { PlanWeekCalendar, feelingsText } from "./PlanWeekCalendar";
 import { planWeekRows } from "../../model/planProgress";
 
@@ -13,8 +13,8 @@ const workouts = [
 ];
 const logs = [{ date: "2027-01-04", distanceMetres: 8000, feeling: 6 }, { date: "2027-01-11", distanceMetres: 7000, feeling: 8 }];
 
-const html = (showActual: boolean, rows = planWeekRows(RANGE, workouts, logs, "2027-01-12")) =>
-  renderToStaticMarkup(createElement(MilesStillProvider, { children: createElement(PlanWeekCalendar, { rows, showActual, renderWeek: () => null }) }));
+const html = (showActual: boolean, rows = planWeekRows(RANGE, workouts, logs, "2027-01-12"), unit: "km" | "mi" = "km") =>
+  renderToStaticMarkup(createElement(MilesStillProvider, { children: createElement(PlanWeekCalendar, { rows, showActual, unit, renderWeek: () => null }) }));
 
 describe("PlanWeekCalendar", () => {
   it("lists the latest week first, with workouts completed of planned and the feelings", () => {
@@ -34,6 +34,10 @@ describe("PlanWeekCalendar", () => {
     expect(out).toContain("2 workouts planned, 20.0 km");
     expect(out).not.toContain("completed");
     expect(out).not.toContain("feeling");
+  });
+
+  it("shows the planned distance in miles when asked", () => {
+    expect(html(false, undefined, "mi")).toContain("2 workouts planned, 12.4 mi");
   });
 
   it("starts with every week closed, each a button that says whether it is open", () => {

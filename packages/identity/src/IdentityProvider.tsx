@@ -15,3 +15,8 @@ export function useIdentityPorts(): IdentityPorts {
   if (!ports) throw new Error("useIdentityPorts must be used inside IdentityProvider.");
   return ports;
 }
+
+/** The ports when a provider is mounted, and null outside one. For code that must also work on a public page. */
+export function useOptionalIdentityPorts(): IdentityPorts | null {
+  return useContext(IdentityPortsContext);
+}

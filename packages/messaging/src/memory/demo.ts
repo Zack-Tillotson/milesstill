@@ -1,8 +1,8 @@
 // Sample messaging data for stories, tests, and the app's demo mode. The coach is Sam Rivera and the athlete Alex Chen.
 // The ids match the other domains' demo data (coach-sam, athlete-alex). The app's demo mode passes a real run's
 // log id to buildDemoMessaging, so its comments sit on a run that exists in the training demo.
-import { sampleAttachments } from "@milestill/media";
-import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { sampleAttachments } from "@milesstill/media";
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import type { AppNotification, LogComment, Message } from "../model/records";
 
 export const demoIds = {

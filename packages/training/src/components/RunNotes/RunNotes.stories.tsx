@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { ReactNode } from "react";
-import { MediaStory, sampleAttachments } from "@milestill/media";
+import { MediaStory, sampleAttachments } from "@milesstill/media";
 import { RunNotes } from "./RunNotes";
 
 // Local story types: the training package has no Storybook dependency.

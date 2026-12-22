@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Alert, Button, Group, Stack, Text, Textarea } from "@mantine/core";
-import { FeelingScale, Num } from "@milestill/core";
-import { AttachmentGallery, AttachmentPicker } from "@milestill/media";
+import { FeelingScale, Num } from "@milesstill/core";
+import { AttachmentGallery, AttachmentPicker } from "@milesstill/media";
 import { NOTE_LIMITS, hasNotes, notesFormOf, notesFromForm, validateNotes, type DayNotes, type NotesForm } from "../../model/notes";
 import { isFeeling } from "../../model/records";
 

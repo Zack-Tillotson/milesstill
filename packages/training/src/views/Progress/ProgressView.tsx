@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Button, SimpleGrid, Stack, Text, VisuallyHidden } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, Num, PageHeader, formatDistance, icons } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { EmptyState, ErrorState, LoadingState, Num, PageHeader, formatDistance, icons } from "@milesstill/core";
+import { useSession, useUnits } from "@milesstill/identity";
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useLiveValue } from "../../hooks/useData";
 import type { PlannedWorkout, RunLog } from "../../model/records";
 import { progressSummary, weeklyVolume, type WeekVolume } from "../../model/volume";
@@ -25,6 +25,7 @@ const WEEKS = 12;
 // Progress over the last twelve weeks (FR-010): this week's figures, runs done against planned, adherence, the
 // longest run, and planned against actual distance by week, with the table beside the chart.
 export function ProgressView({ athleteId: athleteIdProp, embedded = false }: ProgressViewProps) {
+  const { units } = useUnits();
   const ports = useTrainingPorts();
   const session = useSession();
   const athleteId = athleteIdProp ?? session.uid;
@@ -84,10 +85,10 @@ export function ProgressView({ athleteId: athleteIdProp, embedded = false }: Pro
       {header}
 
       <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md" aria-label="Summary">
-        <Figure label="This week" value={formatDistance(summary.thisWeekMetres, "km")} />
+        <Figure label="This week" value={formatDistance(summary.thisWeekMetres, units)} />
         <Figure label="Runs done" value={`${summary.thisWeekCompletedRuns} of ${summary.thisWeekPlannedRuns}`} />
         <Figure label="Adherence" value={adherence} />
-        <Figure label="Longest run" value={formatDistance(summary.longestRunMetres, "km")} />
+        <Figure label="Longest run" value={formatDistance(summary.longestRunMetres, units)} />
       </SimpleGrid>
 
       <Stack gap="sm">

@@ -1,4 +1,4 @@
-import { icons, type IconName } from "@milestill/core";
+import { icons, type IconName } from "@milesstill/core";
 import classes from "../Landing.module.css";
 import { SplitSection } from "./SplitSection";
 
@@ -18,7 +18,7 @@ export function HowItWorks() {
           return (
             <li key={step.title} className={classes.step}>
               <span className={classes.stepIcon}>
-                <Icon size={32} weight="duotone" color="var(--milestill-violet)" aria-hidden="true" />
+                <Icon size={32} weight="duotone" color="var(--milesstill-violet)" aria-hidden="true" />
               </span>
               <div className={classes.stepText}>
                 <h3 className={classes.stepTitle}>

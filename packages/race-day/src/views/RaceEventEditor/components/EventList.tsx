@@ -1,7 +1,7 @@
 "use client";
 
 import { Anchor, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, Num, PageHeader } from "@milestill/core";
+import { EmptyState, ErrorState, LoadingState, Num, PageHeader } from "@milesstill/core";
 import { deactivationStatement } from "../../../model/deactivation";
 import { formatWeekdayDateKey } from "../../../model/dates";
 import { NEW_RACE_EVENT } from "../../../model/eventForm";

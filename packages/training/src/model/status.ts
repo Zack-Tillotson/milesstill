@@ -1,5 +1,5 @@
 // The status of each day in the week, as the week strip shows it (FR-008). Pure.
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 import type { PlannedWorkout, RunLog } from "./records";
 import { weekDays, weekStartOf } from "./week";
 

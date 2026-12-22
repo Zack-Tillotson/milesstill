@@ -6,7 +6,7 @@ import { productionDeps } from "./lib/deps";
 import { refreshClientSummary, removeClientSummary } from "./summary/refresh";
 import { handleCommentCreated, handleInjuryUpdateCreated, handleMessageCreated, handleNoteWritten, type NoteValue } from "./notifications/handlers";
 import { importConnectedAthletes } from "./garmin/importConnected";
-import type { Relationship } from "@milestill/coaching";
+import type { Relationship } from "@milesstill/coaching";
 
 /** A relationship that is active gets its summary row (creation). One that ends, or is removed, loses it. */
 export async function handleRelationshipWritten(

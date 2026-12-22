@@ -82,7 +82,7 @@ It does not repeat the requirements. Requirement IDs (`FR-`, `NFR-`, `RISK-`) re
 A Turborepo monorepo. The Next.js app routes and composes. The business logic and the screens live in domain packages, one per area of the product (D-072). Each folder has a README that says what it is for and how it is laid out.
 
 ```
-milestill/
+milesstill/
 ├── apps/
 │   ├── web/                  Next.js 16 (static export). Routes, the signed-in shell, page composition.
 │   ├── storybook/            Storybook 11. Runs and builds the stories in the packages.
@@ -120,9 +120,9 @@ milestill/
 | `race-day` | `shared`, `identity`, `coaching`, `core` |
 | `garmin` | `shared`, `identity`, `training`, `core` |
 | `firebase` (adapter) | `shared`, `identity`, `coaching`, `training`, `garmin`, `race-day`, `messaging`, `media`, `wellbeing` (the packages whose ports it implements) |
-| `apps/functions` | Any domain package, through its `model`, `contracts`, `roles`, `client`, and `source` subpaths, and `@milestill/firebase/paths`. Not checked by `check-boundaries.mjs` (ADR-021). |
+| `apps/functions` | Any domain package, through its `model`, `contracts`, `roles`, `client`, and `source` subpaths, and `@milesstill/firebase/paths`. Not checked by `check-boundaries.mjs` (ADR-021). |
 
-Domain packages (`identity`, `coaching`, `training`, `messaging`, `media`, `wellbeing`, `garmin`, `race-day`) do not import Firebase, Next.js, or `@milestill/firebase`. They define ports (interfaces for the data they need, for example `PlanReadPort` and `ActivitySource`). `packages/firebase` implements them. The same logic runs in `apps/web`, in `apps/functions`, and in Storybook with in-memory data.
+Domain packages (`identity`, `coaching`, `training`, `messaging`, `media`, `wellbeing`, `garmin`, `race-day`) do not import Firebase, Next.js, or `@milesstill/firebase`. They define ports (interfaces for the data they need, for example `PlanReadPort` and `ActivitySource`). `packages/firebase` implements them. The same logic runs in `apps/web`, in `apps/functions`, and in Storybook with in-memory data.
 
 **Views in packages.** Every package, and the app, follows the view pattern: `src/views/<Name>/<Name>View.tsx` (repo rule `use-the-react-view-component-pattern`). A domain package exports its view components. The app route is a one-line file that renders one of them (D-072).
 
@@ -170,7 +170,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) is the one list of page
 | Admin | `/app/admin/users/` | Users, roles, suspension (FR-002). | Admin | 1 | Built |
 | Admin | `/app/admin/applications/` | Coach applications (FR-002, FR-012). | Admin | 1 | Built |
 | Admin | `/app/admin/templates/?t=` | Plan templates (FR-001). Deferred after the MVP (D-075), so not in the navigation. | Admin | Deferred | Placeholder only |
-| Any signed-in | `/app/account/` | Account details and sign-out (FR-013). | Any signed-in user | 1 | Built |
+| Any signed-in | `/app/account/` | Account details, the distance unit (D-120), and sign-out (FR-013). | Any signed-in user | 1 | Built |
 | Any signed-in | `/app/apply/` | Apply for a coach account (FR-012). | Any signed-in user | 1 | Built |
 
 Routes are enforced twice. The shell hides and refuses the pages a role may not use, and the database rules and functions refuse the data. The shell is for usability only. It is not a security control.
@@ -240,6 +240,7 @@ Realtime Database is a single JSON tree. Data is organized by who reads it. Keys
 | Top-level path | Contents | Read by | Written by |
 | --- | --- | --- | --- |
 | `users/{uid}/profile` | Display name, email, photo, creation time | Owner. Admins (user list). | Owner, once, at first sign-in. Refused while suspended. |
+| `users/{uid}/preferences` | The distance unit: `mi` or `km` (D-120) | Owner. Admins (user list). | Owner, to either unit. Refused while suspended. Any other field is refused. |
 | `users/{uid}/roles` | Roles, as an array of role names (for display) | Owner. Admins. | Functions |
 | `users/{uid}/status` | `active`, `suspended`, or `pending`. No value for a new account. | Owner. Admins. | Functions |
 | `coachProfiles/{coachId}` | Public profile: bio, photo link, qualifications, offerings (pricing as text) | **Anyone, including signed-out visitors.** Public fields only (D-096). | Coach, directly, under rules |
@@ -262,7 +263,7 @@ Realtime Database is a single JSON tree. Data is organized by who reads it. Keys
 | `garminStatus/{athleteId}` | Connection state, last import, last failure. No secrets (D-076). Indexed by `state`. | Athlete, and their coach (read-only) | Functions |
 | `private/garmin/{athleteId}` | Encrypted Garmin key record | **Nobody on the client.** Functions only. | Functions |
 | `private/adminLock` | Lease for the last-admin check | Nobody on the client | Functions |
-| `raceEvents/{athleteId}/{eventId}` | Race event: name, date, coach notes, shared fields, link id, active flag, deactivation time, commenting flag | Athlete, coach of the athlete | Functions (`saveRaceEvent`, `setCommenting`) |
+| `raceEvents/{athleteId}/{eventId}` | Race event: name, date, coach notes, optional unit and goals (distance, pace per km), shared fields, link id, active flag, deactivation time, commenting flag | Athlete, coach of the athlete | Functions (`saveRaceEvent`, `setCommenting`) |
 | `raceEvents/{athleteId}/{eventId}/checkIns/{checkInId}` | Manual check-ins: time, note, optional place | Athlete, coach. Followers through `getRacePublic`, when shared. | Athlete, directly, under rules |
 | `raceEventOwner/{eventId}` | The athlete's id for the event. Lets the rules find the athlete of a comment's event. | Athlete named in it | Functions (`saveRaceEvent`) |
 | `raceLinks/{linkId}` | Race link to event | Functions only | Functions |
@@ -479,7 +480,7 @@ Each decision is listed with its status. Accepted decisions are not edited in pl
 **Status:** Accepted. Supersedes ADR-010. **Context:** FR-011 needs a public page with no account, and followers who can comment. ADR-010 named two HTTP endpoints, `GET /api/race/{uuid}` and `POST /api/race/{uuid}/comments`. The build uses callables, described by the same typed contract as every other function, so the browser calls and the handlers cannot drift apart. No Hosting rewrite is used. **Decision:** The link is a UUID v4. It is live while the event is active and before its deactivation time, which is the start of the UTC day after the same date one month later. The athlete can deactivate it earlier. Public reads and follower comments are public callables (`getRacePublic`, `postRaceComment`), and the athlete's actions are role callables (`saveRaceEvent`, `setCommenting`, `hideComment`). The database is never readable by followers. Each call checks liveness. An unknown, inactive, and ended link all return not-found, so a follower cannot tell them apart. Comments are rate limited per link, with a sliding window: five in ten minutes and twenty in 24 hours, checked in one transaction (RISK-008). **Consequences:** No HTTP routes to protect or version. The access rule of each callable is in `policy.ts`. There is no scheduled deactivation job. Two public callables need rate limits and moderation (RISK-008). `getInvitationPreview` has no rate limit yet (OQ-H26).
 
 ### ADR-021 Functions import domain code through subpaths
-**Status:** Accepted. **Context:** `apps/functions` bundles the domain packages it uses, into one file. A package's index also exports its views, which pull in React and Mantine. The first build carried about 415 KB of them. **Decision:** The functions import values from a domain package only through a subpath: `@milestill/<domain>/model` (or `/model/records`, `/model/users`), `/contracts`, `/roles`, `/client`, `/source`, and `@milestill/firebase/paths`. A type-only import from an index is allowed, because the build erases it. A domain export that the functions need gets a subpath first. **Consequences:** On this branch the bundle is about 84 KB and holds no React or Mantine strings. The rule is kept by review and by checking the bundle, because `apps/functions` is not in `scripts/check-boundaries.mjs`. A lint or boundary check would make it automatic.
+**Status:** Accepted. **Context:** `apps/functions` bundles the domain packages it uses, into one file. A package's index also exports its views, which pull in React and Mantine. The first build carried about 415 KB of them. **Decision:** The functions import values from a domain package only through a subpath: `@milesstill/<domain>/model` (or `/model/records`, `/model/users`), `/contracts`, `/roles`, `/client`, `/source`, and `@milesstill/firebase/paths`. A type-only import from an index is allowed, because the build erases it. A domain export that the functions need gets a subpath first. **Consequences:** On this branch the bundle is about 84 KB and holds no React or Mantine strings. The rule is kept by review and by checking the bundle, because `apps/functions` is not in `scripts/check-boundaries.mjs`. A lint or boundary check would make it automatic.
 
 ### ADR-022 Data layer: per-domain adapters and providers
 **Status:** Accepted. **Context:** ADR-017 has each domain package define its ports and `packages/firebase` implement them. It does not say where each adapter lives, or how the app supplies the ports to the views. **Decision:** Each domain has one adapter folder, `packages/firebase/src/<domain>/`, with a `create<Domain>Ports(deps)` function (and public variants for the pages with no sign-in: `createCoachingPublicPorts`, `createRaceDayPublicPorts`). Paths come from `packages/firebase/src/paths.ts` only. Each domain package exports a provider and a hook. `apps/web/src/data/DataProviders.tsx` mounts the providers inside the signed-in session, and builds the ports once per set of deps (`useMemo`). The public pages mount their own providers. Demo mode swaps in the in-memory ports (D-077). **Consequences:** A new domain is one adapter folder, one provider line, and its tests. Adapters take a small store seam, so tests run on a fake database. A view that is rendered outside its provider throws, so the wiring is checked when a page loads.
@@ -582,3 +583,5 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-21 | 0.21 | The hero is minimal line art: two lilac ridge lines that scroll sideways for ever, slowly, with a pause control, and one flat yellow sun that does not move. The trail is removed. The product frame has no panel or shadow. Decision D-114, which supersedes the moving sun of D-113. |
 | 2026-12-21 | 0.22 | The app is installable: a web app manifest, 192, 512 and maskable icons, an Apple icon, shortcuts, and iOS home screen metadata (section 7.4, D-115). The icons are generated by `scripts/build-app-icons.mjs`. No service worker. |
 | 2026-12-21 | 0.23 | Check-in, injuries and photos (D-116 to D-118, ADR-024). New packages `media` (photos) and `wellbeing` (injuries). Cloud Storage added, with private photos read through signed links. Notes gain photos, comments gain photos, and injuries are reported, updated and healed, with the coach reading them on a Health tab, a roster flag for an injury that needs attention, and two notification kinds. Garmin is the record: Check-in replaces Log a run in the phone bar, and an import takes over a matching manual log. Sections 4, 5, 7, 8, 9, 10.4, 10.9, 10.10 and 14 updated. |
+| 2026-12-21 | 0.24 | Internal name and repository corrected to `milesstill` (D-119): the `@milesstill/*` packages, the root package, the storage keys and the repository. |
+| 2026-12-22 | 0.25 | Units (D-120): the account's distance unit at `users/{uid}/preferences`, miles by default. A race can set its own unit and a goal distance and pace. The Account view and the race editor show the choice. |

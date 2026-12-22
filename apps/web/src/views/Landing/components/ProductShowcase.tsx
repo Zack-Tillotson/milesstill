@@ -1,5 +1,5 @@
 import { Badge, Text } from "@mantine/core";
-import { PlanProgressPreview } from "@milestill/training";
+import { PlanProgressPreview } from "@milesstill/training";
 import classes from "../Landing.module.css";
 import { SplitSection } from "./SplitSection";
 
@@ -20,7 +20,8 @@ export function ProductShowcase() {
           </Badge>
         </div>
         <div className={classes.frameBody}>
-          <PlanProgressPreview />
+          {/* The front page speaks in miles, as the brand does. A signed-in athlete chooses their own unit. */}
+          <PlanProgressPreview unit="mi" />
         </div>
       </div>
       <p className={classes.caption}>A sample plan, not anyone&rsquo;s data.</p>

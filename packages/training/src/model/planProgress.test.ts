@@ -13,9 +13,9 @@ describe("progressSeries", () => {
     const series = progressSeries(RANGE, [run("2027-01-04", 10), run("2027-01-11", 20)], [log("2027-01-04", 8)], "2027-01-06");
     expect(series.totalDays).toBe(21);
     expect(series.totalWeeks).toBe(3);
-    expect(series.planned[series.planned.length - 1]).toEqual({ day: 21, km: 30 });
+    expect(series.planned[series.planned.length - 1]).toEqual({ day: 21, metres: 30_000 });
     expect(series.actual).not.toBeNull();
-    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 3, km: 8 });
+    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 3, metres: 8_000 });
   });
 
   it("has no actual line before the plan starts", () => {
@@ -24,18 +24,18 @@ describe("progressSeries", () => {
 
   it("runs the actual line to the end of the plan once it is over", () => {
     const series = progressSeries(RANGE, [run("2027-01-04", 10)], [log("2027-01-04", 10), log("2027-01-20", 5)], "2027-02-10");
-    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 21, km: 15 });
-    expect(series.actualKm).toBe(15);
+    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 21, metres: 15_000 });
+    expect(series.actualMetres).toBe(15_000);
   });
 
   it("ignores runs and workouts outside the plan", () => {
     const series = progressSeries(RANGE, [run("2026-12-31", 99), run("2027-01-04", 10)], [log("2027-02-01", 99)], "2027-01-10");
-    expect(series.plannedKm).toBe(10);
-    expect(series.actualKm).toBe(0);
+    expect(series.plannedMetres).toBe(10_000);
+    expect(series.actualMetres).toBe(0);
   });
 
   it("gives a plan with no runs a flat completed line at zero", () => {
-    expect(progressSeries(RANGE, [run("2027-01-04", 10)], [], "2027-01-06").actual).toEqual([{ day: 0, km: 0 }]);
+    expect(progressSeries(RANGE, [run("2027-01-04", 10)], [], "2027-01-06").actual).toEqual([{ day: 0, metres: 0 }]);
   });
 });
 
@@ -56,8 +56,8 @@ describe("planWeekRows", () => {
     const [row] = planWeekRows(RANGE, workouts, [log("2027-01-04", 9, 6)], "2027-01-13").filter((r) => r.weekStart === "2027-01-04");
     expect(row.planned).toBe(2);
     expect(row.completed).toBe(1);
-    expect(row.plannedKm).toBe(15);
-    expect(row.actualKm).toBe(9);
+    expect(row.plannedMetres).toBe(15_000);
+    expect(row.actualMetres).toBe(9_000);
   });
 
   it("averages the feelings in a week, and says when there are none", () => {

@@ -1,9 +1,10 @@
 "use client";
 
 import { Box, Group, Text } from "@mantine/core";
-import { formatDistance } from "@milestill/core";
+import { formatDistance } from "@milesstill/core";
 import type { WeekVolume } from "../../../model/volume";
 import { formatDayMonth } from "../../../model/week";
+import { useUnits } from "@milesstill/identity";
 
 type Props = { weeks: WeekVolume[] };
 
@@ -11,11 +12,12 @@ type Props = { weeks: WeekVolume[] };
 // beside the chart, so the figures are never only in the picture. Planned is an outline and actual is solid,
 // so the two differ in shape as well as colour.
 export function VolumeChart({ weeks }: Props) {
+  const { units } = useUnits();
   const peak = Math.max(1, ...weeks.flatMap((week) => [week.plannedMetres, week.actualMetres]));
   const first = weeks[0];
   const last = weeks[weeks.length - 1];
   const summary = weeks
-    .map((week) => `${formatDayMonth(week.weekStart)}: planned ${formatDistance(week.plannedMetres, "km")}, actual ${formatDistance(week.actualMetres, "km")}`)
+    .map((week) => `${formatDayMonth(week.weekStart)}: planned ${formatDistance(week.plannedMetres, units)}, actual ${formatDistance(week.actualMetres, units)}`)
     .join("; ");
 
   return (

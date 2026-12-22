@@ -1,6 +1,6 @@
 // Stories for V-27, the coach's read-only card. Memory ports only.
 import type { ComponentType } from "react";
-import { SessionProvider } from "@milestill/identity";
+import { SessionProvider } from "@milesstill/identity";
 import { GarminProvider } from "../../GarminProvider";
 import { createMemoryGarminPorts, DEMO_ATHLETE_ID, DEMO_NOW, type GarminMemorySeed } from "../../memory";
 import type { GarminPorts } from "../../ports";

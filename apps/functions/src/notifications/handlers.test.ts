@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { athleteCoachPath, coachProfilePath, logPath, notificationsPath } from "@milestill/firebase/paths";
+import { athleteCoachPath, coachProfilePath, logPath, notificationsPath } from "@milesstill/firebase/paths";
 import { seedAccount, testEnv, type TestEnv } from "../lib/testing";
 import { findLogDate, handleCommentCreated, handleInjuryUpdateCreated, handleMessageCreated, handleNoteWritten, notifyImported, notifyPlanAssigned } from "./handlers";
 

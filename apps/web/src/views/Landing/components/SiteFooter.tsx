@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Wordmark } from "@milestill/core";
+import { Wordmark } from "@milesstill/core";
 import { PageContainer } from "../../Shared/PageContainer";
 import classes from "../Landing.module.css";
 
@@ -13,12 +13,12 @@ export function SiteFooter() {
           <nav aria-label="Footer">
             <ul className={classes.footerNav}>
               <li>
-                <Link href="#story" style={{ color: "var(--milestill-violet)" }}>
+                <Link href="#story" style={{ color: "var(--milesstill-violet)" }}>
                   The story
                 </Link>
               </li>
               <li>
-                <Link href="/sign-in/" style={{ color: "var(--milestill-violet)" }}>
+                <Link href="/sign-in/" style={{ color: "var(--milesstill-violet)" }}>
                   Log in
                 </Link>
               </li>

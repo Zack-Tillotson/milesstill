@@ -14,17 +14,17 @@ type Props = {
 // filled button is white and on an outline button is the button's blue. A disabled control dims its icon.
 // The order matters: the disabled rule comes last, so it wins over the button rule.
 const brandIconRules = `
-  [data-milestill-icon] { color: var(--milestill-violet); }
-  .mantine-Button-root [data-milestill-icon] { color: inherit; }
-  [data-disabled] [data-milestill-icon],
-  :disabled [data-milestill-icon],
-  [aria-disabled="true"] [data-milestill-icon] { color: var(--mantine-color-dimmed); }
+  [data-milesstill-icon] { color: var(--milesstill-violet); }
+  .mantine-Button-root [data-milesstill-icon] { color: inherit; }
+  [data-disabled] [data-milesstill-icon],
+  :disabled [data-milesstill-icon],
+  [aria-disabled="true"] [data-milesstill-icon] { color: var(--mantine-color-dimmed); }
 `;
 
 // In dark mode the page is the brand's dark background (tokens.json, color.dark.bg), not Mantine's default grey.
 // Only the page: cards and inputs keep Mantine's dark surfaces.
 const pageRules = `
-  :root[data-mantine-color-scheme="dark"] body { background-color: var(--milestill-ink); }
+  :root[data-mantine-color-scheme="dark"] body { background-color: var(--milesstill-ink); }
 `;
 
 // One provider for the app and for Storybook, so both render the same theme.

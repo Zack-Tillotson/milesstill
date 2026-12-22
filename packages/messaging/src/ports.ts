@@ -2,7 +2,7 @@
 // memory for tests and Storybook. Writes are direct database writes under the rules (D-076), so there are no callables.
 // The signed-in user is the sender or author: the implementation knows who they are (the adapter's uid, or the memory
 // seed's currentUserId), so a view cannot send as someone else.
-import type { Attachment } from "@milestill/media/model";
+import type { Attachment } from "@milesstill/media/model";
 import type { AppNotification, LogComment, Message } from "./model/records";
 
 export type Unsubscribe = () => void;

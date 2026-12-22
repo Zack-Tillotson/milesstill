@@ -1,9 +1,9 @@
 // The demo data is spread over several packages. These tests check that the ids agree, so a page for one role never
 // shows another domain's data for a person who does not exist there.
 import { describe, expect, it } from "vitest";
-import { demoCoaching } from "@milestill/coaching";
-import { demoIdentity } from "@milestill/identity";
-import { demoRaceDay } from "@milestill/race-day";
+import { demoCoaching } from "@milesstill/coaching";
+import { demoIdentity } from "@milesstill/identity";
+import { demoRaceDay } from "@milesstill/race-day";
 import { DEMO_IDS, DEMO_ROLES } from "./accounts";
 import { demoSeeds } from "./buildDemoPorts";
 

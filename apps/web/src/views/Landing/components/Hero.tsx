@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ActionIcon, Button, Title } from "@mantine/core";
-import { HeroScene, ghostOnInk, icons } from "@milestill/core";
+import { HeroScene, ghostOnInk, icons } from "@milesstill/core";
 import type { CSSProperties } from "react";
 import type { ReactNode } from "react";
 import { PageContainer } from "../../Shared/PageContainer";
@@ -13,7 +13,7 @@ import { Eyebrow } from "./Eyebrow";
 // boom on the page (D-107). The scene fills the foot of the band, and the copy sits above it.
 // A quiet outline for the pause control on the ink: lilac, like the ridge lines.
 const toggleOnInk = {
-  "--ai-color": "var(--milestill-lilac)",
+  "--ai-color": "var(--milesstill-lilac)",
   "--ai-bd": "1px solid rgba(207, 198, 245, 0.45)",
   "--ai-hover": "rgba(255, 255, 255, 0.12)",
 } as CSSProperties;
@@ -48,7 +48,7 @@ export function Hero({ action }: { action: ReactNode }) {
             You keep going.
           </Title>
           <p className={classes.heroLead}>
-            Miles Still is for the Tuesday eight kilometres in the rain, the long run that went slower than planned, and the
+            Miles Still is for the Tuesday five miles in the rain, the long run that went slower than planned, and the
             week nobody sees. It keeps an honest record of what you did and how it felt.
           </p>
           <div className={classes.heroActions}>

@@ -11,10 +11,10 @@
 // - An open injury is an injury whose status is "open". The worst is the most serious severity among them (D-116).
 // - An unread comment is an athlete comment on a run, made in the last 14 days, after the coach's latest comment on
 //   that run. Comments on runs that were not created in the window are not read.
-import type { ClientSummary } from "@milestill/coaching";
-import { addDays, type DateKey } from "@milestill/shared";
-import { dayStatusFor, type PlannedWorkout, type RunLog } from "@milestill/training/model";
-import { worstOpenSeverity, type Injury } from "@milestill/wellbeing/model";
+import type { ClientSummary } from "@milesstill/coaching";
+import { addDays, type DateKey } from "@milesstill/shared";
+import { dayStatusFor, type PlannedWorkout, type RunLog } from "@milesstill/training/model";
+import { worstOpenSeverity, type Injury } from "@milesstill/wellbeing/model";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const SUMMARY_WINDOW_DAYS = 7;

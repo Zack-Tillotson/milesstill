@@ -1,4 +1,4 @@
-import { icons, type IconName } from "@milestill/core";
+import { icons, type IconName } from "@milesstill/core";
 import type { WorkoutType } from "../../model/records";
 
 /** The icon for each kind of workout. Each type has its own, so a plan can be read at a glance. */

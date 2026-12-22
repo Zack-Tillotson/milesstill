@@ -1,9 +1,9 @@
 "use client";
 
 import { Stack, Title } from "@mantine/core";
-import { PageHeader } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import type { DateKey } from "@milestill/shared";
+import { PageHeader } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
+import type { DateKey } from "@milesstill/shared";
 import { useAsyncValue } from "../../hooks/useData";
 import { useTrainingPorts } from "../../TrainingProvider";
 import { PlanProgressSection } from "./components/PlanProgressSection";

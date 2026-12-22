@@ -1,4 +1,4 @@
-# @milestill/shared
+# @milesstill/shared
 
 The small kernel that every domain package imports. Identifiers and calendar-date keys. Pure TypeScript, with no React, no Firebase, and no UI.
 

@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Button, Group, Paper, Stack, Switch, Text, Title } from "@mantine/core";
-import { ConfirmButton, ErrorState, StatusBadge } from "@milestill/core";
+import { ConfirmButton, ErrorState, StatusBadge } from "@milesstill/core";
 import { roleLabel, userStatusLabel, userStatusTone } from "../../../model/labels";
 import { canSetUserStatus } from "../../../model/records";
 import { toggleRole, wouldLeaveNoActiveAdmin } from "../../../model/users";

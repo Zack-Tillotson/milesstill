@@ -1,6 +1,6 @@
 "use client";
 
-import { StatusBadge } from "@milestill/core";
+import { StatusBadge } from "@milesstill/core";
 import type { RaceEvent } from "../../../model/records";
 import { linkStatusOf } from "../../../model/deactivation";
 

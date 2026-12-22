@@ -1,4 +1,4 @@
-# Race Day notes (`@milestill/race-day`)
+# Race Day notes (`@milesstill/race-day`)
 
 Work package WP-7: V-24 `RaceEventEditorView` and V-25 `RaceFollowerView` (PRD FR-011, HLD 10.6, ADR-010). Branch `wp/race-day`. Written for the lead to fold into the HLD and DLD. The design documents are not edited here.
 
@@ -82,8 +82,8 @@ For the **lead** (HLD, DLD, wiring):
 
 1. **Wiring, `apps/web/src/data/DataProviders.tsx`.** Inside `SessionProvider`, mount the athlete ports. Build them with `useMemo` before the early return, so a re-render does not rebuild them:
    ```tsx
-   import { RaceDayProvider } from "@milestill/race-day";
-   import { createRaceDayPorts } from "@milestill/firebase";
+   import { RaceDayProvider } from "@milesstill/race-day";
+   import { createRaceDayPorts } from "@milesstill/firebase";
    // with the other hooks, before the early return:
    const racePorts = useMemo(() => (deps ? createRaceDayPorts(deps) : null), [deps]);
    // inside SessionProvider:
@@ -115,12 +115,12 @@ Run in the worktree:
 
 | Command | Result |
 | --- | --- |
-| `pnpm --filter @milestill/race-day typecheck` | pass |
-| `pnpm --filter @milestill/race-day test` | 70 tests in 8 files pass |
+| `pnpm --filter @milesstill/race-day typecheck` | pass |
+| `pnpm --filter @milesstill/race-day test` | 70 tests in 8 files pass |
 | `pnpm typecheck` | pass (12 tasks) |
 | `pnpm -r test` | all packages pass; race-day 70, firebase 39 |
 | `node scripts/check-boundaries.mjs` | pass (9 packages) |
-| `pnpm --filter @milestill/storybook build-storybook` | pass. Titles confirmed in `apps/storybook/storybook-static/index.json`: `Race Day/Views/RaceEventEditor` (List Empty, List With Events, List Loading, List Error, Editor New, Editor Saved With Link, Ended Event, Moderation With Hidden Comments) and `Race Day/Views/RaceFollower` (Loading, Live Race, Comments Off, Not Found, Ended, Rate Limited, Posting Comment) |
+| `pnpm --filter @milesstill/storybook build-storybook` | pass. Titles confirmed in `apps/storybook/storybook-static/index.json`: `Race Day/Views/RaceEventEditor` (List Empty, List With Events, List Loading, List Error, Editor New, Editor Saved With Link, Ended Event, Moderation With Hidden Comments) and `Race Day/Views/RaceFollower` (Loading, Live Race, Comments Off, Not Found, Ended, Rate Limited, Posting Comment) |
 
 Not run: `next build` and `pnpm build:hosting` (the lead runs them). `pnpm test:rules` (no rules changed here). A visual check in a browser was not possible: headless Chrome did not return on this machine, and no DOM test library is installed. A server-render smoke test (a temporary file, removed afterwards) rendered the list, a new-race editor and the follower page to their first frame without error. The interactive behaviour (forms, polling, the two-step hide, the play functions in the follower stories) is untested in a browser.
 

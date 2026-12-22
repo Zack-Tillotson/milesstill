@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath, userRolesPath, userStatusPath } from "@milestill/firebase/paths";
-import { INVITATION_LIFETIME_MS } from "@milestill/coaching";
+import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath, userRolesPath, userStatusPath } from "@milesstill/firebase/paths";
+import { INVITATION_LIFETIME_MS } from "@milesstill/coaching";
 import { asUser, expectCode, seedAccount, testEnv, type TestEnv } from "../lib/testing";
 import { acceptInvitation, createInvitation, endRelationship, getInvitationPreview, revokeInvitation } from "./coaching";
 

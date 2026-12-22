@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { icons } from "@milestill/core";
+import { icons } from "@milesstill/core";
 import { WORKOUT_TYPES } from "../../model/records";
 import { WORKOUT_TYPE_ICONS, WorkoutTypeIcon } from "./WorkoutTypeIcon";
 

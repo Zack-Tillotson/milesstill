@@ -1,4 +1,4 @@
-# @milestill/messaging
+# @milesstill/messaging
 
 Conversation between an athlete and their coach, comments on logs, and the rules for in-app notifications.
 
@@ -40,7 +40,7 @@ Views take links and callbacks as props. They read data through a port from Reac
 
 ## May depend on
 
-`shared`, `identity`, `coaching` and `core`. It must not import `firebase`, `next`, or `@milestill/firebase`. `pnpm check:boundaries` enforces this.
+`shared`, `identity`, `coaching` and `core`. It must not import `firebase`, `next`, or `@milesstill/firebase`. `pnpm check:boundaries` enforces this.
 
 ## Commands
 

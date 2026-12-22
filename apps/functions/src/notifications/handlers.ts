@@ -1,7 +1,7 @@
 // The notification triggers' work (OQ-07). Each handler gets the event's values and the deps, and writes through
 // writeNotification. The Cloud Functions wrappers are in src/triggers.ts.
-import { athleteCoachPath, logsPath } from "@milestill/firebase/paths";
-import type { DateKey } from "@milestill/shared";
+import { athleteCoachPath, logsPath } from "@milesstill/firebase/paths";
+import type { DateKey } from "@milesstill/shared";
 import { displayNameOf, readPath } from "../lib/accounts";
 import type { Deps } from "../lib/deps";
 import { errorNameOf } from "../garmin/failure";

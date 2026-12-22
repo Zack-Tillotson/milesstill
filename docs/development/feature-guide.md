@@ -26,7 +26,7 @@ Each feature area is a domain package. Its business rules, ports, and view compo
 
 ## 2. Ports, not Firebase
 
-A domain package never imports `firebase`, `next`, or `@milestill/firebase`. A view reads data through a hook that takes a port from React context:
+A domain package never imports `firebase`, `next`, or `@milesstill/firebase`. A view reads data through a hook that takes a port from React context:
 
 ```text
 packages/training/src/views/WeekPlan/WeekPlanView.tsx   -> useWeekPlan()  -> PlanRepository (port)
@@ -49,7 +49,7 @@ For a domain package `X` (for example `training`):
 | `packages/firebase/src/X/` | `createXPorts(deps: DataDeps): XPorts`, the Firebase implementation. Uses `deps.db` and `deps.uid`, and `callFunction(deps.app, name, input)` for privileged writes. |
 | `apps/web/src/data/DataProviders.tsx` | The one line that mounts `XProvider` with `createXPorts(deps)`. |
 
-Views read the signed-in user with `useSession()` from `@milestill/identity`. Stories wrap a view in `SessionProvider`, `XProvider` with `createMemoryXPorts(...)`.
+Views read the signed-in user with `useSession()` from `@milesstill/identity`. Stories wrap a view in `SessionProvider`, `XProvider` with `createMemoryXPorts(...)`.
 
 A domain's callable functions are typed in `packages/X/src/contracts.ts`: one entry per callable, with its `input` and `output` types. The adapter and `apps/functions` both import that file, so the two sides cannot drift apart. Tests use the same in-memory ports. A view never imports `firebase`, and an adapter never imports a view.
 
@@ -66,7 +66,7 @@ Domain packages may not import Next.js, so the route file reads the parameter an
 "use client";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { LogView } from "@milestill/training";
+import { LogView } from "@milesstill/training";
 
 function LogRoute() {
   const workoutId = useSearchParams().get("w") ?? undefined;

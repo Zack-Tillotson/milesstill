@@ -1,4 +1,4 @@
-# @milestill/training
+# @milesstill/training
 
 Plans and runs: templates, plans, planned workouts, run logs, matching, volume and adherence.
 
@@ -46,7 +46,7 @@ Notes for the lead and the other agents: `docs/development/notes/training.md`.
 
 ## May depend on
 
-`shared`, `identity`, `coaching` and `core`. It must not import `firebase`, `next`, or `@milestill/firebase`. `pnpm check:boundaries` enforces this.
+`shared`, `identity`, `coaching` and `core`. It must not import `firebase`, `next`, or `@milesstill/firebase`. `pnpm check:boundaries` enforces this.
 
 ## Commands
 

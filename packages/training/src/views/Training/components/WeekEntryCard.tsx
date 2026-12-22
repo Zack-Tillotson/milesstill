@@ -1,10 +1,12 @@
 "use client";
 
 import { Anchor, Group, Paper, Stack, Text } from "@mantine/core";
-import { CoachNote, Num, StatusBadge, formatDistance, formatDuration } from "@milestill/core";
+import { CoachNote, Num, StatusBadge, formatDistance, formatDuration, type DistanceUnit } from "@milesstill/core";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
 import { RunNotes } from "../../../components/RunNotes/RunNotes";
 import { RunFigures } from "../../../components/RunFigures/RunFigures";
+import { WorkoutUnitToggle } from "../../../components/WorkoutUnitToggle/WorkoutUnitToggle";
+import { useWorkoutUnit } from "../../../components/WorkoutUnitToggle/useWorkoutUnit";
 import { WorkoutTypeIcon } from "../../../components/WorkoutTypeIcon/WorkoutTypeIcon";
 import { WORKOUT_TYPE_LABELS, zoneLabel } from "../../../model/labels";
 import { logRef } from "../../../model/logRef";
@@ -37,9 +39,9 @@ type Props = {
 };
 
 // What the coach planned, in one line, for a workout that has only some of the figures (cross training may have none).
-function plannedFigures(workout: PlannedWorkout): string[] {
+function plannedFigures(workout: PlannedWorkout, unit: DistanceUnit): string[] {
   const figures: string[] = [];
-  if (workout.distanceMetres !== undefined) figures.push(formatDistance(workout.distanceMetres, "km"));
+  if (workout.distanceMetres !== undefined) figures.push(formatDistance(workout.distanceMetres, unit));
   if (workout.durationSeconds !== undefined) figures.push(formatDuration(workout.durationSeconds));
   if (workout.zone) figures.push(zoneLabel(workout.zone));
   return figures;
@@ -49,6 +51,8 @@ function plannedFigures(workout: PlannedWorkout): string[] {
 // logged against it. Runs come from Garmin; when one is missing the athlete can add it by hand from here.
 export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref, notes = {}, onSaveNotes }: Props) {
   const { workout, logs, date, status } = entry;
+  // The figures show in the viewer's unit, and this workout can be flipped without changing that setting.
+  const { unit, flip } = useWorkoutUnit();
   const badge = STATUS_BADGE[status];
   const dateLabel = `${weekdayLabel(date)} ${formatDayMonth(date)}`;
   const isRest = workout?.type === "rest";
@@ -56,6 +60,8 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
   const title = workout?.title ?? "Your run";
   // Notes belong to a run that has happened or is due: a planned run today or earlier, or any logged run. A future run has none.
   const notesApply = logs.length > 0 || (workout !== null && !isRest && status !== "planned");
+  // Only a workout with a distance or a time, or a logged run, has figures to show in a unit.
+  const hasFigures = logs.length > 0 || (workout !== null && !isRest && (workout.distanceMetres !== undefined || workout.durationSeconds !== undefined));
 
   return (
     <Paper component="article" withBorder p="md" radius="md" aria-label={`${dateLabel}, ${title}, ${badge.label}`}>
@@ -82,23 +88,25 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
 
         {workout && !isRest ? (
           workout.distanceMetres !== undefined && workout.durationSeconds !== undefined ? (
-            <RunFigures distanceMetres={workout.distanceMetres} durationSeconds={workout.durationSeconds} zone={workout.zone} />
-          ) : plannedFigures(workout).length > 0 ? (
+            <RunFigures distanceMetres={workout.distanceMetres} durationSeconds={workout.durationSeconds} zone={workout.zone} unit={unit} />
+          ) : plannedFigures(workout, unit).length > 0 ? (
             <Text fw={700}>
-              <Num>{plannedFigures(workout).join(", ")}</Num>
+              <Num>{plannedFigures(workout, unit).join(", ")}</Num>
             </Text>
           ) : null
         ) : null}
 
+        {hasFigures ? <WorkoutUnitToggle unit={unit} onFlip={flip} /> : null}
+
         {workout?.notes ? <CoachNote context={workout.title}>{workout.notes}</CoachNote> : null}
 
         {logs.map((log) => (
-          <Stack key={log.id} gap="xs" component="section" aria-label={log.source === "garmin" ? "From Garmin" : "Your run"} style={{ borderTop: "1px solid var(--milestill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
+          <Stack key={log.id} gap="xs" component="section" aria-label={log.source === "garmin" ? "From Garmin" : "Your run"} style={{ borderTop: "1px solid var(--milesstill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
             <Group justify="space-between" wrap="wrap" gap="sm">
               <Text fw={600}>{log.source === "garmin" ? "From Garmin" : "Your run"}</Text>
               <LogSourceBadge source={log.source} edited={isEdited(log)} />
             </Group>
-            <RunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} />
+            <RunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} unit={unit} />
             {editLogHref && !readOnly ? (
               <Anchor href={editLogHref(logRef(log.date, log.id))} size="sm">
                 Edit this run
@@ -108,7 +116,7 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
         ))}
 
         {notesApply ? (
-          <div style={{ borderTop: "1px solid var(--milestill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
+          <div style={{ borderTop: "1px solid var(--milesstill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
             <RunNotes athleteId={athleteId} notes={notes} onSave={readOnly ? undefined : onSaveNotes} runPending={logs.length === 0} />
           </div>
         ) : null}

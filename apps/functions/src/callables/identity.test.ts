@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applicationPath, userRolesPath, userStatusPath } from "@milestill/firebase/paths";
+import { applicationPath, userRolesPath, userStatusPath } from "@milesstill/firebase/paths";
 import { asUser, expectCode, seedAccount, testEnv } from "../lib/testing";
 import { decideApplication, setRoles, setStatus, submitApplication } from "./identity";
 

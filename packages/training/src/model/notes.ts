@@ -1,8 +1,8 @@
 // The athlete's notes on a day: how it felt, a comment, and photos (D-111, D-116). They are kept per day, apart from the run's
 // figures, so they can be written before the run is imported and are not touched when it is. A day need not have a run: a
 // note is also how the athlete tells their coach something outside a workout. Pure.
-import type { DateKey } from "@milestill/shared";
-import { ATTACHMENT_LIMITS, type Attachment } from "@milestill/media/model";
+import type { DateKey } from "@milesstill/shared";
+import { ATTACHMENT_LIMITS, type Attachment } from "@milesstill/media/model";
 import type { Feeling, RunLog } from "./records";
 import { isFeeling } from "./records";
 

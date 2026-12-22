@@ -1,4 +1,4 @@
-import { getFirebaseApp, readFirebaseConfig } from "@milestill/firebase";
+import { getFirebaseApp, readFirebaseConfig } from "@milesstill/firebase";
 
 // Next.js inlines NEXT_PUBLIC_* values at build time only when each one is read as a literal
 // property access, so every variable is named here explicitly.

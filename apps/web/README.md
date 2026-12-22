@@ -1,4 +1,4 @@
-# @milestill/web
+# @milesstill/web
 
 The Next.js app, built as a static export (`output: "export"`) for Firebase Hosting. This folder routes and composes. The business logic and the screens live in the packages. The app owns the shell, the wiring of every domain's ports, the demo mode, and the few views that combine domains.
 

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { ActionIcon, Button, Group, Stack, Text, Title } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, icons } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { EmptyState, ErrorState, LoadingState, icons } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useLiveValue } from "../../../hooks/useData";
 import { useTrainingPorts } from "../../../TrainingProvider";
 import type { PlannedWorkout, RunLog } from "../../../model/records";

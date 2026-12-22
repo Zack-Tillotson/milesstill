@@ -24,7 +24,7 @@ export function LandingView() {
   const signedIn = status === "signed-in";
   const action = (
     <Button component={Link} href={signedIn ? "/app/" : "/sign-in/"} size="lg" className={classes.cta}>
-      {signedIn ? "Open app" : "Log in with Google"}
+      {signedIn ? "Open app" : "Log in"}
     </Button>
   );
 

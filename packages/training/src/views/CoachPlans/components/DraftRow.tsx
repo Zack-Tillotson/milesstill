@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Group, Paper, Select, Stack, Text } from "@mantine/core";
-import { ConfirmButton, StatusBadge, icons } from "@milestill/core";
+import { ConfirmButton, StatusBadge, icons } from "@milesstill/core";
 import { assignConfirmation, type DraftRow as Row, type RosterAthlete } from "../../../model/planList";
 
 type Props = {

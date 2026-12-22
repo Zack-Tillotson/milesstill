@@ -3,6 +3,7 @@ import { IdentityProvider } from "../IdentityProvider";
 import type { IdentityPorts } from "../ports";
 import type { Role } from "../roles";
 import { SessionProvider } from "../session";
+import { UnitsProvider } from "../UnitsProvider";
 
 /**
  * Storybook decorator: the session and the ports a view reads. Stories pass the in-memory ports (or a
@@ -12,7 +13,9 @@ export function withIdentity(options: { uid: string; roles: Role[]; ports: Ident
   return (Story: () => ReactNode) => (
     <SessionProvider session={{ uid: options.uid, roles: options.roles }}>
       <IdentityProvider ports={options.ports}>
-        <Story />
+        <UnitsProvider>
+          <Story />
+        </UnitsProvider>
       </IdentityProvider>
     </SessionProvider>
   );

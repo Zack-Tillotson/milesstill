@@ -1,6 +1,6 @@
 // The date range one import asks Garmin for (HLD 10.3 step 3). Pure.
-import type { DateRange } from "@milestill/training/model";
-import { addDays, type DateKey } from "@milestill/shared";
+import type { DateRange } from "@milesstill/training/model";
+import { addDays, type DateKey } from "@milesstill/shared";
 import { utcDateKey } from "../summary/clientSummary";
 
 /** A first import reaches back this many days. */

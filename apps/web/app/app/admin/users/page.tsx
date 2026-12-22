@@ -1,4 +1,4 @@
-import { AdminUsersView } from "@milestill/identity";
+import { AdminUsersView } from "@milesstill/identity";
 
 export default function Page() {
   return <AdminUsersView />;

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Alert, Anchor, Button, Container, Stack, Text, Title } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState } from "@milestill/core";
+import { EmptyState, ErrorState, LoadingState } from "@milesstill/core";
 import { useCoachingPorts } from "../../CoachingProvider";
 import { formatInstant } from "../../format";
 import type { AcceptedInvitation, InvitationPreview } from "../../ports";

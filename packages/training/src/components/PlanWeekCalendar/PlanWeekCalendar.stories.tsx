@@ -19,13 +19,13 @@ const logs = workouts.slice(0, 16).map((w, i) => ({ date: w.date, distanceMetres
 const renderWeek = () => <Text size="sm">The week's workouts are listed here.</Text>;
 
 export const Athlete = {
-  args: { rows: planWeekRows(RANGE, workouts, logs, "2027-02-10"), showActual: true, renderWeek },
+  args: { unit: "mi", rows: planWeekRows(RANGE, workouts, logs, "2027-02-10"), showActual: true, renderWeek },
 };
 
 export const CoachPlan = {
-  args: { rows: planWeekRows(RANGE, workouts, [], "2027-02-10", { includeFuture: true }), showActual: false, renderWeek },
+  args: { unit: "mi", rows: planWeekRows(RANGE, workouts, [], "2027-02-10", { includeFuture: true }), showActual: false, renderWeek },
 };
 
 export const NoWeeksYet = {
-  args: { rows: [], showActual: true, renderWeek },
+  args: { unit: "mi", rows: [], showActual: true, renderWeek },
 };

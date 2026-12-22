@@ -1,7 +1,7 @@
 // Turns what the database holds into the records the race-day package uses. Pure, so it is tested without Firebase.
 // A value that does not have the right shape is dropped, not shown: the rules decide what can be written, and this
 // keeps one bad record from breaking a whole list.
-import { isDateKey } from "@milestill/shared";
+import { isDateKey } from "@milesstill/shared";
 import {
   RACE_COMMENT_STATUSES,
   ownerComments,
@@ -11,7 +11,7 @@ import {
   type RaceComment,
   type RaceCommentStatus,
   type RaceEvent,
-} from "@milestill/race-day";
+} from "@milesstill/race-day";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -19,7 +19,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** One event from `raceEvents/{athleteId}/{eventId}`. Its check-ins sit under it, so they are left out here. */
 export function eventFromValue(athleteId: string, eventId: string, raw: unknown): RaceEvent | null {
   if (!isRecord(raw)) return null;
-  const { name, date, linkId, coachNotes, shareFields, commentsEnabled, active, deactivatesAt, createdAt } = raw;
+  const { name, date, linkId, coachNotes, units, goalDistanceMetres, goalPaceSecondsPerKm, shareFields, commentsEnabled, active, deactivatesAt, createdAt } = raw;
   if (
     typeof name !== "string" ||
     !isDateKey(date) ||
@@ -39,6 +39,10 @@ export function eventFromValue(athleteId: string, eventId: string, raw: unknown)
     date,
     linkId,
     ...(typeof coachNotes === "string" && coachNotes.length > 0 ? { coachNotes } : {}),
+    // A unit that is not miles or kilometres is dropped, so the race follows the viewer's own setting.
+    ...(units === "mi" || units === "km" ? { units } : {}),
+    ...(typeof goalDistanceMetres === "number" && goalDistanceMetres > 0 ? { goalDistanceMetres } : {}),
+    ...(typeof goalPaceSecondsPerKm === "number" && goalPaceSecondsPerKm > 0 ? { goalPaceSecondsPerKm } : {}),
     shareFields: { notes: shareFields.notes === true, checkIns: shareFields.checkIns === true },
     commentsEnabled,
     active,

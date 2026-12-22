@@ -1,5 +1,5 @@
 // Validation for a run log entered in the app (FR-009, NFR-001). Pure. The messages are shown next to the fields.
-import { isDateKey, type DateKey } from "@milestill/shared";
+import { isDateKey, type DateKey } from "@milesstill/shared";
 import { isFeeling, isHeartRateZone, type Feeling, type HeartRateZone } from "./records";
 
 export const LOG_LIMITS = {

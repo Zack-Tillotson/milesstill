@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ActionIcon, Button, Group, Loader, Text } from "@mantine/core";
-import { icons } from "@milestill/core";
+import { icons } from "@milesstill/core";
 import { prepareImage } from "../../browser/prepareImage";
 import { useAttachmentUrls } from "../../hooks/useAttachmentUrls";
 import { useMediaPort } from "../../MediaProvider";
@@ -86,7 +86,7 @@ export function AttachmentPicker({ athleteId, value, onChange, max = ATTACHMENT_
           return (
             <div key={attachment.id} style={{ position: "relative", width: THUMB, height: THUMB }}>
               {src ? (
-                <img src={src} alt={text} width={THUMB} height={THUMB} style={{ display: "block", width: THUMB, height: THUMB, objectFit: "cover", borderRadius: "var(--mantine-radius-md)", border: "1px solid var(--milestill-rule)" }} />
+                <img src={src} alt={text} width={THUMB} height={THUMB} style={{ display: "block", width: THUMB, height: THUMB, objectFit: "cover", borderRadius: "var(--mantine-radius-md)", border: "1px solid var(--milesstill-rule)" }} />
               ) : (
                 <div style={{ width: THUMB, height: THUMB, borderRadius: "var(--mantine-radius-md)", background: "var(--mantine-color-default-hover)" }} />
               )}

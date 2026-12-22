@@ -8,7 +8,7 @@ const meta = {
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <Box h={480} style={{ background: "var(--milestill-ink)" }}>
+      <Box h={480} style={{ background: "var(--milesstill-ink)" }}>
         <Story />
       </Box>
     ),
@@ -28,7 +28,7 @@ export const Paused: Story = { args: { paused: true } };
 export const Phone: Story = {
   decorators: [
     (Story) => (
-      <Box h={280} maw={390} style={{ background: "var(--milestill-ink)" }}>
+      <Box h={280} maw={390} style={{ background: "var(--milesstill-ink)" }}>
         <Story />
       </Box>
     ),

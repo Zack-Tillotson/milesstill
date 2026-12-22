@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RaceFollowerError } from "@milestill/race-day";
+import { RaceFollowerError } from "@milesstill/race-day";
 import { followerErrorFrom } from "./errors";
 
 const firebaseError = (code: string) => Object.assign(new Error("message"), { code });

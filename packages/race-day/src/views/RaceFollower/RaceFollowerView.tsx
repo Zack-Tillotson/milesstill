@@ -1,7 +1,7 @@
 "use client";
 
 import { Container } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState } from "@milestill/core";
+import { EmptyState, ErrorState, LoadingState } from "@milesstill/core";
 import { RACE_NO_LONGER_AVAILABLE } from "../../model/followerForm";
 import { RaceBody } from "./components/RaceBody";
 import { useFollowerRace } from "./hooks/useFollowerRace";

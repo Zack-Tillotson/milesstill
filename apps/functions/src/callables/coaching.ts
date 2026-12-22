@@ -8,11 +8,11 @@ import {
   type AcceptBlock,
   type Invitation,
   type Relationship,
-} from "@milestill/coaching/model";
-import type { CoachingCallables } from "@milestill/coaching/contracts";
-import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath } from "@milestill/firebase/paths";
-import type { Role } from "@milestill/identity/roles";
-import type { UserStatus } from "@milestill/identity/model/records";
+} from "@milesstill/coaching/model";
+import type { CoachingCallables } from "@milesstill/coaching/contracts";
+import { athleteCoachPath, clientSummaryPath, invitationPath, relationshipPath } from "@milesstill/firebase/paths";
+import type { Role } from "@milesstill/identity/roles";
+import type { UserStatus } from "@milesstill/identity/model/records";
 import { syncClaims } from "../lib/claims";
 import { transactFrom } from "../lib/transactions";
 import { callableDefiner } from "../lib/callable";

@@ -1,7 +1,7 @@
 // The coaching adapter: implements the coaching ports over the database and the coaching callables.
 import type { FirebaseApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
-import type { CoachingPorts, RelationshipPort } from "@milestill/coaching";
+import type { CoachingPorts, RelationshipPort } from "@milesstill/coaching";
 import type { DataDeps } from "../data";
 import { callCoaching } from "../callables";
 import { createClientSummaryPort } from "./clientSummaryPort";

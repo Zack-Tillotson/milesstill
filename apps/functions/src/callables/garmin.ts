@@ -1,8 +1,8 @@
 // Garmin callables (contract: packages/garmin/src/contracts.ts). The key is never logged or returned.
-import type { GarminCallables } from "@milestill/garmin/contracts";
-import { nextGarminState, type GarminStatus } from "@milestill/garmin/model/records";
-import { GarminAuthError, GarminError, GarminRateLimitError } from "@milestill/garmin/client";
-import { garminStatusPath, privateGarminPath } from "@milestill/firebase/paths";
+import type { GarminCallables } from "@milesstill/garmin/contracts";
+import { nextGarminState, type GarminStatus } from "@milesstill/garmin/model/records";
+import { GarminAuthError, GarminError, GarminRateLimitError } from "@milesstill/garmin/client";
+import { garminStatusPath, privateGarminPath } from "@milesstill/firebase/paths";
 import { callableDefiner } from "../lib/callable";
 import { clean, uidOf } from "../lib/accounts";
 import { GARMIN_OWNER_ONLY_MESSAGE, garminConnectAllowed } from "../lib/garminAccess";

@@ -1,6 +1,6 @@
 # Miles Still
 
-A personal web app for distance-running coaches and their athletes: marathon and ultramarathon. A coach writes a plan, the athlete follows it and logs runs, and the two talk about them. The internal name is `milestill`. The product name is **Miles Still**.
+A personal web app for distance-running coaches and their athletes: marathon and ultramarathon. A coach writes a plan, the athlete follows it and logs runs, and the two talk about them. The internal name is `milesstill`. The product name is **Miles Still**.
 
 The MVP is the owner's personal, non-commercial app. The owner holds the coach and athlete roles, and every role is available to test. Payments are handled outside the product.
 
@@ -81,7 +81,7 @@ Demo mode uses in-memory data and never touches Firebase. It is for development 
 A real sign-in uses Google at `/sign-in/`. A new account has no roles and no status yet. It sees its account page and "Become a coach", and nothing else. The owner gives roles to an account that has signed in once with the grant script, then the app shows the new roles as soon as they are written:
 
 ```bash
-pnpm --filter @milestill/functions grant-role -- <email> admin,coach,athlete
+pnpm --filter @milesstill/functions grant-role -- <email> admin,coach,athlete
 ```
 
 See `apps/functions/README.md`. A coach application is reviewed by an admin on `/app/admin/applications/`.

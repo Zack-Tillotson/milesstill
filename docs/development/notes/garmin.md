@@ -22,9 +22,9 @@ Changes to shared files: none. `contracts.ts` and `records.ts` are unchanged. `s
 
 ## Verification
 
-- `pnpm --filter @milestill/garmin test`: 95 tests. Also passes under `TZ=UTC`, `America/Los_Angeles` and `Pacific/Auckland`.
-- `@milestill/firebase`: 31 tests (5 new in `garmin/garmin.test.ts`).
-- `pnpm typecheck` (all 12 packages), `node scripts/check-boundaries.mjs`, `pnpm --filter @milestill/storybook build-storybook` all pass.
+- `pnpm --filter @milesstill/garmin test`: 95 tests. Also passes under `TZ=UTC`, `America/Los_Angeles` and `Pacific/Auckland`.
+- `@milesstill/firebase`: 31 tests (5 new in `garmin/garmin.test.ts`).
+- `pnpm typecheck` (all 12 packages), `node scripts/check-boundaries.mjs`, `pnpm --filter @milesstill/storybook build-storybook` all pass.
 - Storybook titles, from `apps/storybook/storybook-static/index.json`: `Garmin/Views/GarminView` (11 stories: Connected, ConnectedNoImportYet, ConnectedKeyExpiringSoon, NotConnected, NotConnectedAfterFailure, NeedsReconnect, Loading, LoadError, Connecting, ConnectRefused, DisconnectFailed) and `Garmin/Views/GarminStatusView` (5 stories: Connected, NeedsReconnect, NotConnected, Loading, LoadError, plus CardOnly).
 - Not run: `pnpm -r test` and `pnpm test:rules` (see the lead's run), the Storybook a11y addon (it runs in the Storybook UI, not in the build), and a browser check at 360px.
 
@@ -61,7 +61,7 @@ The import function lives in `apps/functions` (not built here). It should:
 import {
   createGarminClient, createGarminActivitySource, planImport, nextGarminState, canImport,
   safeFailureReason, GarminAuthError,
-} from "@milestill/garmin";
+} from "@milesstill/garmin";
 
 // Only for an athlete whose status state is "connected" (canImport).
 const client = createGarminClient({ fetch: globalThis.fetch }); // Node 20 or later
@@ -95,7 +95,7 @@ const plan = planImport({
 //   scheduler (or Cloud Tasks retry) try again. Log the error without the key (NFR-008).
 ```
 
-Error classes are exported from `@milestill/garmin`, so the function can use `instanceof`.
+Error classes are exported from `@milesstill/garmin`, so the function can use `instanceof`.
 
 ## Assumptions
 
@@ -123,7 +123,7 @@ Lead, add to `apps/web/src/data/DataProviders.tsx`, inside the session, beside t
 <GarminProvider ports={createGarminPorts(deps)}>
 ```
 
-with `import { GarminProvider } from "@milestill/garmin";` and `import { createGarminPorts } from "@milestill/firebase";` (once exported, see below). Until then the Garmin route throws on render, because `useGarminPorts` needs the provider.
+with `import { GarminProvider } from "@milesstill/garmin";` and `import { createGarminPorts } from "@milesstill/firebase";` (once exported, see below). Until then the Garmin route throws on render, because `useGarminPorts` needs the provider.
 
 ## Requested changes
 

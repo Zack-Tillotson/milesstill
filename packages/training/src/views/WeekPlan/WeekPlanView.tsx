@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { ActionIcon, Button, Group, Stack, Text } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, PageHeader, WeekStrip, icons, type WeekDay } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { EmptyState, ErrorState, LoadingState, PageHeader, WeekStrip, icons, type WeekDay } from "@milesstill/core";
+import { useSession } from "@milesstill/identity";
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useAsyncValue, useLiveValue } from "../../hooks/useData";
 import { useTrainingPorts } from "../../TrainingProvider";
 import { weekStatusFor } from "../../model/status";

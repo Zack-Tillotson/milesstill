@@ -1,6 +1,6 @@
 // Run logs: creating, editing and resetting them (FR-009, FR-016, FR-017). Pure. The rules here decide what
 // the adapters and the in-memory port write, so both behave the same.
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 import { matchActivityToWorkout, type MatchResult } from "./matching";
 import {
   dominantZone,

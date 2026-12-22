@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, Stack, Text, Textarea } from "@mantine/core";
-import { AttachmentPicker } from "@milestill/media";
+import { AttachmentPicker } from "@milesstill/media";
 import { INJURY_LIMITS, type Injury } from "../../../model/records";
 import { hasErrors, validateUpdate, type InjuryErrors, type UpdateForm } from "../../../model/injury";
 import type { InjuryPort } from "../../../ports";

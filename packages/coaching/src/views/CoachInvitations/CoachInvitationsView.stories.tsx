@@ -8,7 +8,7 @@ const meta: StoryMeta<typeof CoachInvitationsView> = {
   component: CoachInvitationsView,
   args: {
     coachId: demoIds.coachId,
-    inviteUrlFor: (invitationId: string) => `https://milestill.example/invite/?i=${invitationId}`,
+    inviteUrlFor: (invitationId: string) => `https://milesstill.example/invite/?i=${invitationId}`,
   },
   decorators: [(Story) => <PortsFrame seed={demoCoaching}><Story /></PortsFrame>],
 };

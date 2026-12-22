@@ -1,4 +1,4 @@
-// Public API of @milestill/race-day. Views take their data through RaceDayProvider; see README.md.
+// Public API of @milesstill/race-day. Views take their data through RaceDayProvider; see README.md.
 export {
   MAX_AUTHOR_NAME_LENGTH,
   MAX_RACE_COMMENT_LENGTH,

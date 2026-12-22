@@ -82,24 +82,24 @@ No changes to `records.ts` or `contracts.ts`. New files only: `model/text.ts`, `
 
 ## Requested changes (for the lead)
 
-1. **`packages/firebase/src/index.ts`**: add `export { createMessagingPorts } from "./messaging";`. I did not add it, because the brief names only `package.json` and `check-boundaries.mjs` as outside changes. Without it, `DataProviders` cannot import the adapter from `@milestill/firebase`.
+1. **`packages/firebase/src/index.ts`**: add `export { createMessagingPorts } from "./messaging";`. I did not add it, because the brief names only `package.json` and `check-boundaries.mjs` as outside changes. Without it, `DataProviders` cannot import the adapter from `@milesstill/firebase`.
 2. **`apps/web/src/data/DataProviders.tsx`**: mount the provider inside the session, one line:
-   `<MessagingProvider ports={createMessagingPorts(deps)}>` (import `MessagingProvider` from `@milestill/messaging`, `createMessagingPorts` from `@milestill/firebase`). Until this is mounted, `/app/messages/` and the bell throw "useMessagingPorts must be used inside MessagingProvider".
+   `<MessagingProvider ports={createMessagingPorts(deps)}>` (import `MessagingProvider` from `@milesstill/messaging`, `createMessagingPorts` from `@milesstill/firebase`). Until this is mounted, `/app/messages/` and the bell throw "useMessagingPorts must be used inside MessagingProvider".
 3. **`database.rules.json` and `packages/firebase/rules/messaging.rules.test.ts`**: the rules in the section above (the rules agent).
 4. **`@storybook/react-vite` as a dev dependency of `packages/messaging`** (the same `^11.0.7` as `packages/core`, already in the lockfile). The stories import its types, and this package cannot resolve them, so `packages/messaging/tsconfig.json` excludes `src/**/*.stories.tsx` from `tsc`. The stories still build (type-only imports are erased) and are indexed. I did not add it, because the brief forbids new dependencies. If the lead agrees, add it and remove the `exclude` line.
 5. **Composition (C-01 and C-02)**: the coach's athlete page uses `<ConversationView athleteId={a} viewerRole="coach" otherPartyName={name} />`. The log page uses `<CommentThreadView athleteId logId viewerName={userDisplayName} />`. The session has no display name, so the page needs it from `useAuth().user?.displayName`.
 6. **Shell header (ShellView)**: `<NotificationsView hrefFor={(n) => n.link} renderLink={({href, children}) => <Link href={href}>{children}</Link>} />`. The bell needs `useMessagingPorts`, so it sits inside `MessagingProvider`.
 7. **HLD and DLD**: section 9.1 lists `conversations/{convId}` and `comments/{clientId}/{logId}`. The data model uses `conversations/{athleteId}` and `comments/{athleteId}/{logId}` (the api notes), because the athlete id is the conversation key. Please align the table. Section 10.5 needs the athlete-side route and the fact that the notification writer is a function (not yet built). The `messaging` entry in `docs/features.json` for FR-007, FR-008 and OQ-07 should move to in progress or built.
-8. **`scripts/check-boundaries.mjs`**: `firebase` now lists `messaging`, and `packages/firebase/package.json` depends on `@milestill/messaging`. The lockfile has one new importer line, from `pnpm install`.
+8. **`scripts/check-boundaries.mjs`**: `firebase` now lists `messaging`, and `packages/firebase/package.json` depends on `@milesstill/messaging`. The lockfile has one new importer line, from `pnpm install`.
 
 ## Verification
 
-- `pnpm --filter @milestill/messaging typecheck` and `pnpm typecheck` (all packages): pass.
+- `pnpm --filter @milesstill/messaging typecheck` and `pnpm typecheck` (all packages): pass.
 - `pnpm -r test`: all packages pass. Messaging: 45 tests in 3 files. Firebase: 42 tests in 7 files, including 16 new in `messaging.test.ts`.
 - `pnpm test:rules`: 15 passed (existing rules; none changed).
 - `node scripts/check-boundaries.mjs`: "Package boundaries OK (9 packages)."
-- `pnpm --filter @milestill/storybook build-storybook`: succeeds. Only the `"use client"` bundling notices that core also produces.
-- `pnpm --filter @milestill/web typecheck`: pass. `next build` was not run.
+- `pnpm --filter @milesstill/storybook build-storybook`: succeeds. Only the `"use client"` bundling notices that core also produces.
+- `pnpm --filter @milesstill/web typecheck`: pass. `next build` was not run.
 
 ## Wiring
 

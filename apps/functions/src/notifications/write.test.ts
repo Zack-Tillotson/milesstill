@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notificationsPath } from "@milestill/firebase/paths";
+import { notificationsPath } from "@milesstill/firebase/paths";
 import { testEnv, type TestEnv } from "../lib/testing";
 import { writeNotification } from "./write";
 import { commentNotice, messageNotice, planNotice } from "./texts";

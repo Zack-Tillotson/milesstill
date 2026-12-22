@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { Stack, Text } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState } from "@milestill/core";
-import { AttachmentPicker } from "@milestill/media";
-import type { Attachment } from "@milestill/media/model";
-import { dateKeyOf } from "@milestill/shared";
+import { EmptyState, ErrorState, LoadingState } from "@milesstill/core";
+import { AttachmentPicker } from "@milesstill/media";
+import type { Attachment } from "@milesstill/media/model";
+import { dateKeyOf } from "@milesstill/shared";
 import { useMessagingPorts } from "../../MessagingProvider";
 import { useLive } from "../../hooks/useLive";
 import { MessageComposer } from "../../components/MessageComposer/MessageComposer";

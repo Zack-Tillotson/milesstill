@@ -40,6 +40,7 @@ Read and write columns follow api.md. "Functions" means `.write: false`, because
 | `users` | read: `ADMIN` (added, see deviations) |
 | `users/{uid}` | read: owner (signed in, no status needed), or `ADMIN`. Write: none at this level |
 | `users/{uid}/profile` | unchanged from the original rules: write by owner when the record exists, the three required fields, field limits, `createdAt` fixed |
+| `users/{uid}/preferences` | read: owner or `ADMIN`. Write: owner, when not suspended, `units` is `mi` or `km`, no other field (D-120) |
 | `users/{uid}/roles`, `users/{uid}/status` | read: owner or `ADMIN`. Write: functions only |
 | `applications/{uid}` | read: owner (no status needed, so a pending applicant can read it). Write: functions only |
 | `applications` | read: `ADMIN` (added) |

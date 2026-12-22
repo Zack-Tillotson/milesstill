@@ -2,8 +2,8 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { InviteAcceptView } from "@milestill/coaching";
-import { LoadingState } from "@milestill/core";
+import { InviteAcceptView } from "@milesstill/coaching";
+import { LoadingState } from "@milesstill/core";
 import { useAuth } from "../../src/auth/AuthProvider";
 import { PublicCoachingProvider } from "../../src/data/PublicCoachingProvider";
 import { SiteHeader } from "../../src/views/Shared/SiteHeader";

@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { SignInView } from "@milestill/identity";
+import { SignInView } from "@milesstill/identity";
 import { useAuth } from "../../src/auth/AuthProvider";
 
 // Passes the app's auth state into the sign-in view. The view itself does not read auth.

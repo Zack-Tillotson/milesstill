@@ -82,3 +82,36 @@ describe("coach applications: the owner and an admin read them; functions write 
     await assertFails(set(ref(t.as(ATHLETE, { status: "pending" }), `applications/${ATHLETE}/reason`), "changed"));
   });
 });
+
+describe("preferences: the owner chooses their own unit (D-120)", () => {
+  const path = `users/${ATHLETE}/preferences`;
+
+  it("lets the owner choose miles or kilometres", async () => {
+    await t.seed({ [`users/${ATHLETE}`]: { profile, roles: ["athlete"], status: "active" } });
+    await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path), { units: "mi" }));
+    await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path), { units: "km" }));
+    await assertSucceeds(get(ref(t.as(ATHLETE, claims.athlete), path)));
+  });
+
+  it("refuses any other unit, or extra fields", async () => {
+    await t.seed({ [`users/${ATHLETE}`]: { profile, roles: ["athlete"], status: "active" } });
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path), { units: "yards" }));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path), { units: "mi", theme: "dark" }));
+    await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path), { units: 5 }));
+  });
+
+  it("refuses a suspended owner, another user, and a coach", async () => {
+    await t.seed({ [`users/${ATHLETE}`]: { profile, roles: ["athlete"], status: "active" } });
+    await assertFails(set(ref(t.as(ATHLETE, claims.suspendedAthlete), path), { units: "km" }));
+    await assertFails(set(ref(t.as(OTHER_ATHLETE, claims.athlete), path), { units: "km" }));
+    await assertFails(set(ref(t.as(COACH, claims.coach), path), { units: "km" }));
+  });
+
+  it("lets the owner and an admin read it, and refuses everyone else", async () => {
+    await t.seed({ [`users/${ATHLETE}`]: { profile, roles: ["athlete"], status: "active", preferences: { units: "mi" } } });
+    await assertSucceeds(get(ref(t.as(ATHLETE, claims.athlete), path)));
+    await assertSucceeds(get(ref(t.as(ADMIN, claims.admin), path)));
+    await assertFails(get(ref(t.as(COACH, claims.coach), path)));
+    await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), path)));
+  });
+});

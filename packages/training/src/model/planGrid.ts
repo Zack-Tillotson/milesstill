@@ -1,5 +1,5 @@
 // The weeks a plan covers, and the days in them (FR-005). Pure: no clock reads. Weeks run Monday to Sunday.
-import { addDays, isDateKey, type DateKey } from "@milestill/shared";
+import { addDays, isDateKey, type DateKey } from "@milesstill/shared";
 import { inRange, weekDays, weekStartOf } from "./week";
 import type { DateRange } from "./records";
 

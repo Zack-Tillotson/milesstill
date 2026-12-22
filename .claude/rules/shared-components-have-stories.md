@@ -17,13 +17,13 @@ Every important or frequently shared UI component (a "dumb" component: it takes 
 
    | Package | Display name (first segment of the title) |
    | --- | --- |
-   | `@milestill/core` | `Core` |
-   | `@milestill/identity` | `Identity` |
-   | `@milestill/coaching` | `Coaching` |
-   | `@milestill/training` | `Training` |
-   | `@milestill/messaging` | `Messaging` |
-   | `@milestill/garmin` | `Garmin` |
-   | `@milestill/race-day` | `Race Day` |
+   | `@milesstill/core` | `Core` |
+   | `@milesstill/identity` | `Identity` |
+   | `@milesstill/coaching` | `Coaching` |
+   | `@milesstill/training` | `Training` |
+   | `@milesstill/messaging` | `Messaging` |
+   | `@milesstill/garmin` | `Garmin` |
+   | `@milesstill/race-day` | `Race Day` |
 
    Examples: `Core/Components/CoachNote`, `Core/Foundation` (story `Overview`), `Training/Components/WeekStrip`.
 

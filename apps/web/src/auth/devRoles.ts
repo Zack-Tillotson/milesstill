@@ -1,10 +1,10 @@
-import { parseRoles, type Role } from "@milestill/identity";
+import { parseRoles, type Role } from "@milesstill/identity";
 
 // Dev only. No server writes roles until the invitation and admin flows exist, so an agent working on
 // one area needs a way to act as another role. Set it with a query parameter, e.g. ?roles=coach,athlete.
 // The choice lasts for the browser tab (sessionStorage). An empty value clears it.
 // In a production build this returns null and the code is removed.
-const KEY = "milestill.devRoles";
+const KEY = "milesstill.devRoles";
 
 export function devRolesOverride(): Role[] | null {
   if (process.env.NODE_ENV === "production" || typeof window === "undefined") return null;

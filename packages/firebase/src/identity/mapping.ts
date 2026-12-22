@@ -7,7 +7,7 @@ import {
   type ApplicationStatus,
   type CoachApplication,
   type UserSummary,
-} from "@milestill/identity";
+} from "@milesstill/identity";
 
 export type RawUserNode = { profile?: unknown; roles?: unknown; status?: unknown } | null | undefined;
 

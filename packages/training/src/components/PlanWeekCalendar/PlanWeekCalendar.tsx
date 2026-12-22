@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Badge, Group, Paper, Stack, Text, UnstyledButton } from "@mantine/core";
-import { Num, formatDistance, icons } from "@milestill/core";
+import { Num, formatDistance, icons, type DistanceUnit } from "@milesstill/core";
 import type { PlanWeekRow } from "../../model/planProgress";
 import { formatDayMonth, formatWeekRange } from "../../model/week";
 
@@ -12,6 +12,8 @@ type Props = {
   showActual: boolean;
   /** The details of an expanded week: the workouts in it. */
   renderWeek: (row: PlanWeekRow) => ReactNode;
+  /** The unit for the planned distance of a week. */
+  unit: DistanceUnit;
 };
 
 function workoutsLabel(count: number): string {
@@ -24,14 +26,14 @@ export function feelingsText(row: Pick<PlanWeekRow, "feelingCount" | "averageFee
   return `Average feeling ${row.averageFeeling} of 10`;
 }
 
-function summaryText(row: PlanWeekRow, showActual: boolean): string {
+function summaryText(row: PlanWeekRow, showActual: boolean, unit: DistanceUnit): string {
   if (showActual) return `${row.completed} of ${row.planned} ${row.planned === 1 ? "workout" : "workouts"} completed`;
-  return `${workoutsLabel(row.planned)} planned, ${formatDistance(row.plannedKm * 1000, "km")}`;
+  return `${workoutsLabel(row.planned)} planned, ${formatDistance(row.plannedMetres, unit)}`;
 }
 
 // The plan by week, as a list: how many workouts were done of those planned, and how the runs felt. A week opens to
 // show its workouts. The rows are in the order given, so the caller decides which end is first.
-export function PlanWeekCalendar({ rows, showActual, renderWeek }: Props) {
+export function PlanWeekCalendar({ rows, showActual, renderWeek, unit }: Props) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (weekStart: string) =>
     setOpen((current) => {
@@ -66,7 +68,7 @@ export function PlanWeekCalendar({ rows, showActual, renderWeek }: Props) {
                       {row.current ? <Badge variant="light" color="gray">This week</Badge> : null}
                     </Group>
                     <Text size="sm">
-                      <Num>{summaryText(row, showActual)}</Num>
+                      <Num>{summaryText(row, showActual, unit)}</Num>
                     </Text>
                     {showActual ? (
                       <Text size="sm" c="dimmed">

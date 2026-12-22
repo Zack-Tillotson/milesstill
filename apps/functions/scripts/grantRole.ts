@@ -1,14 +1,14 @@
 // Grant roles to an account with the Admin SDK. This is how the owner first becomes admin, coach, and
 // athlete, because the functions that grant roles need an admin already.
 //
-//   pnpm --filter @milestill/functions grant-role -- owner@example.com admin,coach,athlete
+//   pnpm --filter @milesstill/functions grant-role -- owner@example.com admin,coach,athlete
 //
 // Against the emulators, set FIREBASE_DATABASE_EMULATOR_HOST (and FIREBASE_AUTH_EMULATOR_HOST) first.
 // The account must have signed in to the app once, so that it exists in Firebase Auth.
 import { adminApp, adminAuth, adminDb } from "../src/lib/admin";
 import { grantedAccount, parseGrantArgs } from "../src/lib/grant";
 import { accountClaims } from "../src/lib/claims";
-import { userRolesPath, userStatusPath } from "@milestill/firebase/paths";
+import { userRolesPath, userStatusPath } from "@milesstill/firebase/paths";
 
 async function main(): Promise<void> {
   const { email, roles } = parseGrantArgs(process.argv.slice(2));

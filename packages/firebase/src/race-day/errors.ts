@@ -1,6 +1,6 @@
 // Maps a Cloud Functions error to the follower's error. The functions use these codes (see the notes for race-day):
 // not-found (no live link), resource-exhausted (rate limit), failed-precondition (comments are off), invalid-argument.
-import { RaceFollowerError } from "@milestill/race-day";
+import { RaceFollowerError } from "@milesstill/race-day";
 
 export function followerErrorFrom(error: unknown): RaceFollowerError {
   if (error instanceof RaceFollowerError) return error;

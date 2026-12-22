@@ -1,5 +1,5 @@
 {
-  "name": "@milestill/identity",
+  "name": "@milesstill/identity",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./roles": "./src/roles.ts",
     "./model/records": "./src/model/records.ts",
+    "./model/preferences": "./src/model/preferences.ts",
     "./model/users": "./src/model/users.ts"
   },
   "scripts": {
@@ -17,8 +18,8 @@
   },
   "dependencies": {
     "@mantine/core": "^9.9.1",
-    "@milestill/core": "workspace:*",
-    "@milestill/shared": "workspace:*"
+    "@milesstill/core": "workspace:*",
+    "@milesstill/shared": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.2.0",

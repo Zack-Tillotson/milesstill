@@ -1,7 +1,7 @@
 "use client";
 
 import { Stack, Text, Title } from "@mantine/core";
-import { ErrorState, LoadingState, Num } from "@milestill/core";
+import { ErrorState, LoadingState, Num } from "@milesstill/core";
 import { formatLocalDateTime } from "../../../model/dates";
 import type { CheckIn, RaceEvent } from "../../../model/records";
 import { useRaceDayPorts } from "../../../RaceDayProvider";

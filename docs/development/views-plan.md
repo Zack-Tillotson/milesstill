@@ -40,7 +40,7 @@ Views need these, so the lead builds them before the work packages start. They a
 
 ## Views
 
-### Identity (`@milestill/identity`)
+### Identity (`@milesstill/identity`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Views need these, so the lead builds them before the work packages start. They a
 | V-05 | `AdminApplicationsView` | `/app/admin/applications/` | FR-002, FR-012 | `ApplicationAdminRepository` | `decideApplication` | 1 | Built |
 | V-06 | `AdminUsersView` | `/app/admin/users/` | FR-002 | `UserAdminRepository` | `setRoles`, `setStatus` | 1 | Built |
 
-### Coaching (`@milestill/coaching`)
+### Coaching (`@milesstill/coaching`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ Views need these, so the lead builds them before the work packages start. They a
 | V-10 | `CoachProfileEditorView` | `/app/coach/profile/` | FR-003 | `CoachProfileRepository` | none | 1 | Built |
 | V-11 | `PublicCoachProfileView` | `/coaches/?c=` | FR-003 | `CoachProfileRepository` (public read) | none | 1 | Built |
 
-### Training (`@milestill/training`)
+### Training (`@milesstill/training`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ Views need these, so the lead builds them before the work packages start. They a
 
 `WeekStructureEditor` is a component inside V-17 and V-19. It is not a view. `RunListView` is a view because two screens use it.
 
-### Messaging (`@milestill/messaging`)
+### Messaging (`@milesstill/messaging`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Views need these, so the lead builds them before the work packages start. They a
 | V-21 | `CommentThreadView` | inside C-01 and C-02 | FR-007 | `CommentRepository` (live) | `postComment` (if rules cannot allow it) | 1 | Built |
 | V-22 | `NotificationsView` | the bell in the shell header | OQ-07 | `NotificationRepository` (live) | none | 2 | Built |
 
-### Garmin (`@milestill/garmin`)
+### Garmin (`@milesstill/garmin`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -97,14 +97,14 @@ Views need these, so the lead builds them before the work packages start. They a
 | V-31 | `DayNotesView` (training: one day's notes as the coach reads them) | inside C-01 | FR-020 | `NotesPort` (live) | none | 1 | Built |
 | V-32 | `RecentNotesView` (training: the last 28 days of notes, for the coach) | inside C-01 (Health tab) | FR-020 | `NotesPort` (live) | none | 1 | Built |
 
-### Race Day (`@milestill/race-day`)
+### Race Day (`@milesstill/race-day`)
 
 | ID | View | Route | Requirements | Ports | Needs | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | V-24 | `RaceEventEditorView` (event, link and sharing, check-ins, comment moderation) | `/app/race-day/?e=` | FR-011 | `RaceRepository`, `RaceCommentAdmin` | `saveRaceEvent`, `setCommenting`, `hideComment` | 3 | Built |
 | V-25 | `RaceFollowerView` (read, check in, comment, public by link) | `/race/?t=` | FR-011 | `RaceFollowerGateway` | `GET /api/race/{uuid}`, `postRaceComment` | 3 | Built |
 
-### Core (`@milestill/core`)
+### Core (`@milesstill/core`)
 
 Shared UI only, listed above. No views.
 

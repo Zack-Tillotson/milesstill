@@ -1,6 +1,6 @@
 // The coach's plan form: the values as typed, the rules for them (FR-005, api.md A10), and the shape a save sends.
 // Pure. The editor shows the messages next to the fields. The same rules run again on the server.
-import { addDays, isDateKey, type DateKey } from "@milestill/shared";
+import { addDays, isDateKey, type DateKey } from "@milesstill/shared";
 import type { PlanInput, PlannedWorkoutInput } from "../contracts";
 import { MAX_WORKOUTS_PER_PLAN, type SavePlanInput } from "./plan";
 import { planRangeFor } from "./planGrid";

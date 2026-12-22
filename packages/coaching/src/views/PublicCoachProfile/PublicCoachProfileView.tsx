@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Avatar, Card, Container, Group, Stack, Text, Title } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState } from "@milestill/core";
+import { EmptyState, ErrorState, LoadingState } from "@milesstill/core";
 import { useCoachingPorts } from "../../CoachingProvider";
 import type { CoachProfile } from "../../model/records";
 

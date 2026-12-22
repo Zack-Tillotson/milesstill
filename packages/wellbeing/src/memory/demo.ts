@@ -1,7 +1,7 @@
 // Demo injuries for Storybook and the app's demo mode. Alex Chen has a calf that went from noticed to needing attention and
 // is now getting better, and a knee that healed. Jo Park has none. Times are built from "now", so the demo is never stale.
-import { sampleAttachments } from "@milestill/media";
-import { addDays, dateKeyOf } from "@milestill/shared";
+import { sampleAttachments } from "@milesstill/media";
+import { addDays, dateKeyOf } from "@milesstill/shared";
 import type { Injury, InjuryUpdate } from "../model/records";
 import type { WellbeingSeed } from "./createMemoryWellbeingPorts";
 

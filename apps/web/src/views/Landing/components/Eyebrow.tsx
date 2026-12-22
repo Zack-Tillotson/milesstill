@@ -9,7 +9,7 @@ export function Eyebrow({ children, tone = "violet" }: { children: ReactNode; to
       fw={700}
       tt="uppercase"
       mb="sm"
-      style={{ letterSpacing: "0.08em", color: tone === "violet" ? "var(--milestill-violet)" : "var(--milestill-lilac)" }}
+      style={{ letterSpacing: "0.08em", color: tone === "violet" ? "var(--milesstill-violet)" : "var(--milesstill-lilac)" }}
     >
       {children}
     </Text>

@@ -12,16 +12,16 @@ import {
   createWellbeingPorts,
   dataDeps,
   type DataDeps,
-} from "@milestill/firebase";
-import { CoachingProvider } from "@milestill/coaching";
-import { LoadingState } from "@milestill/core";
-import { GarminProvider } from "@milestill/garmin";
-import { IdentityProvider, SessionProvider } from "@milestill/identity";
-import { MediaProvider } from "@milestill/media";
-import { MessagingProvider } from "@milestill/messaging";
-import { RaceDayProvider } from "@milestill/race-day";
-import { TrainingProvider } from "@milestill/training";
-import { WellbeingProvider } from "@milestill/wellbeing";
+} from "@milesstill/firebase";
+import { CoachingProvider } from "@milesstill/coaching";
+import { LoadingState } from "@milesstill/core";
+import { GarminProvider } from "@milesstill/garmin";
+import { IdentityProvider, SessionProvider, UnitsProvider } from "@milesstill/identity";
+import { MediaProvider } from "@milesstill/media";
+import { MessagingProvider } from "@milesstill/messaging";
+import { RaceDayProvider } from "@milesstill/race-day";
+import { TrainingProvider } from "@milesstill/training";
+import { WellbeingProvider } from "@milesstill/wellbeing";
 import { firebaseApp } from "../../app/firebase";
 import { useAuth } from "../auth/AuthProvider";
 import type { DemoRole } from "../demo/accounts";
@@ -77,19 +77,21 @@ export function DataProviders({ children }: { children: ReactNode }) {
   return (
     <SessionProvider session={{ uid: user.uid, roles }}>
       <IdentityProvider ports={ports.identity}>
-        <CoachingProvider ports={ports.coaching}>
-          <MediaProvider port={ports.media}>
-            <MessagingProvider ports={ports.messaging}>
-              <GarminProvider ports={ports.garmin}>
-                <RaceDayProvider ports={ports.raceDay}>
-                  <TrainingProvider ports={ports.training}>
-                    <WellbeingProvider ports={ports.wellbeing}>{children}</WellbeingProvider>
-                  </TrainingProvider>
-                </RaceDayProvider>
-              </GarminProvider>
-            </MessagingProvider>
-          </MediaProvider>
-        </CoachingProvider>
+        <UnitsProvider>
+          <CoachingProvider ports={ports.coaching}>
+            <MediaProvider port={ports.media}>
+              <MessagingProvider ports={ports.messaging}>
+                <GarminProvider ports={ports.garmin}>
+                  <RaceDayProvider ports={ports.raceDay}>
+                    <TrainingProvider ports={ports.training}>
+                      <WellbeingProvider ports={ports.wellbeing}>{children}</WellbeingProvider>
+                    </TrainingProvider>
+                  </RaceDayProvider>
+                </GarminProvider>
+              </MessagingProvider>
+            </MediaProvider>
+          </CoachingProvider>
+        </UnitsProvider>
       </IdentityProvider>
     </SessionProvider>
   );

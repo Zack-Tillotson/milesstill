@@ -1,4 +1,4 @@
-import { hasAccess, type Role } from "@milestill/identity";
+import { hasAccess, type Role } from "@milesstill/identity";
 import { appRoutes, type AppRoute, type RouteSection } from "./routes";
 
 /** The order sections appear in the navigation, and what each is called. */

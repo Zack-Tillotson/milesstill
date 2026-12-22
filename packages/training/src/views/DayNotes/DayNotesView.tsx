@@ -1,6 +1,6 @@
 "use client";
 
-import type { DateKey } from "@milestill/shared";
+import type { DateKey } from "@milesstill/shared";
 import { Text } from "@mantine/core";
 import { RunNotes } from "../../components/RunNotes/RunNotes";
 import { useLiveValue } from "../../hooks/useData";

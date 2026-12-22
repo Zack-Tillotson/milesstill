@@ -1,7 +1,7 @@
 // Untyped Storybook CSF: packages/race-day has no @storybook/react-vite dependency, and adding one is not in this package's brief.
 import type { ReactNode } from "react";
-import type { Session } from "@milestill/identity";
-import { SessionProvider } from "@milestill/identity";
+import type { Session } from "@milesstill/identity";
+import { SessionProvider } from "@milesstill/identity";
 import { RaceDayProvider } from "../../RaceDayProvider";
 import { DEMO_ATHLETE_ID, DEMO_ENDED_ID, DEMO_MARATHON_ID, createMemoryRaceDayPorts, demoRaceDay, type RaceDaySeed } from "../../memory";
 import { NEW_RACE_EVENT } from "../../model/eventForm";
@@ -9,7 +9,7 @@ import { RaceEventEditorView } from "./RaceEventEditorView";
 
 const athlete: Session = { uid: DEMO_ATHLETE_ID, roles: ["athlete"] };
 const pageHref = (eventId?: string) => (eventId === undefined ? "/app/race-day/" : `/app/race-day/?e=${eventId}`);
-const raceUrlFor = (linkId: string) => `https://milestill.example/race/?t=${linkId}`;
+const raceUrlFor = (linkId: string) => `https://milesstill.example/race/?t=${linkId}`;
 
 function withRaceDay(seed: RaceDaySeed) {
   return (Story: () => ReactNode) => (

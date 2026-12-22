@@ -2,7 +2,7 @@
 // Times are set relative to module load, so the open invitation is open and the old one expired whenever the demo runs.
 import type { ClientSummary, CoachProfile, Invitation } from "../model/records";
 import type { CoachingSeed } from "./index";
-import { dateKeyOf } from "@milestill/shared";
+import { dateKeyOf } from "@milesstill/shared";
 
 export const demoIds = {
   coachId: "coach-sam",

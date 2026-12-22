@@ -7,7 +7,7 @@ const meta = {
   component: CopyLinkField,
   args: {
     label: "Share link",
-    value: "https://milestill.example/r/7Hq2-vb8",
+    value: "https://milesstill.example/r/7Hq2-vb8",
   },
 } satisfies Meta<typeof CopyLinkField>;
 

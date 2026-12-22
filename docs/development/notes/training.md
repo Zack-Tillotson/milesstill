@@ -78,7 +78,7 @@ Nothing in `database.rules.json` covers these paths yet. Each rule needs a test 
 
 - `assignPlan`: copy the draft into `plans/{athleteId}/{planId}` and each workout into `workouts/{athleteId}/{date}/{workoutId}`, keeping the workout ids. Remove the workouts this plan id already has for the athlete first, so a re-assign replaces them (api.md A2). Keep the draft.
 - `savePlan`: shape the input with `buildPlanDraft` (the same rule the in-memory port uses). Keep `createdAt` on an update. Refuse a workout outside the plan's dates.
-- The Garmin import: call `matchActivityToWorkout` (or `applyImport`, which does the whole upsert) from `@milestill/training`, never the match by hand. The import never writes `original` again on an existing log.
+- The Garmin import: call `matchActivityToWorkout` (or `applyImport`, which does the whole upsert) from `@milesstill/training`, never the match by hand. The import never writes `original` again on an existing log.
 
 ## Assumptions
 
@@ -113,8 +113,8 @@ Nothing in `database.rules.json` covers these paths yet. Each rule needs a test 
 ## Wiring (for `apps/web/src/data/DataProviders.tsx`)
 
 ```tsx
-import { createTrainingPorts } from "@milestill/firebase";
-import { TrainingProvider } from "@milestill/training";
+import { createTrainingPorts } from "@milesstill/firebase";
+import { TrainingProvider } from "@milesstill/training";
 // ... inside SessionProvider, around the children:
 <TrainingProvider ports={createTrainingPorts(deps)}>{children}</TrainingProvider>
 ```
@@ -142,7 +142,7 @@ The brief's "Training/Views/<Name> for each view and state" is read as one title
 - `pnpm typecheck`: 12 tasks pass.
 - `pnpm -r test`: all packages pass.
 - `node scripts/check-boundaries.mjs`: passes.
-- `pnpm --filter @milestill/storybook build-storybook`: builds. The Training titles are in `index.json` as listed above.
+- `pnpm --filter @milesstill/storybook build-storybook`: builds. The Training titles are in `index.json` as listed above.
 - The accessibility addon runs in the browser, not at build time. It was not run here, so the stories still need one pass in Storybook.
 - `pnpm test:rules`: see the run log in the report.
 

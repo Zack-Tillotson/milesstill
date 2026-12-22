@@ -10,6 +10,7 @@ const meta = {
   args: {
     label: "Distance",
     value: 8000,
+    unit: "km",
     onChange: () => undefined,
   },
 } satisfies Meta<typeof DistanceField>;

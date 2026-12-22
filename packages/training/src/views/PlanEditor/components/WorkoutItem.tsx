@@ -1,11 +1,12 @@
 "use client";
 
 import { Button, Group, Paper, Stack, Text } from "@mantine/core";
-import { icons } from "@milestill/core";
+import { icons } from "@milesstill/core";
 import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
 import type { EditorWorkout, WorkoutErrors } from "../../../model/planForm";
 import { workoutFigures } from "./workoutText";
 import { WorkoutTypeIcon } from "../../../components/WorkoutTypeIcon/WorkoutTypeIcon";
+import { useUnits } from "@milesstill/identity";
 
 type Props = {
   workout: EditorWorkout;
@@ -18,7 +19,8 @@ type Props = {
 // One workout in the week: its type, title and figures. Edit opens the workout dialog, where it can be removed.
 export function WorkoutItem({ workout, errors, showErrors, onEdit }: Props) {
   const messages = errors ? Object.values(errors).filter((m): m is string => typeof m === "string") : [];
-  const figures = workoutFigures(workout);
+  const { units } = useUnits();
+  const figures = workoutFigures(workout, units);
   const title = workout.title.trim() || "Untitled workout";
   return (
     <Paper component="article" withBorder p="sm" radius="sm" aria-label={`${title}, ${WORKOUT_TYPE_LABELS[workout.type]}`}>

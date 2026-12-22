@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Alert, Group, Stack, Table, Text } from "@mantine/core";
-import { ConfirmButton, EmptyState, ErrorState, LoadingState, Num, PageHeader, formatDistance, formatDuration, icons } from "@milestill/core";
-import { useSession } from "@milestill/identity";
-import { dateKeyOf, type DateKey } from "@milestill/shared";
+import { ConfirmButton, EmptyState, ErrorState, LoadingState, Num, PageHeader, formatDistance, formatDuration, icons } from "@milesstill/core";
+import { useSession, useUnits } from "@milesstill/identity";
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { LogSourceBadge } from "../../components/LogSourceBadge/LogSourceBadge";
 import { RunNotes } from "../../components/RunNotes/RunNotes";
 import { useAsyncValue, useLiveValue } from "../../hooks/useData";
@@ -29,6 +29,7 @@ export type ImportedRunViewProps = {
 // An existing run, manual or imported (FR-016, FR-017). For an import, the values as imported sit beside the
 // values the athlete has now, and "Reset to import" puts them back. The original is never lost.
 export function ImportedRunView({ logId, date, athleteId: athleteIdProp, onSaved }: ImportedRunViewProps) {
+  const { units } = useUnits();
   const ports = useTrainingPorts();
   const session = useSession();
   const athleteId = athleteIdProp ?? session.uid;
@@ -123,8 +124,8 @@ export function ImportedRunView({ logId, date, athleteId: athleteIdProp, onSaved
             <Table.Tbody>
               <Table.Tr>
                 <Table.Th scope="row">Distance</Table.Th>
-                <Table.Td><Num>{formatDistance(imported.distanceMetres, "km")}</Num></Table.Td>
-                <Table.Td><Num>{formatDistance(log.distanceMetres, "km")}</Num></Table.Td>
+                <Table.Td><Num>{formatDistance(imported.distanceMetres, units)}</Num></Table.Td>
+                <Table.Td><Num>{formatDistance(log.distanceMetres, units)}</Num></Table.Td>
               </Table.Tr>
               <Table.Tr>
                 <Table.Th scope="row">Time</Table.Th>

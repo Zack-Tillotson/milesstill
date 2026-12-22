@@ -1,6 +1,6 @@
 // Small hand-written validators for callable input. Each one throws invalid-argument with a message
 // that names the field and never echoes the value (a key or a comment must not appear in logs).
-import { isDateKey, type DateKey } from "@milestill/shared";
+import { isDateKey, type DateKey } from "@milesstill/shared";
 import { invalidArgument } from "./errors";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -72,6 +72,13 @@ export function requireEnum<T extends string>(obj: Obj, key: string, values: rea
   return value as T;
 }
 
+/** One of `values`, or null to clear it, or undefined when it is left out. */
+export function nullableEnum<T extends string>(obj: Obj, key: string, values: readonly T[]): T | null | undefined {
+  if (obj[key] === undefined) return undefined;
+  if (obj[key] === null) return null;
+  return requireEnum(obj, key, values);
+}
+
 export function requireBoolean(obj: Obj, key: string): boolean {
   if (typeof obj[key] !== "boolean") throw invalidArgument(`${key} must be true or false.`);
   return obj[key] as boolean;
@@ -89,6 +96,13 @@ export function requireNumber(obj: Obj, key: string, options: { min: number; max
   if (value < options.min || value > options.max)
     throw invalidArgument(`${key} must be between ${options.min} and ${options.max}.`);
   return value;
+}
+
+/** A number within the range, or null to clear it, or undefined when it is left out. */
+export function nullableNumber(obj: Obj, key: string, options: { min: number; max: number }): number | null | undefined {
+  if (obj[key] === undefined) return undefined;
+  if (obj[key] === null) return null;
+  return requireNumber(obj, key, options);
 }
 
 export function optionalNumber(obj: Obj, key: string, options: { min: number; max: number }): number | undefined {

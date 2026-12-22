@@ -2,7 +2,7 @@
 import type { FirebaseApp } from "firebase/app";
 import { onValue, ref, type Database } from "firebase/database";
 import { coachDashboardPath } from "../paths";
-import { parseClientSummaries, type ClientSummaryPort } from "@milestill/coaching";
+import { parseClientSummaries, type ClientSummaryPort } from "@milesstill/coaching";
 import { toError } from "./errors";
 
 export function createClientSummaryPort(_app: FirebaseApp, db: Database): ClientSummaryPort {

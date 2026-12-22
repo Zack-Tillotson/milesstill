@@ -1,6 +1,6 @@
 "use client";
 
-import { AccountView } from "@milestill/identity";
+import { AccountView } from "@milesstill/identity";
 import { useAuth } from "../../../src/auth/AuthProvider";
 
 // Passes sign-out and the apply link into the account view.

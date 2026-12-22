@@ -1,6 +1,6 @@
 // The follower's port. Public: the callables take no sign-in, and the link id is the only key.
 import type { FirebaseApp } from "firebase/app";
-import type { RaceFollowerPort } from "@milestill/race-day";
+import type { RaceFollowerPort } from "@milesstill/race-day";
 import { callRaceDay } from "../callables";
 import { followerErrorFrom } from "./errors";
 

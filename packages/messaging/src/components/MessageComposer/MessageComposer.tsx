@@ -2,7 +2,7 @@
 
 import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
-import { Num } from "@milestill/core";
+import { Num } from "@milesstill/core";
 import { charactersLeft, normaliseText } from "../../model/text";
 
 type Props = {

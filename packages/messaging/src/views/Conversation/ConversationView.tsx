@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Box, Stack, Text } from "@mantine/core";
-import { useSession } from "@milestill/identity";
-import { EmptyState, ErrorState, LoadingState, PageHeader } from "@milestill/core";
-import { dateKeyOf } from "@milestill/shared";
+import { useSession } from "@milesstill/identity";
+import { EmptyState, ErrorState, LoadingState, PageHeader } from "@milesstill/core";
+import { dateKeyOf } from "@milesstill/shared";
 import { useMessagingPorts } from "../../MessagingProvider";
 import { useLive, useLoad } from "../../hooks/useLive";
 import { MessageComposer } from "../../components/MessageComposer/MessageComposer";

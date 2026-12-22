@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { SessionProvider, type Role } from "@milestill/identity";
-import { MediaStory } from "@milestill/media";
+import { SessionProvider, type Role } from "@milesstill/identity";
+import { MediaStory } from "@milesstill/media";
 import { MessagingProvider } from "../MessagingProvider";
 import { createMemoryMessagingPorts } from "../memory/createMemoryMessagingPorts";
 import type { MessagingSeed } from "../memory/demo";

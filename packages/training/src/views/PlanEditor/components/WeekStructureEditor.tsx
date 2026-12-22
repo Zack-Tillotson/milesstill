@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Alert, Box, Button, Group, Paper, Stack, Text } from "@mantine/core";
-import { icons } from "@milestill/core";
-import { isDateKey } from "@milestill/shared";
+import { icons } from "@milesstill/core";
+import { isDateKey } from "@milesstill/shared";
 import { formatDayMonth, formatWeekRange, weekdayLabel } from "../../../model/week";
 import { planWeeks, workoutsOn } from "../../../model/planGrid";
 import type { DateRange } from "../../../model/records";

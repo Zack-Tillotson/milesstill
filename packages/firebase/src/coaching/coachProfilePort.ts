@@ -2,7 +2,7 @@
 import type { FirebaseApp } from "firebase/app";
 import { get, ref, set, type Database } from "firebase/database";
 import { coachProfilePath } from "../paths";
-import { parseCoachProfile, type CoachProfilePort } from "@milestill/coaching";
+import { parseCoachProfile, type CoachProfilePort } from "@milesstill/coaching";
 
 export function createCoachProfilePort(_app: FirebaseApp, db: Database): CoachProfilePort {
   return {

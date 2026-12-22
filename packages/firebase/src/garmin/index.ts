@@ -2,7 +2,7 @@
 // athlete-only callables (connectGarmin, disconnectGarmin); the status is read from `garminStatus/{athleteId}`.
 // The key never passes through this file except as the argument to connectGarmin, and nothing here keeps it.
 import { onValue, ref } from "firebase/database";
-import { parseGarminStatus, type GarminPorts } from "@milestill/garmin";
+import { parseGarminStatus, type GarminPorts } from "@milesstill/garmin";
 import { callGarmin } from "../callables";
 import { garminStatusPath } from "../paths";
 import type { DataDeps } from "../data";

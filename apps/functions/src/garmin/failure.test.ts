@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { GarminAuthError, GarminHttpError, GarminNetworkError, GarminRateLimitError } from "@milestill/garmin/client";
+import { GarminAuthError, GarminHttpError, GarminNetworkError, GarminRateLimitError } from "@milesstill/garmin/client";
 import { AUTH_FAILURE_REASON, KEY_FAILURE_REASON, NETWORK_FAILURE_REASON, OTHER_FAILURE_REASON, StoredKeyError, failureKindOf } from "./failure";
-import { FAILURE_REASON_MAX_LENGTH, safeFailureReason } from "@milestill/garmin/model/records";
+import { FAILURE_REASON_MAX_LENGTH, safeFailureReason } from "@milesstill/garmin/model/records";
 
 const KEY = "garmin-personal-key-SECRET-123";
 

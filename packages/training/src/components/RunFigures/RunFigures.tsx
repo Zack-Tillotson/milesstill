@@ -1,23 +1,24 @@
 "use client";
 
 import { Box, Text } from "@mantine/core";
-import { Num, formatDistance, formatDuration } from "@milestill/core";
+import { Num, formatDistance, formatDuration, type DistanceUnit } from "@milesstill/core";
 import type { HeartRateZone } from "../../model/records";
-import { formatPace, type PaceUnit } from "../../model/pace";
+import { formatPace } from "../../model/pace";
 import { zoneLabel } from "../../model/labels";
 
 type Props = {
   distanceMetres: number;
   durationSeconds: number;
   zone?: HeartRateZone;
-  unit?: PaceUnit;
+  /** The unit for the distance and the pace. */
+  unit: DistanceUnit;
 };
 
 // The four figures of a run, as a definition list: distance, time, pace and zone. Numbers use Num, so they line up.
-export function RunFigures({ distanceMetres, durationSeconds, zone, unit = "km" }: Props) {
+export function RunFigures({ distanceMetres, durationSeconds, zone, unit }: Props) {
   const pace = formatPace(distanceMetres, durationSeconds, unit);
   const items: { term: string; value: string }[] = [
-    { term: "Distance", value: formatDistance(distanceMetres, "km") },
+    { term: "Distance", value: formatDistance(distanceMetres, unit) },
     { term: "Time", value: formatDuration(durationSeconds) },
     { term: "Pace", value: pace ?? "Not worked out" },
   ];

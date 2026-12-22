@@ -1,7 +1,7 @@
 "use client";
 
 import { Stack, Text, Title } from "@mantine/core";
-import { ConfirmButton } from "@milestill/core";
+import { ConfirmButton } from "@milesstill/core";
 
 type Props = {
   busy: boolean;

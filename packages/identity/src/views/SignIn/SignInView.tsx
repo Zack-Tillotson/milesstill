@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Alert, Button, Container, Stack, Text, Title } from "@mantine/core";
-import { icons } from "@milestill/core";
+import { icons } from "@milesstill/core";
 
 export type SignInStatus = "loading" | "signed-out" | "signed-in";
 

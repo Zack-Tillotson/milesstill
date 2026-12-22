@@ -35,7 +35,7 @@ export function AttachmentGallery({ athleteId, attachments, size = 96 }: Props) 
               {url ? (
                 <UnstyledButton
                   onClick={() => setOpen(index)}
-                  style={{ display: "block", width: size, height: size, overflow: "hidden", borderRadius: "var(--mantine-radius-md)", border: "1px solid var(--milestill-rule)" }}
+                  style={{ display: "block", width: size, height: size, overflow: "hidden", borderRadius: "var(--mantine-radius-md)", border: "1px solid var(--milesstill-rule)" }}
                 >
                   <img src={url} alt={label} width={size} height={size} loading="lazy" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
                 </UnstyledButton>

@@ -1,4 +1,5 @@
 import { canDecideApplication, canSetUserStatus, ROLE_GRANTED_ON_APPROVAL, type CoachApplication } from "../model/records";
+import { parsePreferences, type UserPreferences } from "../model/preferences";
 import { validateReason } from "../model/validation";
 import { sortUsers } from "../model/users";
 import type { IdentityPorts, UserSummary, Unsubscribe } from "../ports";
@@ -12,6 +13,8 @@ import { demoIdentity, type IdentitySeed } from "./demoIdentity";
 export function createMemoryIdentityPorts(seed: IdentitySeed = demoIdentity): IdentityPorts {
   const users = new Map<string, UserSummary>(seed.users.map((u) => [u.uid, { ...u, roles: [...u.roles] }]));
   const applications = new Map<string, CoachApplication>(seed.applications.map((a) => [a.uid, { ...a }]));
+  const preferences = new Map<string, UserPreferences>(Object.entries(seed.preferences ?? {}).map(([uid, p]) => [uid, { ...p }]));
+  const preferenceListeners = new Map<string, Set<() => void>>();
   const userListeners = new Set<() => void>();
   const applicationListeners = new Set<() => void>();
 
@@ -43,6 +46,20 @@ export function createMemoryIdentityPorts(seed: IdentitySeed = demoIdentity): Id
       async get(uid) {
         const found = users.get(uid);
         return found ? copyUser(found) : null;
+      },
+    },
+
+    preferences: {
+      subscribe(uid, onChange) {
+        const listeners = preferenceListeners.get(uid) ?? new Set<() => void>();
+        preferenceListeners.set(uid, listeners);
+        return subscribe(listeners, () => preferences.get(uid) ?? null, onChange);
+      },
+      async save(uid, next) {
+        const checked = parsePreferences(next);
+        if (!checked) throw new Error("Choose miles or kilometres.");
+        preferences.set(uid, checked);
+        changed(preferenceListeners.get(uid) ?? new Set());
       },
     },
 

@@ -1,6 +1,8 @@
-// Public API of @milestill/identity. See README.md for what this package owns.
+// Public API of @milesstill/identity. See README.md for what this package owns.
 export { ROLES, hasAccess, parseRoles, type Role } from "./roles";
 export { SessionProvider, useSession, type Session } from "./session";
+export { StaticUnitsProvider, UnitsProvider, useUnits, type Units } from "./UnitsProvider";
+export { DEFAULT_PREFERENCES, parsePreferences, type UserPreferences } from "./model/preferences";
 export {
   APPLICATION_STATUSES,
   ROLE_GRANTED_ON_APPROVAL,
@@ -15,7 +17,7 @@ export {
   type UserStatus,
 } from "./model/records";
 export { identityCallableNames, type IdentityCallables } from "./contracts";
-export type { IdentityPorts, ProfilePort, ApplicationPort, AdminPort, UserSummary, Unsubscribe } from "./ports";
+export type { IdentityPorts, ProfilePort, PreferencesPort, ApplicationPort, AdminPort, UserSummary, Unsubscribe } from "./ports";
 export { IdentityProvider, useIdentityPorts } from "./IdentityProvider";
 export { createMemoryIdentityPorts, demoIdentity, type IdentitySeed } from "./memory";
 export { SignInView, type SignInViewProps, type SignInStatus } from "./views/SignIn/SignInView";

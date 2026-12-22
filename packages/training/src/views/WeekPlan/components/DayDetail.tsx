@@ -1,10 +1,10 @@
 "use client";
 
 import { Anchor, Badge, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { CoachNote } from "@milestill/core";
-import type { DateKey } from "@milestill/shared";
+import { CoachNote } from "@milesstill/core";
+import type { DateKey } from "@milesstill/shared";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
-import { RunFigures } from "../../../components/RunFigures/RunFigures";
+import { FlippableRunFigures } from "../../../components/WorkoutUnitToggle/FlippableRunFigures";
 import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
 import { WorkoutTypeIcon } from "../../../components/WorkoutTypeIcon/WorkoutTypeIcon";
 import { logRef } from "../../../model/logRef";
@@ -64,7 +64,7 @@ export function DayDetail({ athleteId, date, status, workouts, logs, readOnly, l
                 </Text>
               </div>
               {isRun && workout.distanceMetres !== undefined && workout.durationSeconds !== undefined ? (
-                <RunFigures distanceMetres={workout.distanceMetres} durationSeconds={workout.durationSeconds} zone={workout.zone} />
+                <FlippableRunFigures distanceMetres={workout.distanceMetres} durationSeconds={workout.durationSeconds} zone={workout.zone} />
               ) : null}
               {workout.notes ? <CoachNote context={workout.title}>{workout.notes}</CoachNote> : null}
               {showLogLink ? (
@@ -88,7 +88,7 @@ export function DayDetail({ athleteId, date, status, workouts, logs, readOnly, l
               </Text>
               <LogSourceBadge source={log.source} edited={isEdited(log)} />
             </Group>
-            <RunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} />
+            <FlippableRunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} />
             {editLogHref && !readOnly ? (
               <Anchor href={editLogHref(logRef(log.date, log.id))} size="sm">
                 Edit this run

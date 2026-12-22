@@ -1,7 +1,7 @@
 "use client";
 
-import { CoachProfileEditorView } from "@milestill/coaching";
-import { useSession } from "@milestill/identity";
+import { CoachProfileEditorView } from "@milesstill/coaching";
+import { useSession } from "@milesstill/identity";
 import { useOrigin } from "../../../../src/data/useOrigin";
 
 // The coach's own profile editor. The public link is built from this site's origin.

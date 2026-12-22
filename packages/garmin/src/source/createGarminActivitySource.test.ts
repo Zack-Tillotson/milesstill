@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ActivitySource } from "@milestill/training";
+import type { ActivitySource } from "@milesstill/training";
 import { createGarminActivitySource } from "./createGarminActivitySource";
 import { createGarminClient, type FetchLike } from "../client/client";
 import { GarminAuthError } from "../client/errors";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDistance, formatDuration } from "./format";
+import { DEFAULT_UNIT, formatDistance, formatDuration, isDistanceUnit, otherUnit, unitLabel } from "./format";
 
 describe("formatDistance", () => {
   it("formats kilometres to one decimal", () => {
@@ -26,5 +26,25 @@ describe("formatDuration", () => {
   it("rounds to the nearest second and rejects invalid input", () => {
     expect(formatDuration(59.6)).toBe("1:00");
     expect(() => formatDuration(-5)).toThrow(RangeError);
+  });
+});
+
+describe("unit helpers", () => {
+  it("names the units, and flips between them", () => {
+    expect(unitLabel("mi")).toBe("Miles");
+    expect(unitLabel("km")).toBe("Kilometres");
+    expect(otherUnit("mi")).toBe("km");
+    expect(otherUnit("km")).toBe("mi");
+  });
+
+  it("accepts only the two units from a stored or typed value", () => {
+    expect(isDistanceUnit("mi")).toBe(true);
+    expect(isDistanceUnit("km")).toBe(true);
+    expect(isDistanceUnit("yards")).toBe(false);
+    expect(isDistanceUnit(undefined)).toBe(false);
+  });
+
+  it("uses miles by default, as the brand does", () => {
+    expect(DEFAULT_UNIT).toBe("mi");
   });
 });

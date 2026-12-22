@@ -1,5 +1,5 @@
 {
-  "name": "@milestill/storybook",
+  "name": "@milesstill/storybook",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,7 +12,7 @@
     "@fontsource-variable/manrope": "^5.3.2",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
-    "@milestill/core": "workspace:*",
+    "@milesstill/core": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

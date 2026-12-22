@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { coachingCallableNames } from "@milestill/coaching";
-import { garminCallableNames } from "@milestill/garmin";
-import { identityCallableNames } from "@milestill/identity";
-import { mediaCallableNames } from "@milestill/media";
-import { raceDayCallableNames } from "@milestill/race-day";
-import { trainingCallableNames } from "@milestill/training";
+import { coachingCallableNames } from "@milesstill/coaching";
+import { garminCallableNames } from "@milesstill/garmin";
+import { identityCallableNames } from "@milesstill/identity";
+import { mediaCallableNames } from "@milesstill/media";
+import { raceDayCallableNames } from "@milesstill/race-day";
+import { trainingCallableNames } from "@milesstill/training";
 import { access } from "./policy";
 import * as functions from "./index";
 

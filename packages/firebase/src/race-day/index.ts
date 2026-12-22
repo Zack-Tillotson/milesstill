@@ -1,7 +1,7 @@
 // The Race Day adapters. The athlete's ports need the signed-in user (DataDeps). The public follower page needs only
 // the Firebase app, because it has no user.
 import type { FirebaseApp } from "firebase/app";
-import type { RaceDayPorts, RaceDayPublicPorts } from "@milestill/race-day";
+import type { RaceDayPorts, RaceDayPublicPorts } from "@milesstill/race-day";
 import type { DataDeps } from "../data";
 import { createRaceEventPort } from "./events";
 import { createRaceFollowerPort } from "./follower";

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Stack } from "@mantine/core";
-import { PageHeader } from "@milestill/core";
-import { DayCheckInView } from "@milestill/training";
-import { InjuriesView, InjuryDetailView } from "@milestill/wellbeing";
+import { PageHeader } from "@milesstill/core";
+import { DayCheckInView } from "@milesstill/training";
+import { InjuriesView, InjuryDetailView } from "@milesstill/wellbeing";
 
 // C-05. The athlete's check-in page (PRD FR-020 to FR-022): how they feel, with a note and photos for their coach, and their
 // injuries, reported and updated as they change. It is a composition because the notes are the training domain's and the

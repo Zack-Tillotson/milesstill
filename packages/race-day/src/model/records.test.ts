@@ -4,6 +4,7 @@ import {
   type CheckIn,
   isRaceLinkLive,
   isValidRaceComment,
+  mergeEventSettings,
   projectPublicRace,
   raceDeactivationAt,
   type RaceComment,
@@ -112,5 +113,38 @@ describe("projectPublicRace check-in position text", () => {
     const view = projectPublicRace(event, [{ id: "c3", time: 3, note: "Half way", place: "Mile 13", source: "manual" }], []);
     expect(view.checkIns).toEqual([{ id: "c3", time: 3, note: "Half way", place: "Mile 13" }]);
     expect(projectPublicRace(event, [{ id: "c4", time: 4, note: "ok", source: "manual" }], []).checkIns[0]).not.toHaveProperty("place");
+  });
+});
+
+describe("projectPublicRace race settings", () => {
+  it("shows followers the race's unit and distance, but not the goal pace", () => {
+    const shared = projectPublicRace({ ...event, units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 }, [], []);
+    expect(shared).toMatchObject({ units: "km", goalDistanceMetres: 42_195 });
+    expect(shared).not.toHaveProperty("goalPaceSecondsPerKm");
+  });
+
+  it("leaves the unit off when the athlete did not choose one", () => {
+    expect(projectPublicRace(event, [], [])).not.toHaveProperty("units");
+  });
+});
+
+describe("mergeEventSettings", () => {
+  const stored = { units: "mi" as const, goalDistanceMetres: 10_000, goalPaceSecondsPerKm: 300 };
+
+  it("keeps a setting that was left out, and changes one that was given", () => {
+    expect(mergeEventSettings(stored, {})).toEqual(stored);
+    expect(mergeEventSettings(stored, { units: "km" })).toEqual({ ...stored, units: "km" });
+  });
+
+  it("clears a setting sent as null", () => {
+    expect(mergeEventSettings(stored, { units: null, goalPaceSecondsPerKm: null })).toEqual({
+      units: undefined,
+      goalDistanceMetres: 10_000,
+      goalPaceSecondsPerKm: undefined,
+    });
+  });
+
+  it("has nothing to keep for a new race", () => {
+    expect(mergeEventSettings(undefined, {})).toEqual({ units: undefined, goalDistanceMetres: undefined, goalPaceSecondsPerKm: undefined });
   });
 });

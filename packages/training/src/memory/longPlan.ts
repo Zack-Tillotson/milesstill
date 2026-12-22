@@ -1,7 +1,7 @@
 // A 26-week plan for developing the progress views. Runs are logged up to today, with some missed, a cross-training
 // day in every third week (no distance), and a Garmin import at the end. Where today falls in the plan is set by
 // `position`. The seed is built from the day it is called, so the plan is never stale.
-import { addDays, dateKeyOf, type DateKey } from "@milestill/shared";
+import { addDays, dateKeyOf, type DateKey } from "@milesstill/shared";
 import type { HeartRateZone, Plan, PlannedWorkout, RunLog, WorkoutType } from "../model/records";
 import type { TrainingSeed } from "./memoryTraining";
 import { demoIds } from "./demo";
@@ -45,7 +45,7 @@ function templateFor(day: number, week: number): Template {
     case 2:
       return { type: "easy", title: "Easy run", km: 8, zone: 2 };
     case 3:
-      return { type: "tempo", title: "Tempo: 8 km steady", km: 12, zone: 3 };
+      return { type: "tempo", title: "Steady tempo", km: 12, zone: 3 };
     case 4:
       return week % 3 === 1
         ? { type: "cross", title: "Cross training: bike", minutes: 45, zone: 2, notes: "Easy spin. It is for the legs, not the heart rate." }
