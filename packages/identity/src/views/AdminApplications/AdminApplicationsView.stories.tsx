@@ -10,7 +10,7 @@ const decided: IdentitySeed["applications"] = [
     uid: "kim",
     displayName: "Kim Otieno",
     email: "kim.otieno@example.com",
-    reason: "Former team captain. I have coached 800 metre and 10 km groups for three years.",
+    reason: "Former team captain. I have coached 800 meter and 10 km groups for three years.",
     status: "approved",
     createdAt: Date.UTC(2026, 10, 20, 10),
     decidedAt: Date.UTC(2026, 10, 24, 15),

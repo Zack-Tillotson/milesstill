@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isNotFound, toError } from "./errors";
 
 describe("isNotFound", () => {
-  it("recognises the callable not-found code with or without its prefix", () => {
+  it("recognizes the callable not-found code with or without its prefix", () => {
     expect(isNotFound({ code: "functions/not-found" })).toBe(true);
     expect(isNotFound({ code: "not-found" })).toBe(true);
   });

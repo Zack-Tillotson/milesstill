@@ -8,9 +8,9 @@ import { PageContainer } from "../../Shared/PageContainer";
 import classes from "../Landing.module.css";
 import { Eyebrow } from "./Eyebrow";
 
-// The front page opens on an ink band (identity.md, section 5a: "Frame"). Behind the copy is the dusk scene: three
-// ridges, a dotted route along the middle one, and one lime point of light at the end of it. That light is the only
-// boom on the page (D-107). The scene fills the foot of the band, and the copy sits above it.
+// The front page opens on an ink band (identity.md, section 5a: "Frame"). It is text: it says who the app is for and what
+// it does, and gives one action (D-121). The product screens come below it. Behind the foot of the band is the dusk scene,
+// two ridges and one yellow sun (D-113, D-114). No text lies on the ridges.
 // A quiet outline for the pause control on the ink: lilac, like the ridge lines.
 const toggleOnInk = {
   "--ai-color": "var(--milesstill-lilac)",
@@ -40,22 +40,23 @@ export function Hero({ action }: { action: ReactNode }) {
         </ActionIcon>
       </div>
       <PageContainer>
-        <div className={classes.heroContent}>
-          <Eyebrow tone="lilac">A record of the ordinary miles</Eyebrow>
-          <Title id="hero-title" order={1} className={classes.heroTitle}>
-            We keep track.
-            <br />
-            You keep going.
-          </Title>
-          <p className={classes.heroLead}>
-            Miles Still is for the Tuesday five miles in the rain, the long run that went slower than planned, and the
-            week nobody sees. It keeps an honest record of what you did and how it felt.
-          </p>
-          <div className={classes.heroActions}>
-            {action}
-            <Button component={Link} href="#story" variant="outline" size="lg" className={classes.cta} style={ghostOnInk}>
-              Our story
-            </Button>
+        <div className={classes.heroGrid}>
+          <div className={classes.heroContent}>
+            <Eyebrow tone="lilac">Training for runners, with a coach</Eyebrow>
+            <Title id="hero-title" order={1} className={classes.heroTitle}>
+              Your coach writes the plan. The record keeps up.
+            </Title>
+            <p className={classes.heroLead}>
+              Miles Still is a training plan from a coach you know, with a record of every run and how it felt. Runs come
+              from Garmin, or you add them by hand.
+            </p>
+            <div className={classes.heroActions}>
+              {action}
+              <Button component={Link} href="/sign-in/" variant="outline" size="lg" className={classes.cta} style={ghostOnInk}>
+                Apply to coach
+              </Button>
+            </div>
+            <p className={classes.heroNote}>Athletes join through a coach&rsquo;s invitation. Coaches apply and are approved.</p>
           </div>
         </div>
       </PageContainer>

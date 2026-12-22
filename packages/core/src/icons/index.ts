@@ -1,5 +1,5 @@
 // The app's icon set. Every icon in the product is imported from here, so a change of icon is one edit.
-// Library: Phosphor, duotone weight (D-054). Each icon takes the colour of its context, and the
+// Library: Phosphor, duotone weight (D-054). Each icon takes the color of its context, and the
 // tint comes from the library. See docs/brand/identity.md section 4.
 import {
   ArrowLeft, ArrowRight, ArrowUUpLeft, ArrowsClockwise, CalendarBlank, CalendarCheck, CalendarDots,
@@ -77,7 +77,7 @@ const rawIcons = {
   show: Eye,
   hide: EyeSlash,
   undo: ArrowUUpLeft,
-  // Status: the four status colours (D-025)
+  // Status: the four status colors (D-025)
   success: CheckCircle,
   warning: Warning,
   error: WarningCircle,
@@ -95,7 +95,7 @@ const rawIcons = {
   crossTraining: BarbellPhosphor,
 } as const;
 
-/** The icon set, brand-coloured by default (see brandIcon.tsx). */
+/** The icon set, brand-colored by default (see brandIcon.tsx). */
 export const icons = Object.fromEntries(
   Object.entries(rawIcons).map(([name, Icon]) => [name, brandIcon(Icon)]),
 ) as { [Name in keyof typeof rawIcons]: ReturnType<typeof brandIcon> };

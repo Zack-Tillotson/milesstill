@@ -32,7 +32,7 @@ export const Neutral: Story = {
   args: { status: "neutral", children: "Rest day" },
 };
 
-// Each status has its own colour and icon. The word says the status, so colour is never the only cue.
+// Each status has its own color and icon. The word says the status, so color is never the only cue.
 export const AllStatuses: Story = {
   render: () => (
     <Group>

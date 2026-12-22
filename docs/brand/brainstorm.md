@@ -18,7 +18,7 @@ From the PRD, these are the facts the brand has to fit:
 - **Two moods.** Quiet daily logging (under a minute, NFR-001), and a race day, when friends and family follow a runner through a link (FR-011).
 - **Candid feedback.** The feeling scale runs from 1 "I'm quitting" to 10 "best day of my life". The product talks honestly about effort, and can be funny about it.
 - **Data.** Heart-rate zones, distance, training load. It should look like a tool, and still feel human.
-- **Accessibility.** WCAG 2.1 AA (NFR-002). Colour has to hold contrast in light and dark modes.
+- **Accessibility.** WCAG 2.1 AA (NFR-002). Color has to hold contrast in light and dark modes.
 
 ## The name
 
@@ -31,11 +31,11 @@ If the name changes, the brand directions below still apply. Only the wordmark c
 
 ## Four directions
 
-Each direction sets a personality, a visual language, and a sample tagline. Colours and type are starting points, not final values. Each one should be checked for WCAG AA contrast before use.
+Each direction sets a personality, a visual language, and a sample tagline. Colors and type are starting points, not final values. Each one should be checked for WCAG AA contrast before use.
 
 ### A. Field notebook (candid and practical)
 - **Personality.** A training log kept by someone who has done the miles. Direct, a little dry, honest about hard days.
-- **Look.** Off-white paper, ink navy text, one signal colour (a safety orange). Monospace numerals for distances and zones. Thin rules, like a notebook grid. Topographic line as a motif.
+- **Look.** Off-white paper, ink navy text, one signal color (a safety orange). Monospace numerals for distances and zones. Thin rules, like a notebook grid. Topographic line as a motif.
 - **Type.** A sturdy grotesque for headings, a mono for numbers.
 - **Tagline.** "Every mile, on the record."
 - **Fit.** Strong for the logging screen. The feeling scale suits it well. Risk: can feel cold on Race Day pages.
@@ -63,7 +63,7 @@ Each direction sets a personality, a visual language, and a sample tagline. Colo
 
 ## Questions for you
 
-1. **Which personality is closest?** A, B, C, or D, or a mix. The feeling scale suggests candour with humour.
+1. **Which personality is closest?** A, B, C, or D, or a mix. The feeling scale suggests candour with humor.
 2. **Keep the name?** The Long Walk association (above) needs a decision before brand work goes further.
 3. **Dark mode.** Light only for the MVP, or both from the start?
 4. **Logo.** Wordmark only, or wordmark plus a symbol?
@@ -73,7 +73,7 @@ Each direction sets a personality, a visual language, and a sample tagline. Colo
 
 1. Pick a name and check its availability.
 2. Define palette, type, spacing, and radius as tokens in `packages/core`.
-3. Build the Storybook "brand demonstration" page: colours with contrast ratios, type scale, buttons, form fields, the feeling scale, heart-rate zone chips, and a Race Day card.
+3. Build the Storybook "brand demonstration" page: colors with contrast ratios, type scale, buttons, form fields, the feeling scale, heart-rate zone chips, and a Race Day card.
 4. Record the decision in the PRD (section 14) and in an ADR in the HLD.
 
 ## Name options (round 1)

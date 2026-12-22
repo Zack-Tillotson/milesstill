@@ -22,8 +22,8 @@ const render = (units: "mi" | "km", eventId?: string) => {
 describe("EventForm units", () => {
   it("offers the viewer's own setting by name, and asks for the pace per that unit", () => {
     const html = render("km");
-    expect(html).toContain("Mine (Kilometres)");
-    expect(html).toContain("per kilometre");
+    expect(html).toContain("Mine (Kilometers)");
+    expect(html).toContain("per kilometer");
   });
 
   it("asks for the pace per mile when the viewer's setting is miles", () => {
@@ -33,9 +33,9 @@ describe("EventForm units", () => {
   });
 
   it("shows a race's own unit whatever the viewer's setting is", () => {
-    // The ended demo race is set to kilometres, with a 50 km distance.
+    // The ended demo race is set to kilometers, with a 50 km distance.
     const html = render("mi", DEMO_ENDED_ID);
-    expect(html).toContain("per kilometre");
+    expect(html).toContain("per kilometer");
     expect(html).toContain('value="50"');
   });
 });

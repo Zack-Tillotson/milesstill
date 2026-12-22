@@ -1,5 +1,5 @@
 // Training records (HLD sections 9.1 and 9.2). Plain JSON-safe types.
-// Distances are metres, durations are seconds, timestamps are epoch milliseconds, dates are DateKeys.
+// Distances are meters, durations are seconds, timestamps are epoch milliseconds, dates are DateKeys.
 import type { DateKey } from "@milesstill/shared";
 import { isDateKey } from "@milesstill/shared";
 

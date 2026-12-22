@@ -16,9 +16,9 @@ export type EventDraft = {
   coachNotes: string;
   /** The unit for this race. Null: each viewer sees their own setting. */
   units: DistanceUnit | null;
-  /** In metres. Null when not set. */
+  /** In meters. Null when not set. */
   goalDistanceMetres: number | null;
-  /** In seconds per kilometre. Null when not set. */
+  /** In seconds per kilometer. Null when not set. */
   goalPaceSecondsPerKm: number | null;
   shareNotes: boolean;
   shareCheckIns: boolean;

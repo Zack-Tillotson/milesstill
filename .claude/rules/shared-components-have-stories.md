@@ -27,7 +27,7 @@ Every important or frequently shared UI component (a "dumb" component: it takes 
 
    Examples: `Core/Components/CoachNote`, `Core/Foundation` (story `Overview`), `Training/Components/WeekStrip`.
 
-4. **What a story shows.** At least a default state. A component with states (empty, loading, error, status colours, light and dark) shows each state as its own named story.
+4. **What a story shows.** At least a default state. A component with states (empty, loading, error, status colors, light and dark) shows each state as its own named story.
 5. **Accessibility.** Stories run the accessibility addon with `a11y: { test: "error" }` (see `apps/storybook/.storybook/preview.tsx`). A story that fails an accessibility check is a bug in the component.
 
 ## Why

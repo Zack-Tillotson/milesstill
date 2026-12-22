@@ -12,7 +12,7 @@ const groups: { title: string; note: string; names: IconName[] }[] = [
   { title: "Race Day", note: "Race events and what followers see.", names: ["race", "raceFinish", "milestone", "location", "checkIn", "shareLink"] },
   { title: "Devices and sync", note: "The Garmin import.", names: ["garmin", "sync", "connect", "key"] },
   { title: "Actions", note: "What the user can do to something.", names: ["add", "edit", "remove", "done", "close", "search", "filter", "more", "back", "forward", "expand", "download", "settings", "signOut", "show", "hide", "undo"] },
-  { title: "Status", note: "The four status colours, each with its icon (D-025).", names: ["success", "warning", "error", "info"] },
+  { title: "Status", note: "The four status colors, each with its icon (D-025).", names: ["success", "warning", "error", "info"] },
   { title: "Appearance and sign-in", note: "Theme switching and Google sign-in.", names: ["lightMode", "darkMode", "googleSignIn"] },
 ];
 
@@ -25,12 +25,12 @@ const statusColour: Partial<Record<IconName, string>> = {
   info: "var(--mantine-color-info-6)",
 };
 
-function IconCard({ name, colour }: { name: IconName; colour?: string }) {
+function IconCard({ name, color }: { name: IconName; color?: string }) {
   const Icon = icons[name] as ComponentType<IconProps>;
   return (
     <Paper withBorder p="sm" w={132} style={{ textAlign: "center" }}>
       <Stack gap={6} align="center">
-        <Icon size={32} weight="duotone" color={colour ?? brand.ink} />
+        <Icon size={32} weight="duotone" color={color ?? brand.ink} />
         <Text size="sm" fw={600}>{name}</Text>
         <Text size="xs" c="dimmed" ff="monospace">icons.{name}</Text>
       </Stack>
@@ -56,16 +56,16 @@ export function Iconography() {
           <Text size="sm" c="dimmed">{g.note}</Text>
           <Group gap="sm">
             {g.names.map((n) => (
-              <IconCard key={n} name={n} colour={statusColour[n]} />
+              <IconCard key={n} name={n} color={statusColour[n]} />
             ))}
           </Group>
         </Stack>
       ))}
 
       <Stack gap="xs">
-        <Title order={3}>Colour roles</Title>
+        <Title order={3}>Color roles</Title>
         <Text size="sm" c="dimmed">
-          Each context uses one colour. The duotone tint comes from the same colour, so no icon needs two colours (identity.md, section 4).
+          Each context uses one color. The duotone tint comes from the same color, so no icon needs two colors (identity.md, section 4).
         </Text>
         <Group gap="sm">
           <Paper p="md" style={{ background: brand.ink, borderRadius: 4 }}>

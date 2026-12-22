@@ -19,7 +19,7 @@ export type Units = {
 const UnitsContext = createContext<Units>({ units: DEFAULT_UNIT, ready: true });
 
 // The last unit seen for each account is kept on this device, so the first paint of a page is already right. Without it,
-// someone who chose kilometres would see miles for a moment on every full page load, until the setting arrives.
+// someone who chose kilometers would see miles for a moment on every full page load, until the setting arrives.
 const cacheKey = (uid: string) => `milesstill.units.${uid}`;
 
 /** The unit last seen for `uid` on this device, or null. Storage can be missing or blocked, and then there is none. */

@@ -9,6 +9,7 @@ export { ErrorState } from "./components/ErrorState/ErrorState";
 export { ConfirmButton } from "./components/ConfirmButton/ConfirmButton";
 export { CopyLinkField } from "./components/CopyLinkField/CopyLinkField";
 export { DistanceField } from "./components/DistanceField/DistanceField";
+export { ProductFrame } from "./components/ProductFrame/ProductFrame";
 export { DurationField } from "./components/DurationField/DurationField";
 export { FeelingScale } from "./components/FeelingScale/FeelingScale";
 export { HeartRateZonePicker } from "./components/HeartRateZonePicker/HeartRateZonePicker";

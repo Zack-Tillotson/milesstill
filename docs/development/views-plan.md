@@ -32,10 +32,10 @@ Views need these, so the lead builds them before the work packages start. They a
 | `ConfirmButton` (two-step, for revoke, delete, suspend) | V-08, V-06, V-24 |
 | `CopyLinkField` (read-only field with copy) | V-08, V-24 |
 | `DistanceField`, `DurationField` (validated, metric or imperial by setting) | V-13, V-14 |
-| `FeelingScale` (1 to 10, labelled) | V-13, V-14 |
-| `HeartRateZonePicker` (Garmin's five zones, in the brand's zone colours) | V-13, V-14 |
+| `FeelingScale` (1 to 10, labeled) | V-13, V-14 |
+| `HeartRateZonePicker` (Garmin's five zones, in the brand's zone colors) | V-13, V-14 |
 | `WeekStrip` (seven days, selectable, with status marks) | V-12, V-16 |
-| `StatusBadge` (the four status colours, D-025) | V-05, V-06, V-23 |
+| `StatusBadge` (the four status colors, D-025) | V-05, V-06, V-23 |
 | `NotificationBell` (count and menu, no data) | Shell header, V-22 |
 
 ## Views
@@ -116,7 +116,8 @@ Shared UI only, listed above. No views.
 | C-05 | `CheckInView` (the day's note and injuries; an injury opens in place) | `/app/check-in/` | V-30, V-28, V-29 | FR-020, FR-021, FR-022 | 1 | Built |
 | C-02 | `LogEntryView` (routes `?w=` to V-13, `?l=` to V-14, with comments; "Add a run by hand") | `/app/log/` | V-13, V-14, V-21 | FR-009, FR-016, FR-017 | 1 | Built |
 | C-03 | `ShellView` and `NotAvailableView` | the `/app/` shell | V-22 in the header | FR-013 | 1 | Built |
-| C-04 | `LandingView`, `SiteHeader`, footer | `/` and the public header | none | NFR-007 | 1 | Landing rebuilt (hero scene, sample progress, skip link); footer links to the story and log in; terms and privacy not built |
+| C-04 | `LandingView`, `SiteHeader`, footer | `/` and the public header | none | NFR-007, FR-024 | 1 | The front page sells the product (D-121): framed screens of the plan, the check-in and the coach, what is different, plain facts, a coach section. Footer links to Why Miles Still and log in; terms and privacy not built |
+| C-06 | `WhyMilesStillView`, `SiteHeader`, footer | `/why-miles-still/` and the public header | none | FR-024 | 1 | The story, moved from the front page: story, beliefs, coach voice, people behind the athlete, closing band |
 
 `PlaceholderView` and `Home/HomeView.tsx` are removed when the last placeholder is replaced. Nothing else uses them.
 

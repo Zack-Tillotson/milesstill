@@ -8,7 +8,7 @@ const render = (props: { variant?: WordmarkVariant; height?: number } = {}, sche
   renderToStaticMarkup(createElement(MilesStillProvider, { forceColorScheme: scheme, children: createElement(Wordmark, props) }));
 
 describe("Wordmark", () => {
-  it("is labelled as the product name, for screen readers", () => {
+  it("is labeled as the product name, for screen readers", () => {
     const html = render();
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="Miles Still"');
@@ -20,7 +20,7 @@ describe("Wordmark", () => {
     expect(html).toMatch(/width="189\.\d+"/);
   });
 
-  it("follows the colour scheme when set to auto: violet i on light, lime i on dark", () => {
+  it("follows the color scheme when set to auto: violet i on light, lime i on dark", () => {
     expect(render({ variant: "auto" }, "light")).toContain("#5B46B8");
     expect(render({ variant: "auto" }, "dark")).toContain("#C6F135");
   });

@@ -15,7 +15,7 @@ type Args = { ports: TrainingPorts };
 const recent = createMemoryTrainingPorts({
   notes: [
     { athleteId: demoIds.athlete, date: day(1), notes: { feeling: 6, comment: "Easy day. Legs came back after the long run." } },
-    { athleteId: demoIds.athlete, date: day(2), notes: { feeling: 4, comment: "Left calf tight from the first kilometre. Eased off at 6 km.", attachments: sampleAttachments(2) } },
+    { athleteId: demoIds.athlete, date: day(2), notes: { feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km.", attachments: sampleAttachments(2) } },
     { athleteId: demoIds.athlete, date: day(5), notes: { comment: "Work was heavy this week. Sleeping badly." } },
   ],
 });

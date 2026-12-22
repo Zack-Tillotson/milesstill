@@ -14,7 +14,7 @@ const eventRecord = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe("eventFromValue race settings", () => {
-  it("reads the unit and the goals, and drops a unit that is not miles or kilometres", () => {
+  it("reads the unit and the goals, and drops a unit that is not miles or kilometers", () => {
     const event = eventFromValue("ath1", "e1", eventRecord({ units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 }));
     expect(event).toMatchObject({ units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 });
     expect(eventFromValue("ath1", "e1", eventRecord({ units: "yards" }))).not.toHaveProperty("units");

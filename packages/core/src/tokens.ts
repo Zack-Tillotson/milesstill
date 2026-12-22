@@ -1,6 +1,6 @@
-// Colour, type, and space values for Miles Still.
+// Color, type, and space values for Miles Still.
 // Source of truth: docs/brand/tokens.json. A test in this package fails if these drift from it.
-// The colour ramps are generated from the base values, with each base at shade 6.
+// The color ramps are generated from the base values, with each base at shade 6.
 
 export const shades = {
   interactive: ["#EEF3FD", "#CCDBFA", "#ABC3F7", "#89ABF4", "#6893F1", "#467BEE", "#2563EB", "#1E51C0", "#173F95", "#112D6A"],
@@ -28,7 +28,7 @@ export const brandViolet = { light: "#5B46B8", dark: "#CFC6F5" } as const;
 // Muted text (Mantine's "dimmed"). The Mantine default is too light for AA on white; see theme.ts.
 export const textMuted = { light: "#4F585B", dark: "#B6C0CC" } as const;
 
-// Colours that change in dark mode (docs/brand/tokens.json, color.dark). theme.ts uses these where Mantine's
+// Colors that change in dark mode (docs/brand/tokens.json, color.dark). theme.ts uses these where Mantine's
 // defaults fail contrast: the interactive fill, its text, and status text on the dark background.
 export const darkMode = {
   interactive: "#8AB4FF",

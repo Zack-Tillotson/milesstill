@@ -43,7 +43,7 @@ describe("isConversationParticipant", () => {
 });
 
 describe("notifications", () => {
-  it("recognises the four kinds", () => {
+  it("recognizes the four kinds", () => {
     expect(["message", "comment", "plan", "import"].every(isNotificationKind)).toBe(true);
     expect(isNotificationKind("email")).toBe(false);
   });

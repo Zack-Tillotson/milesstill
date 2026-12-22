@@ -9,7 +9,7 @@ const html = (severity: (typeof SEVERITIES)[number]) =>
   renderToStaticMarkup(createElement(MilesStillProvider, { children: createElement(SeverityBadge, { severity }) }));
 
 describe("SeverityBadge", () => {
-  it("says the step in words, and draws an icon, so it is never colour alone", () => {
+  it("says the step in words, and draws an icon, so it is never color alone", () => {
     for (const severity of SEVERITIES) {
       const out = html(severity);
       expect(out).toContain(SEVERITY_LABELS[severity]);
@@ -18,8 +18,8 @@ describe("SeverityBadge", () => {
     }
   });
 
-  it("uses a different colour for each step", () => {
-    const colours = SEVERITIES.map((s) => /--badge-bg:([^;"]+)/.exec(html(s))?.[1] ?? "");
-    expect(colours).toEqual(["var(--mantine-color-info-light)", "var(--mantine-color-warning-light)", "var(--mantine-color-error-light)"]);
+  it("uses a different color for each step", () => {
+    const colors = SEVERITIES.map((s) => /--badge-bg:([^;"]+)/.exec(html(s))?.[1] ?? "");
+    expect(colors).toEqual(["var(--mantine-color-info-light)", "var(--mantine-color-warning-light)", "var(--mantine-color-error-light)"]);
   });
 });

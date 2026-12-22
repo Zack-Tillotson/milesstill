@@ -1,15 +1,15 @@
 // The race's distance and goal pace, and the unit they are shown in (D-120). Pure.
-// Stored in metres and in seconds per kilometre, whatever unit the athlete types in or the race is shown in.
+// Stored in meters and in seconds per kilometer, whatever unit the athlete types in or the race is shown in.
 import { METRES_PER_MILE, formatDistance, type DistanceUnit } from "@milesstill/core/units";
 
 const METRES_PER_KM = 1000;
 
-/** Seconds per kilometre, from a pace typed per mile or per kilometre. Rounded to a whole second. */
+/** Seconds per kilometer, from a pace typed per mile or per kilometer. Rounded to a whole second. */
 export function paceToSecondsPerKm(secondsPerUnit: number, unit: DistanceUnit): number {
   return Math.round(unit === "mi" ? (secondsPerUnit * METRES_PER_KM) / METRES_PER_MILE : secondsPerUnit);
 }
 
-/** Seconds per mile or per kilometre, from the stored seconds per kilometre. Rounded to a whole second. */
+/** Seconds per mile or per kilometer, from the stored seconds per kilometer. Rounded to a whole second. */
 export function paceForUnit(secondsPerKm: number, unit: DistanceUnit): number {
   return Math.round(unit === "mi" ? (secondsPerKm * METRES_PER_MILE) / METRES_PER_KM : secondsPerKm);
 }

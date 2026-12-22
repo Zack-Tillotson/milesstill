@@ -9,7 +9,7 @@ function render(status: React.ComponentProps<typeof StatusBadge>["status"]) {
 }
 
 describe("StatusBadge", () => {
-  it("uses the status colour", () => {
+  it("uses the status color", () => {
     expect(render("warning")).toContain("var(--mantine-color-warning-light)");
     expect(render("error")).toContain("var(--mantine-color-error-light)");
   });

@@ -9,7 +9,7 @@ type Props = {
   onFlip: () => void;
 };
 
-// Flips one workout between miles and kilometres. It never changes the account setting, so it reads as a quiet link.
+// Flips one workout between miles and kilometers. It never changes the account setting, so it reads as a quiet link.
 export function WorkoutUnitToggle({ unit, onFlip }: Props) {
   const next = unitLabel(otherUnit(unit)).toLowerCase();
   return (

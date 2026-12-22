@@ -23,7 +23,7 @@ export function userStatusLabel(status: UserStatus | null): string {
   return status === null ? "New account" : USER_STATUS_LABELS[status];
 }
 
-/** The colour of a status badge. The label carries the meaning too, so colour is never the only cue (NFR-002). */
+/** The color of a status badge. The label carries the meaning too, so color is never the only cue (NFR-002). */
 export function userStatusTone(status: UserStatus | null): "success" | "error" | "warning" | "neutral" {
   if (status === "active") return "success";
   if (status === "suspended") return "error";

@@ -34,14 +34,14 @@ describe("PlanProgressChart", () => {
     const html = render(true, "mi");
     expect(html).toContain("Planned 18.6 mi over 3 weeks. Completed 5.0 mi so far.");
     expect(html).toContain(">Miles<");
-    expect(html).not.toContain(">Kilometres<");
+    expect(html).not.toContain(">Kilometers<");
   });
 
-  it("labels the axis in kilometres by default", () => {
-    expect(render(true)).toContain(">Kilometres<");
+  it("labels the axis in kilometers by default", () => {
+    expect(render(true)).toContain(">Kilometers<");
   });
 
-  it("is labelled for screen readers with the same figures as the caption", () => {
+  it("is labeled for screen readers with the same figures as the caption", () => {
     expect(render(true)).toContain('aria-label="Distance over the plan. Planned 30.0 km over 3 weeks. Completed 8.0 km so far."');
   });
 });

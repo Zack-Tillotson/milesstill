@@ -24,7 +24,7 @@ type Props = {
   error?: string;
 };
 
-// The five heart rate zones. Each has a name, so colour is never the only cue. The chosen zone has an outline and a check.
+// The five heart rate zones. Each has a name, so color is never the only cue. The chosen zone has an outline and a check.
 export function HeartRateZonePicker({ value, onChange, label = "Heart rate zone", error }: Props) {
   const labelId = useId();
   const errorId = useId();

@@ -31,7 +31,8 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 
 | Route | Who can see it | What it shows | Redirects |
 | --- | --- | --- | --- |
-| `/` | Anyone | The public front page (`apps/web/src/views/Landing/`): an ink hero with the animated dusk scene (`HeroScene`), a sample Training progress page (`PlanProgressPreview`, labelled as sample data), the story, how it works, the five beliefs, the coach's note, the people behind you, and a closing band. Header: **Log in** when signed out, **Open app** when signed in. A skip link goes to the content. | None. A signed-in user still sees the front page. |
+| `/` | Anyone | The public front page (`apps/web/src/views/Landing/`): a text hero (the promise, who it is for, and the log-in and apply actions) with the dusk scene behind it; how it works; the plan, check-in and coach screens (`ProductShowcase`, `ProductFrame`); what is different; plain facts; a coaches section; and a closing band. Header: **Log in** when signed out, **Open app** when signed in. A skip link goes to the content. | None. A signed-in user still sees the front page. |
+| `/why-miles-still/` | Anyone | The story (`apps/web/src/views/WhyMilesStill/`): what the app is for, the beliefs, the coach's voice, and the people behind the athlete. No sign-in. Its own metadata. | None (FR-024). |
 | `/sign-in/` | Anyone | The Google sign-in button (V-01). | Signed in: to `/app/`. |
 | `/invite/?i=` | Anyone with the link | The invitation: preview, then accept when signed in (V-07). | None. |
 | `/race/?t=` | Anyone with the link | The Race Day follower page (V-25). | None. |
@@ -72,7 +73,7 @@ Routes are static pages (ADR-003). Each route is pre-rendered, and decides what 
 | `signed-out` | Log in (outlined) | `/sign-in/` |
 | `signed-in` | Open app | `/app/` |
 
-**Installable app.** `apps/web/app/manifest.ts` builds `/manifest.webmanifest` at build time (`dynamic = "force-static"`). `apps/web/src/manifest.test.ts` checks it: the app opens at `/app/` with scope `/`, the colours are the brand ink and match the page's theme colour, every icon exists at the size the manifest says, there is a 192 px, a 512 px and a maskable icon, and every shortcut is a real route in the registry. Chrome's own check (`Page.getInstallabilityErrors`) reports no errors on the built site. The icons are `apps/web/public/icons/icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, and `apps/web/app/apple-icon.png`. `node scripts/build-app-icons.mjs` renders them from `docs/brand/logo/icon-mi-ink.svg`, using the copy of `sharp` that Next.js installs.
+**Installable app.** `apps/web/app/manifest.ts` builds `/manifest.webmanifest` at build time (`dynamic = "force-static"`). `apps/web/src/manifest.test.ts` checks it: the app opens at `/app/` with scope `/`, the colors are the brand ink and match the page's theme color, every icon exists at the size the manifest says, there is a 192 px, a 512 px and a maskable icon, and every shortcut is a real route in the registry. Chrome's own check (`Page.getInstallabilityErrors`) reports no errors on the built site. The icons are `apps/web/public/icons/icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, and `apps/web/app/apple-icon.png`. `node scripts/build-app-icons.mjs` renders them from `docs/brand/logo/icon-mi-ink.svg`, using the copy of `sharp` that Next.js installs.
 
 ## 3. Authentication
 
@@ -91,7 +92,7 @@ The browser holds one of three states: `loading` (the first state, until Firebas
 
 | Firebase code | Message shown | Notes |
 | --- | --- | --- |
-| `auth/popup-closed-by-user`, `auth/cancelled-popup-request` | (none) | Closing the window is not an error. |
+| `auth/popup-closed-by-user`, `auth/canceled-popup-request` | (none) | Closing the window is not an error. |
 | `auth/popup-blocked` | Your browser blocked the sign-in window. Allow pop-ups for this site and try again. | |
 | `auth/network-request-failed` | Couldn't reach Google. Check your connection and try again. | |
 | `auth/unauthorized-domain` | Sign-in isn't set up for this web address yet. | A set-up problem: the domain is not in Firebase's authorized domains. |
@@ -425,7 +426,7 @@ The views are in the domain packages (`packages/<domain>/src/views/<Name>/`). Ea
 | ID | View | Route | Package | States |
 | --- | --- | --- | --- | --- |
 | V-01 | `SignInView` | `/sign-in/` | identity | Signed out, signing in, error (sign-in messages, section 3.2) |
-| V-02 | `AccountView` | `/app/account/` | identity | Default, no profile yet, loading, error. The distance unit choice (miles or kilometres). |
+| V-02 | `AccountView` | `/app/account/` | identity | Default, no profile yet, loading, error. The distance unit choice (miles or kilometers). |
 | V-03 | `AccountStatusView` | Shell, for `pending` and `suspended` | identity | Pending, suspended |
 | V-04 | `ApplyCoachView` | `/app/apply/` | identity | Apply, pending, decided, error |
 | V-05 | `AdminApplicationsView` | `/app/admin/applications/` | identity | List, empty, loading, error, not an admin |
@@ -466,7 +467,8 @@ Composition views in `apps/web/src/views/`:
 | C-02 | `LogEntryView` | `/app/log/` | V-13, V-14, V-21 | Form, saved (the saved date, back to this week, add another run), imported, not found. A run's notes are saved after the run, so a notes failure never makes a second run. |
 | C-05 | `CheckInView` | `/app/check-in/` | V-30, V-28, V-29 | The day's note and recent notes, then injuries. An injury opens in place of the list. |
 | C-03 | `ShellView` and `NotAvailableView` | Every `/app/` page | V-22, `AccountStatusView` | Loading, status page, normal shell, not available |
-| C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | Landing rebuilt on one page column, with the animated hero (`HeroScene`) and a sample progress page (`PlanProgressPreview`). Footer links to the story and log in; terms and privacy not built. |
+| C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | The front page sells the product (D-121): the hero, how it works, the three product screens, what is different, facts, the coach section, and the closing band. Footer links to Why Miles Still and log in; terms and privacy not built. |
+| C-06 | `WhyMilesStillView`, `SiteHeader` | `/why-miles-still/` and the public header | none | The story page (FR-024): the page header, then the story, beliefs, coach voice, people behind the athlete, and the closing band. |
 
 ## 13. Demo mode
 
@@ -495,6 +497,7 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-21 | 0.8 | Hero timings: the pan takes 3.2 s, then the sun rises. Both end within five seconds (tested). |
 | 2026-12-21 | 0.9 | Hero timings: the trail draws over 4.4 s, and the sun rises linearly once the pan has settled. |
 | 2026-12-22 | 0.10 | Units (D-120): `users/{uid}/preferences` (section 4.3), the unit and goals on `saveRaceEvent`, and the Account view's unit choice. |
+| 2026-12-22 | 0.11 | The front page sells the product (D-121) and the story moves to `/why-miles-still/` (C-06, FR-024). `ProductFrame` frames the product screens. |
 | 2026-12-21 | 1.0 | Internal name and repository corrected to `milesstill` (D-119): the `@milesstill/*` packages, the root package, the `milesstill.demo` session key, and the repository. |
 | 2026-12-21 | 1.0 | Hero scene reduced to line art: the sun is static, the trail is removed, and the only animation is the ridges' endless slow scroll, animated on the compositor, with a pause control and no motion under reduced motion (D-114). |
 | 2026-12-21 | 1.1 | Web app manifest, install icons and Apple icon, iOS home screen metadata, and `scripts/build-app-icons.mjs` (section 2, D-115). |

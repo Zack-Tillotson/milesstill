@@ -186,7 +186,7 @@
           "priority": "high",
           "acceptance_criteria": [
             "An athlete can select a planned workout and mark it as complete.",
-            "When logging, the athlete can record actual metrics: distance (kilometres or miles, the athlete chooses; OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).",
+            "When logging, the athlete can record actual metrics: distance (kilometers or miles, the athlete chooses; OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).",
             "The athlete can optionally add a comment and a feeling score from 1 to 10: 1 \"I'm quitting\", 3 \"I want to quit\", 5 \"doing OK\", 7 \"this is fun\", 10 \"best day of my life\". Whole numbers between the anchors are assumed to be valid.",
             "Adding a run by hand is a link from the workout, not a main destination. When Garmin later imports the same run, it takes over the manual log instead of adding a second run, and keeps the athlete's own figures, comment and workout (D-118)."
           ],
@@ -335,10 +335,10 @@
         {
           "id": "FR-023",
           "title": "Distance units",
-          "description": "Athletes choose miles or kilometres. Miles by default. A race and a single workout can differ, as D-120 describes.",
+          "description": "Athletes choose miles or kilometers. Miles by default. A race and a single workout can differ, as D-120 describes.",
           "priority": "medium",
           "acceptance_criteria": [
-            "The athlete chooses miles or kilometres in the account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.",
+            "The athlete chooses miles or kilometers in the account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.",
             "Every distance and pace follows the chosen unit. A coach sees an athlete's runs in the coach's own unit.",
             "A race event can set its own unit for everyone who views it, with an optional distance and goal pace. Followers see the race's unit and distance, not the goal pace.",
             "A single workout can be flipped to the other unit for the current visit, without changing the account setting."
@@ -501,6 +501,39 @@
           "mitigation": "Encrypt at rest, keep keys out of client-readable data, never log key values, and delete keys on disconnect."
         }
       ],
+      "user_stories": []
+    },
+    {
+      "id": "FEAT-006",
+      "jira_key": "",
+      "title": "Public Site",
+      "description": "The public pages anyone can open without signing in: the front page that sells the product, and the page that explains why the app exists.",
+      "priority": "medium",
+      "functional_requirements": [
+        {
+          "id": "FR-024",
+          "title": "A public page explains Miles Still",
+          "description": "The front page sells the product to athletes, with a route for coaches. The story lives on a public page with no sign-in.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "The front page shows who the app is for, how it works, the screens that do it, what is different, and one action that is repeated.",
+            "The story is on /why-miles-still/, which needs no sign-in.",
+            "Proof is plain, checkable facts. No ratings, counts or quotes appear."
+          ],
+          "source": "user_input",
+          "status": "built"
+        }
+      ],
+      "non_functional_requirements": [],
+      "dependencies": [
+        "FEAT-004"
+      ],
+      "assumptions": [],
+      "constraints": [],
+      "out_of_scope": [
+        "Pricing, store badges and testimonials: none exist yet."
+      ],
+      "risks": [],
       "user_stories": []
     }
   ]

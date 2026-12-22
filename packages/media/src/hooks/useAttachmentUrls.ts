@@ -32,7 +32,7 @@ export function useAttachmentUrls(athleteId: string, attachments: readonly Attac
   const signature = attachments.map((a) => a.id).join(",");
 
   useEffect(() => {
-    let cancelled = false;
+    let canceled = false;
     const missing = attachments.filter((a) => !fresh(cache.get(keyOf(athleteId, a))));
     if (missing.length === 0) {
       setState({ status: "ready" });
@@ -44,13 +44,13 @@ export function useAttachmentUrls(athleteId: string, attachments: readonly Attac
     Promise.all(chunks.map((chunk) => port.urls(athleteId, chunk).then((found) => ({ chunk, found }))))
       .then((results) => {
         for (const { chunk, found } of results) for (const a of chunk) if (found[a.id]) cache.set(keyOf(athleteId, a), found[a.id]);
-        if (!cancelled) setState({ status: "ready" });
+        if (!canceled) setState({ status: "ready" });
       })
       .catch(() => {
-        if (!cancelled) setState({ status: "error" });
+        if (!canceled) setState({ status: "error" });
       });
     return () => {
-      cancelled = true;
+      canceled = true;
     };
     // The signature stands for the list, so a new array with the same photos does not ask again.
     // eslint-disable-next-line react-hooks/exhaustive-deps

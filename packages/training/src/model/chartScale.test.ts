@@ -19,7 +19,7 @@ describe("niceScale", () => {
   it("measures the axis in miles when asked", () => {
     // 80,467 m is 50 miles: five steps of ten.
     expect(niceScale(80_467, "mi")).toEqual({ max: 50, step: 10, ticks: [0, 10, 20, 30, 40, 50] });
-    // The same distance in kilometres needs a different axis.
+    // The same distance in kilometers needs a different axis.
     expect(niceScale(80_467, "km").max).toBe(100);
   });
 

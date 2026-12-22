@@ -151,7 +151,8 @@ The route registry (`apps/web/src/navigation/routes.ts`) is the one list of page
 
 | Area | Route | Feature | Roles | Phase | Build status |
 | --- | --- | --- | --- | --- | --- |
-| Public | `/` | Public front page: an animated dusk-scene hero with the promise and the invitation to log in; a sample of the Training progress page (sample data, labelled as such); the story, how it works, the beliefs, the coach's voice, the people behind you, and a closing band (identity.md section 5a, Frame layout). Header: Log in, or Open app when signed in. A skip link goes to the content. | Anyone | 1 | Built |
+| Public | `/` | Public front page, which sells the product to athletes first: a targeted text hero, how it works, the three screens (the plan, the check-in, the coach's view), what is different, plain facts, a route for coaches, and one action, repeated. Header: **Log in** when signed out, **Open app** when signed in. | Public; a signed-in user still sees it (D-121). |
+| Public | `/why-miles-still/` | The story, with no sign-in: what the app is for, the beliefs it holds to, the coach's voice and the people behind the athlete (D-121, FR-024). | Public. |
 | Public | `/sign-in/` | Google sign-in. A signed-in user goes on to `/app/`. | Anyone | 1 | Built |
 | Public | `/invite/?i=` | Accept a coach's invitation (FR-004). `i` is the invitation UUID. | Anyone with the link | 1 | Built |
 | Public | `/race/?t=` | Race Day follower page: read, and comment (FR-011). `t` is the link UUID. | Anyone with the link | 3 | Built |
@@ -200,9 +201,9 @@ Demo mode runs the whole app on in-memory data, with no Firebase, so each role c
 The site has a web app manifest (`apps/web/app/manifest.ts`, built to `/manifest.webmanifest`), so a phone or a desktop browser can install it and open it as an app (D-115).
 
 - **Opens on Training.** `start_url` is `/app/`, and the shell sends a signed-out visitor to sign-in. `scope` is `/`, so the front page, sign-in and invitation links stay inside the app window. The app opens `standalone`, with no browser bar.
-- **Brand.** The window colour and the splash screen are the brand's ink (`#12161A`). The name and short name are "Miles Still".
+- **Brand.** The window color and the splash screen are the brand's ink (`#12161A`). The name and short name are "Miles Still".
 - **Icons.** 192 and 512 px icons as drawn, and a 512 px maskable icon with the mark inside the safe zone, so Android can crop it to any shape. They are rendered from `docs/brand/logo/icon-mi-ink.svg` by `scripts/build-app-icons.mjs`, which also renders the 180 px Apple icon. The PNGs are committed.
-- **Shortcuts.** Press and hold the icon for Training, Log a run and Messages, the athlete's three main places.
+- **Shortcuts.** Press and hold the icon for Training, Check-in and Messages, the athlete's three main places (D-118).
 - **iPhone.** `appleWebApp` metadata makes the home screen entry open as an app, with a translucent status bar over the ink.
 - **No service worker.** The app has none, so it works only with a connection. Chrome's installability check reports no errors without one. Offline use is not specified in the PRD, so it is a possible later addition, not a gap against a requirement.
 - The demo accounts are Alex Chen (athlete), Sam Rivera (coach, and admin in the admin role), and Jo Park (a second athlete).
@@ -562,7 +563,7 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | --- | --- | --- |
 | 2026-12-20 | 0.1 | First draft from PRD v0.2. Firebase platform, monorepo layout, routes, authorization model, data model, key flows, ADR-001 to ADR-012. |
 | 2026-12-20 | 0.2 | Server functions moved to Cloud Functions for Firebase (ADR-013), App Hosting dropped. OQ-H1 closed. Delegated-access ADR (ADR-011) accepted. Garmin multi-athlete terms kept open (OQ-15). |
-| 2026-12-20 | 0.3 | Reviewed the local Garmin documentation. ADR-004 put on hold because the Personal API is not for multi-user commercial use. Activity fields confirmed from the Swagger spec (OQ-H4 closed). Token behaviour recorded: 24-hour tokens, no refresh. |
+| 2026-12-20 | 0.3 | Reviewed the local Garmin documentation. ADR-004 put on hold because the Personal API is not for multi-user commercial use. Activity fields confirmed from the Swagger spec (OQ-H4 closed). Token behavior recorded: 24-hour tokens, no refresh. |
 | 2026-12-20 | 0.4 | ADR-004 accepted for personal, non-commercial use, following the owner's confirmation that Last Seen is their personal app and they are both coach and athlete. FEAT-005 unblocked. |
 | 2026-12-20 | 0.5 | Garmin contract added at `docs/garmin/`, replacing the downloaded Garmin site. Only the athlete role calls Garmin (ADR-004). |
 | 2026-12-20 | 0.6 | Applied the Long Walk decisions. Invitations by UUID link, not email (ADR-015). Roles as a set, so the owner holds coach and athlete (ADR-014). Race Day: UUID link, follower comments through a function, deactivation one month after the event (ADR-010). Email removed for the MVP. Notifications in-app. Distance running only. Open questions updated. |
@@ -585,3 +586,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-21 | 0.23 | Check-in, injuries and photos (D-116 to D-118, ADR-024). New packages `media` (photos) and `wellbeing` (injuries). Cloud Storage added, with private photos read through signed links. Notes gain photos, comments gain photos, and injuries are reported, updated and healed, with the coach reading them on a Health tab, a roster flag for an injury that needs attention, and two notification kinds. Garmin is the record: Check-in replaces Log a run in the phone bar, and an import takes over a matching manual log. Sections 4, 5, 7, 8, 9, 10.4, 10.9, 10.10 and 14 updated. |
 | 2026-12-21 | 0.24 | Internal name and repository corrected to `milesstill` (D-119): the `@milesstill/*` packages, the root package, the storage keys and the repository. |
 | 2026-12-22 | 0.25 | Units (D-120): the account's distance unit at `users/{uid}/preferences`, miles by default. A race can set its own unit and a goal distance and pace. The Account view and the race editor show the choice. |
+| 2026-12-22 | 0.26 | The front page sells the product (D-121): athletes first, the training week framed in the hero, the plan, the check-in and the coach's view, what is different, plain facts, a coach route. The story moves to `/why-miles-still/` (FR-024). The sample run is in miles (D-122). |

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MilesStillProvider } from "../../Provider";
 import { ConfirmButton } from "./ConfirmButton";
 
-// The two-press behaviour is in the event handlers, which static markup does not run. These check the first state.
+// The two-press behavior is in the event handlers, which static markup does not run. These check the first state.
 function render(props: React.ComponentProps<typeof ConfirmButton>) {
   return renderToStaticMarkup(createElement(MilesStillProvider, null, createElement(ConfirmButton, props)));
 }
@@ -15,7 +15,7 @@ describe("ConfirmButton", () => {
     expect(html).toContain("Delete run");
     expect(html).not.toContain("Confirm<");
   });
-  it("uses the error colour by default", () => {
+  it("uses the error color by default", () => {
     expect(render({ label: "Delete", onConfirm: () => undefined })).toContain("--button-bg:var(--mantine-color-error-filled)");
   });
 });

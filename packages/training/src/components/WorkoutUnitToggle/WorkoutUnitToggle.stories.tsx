@@ -18,8 +18,8 @@ function Example({ start }: { start: DistanceUnit }) {
   );
 }
 
-// A workout in miles, offering kilometres. Pressing the button flips the figure and the offer.
+// A workout in miles, offering kilometers. Pressing the button flips the figure and the offer.
 export const InMiles = { render: () => <Example start="mi" /> };
 
-// The same workout in kilometres, offering miles.
+// The same workout in kilometers, offering miles.
 export const InKilometres = { render: () => <Example start="km" /> };

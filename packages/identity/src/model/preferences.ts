@@ -2,7 +2,7 @@
 import { DEFAULT_UNIT, isDistanceUnit, type DistanceUnit } from "@milesstill/core/units";
 
 export type UserPreferences = {
-  /** Distances and paces everywhere in the app are shown in this unit. They are stored in metres. */
+  /** Distances and paces everywhere in the app are shown in this unit. They are stored in meters. */
   units: DistanceUnit;
 };
 

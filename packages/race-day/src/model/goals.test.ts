@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatGoalPace, paceForUnit, paceToSecondsPerKm, raceFigures } from "./goals";
 
 describe("goal pace", () => {
-  it("is stored per kilometre and shown per mile or per kilometre", () => {
+  it("is stored per kilometer and shown per mile or per kilometer", () => {
     // 5:12 per km is 8:22 per mile.
     expect(paceForUnit(312, "km")).toBe(312);
     expect(paceForUnit(312, "mi")).toBe(502);
@@ -10,7 +10,7 @@ describe("goal pace", () => {
     expect(formatGoalPace(312, "mi")).toBe("8:22 /mi");
   });
 
-  it("converts a pace typed per mile back to per kilometre", () => {
+  it("converts a pace typed per mile back to per kilometer", () => {
     expect(paceToSecondsPerKm(502, "mi")).toBe(312);
     expect(paceToSecondsPerKm(312, "km")).toBe(312);
   });

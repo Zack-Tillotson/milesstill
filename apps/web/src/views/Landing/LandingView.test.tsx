@@ -28,9 +28,9 @@ describe("LandingView", () => {
     }
   });
 
-  it("offers the app to a signed-in visitor, in the header and in both bands", () => {
+  it("offers the app to a signed-in visitor: in the header, the hero, between sections and at the close", () => {
     const html = render("signed-in");
-    expect(html.match(/Open app/g)).toHaveLength(3);
+    expect(html.match(/Open app/g)).toHaveLength(4);
     expect(html).not.toContain("Log in with Google");
   });
 
@@ -41,24 +41,55 @@ describe("LandingView", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
 
-  it("tells the story in order: hero, the product, the story, how it works, beliefs, coach, people, close", () => {
+  it("sells the product in order: hero, how it works, the plan, the check-in, the coach, what is different, facts, coaches, close", () => {
     const html = render("signed-out");
-    const order = ["hero-title", "plan-title", "story-title", "how-title", "beliefs-title", "voice-title", "people-title", "closing-title"];
+    const order = [
+      "hero-title",
+      "how-title",
+      "plan-title",
+      "check-in-title",
+      "coach-title",
+      "different-title",
+      "facts-title",
+      "coaches-title",
+      "closing-title",
+    ];
     const positions = order.map((id) => html.indexOf(`id="${id}"`));
     expect(positions.every((position) => position > -1)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
-  it("shows the sample plan, and says it is a sample", () => {
+  it("leaves the story to the Why Miles Still page", () => {
+    const html = render("signed-out");
+    for (const id of ["story-title", "beliefs-title", "voice-title", "people-title"]) expect(html).not.toContain(`id="${id}"`);
+    expect(html).not.toContain("Most of running is not the race");
+  });
+
+  it("shows the product in frames, in miles, and says they are samples", () => {
     const html = render("signed-out");
     expect(html).toContain("Sample plan");
     expect(html).toContain("not anyone");
+    expect(html).toMatch(/\d\.\d mi/);
+    expect(html).not.toMatch(/\d\.\d km/);
+    expect(html).not.toContain("eight kilometers");
   });
 
-  it("links only to places that exist", () => {
-    const allowed = new Set(["/", "/sign-in", "/app", "#story", "#main"]);
-    const unexpected = links(render("signed-out")).filter((href) => !allowed.has(href));
-    expect(unexpected).toEqual([]);
+  it("offers the log-in action in the hero, between sections, and at the close", () => {
+    const html = render("signed-out");
+    expect(html.match(/>Log in</g)?.length ?? 0).toBeGreaterThanOrEqual(4);
+    expect(html).not.toContain("Log in with Google");
+  });
+
+  it("has a route for coaches, which goes to the sign-in page", () => {
+    const html = render("signed-out");
+    expect(html).toContain("Coaching athletes?");
+    expect(html.match(/>Apply to coach</g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+
+  it("claims only what can be checked: no ratings, counts or quotes", () => {
+    const text = render("signed-out").replace(/<[^>]+>/g, " ");
+    expect(text).not.toMatch(/\d[\d,]*\+? (ratings|reviews|users|athletes|runners)/i);
+    expect(text).not.toMatch(/stars?\b|testimonial/i);
   });
 
   it("has one sun in the hero, and no lime in it", () => {

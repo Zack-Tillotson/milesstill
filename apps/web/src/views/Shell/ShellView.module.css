@@ -62,7 +62,7 @@
   color: var(--mantine-color-interactive-filled);
 }
 
-/* The notification bell's links sit inside a menu, so they keep the menu's own text colour. */
+/* The notification bell's links sit inside a menu, so they keep the menu's own text color. */
 .notificationLink {
   color: inherit;
   text-decoration: none;

@@ -32,7 +32,7 @@ Each build has its own git worktree and branch, for example `../milesstill-wt/tr
 
 ## Do not touch
 
-- `apps/web/src/navigation/routes.ts`, `apps/web/src/data/DataProviders.tsx` (the lead mounts providers; put the line you need in your notes under "Wiring"), the shell (`ShellView`, `AuthProvider`), `packages/core`, `packages/shared`, `database.rules.json` and `packages/firebase/rules/` (the rules agent owns them; list what you need in your notes), `apps/functions` (the functions agent owns them; list the behaviour you need), `packages/*/src/contracts.ts` and `packages/*/src/model/records.ts` (extend in your package only if essential; say so in your notes), `scripts/`, or another domain's package. If you need a change there, put it in your notes under "Requested changes".
+- `apps/web/src/navigation/routes.ts`, `apps/web/src/data/DataProviders.tsx` (the lead mounts providers; put the line you need in your notes under "Wiring"), the shell (`ShellView`, `AuthProvider`), `packages/core`, `packages/shared`, `database.rules.json` and `packages/firebase/rules/` (the rules agent owns them; list what you need in your notes), `apps/functions` (the functions agent owns them; list the behavior you need), `packages/*/src/contracts.ts` and `packages/*/src/model/records.ts` (extend in your package only if essential; say so in your notes), `scripts/`, or another domain's package. If you need a change there, put it in your notes under "Requested changes".
 - Dependencies. Do not add any (`pnpm add`). Use Mantine, React and the packages already installed.
 
 ## Pure props for views
@@ -41,14 +41,14 @@ A view takes its data and callbacks as props, or reads ports from its own provid
 
 ## Make assumptions and keep moving
 
-Do not stop to ask. When the requirement leaves a choice open, pick the simplest option that fits the PRD and the brand, build it, and write the assumption in your notes. Prefer behaviour that can be tested without a backend: every view must work against the in-memory ports.
+Do not stop to ask. When the requirement leaves a choice open, pick the simplest option that fits the PRD and the brand, build it, and write the assumption in your notes. Prefer behavior that can be tested without a backend: every view must work against the in-memory ports.
 
 ## Product and brand notes
 
-- The product says "athlete", never "trainer". Distance running only: marathon and ultramarathon. Distances are stored in metres and shown in km by default.
+- The product says "athlete", never "trainer". Distance running only: marathon and ultramarathon. Distances are stored in meters and shown in km by default.
 - Voice: steady, practical, unfussy. Plain sentences, no exclamation marks, no hype. The coach's note is a distinct panel (`CoachNote`).
 - Phone first. Athletes log from a phone right after a run (NFR-006). Target 360px width.
-- Accessible (NFR-002): labels, keyboard use, visible focus, status never by colour alone.
+- Accessible (NFR-002): labels, keyboard use, visible focus, status never by color alone.
 - Every list and detail view has an empty state, a loading state, and an error state.
 - Use `Num` for numbers so figures align.
 - The owner holds every role. Demo data: coach "Sam Rivera", athlete "Alex Chen", second athlete "Jo Park".

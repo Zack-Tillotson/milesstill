@@ -39,7 +39,7 @@ export function Inputs() {
 
       <Example label='Select: data={["..."]}, with searchable'>
         <Group maw={520} grow align="flex-start">
-          <Select label="Unit" data={["Kilometres", "Miles"]} defaultValue="Kilometres" />
+          <Select label="Unit" data={["Kilometers", "Miles"]} defaultValue="Kilometers" />
           <Select label="Zone" data={["1", "2", "3", "4", "5"]} searchable placeholder="Pick a zone" />
         </Group>
       </Example>
@@ -53,7 +53,7 @@ export function Inputs() {
           </Stack>
           <Radio.Group label="Distance unit" defaultValue="km">
             <Stack gap="xs" mt="xs">
-              <Radio value="km" label="Kilometres" />
+              <Radio value="km" label="Kilometers" />
               <Radio value="mi" label="Miles" />
             </Stack>
           </Radio.Group>

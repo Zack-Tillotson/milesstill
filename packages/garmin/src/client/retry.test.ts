@@ -97,7 +97,7 @@ describe("withRetry", () => {
     expect(clock.waits).toEqual([5_000, 5_000]);
   });
 
-  it("does not retry an error it does not recognise, so a bug is not hidden", async () => {
+  it("does not retry an error it does not recognize, so a bug is not hidden", async () => {
     let calls = 0;
     await expect(
       withRetry(

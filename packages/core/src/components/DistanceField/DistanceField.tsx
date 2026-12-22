@@ -6,10 +6,10 @@ import type { DistanceUnit } from "../../utils/format";
 
 type Props = {
   label: string;
-  /** Metres, the stored unit. */
+  /** Meters, the stored unit. */
   value: number | null;
-  /** Called with metres. Null when the field is empty. */
-  onChange: (metres: number | null) => void;
+  /** Called with meters. Null when the field is empty. */
+  onChange: (meters: number | null) => void;
   /** The unit the athlete reads and types in. */
   unit: DistanceUnit;
   error?: string;
@@ -17,7 +17,7 @@ type Props = {
   description?: string;
 };
 
-// A distance input. The value stored is metres, whatever unit the athlete types in.
+// A distance input. The value stored is meters, whatever unit the athlete types in.
 export function DistanceField({ label, value, onChange, unit, error, required, description }: Props) {
   return (
     <NumberInput

@@ -122,7 +122,7 @@ Run in the worktree:
 | `node scripts/check-boundaries.mjs` | pass (9 packages) |
 | `pnpm --filter @milesstill/storybook build-storybook` | pass. Titles confirmed in `apps/storybook/storybook-static/index.json`: `Race Day/Views/RaceEventEditor` (List Empty, List With Events, List Loading, List Error, Editor New, Editor Saved With Link, Ended Event, Moderation With Hidden Comments) and `Race Day/Views/RaceFollower` (Loading, Live Race, Comments Off, Not Found, Ended, Rate Limited, Posting Comment) |
 
-Not run: `next build` and `pnpm build:hosting` (the lead runs them). `pnpm test:rules` (no rules changed here). A visual check in a browser was not possible: headless Chrome did not return on this machine, and no DOM test library is installed. A server-render smoke test (a temporary file, removed afterwards) rendered the list, a new-race editor and the follower page to their first frame without error. The interactive behaviour (forms, polling, the two-step hide, the play functions in the follower stories) is untested in a browser.
+Not run: `next build` and `pnpm build:hosting` (the lead runs them). `pnpm test:rules` (no rules changed here). A visual check in a browser was not possible: headless Chrome did not return on this machine, and no DOM test library is installed. A server-render smoke test (a temporary file, removed afterwards) rendered the list, a new-race editor and the follower page to their first frame without error. The interactive behavior (forms, polling, the two-step hide, the play functions in the follower stories) is untested in a browser.
 
 ## Wiring
 

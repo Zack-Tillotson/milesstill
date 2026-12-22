@@ -10,7 +10,7 @@ type Props = {
   forceColorScheme?: Exclude<MantineColorScheme, "auto">;
 };
 
-// Icons take the brand colour of their surface (brandIcon.tsx). A button keeps its own text colour, so an icon on a
+// Icons take the brand color of their surface (brandIcon.tsx). A button keeps its own text color, so an icon on a
 // filled button is white and on an outline button is the button's blue. A disabled control dims its icon.
 // The order matters: the disabled rule comes last, so it wins over the button rule.
 const brandIconRules = `
@@ -21,7 +21,7 @@ const brandIconRules = `
   [aria-disabled="true"] [data-milesstill-icon] { color: var(--mantine-color-dimmed); }
 `;
 
-// In dark mode the page is the brand's dark background (tokens.json, color.dark.bg), not Mantine's default grey.
+// In dark mode the page is the brand's dark background (tokens.json, color.dark.bg), not Mantine's default gray.
 // Only the page: cards and inputs keep Mantine's dark surfaces.
 const pageRules = `
   :root[data-mantine-color-scheme="dark"] body { background-color: var(--milesstill-ink); }

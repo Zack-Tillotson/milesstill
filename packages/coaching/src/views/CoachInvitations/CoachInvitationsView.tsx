@@ -138,7 +138,7 @@ export function CoachInvitationsView({ coachId, inviteUrlFor }: CoachInvitations
                         {row.derivedStatus === "pending" ? `Expires ${formatInstant(row.expiresAt)}` : null}
                         {row.derivedStatus === "accepted" && row.acceptedAt ? `Accepted ${formatInstant(row.acceptedAt)}` : null}
                         {row.derivedStatus === "expired" ? `Expired ${formatInstant(row.expiresAt)}` : null}
-                        {row.derivedStatus === "revoked" ? "Cancelled before it was used" : null}
+                        {row.derivedStatus === "revoked" ? "Canceled before it was used" : null}
                       </Text>
                     </Stack>
                     <Group gap="sm">

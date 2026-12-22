@@ -39,7 +39,7 @@ export function eventFromValue(athleteId: string, eventId: string, raw: unknown)
     date,
     linkId,
     ...(typeof coachNotes === "string" && coachNotes.length > 0 ? { coachNotes } : {}),
-    // A unit that is not miles or kilometres is dropped, so the race follows the viewer's own setting.
+    // A unit that is not miles or kilometers is dropped, so the race follows the viewer's own setting.
     ...(units === "mi" || units === "km" ? { units } : {}),
     ...(typeof goalDistanceMetres === "number" && goalDistanceMetres > 0 ? { goalDistanceMetres } : {}),
     ...(typeof goalPaceSecondsPerKm === "number" && goalPaceSecondsPerKm > 0 ? { goalPaceSecondsPerKm } : {}),

@@ -126,8 +126,8 @@ describe("sameLog", () => {
 });
 
 describe("planImportWrites taking over a manual log (D-118)", () => {
-  const activity = (externalId: string, date: string, metres: number): GarminImportedActivity =>
-    ({ externalId, startTime: 1, date, distanceMetres: metres, durationSeconds: Math.round(metres * 0.33), zoneSeconds: [0, 0, 100, 5000, 0] }) as GarminImportedActivity;
+  const activity = (externalId: string, date: string, meters: number): GarminImportedActivity =>
+    ({ externalId, startTime: 1, date, distanceMetres: meters, durationSeconds: Math.round(meters * 0.33), zoneSeconds: [0, 0, 100, 5000, 0] }) as GarminImportedActivity;
   const manualLog = (id: string, date: string, extra: Partial<RunLog> = {}): KnownLog => ({
     id,
     date: date as KnownLog["date"],

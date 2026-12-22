@@ -13,5 +13,5 @@ export async function pressButton(root: HTMLElement, label: string): Promise<voi
     }
     await pause(100);
   }
-  throw new Error(`No button labelled "${label}" in the story.`);
+  throw new Error(`No button labeled "${label}" in the story.`);
 }

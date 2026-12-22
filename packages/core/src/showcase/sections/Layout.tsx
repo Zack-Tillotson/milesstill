@@ -1,7 +1,7 @@
 import { Box, Container, Flex, Grid, Group, Paper, SimpleGrid, Space, Stack, Text } from "@mantine/core";
 import { Example, Section } from "../Section";
 
-// A small coloured block, so the layout is visible without real content.
+// A small colored block, so the layout is visible without real content.
 function Block({ label, h = 40 }: { label: string; h?: number }) {
   return (
     <Paper withBorder p="xs" h={h} bg="gray.0" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -63,7 +63,7 @@ export function Layout() {
         </Grid>
       </Example>
 
-      <Example label='Container size="xs | sm | md | lg | xl": centres content with a max width'>
+      <Example label='Container size="xs | sm | md | lg | xl": centers content with a max width'>
         <Container size="xs" p="md" style={{ border: "1px dashed var(--mantine-color-gray-5)" }}>
           <Text size="sm">A Container with size="xs". Used once per page to set the reading width.</Text>
         </Container>

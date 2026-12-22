@@ -18,12 +18,12 @@ type Props = {
   showActual: boolean;
   /** What the graph is, for screen readers, for example "Planned and completed distance over the plan". */
   label: string;
-  /** The unit up the y axis and in the caption. The series itself is in metres. */
+  /** The unit up the y axis and in the caption. The series itself is in meters. */
   unit: DistanceUnit;
 };
 
-// The plan's distance over its length (weeks on the x axis, kilometres or miles up the y axis). The planned line runs across the
-// whole plan. The completed distance is a filled area in another colour, and it stops at today.
+// The plan's distance over its length (weeks on the x axis, kilometers or miles up the y axis). The planned line runs across the
+// whole plan. The completed distance is a filled area in another color, and it stops at today.
 export function PlanProgressChart({ series, showActual, label, unit }: Props) {
   const actual = showActual ? series.actual : null;
   const topMetres = Math.max(series.plannedMetres, actual ? series.actualMetres : 0, 1000);
@@ -34,7 +34,7 @@ export function PlanProgressChart({ series, showActual, label, unit }: Props) {
   const y = (value: number) => TOP + innerH - (Math.min(value, scale.max) / scale.max) * innerH;
 
   const linePath = (points: readonly ProgressPoint[]) =>
-    points.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.day).toFixed(1)} ${y(metresToUnit(p.metres, unit)).toFixed(1)}`).join(" ");
+    points.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.day).toFixed(1)} ${y(metresToUnit(p.meters, unit)).toFixed(1)}`).join(" ");
 
   const plannedPath = linePath(series.planned);
   let actualArea: string | null = null;

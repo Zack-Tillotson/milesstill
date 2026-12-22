@@ -28,7 +28,7 @@ Changes to shared files: none. `contracts.ts` and `records.ts` are unchanged. `s
 - Storybook titles, from `apps/storybook/storybook-static/index.json`: `Garmin/Views/GarminView` (11 stories: Connected, ConnectedNoImportYet, ConnectedKeyExpiringSoon, NotConnected, NotConnectedAfterFailure, NeedsReconnect, Loading, LoadError, Connecting, ConnectRefused, DisconnectFailed) and `Garmin/Views/GarminStatusView` (5 stories: Connected, NeedsReconnect, NotConnected, Loading, LoadError, plus CardOnly).
 - Not run: `pnpm -r test` and `pnpm test:rules` (see the lead's run), the Storybook a11y addon (it runs in the Storybook UI, not in the build), and a browser check at 360px.
 
-## Client behaviour
+## Client behavior
 
 - Base URL `https://personal.connectapi.garmin.com` (the spec's first server). Override with `baseUrl`.
 - `getToken(apiKey)`: `POST /personalapitoken-service/personal-api/personal-api-key/token` with `Authorization: ApiKey <key>`. Reads the JWT `exp` for `expiresAt`. No cache, no refresh (ADR-004).
@@ -99,8 +99,8 @@ Error classes are exported from `@milesstill/garmin`, so the function can use `i
 
 ## Assumptions
 
-1. **Activities.** The search asks for `activityType=running` with `excludeChildren=true`. The source keeps `running` and `trail_running`. Other subtypes are dropped until a user shows they are needed. Garmin's subtype behaviour under the parent filter is not confirmed; check with a real account.
-2. **Distance and duration.** `distance` is metres. `duration` is seconds (timer time). `movingDuration` and `elapsedDuration` are not used.
+1. **Activities.** The search asks for `activityType=running` with `excludeChildren=true`. The source keeps `running` and `trail_running`. Other subtypes are dropped until a user shows they are needed. Garmin's subtype behavior under the parent filter is not confirmed; check with a real account.
+2. **Distance and duration.** `distance` is meters. `duration` is seconds (timer time). `movingDuration` and `elapsedDuration` are not used.
 3. **Local date.** The date key is the first 10 characters of `startTimeLocal`, which Garmin gives in the activity's own time zone. No time-zone conversion happens. The start time is `beginTimestamp` (epoch ms), else `startTimeGMT` read as UTC.
 4. **Intensity (FR-015, OQ-06).** Intensity is the dominant heart-rate zone, from `hrTimeInZone_1` to `_5` (seconds). `RunLog` stores `zone` only. The five-value `zoneSeconds` is kept on `ImportedActivity` but not on `RunLog`. See Requested changes.
 5. **Missing values.** A missing distance or duration counts as 0. An activity with no usable date or start time is skipped (not written).

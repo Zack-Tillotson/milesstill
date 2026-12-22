@@ -1,4 +1,4 @@
-// Garmin activity to the app's activity shape (metres, seconds, the local calendar date, heart-rate zones).
+// Garmin activity to the app's activity shape (meters, seconds, the local calendar date, heart-rate zones).
 import { dominantZone, type HeartRateZone, type ImportedActivity } from "@milesstill/training/model";
 import { isDateKey, type DateKey } from "@milesstill/shared";
 import type { SummarizedActivityDTO } from "../client/types";

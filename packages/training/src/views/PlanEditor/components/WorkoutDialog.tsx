@@ -95,7 +95,7 @@ export function WorkoutDialog({ heading, initial, range, repeatable = false, onC
           label="Distance"
           unit={units}
           value={form.distanceMetres}
-          onChange={(metres) => set("distanceMetres", metres)}
+          onChange={(meters) => set("distanceMetres", meters)}
           error={show(errors.distanceMetres)}
           description={optionalDistance}
         />

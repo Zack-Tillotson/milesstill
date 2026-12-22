@@ -11,7 +11,7 @@ type Props = {
   action?: ReactNode;
 };
 
-// What a list or page shows when there is nothing in it yet. Centred, with one way forward.
+// What a list or page shows when there is nothing in it yet. Centered, with one way forward.
 export function EmptyState({ icon, title, description, action }: Props) {
   return (
     <Stack align="center" ta="center" gap="sm" py="xl" maw={400} mx="auto">

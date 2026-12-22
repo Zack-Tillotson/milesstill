@@ -14,7 +14,7 @@ const injury = (overrides: Record<string, unknown> = {}) => ({
   updatedAt: 1000,
   ...overrides,
 });
-const entry = (overrides: Record<string, unknown> = {}) => ({ kind: "reported", severity: "noticed", note: "Tight from the first kilometre.", createdAt: 1000, ...overrides });
+const entry = (overrides: Record<string, unknown> = {}) => ({ kind: "reported", severity: "noticed", note: "Tight from the first kilometer.", createdAt: 1000, ...overrides });
 const photo = (id: string, uid = ATHLETE, overrides: Record<string, unknown> = {}) => ({
   id,
   path: `photos/${uid}/${id}`,

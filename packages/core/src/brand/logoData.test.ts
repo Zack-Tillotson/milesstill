@@ -14,12 +14,12 @@ describe("logo data", () => {
     expect(wordmarks.onWhite.map((p) => p.fill)).toEqual(onWhite.map((m) => m[2]));
   });
 
-  it("colours the whole i in the brand colour, in both wordmark versions", () => {
+  it("colors the whole i in the brand color, in both wordmark versions", () => {
     expect(wordmarks.onWhite.some((p) => p.fill === "#5B46B8")).toBe(true);
     expect(wordmarks.onInk.some((p) => p.fill === "#C6F135")).toBe(true);
   });
 
-  it("builds the icon on its rounded square, with the mi in the brand colour", () => {
+  it("builds the icon on its rounded square, with the mi in the brand color", () => {
     expect(appIcons.ink.rect.fill).toBe("#12161A");
     expect(appIcons.ink.paths.some((p) => p.fill === "#C6F135")).toBe(true);
     expect(logo("icon-mi-ink.svg")).toContain(appIcons.ink.paths[0].d);

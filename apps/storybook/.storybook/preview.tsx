@@ -3,7 +3,7 @@ import "@mantine/core/styles.css";
 import "@fontsource-variable/manrope";
 import { MilesStillProvider } from "@milesstill/core";
 
-// Every story renders inside the app's theme. The colour-scheme toolbar switches light and dark.
+// Every story renders inside the app's theme. The color-scheme toolbar switches light and dark.
 const preview: Preview = {
   decorators: [
     (Story, context) => {
@@ -18,9 +18,9 @@ const preview: Preview = {
   initialGlobals: { colorScheme: "light" },
   globalTypes: {
     colorScheme: {
-      description: "Colour scheme",
+      description: "Color scheme",
       toolbar: {
-        title: "Colour scheme",
+        title: "Color scheme",
         icon: "mirror",
         items: [
           { value: "light", title: "Light" },

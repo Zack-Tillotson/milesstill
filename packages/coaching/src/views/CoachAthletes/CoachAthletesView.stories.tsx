@@ -36,7 +36,7 @@ export const Empty: Story = {
   decorators: [(Story) => <PortsFrame seed={{ clients: { [demoIds.coachId]: [] } }}><Story /></PortsFrame>],
 };
 
-// Several athletes need attention. Each is marked with text as well as colour, and they sort first.
+// Several athletes need attention. Each is marked with text as well as color, and they sort first.
 export const NeedingAttention: Story = {
   decorators: [(Story) => (
     <PortsFrame

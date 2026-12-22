@@ -11,7 +11,7 @@ export type GarminKeyRecord = {
   kmsKeyName: string;
   /** The data key, encrypted by KMS. Base64. */
   wrappedDataKey: string;
-  /** AES-256-GCM initialisation vector, base64. */
+  /** AES-256-GCM initialization vector, base64. */
   iv: string;
   /** The encrypted Personal API key, base64. */
   ciphertext: string;

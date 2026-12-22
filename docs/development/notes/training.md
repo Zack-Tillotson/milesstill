@@ -74,7 +74,7 @@ Nothing in `database.rules.json` covers these paths yet. Each rule needs a test 
    - Delete: the athlete, own logs. No view calls `deleteLog`.
 3. `planDrafts/{coachId}`: read and write by that coach only (uid equals `coachId`, and the coach role). The athlete never reads drafts.
 
-## Functions behaviour needed (the functions agent owns `apps/functions`)
+## Functions behavior needed (the functions agent owns `apps/functions`)
 
 - `assignPlan`: copy the draft into `plans/{athleteId}/{planId}` and each workout into `workouts/{athleteId}/{date}/{workoutId}`, keeping the workout ids. Remove the workouts this plan id already has for the athlete first, so a re-assign replaces them (api.md A2). Keep the draft.
 - `savePlan`: shape the input with `buildPlanDraft` (the same rule the in-memory port uses). Keep `createdAt` on an update. Refuse a workout outside the plan's dates.
@@ -92,7 +92,7 @@ Nothing in `database.rules.json` covers these paths yet. Each rule needs a test 
 8. **Re-matching** on an imported run sets the match to the chosen run (or none) and records it as the athlete's choice.
 9. **Active plan**: the plan whose dates cover today (the latest starting one if several), else the most recently updated assigned plan (api.md A2). A plan that has ended still shows, with its weeks as rest.
 10. **The log link** is `?l=<date>_<logId>`. The route parses it with `parseLogRef`, and a bad value shows a message. The date comes first because the path needs it.
-11. **Units** are kilometres everywhere. There is no unit setting yet, so every distance and pace is per km.
+11. **Units** are kilometers everywhere. There is no unit setting yet, so every distance and pace is per km.
 12. **Editing is a read, then a write.** `updateLog` reads the log and writes it back without a transaction. Two devices editing the same run at once can lose one edit. A transaction on the log path would close this. It is not built, because the store seam has no transaction yet.
 13. **The clock** is read when a view mounts. A tab left open past midnight keeps yesterday's "today" until it is reopened. Demo data is also built when its module loads.
 14. **Coach view**: `WeekPlanView` with `readOnly` has no links to log or edit. It still calls `useSession()` (the coach's own session), and uses `athleteId` for the data.

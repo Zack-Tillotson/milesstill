@@ -13,9 +13,9 @@ export type RaceDayCallables = {
       coachNotes?: string;
       /** The unit for this race. Null clears it (each viewer's own setting applies). Omitted keeps what is stored. */
       units?: DistanceUnit | null;
-      /** The race distance in metres. Null clears it. Omitted keeps what is stored. */
+      /** The race distance in meters. Null clears it. Omitted keeps what is stored. */
       goalDistanceMetres?: number | null;
-      /** The goal pace in seconds per kilometre. Null clears it. Omitted keeps what is stored. */
+      /** The goal pace in seconds per kilometer. Null clears it. Omitted keeps what is stored. */
       goalPaceSecondsPerKm?: number | null;
       shareFields: { notes: boolean; checkIns: boolean };
       commentsEnabled?: boolean;

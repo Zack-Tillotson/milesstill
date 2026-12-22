@@ -49,12 +49,12 @@ function useDemoPorts(role: DemoRole | null): AppPorts | null {
   const [loaded, setLoaded] = useState<{ role: DemoRole; ports: AppPorts } | null>(null);
   useEffect(() => {
     if (role === null) return;
-    let cancelled = false;
+    let canceled = false;
     void loadDemoPorts(role).then((ports) => {
-      if (!cancelled && ports) setLoaded({ role, ports });
+      if (!canceled && ports) setLoaded({ role, ports });
     });
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [role]);
   return role !== null && loaded?.role === role ? loaded.ports : null;

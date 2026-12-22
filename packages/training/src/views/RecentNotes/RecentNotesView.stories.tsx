@@ -14,7 +14,7 @@ type Args = { ports: TrainingPorts };
 
 const notes: { athleteId: string; date: string; notes: DayNotes }[] = [
   { athleteId: demoIds.athlete, date: addDays(today, -1), notes: { feeling: 6, comment: "Easy day. Legs came back after the long run." } },
-  { athleteId: demoIds.athlete, date: addDays(today, -3), notes: { feeling: 4, comment: "Left calf tight from the first kilometre.", attachments: sampleAttachments(2, demoIds.athlete) } },
+  { athleteId: demoIds.athlete, date: addDays(today, -3), notes: { feeling: 4, comment: "Left calf tight from the first kilometer.", attachments: sampleAttachments(2, demoIds.athlete) } },
   { athleteId: demoIds.athlete, date: addDays(today, -9), notes: { comment: "Sleeping badly this week. Work is heavy." } },
 ];
 

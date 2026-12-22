@@ -12,8 +12,8 @@ type Props = {
   authorName: string;
 };
 
-// Own messages sit on the right, with a "You" label and the filled colour. Others sit on the left, on a plain surface.
-// The label and alignment carry the difference, so the colour is not the only signal.
+// Own messages sit on the right, with a "You" label and the filled color. Others sit on the left, on a plain surface.
+// The label and alignment carry the difference, so the color is not the only signal.
 export function MessageBubble({ message, own, authorName }: Props) {
   return (
     <Stack gap={2} align={own ? "flex-end" : "flex-start"}>

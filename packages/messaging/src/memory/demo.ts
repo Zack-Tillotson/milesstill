@@ -37,7 +37,7 @@ export type MessagingSeed = {
   comments: Record<string, LogComment[]>;
   /** uid to notifications. */
   notifications: Record<string, AppNotification[]>;
-  behaviour?: MemoryBehaviour;
+  behavior?: MemoryBehaviour;
 };
 
 /** A local time, so the demo reads the same whatever the day: `daysAgo` days before today at hh:mm. */
@@ -140,6 +140,6 @@ export function buildDemoMessaging(now = new Date(), log: DemoLog = { id: demoId
     conversations: { [athlete]: demoMessages(now) },
     comments: { [`${athlete}/${log.id}`]: demoComments(now) },
     notifications: { [athlete]: demoNotifications(now, log) },
-    behaviour: { reads: "ok", writes: "ok" },
+    behavior: { reads: "ok", writes: "ok" },
   };
 }

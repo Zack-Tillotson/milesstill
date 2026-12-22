@@ -15,16 +15,16 @@ export function PublicRaceDayProvider({ children }: { children: ReactNode }) {
   const [ports, setPorts] = useState<RaceDayPublicPorts | null>(null);
   useEffect(() => {
     if (!demoReady) return;
-    let cancelled = false;
+    let canceled = false;
     if (demoRole !== null) {
       void loadDemoRaceDayPublic().then((demo) => {
-        if (!cancelled && demo) setPorts(demo);
+        if (!canceled && demo) setPorts(demo);
       });
     } else {
       setPorts(createRaceDayPublicPorts(firebaseApp()));
     }
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [demoReady, demoRole]);
   if (!ports) return <LoadingState />;

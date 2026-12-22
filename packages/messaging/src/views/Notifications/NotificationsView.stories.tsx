@@ -51,7 +51,7 @@ export const Empty: Story = {
 
 export const Loading: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behaviour: { reads: "pending", writes: "ok" } }}>
+    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behavior: { reads: "pending", writes: "ok" } }}>
       <NotificationsView {...args} />
     </StoryHarness>
   ),
@@ -59,7 +59,7 @@ export const Loading: Story = {
 
 export const ReadError: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behaviour: { reads: "error", writes: "ok" } }}>
+    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behavior: { reads: "error", writes: "ok" } }}>
       <NotificationsView {...args} />
     </StoryHarness>
   ),

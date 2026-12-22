@@ -44,9 +44,9 @@ export function Typography() {
         </Stack>
       </Example>
 
-      <Example label='c (colour): "dimmed" or a theme colour; truncate cuts long text with an ellipsis'>
+      <Example label='c (color): "dimmed" or a theme color; truncate cuts long text with an ellipsis'>
         <Stack gap={4} maw={420}>
-          <Text>Default text colour</Text>
+          <Text>Default text color</Text>
           <Text c="dimmed">c="dimmed": secondary text</Text>
           <Text c="interactive">c="interactive"</Text>
           <Text c="error">c="error"</Text>

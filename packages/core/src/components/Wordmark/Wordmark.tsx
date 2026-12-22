@@ -6,14 +6,14 @@ import { wordmarkAspect, wordmarkViewBox, wordmarks } from "../../brand/logoData
 export type WordmarkVariant = "onWhite" | "onInk" | "monoInk" | "monoWhite" | "auto";
 
 type Props = {
-  /** Which colour set: violet "i" on white, lime "i" on ink, or one colour. "auto" picks white or ink for the colour scheme. */
+  /** Which color set: violet "i" on white, lime "i" on ink, or one color. "auto" picks white or ink for the color scheme. */
   variant?: WordmarkVariant;
   /** Height in px. Below 16 px use BrandMark instead (docs/brand/logo.md, minimum size). */
   height?: number;
   title?: string;
 };
 
-// The wordmark "miles still" as outlines. The whole "i" takes the brand colour in every version (D-049).
+// The wordmark "miles still" as outlines. The whole "i" takes the brand color in every version (D-049).
 export function Wordmark({ variant = "onWhite", height = 32, title = "Miles Still" }: Props) {
   const scheme = useComputedColorScheme("light");
   const resolved = variant === "auto" ? (scheme === "dark" ? "onInk" : "onWhite") : variant;

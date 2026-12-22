@@ -93,7 +93,7 @@ It is a sliding window. The state is `raceCommentLimits/{linkId}` = `{ times: [e
 
 ## Known limits and follow-ups
 
-- **Not run against the emulators.** The Firebase database emulator here needs JDK 21 and this machine has JDK 11, so the tests use the in-memory fakes only. Running `firebase emulators:start --only database,auth` with JDK 21 would check the real Admin SDK behaviour of the transactions, the ordered key query, and the multi-location writes. That is the next check to run.
+- **Not run against the emulators.** The Firebase database emulator here needs JDK 21 and this machine has JDK 11, so the tests use the in-memory fakes only. Running `firebase emulators:start --only database,auth` with JDK 21 would check the real Admin SDK behavior of the transactions, the ordered key query, and the multi-location writes. That is the next check to run.
 - `getRacePublic` and `postRaceComment` read the whole event node, including its check-ins, and `getRacePublic` reads every comment on the event. Both are bounded only by how much the athlete records. Revisit if an event gets many comments.
 - `getInvitationPreview` has no rate limit. Its key is a 122-bit UUID, so enumeration is not practical, but it is a public endpoint.
 - The admin lock uses a 10-second lease. A holder that runs longer than that can overlap with a new holder. The work is a few reads and writes, so this is not expected in practice.

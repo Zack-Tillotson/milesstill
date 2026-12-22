@@ -13,8 +13,8 @@ export function SiteFooter() {
           <nav aria-label="Footer">
             <ul className={classes.footerNav}>
               <li>
-                <Link href="#story" style={{ color: "var(--milesstill-violet)" }}>
-                  The story
+                <Link href="/why-miles-still/" style={{ color: "var(--milesstill-violet)" }}>
+                  Why Miles Still
                 </Link>
               </li>
               <li>

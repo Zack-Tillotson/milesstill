@@ -64,6 +64,7 @@ export type PublicRoute = { id: string; path: string; label: string; requirement
 
 export const publicRoutes: PublicRoute[] = [
   { id: "landing", path: "/", label: "Home", requirements: [], summary: "The public landing page." },
+  { id: "why", path: "/why-miles-still/", label: "Why Miles Still", requirements: ["FR-024"], summary: "The story behind the app, for anyone deciding whether it is for them. No sign-in." },
   { id: "sign-in", path: "/sign-in/", label: "Log in", requirements: ["FR-012", "FR-013"], summary: "Sign in with Google." },
   { id: "invite", path: "/invite/", label: "Accept an invitation", requirements: ["FR-004", "FR-012"], query: ["i"], summary: "Accept a coach's invitation: sign in, then accept." },
   { id: "race", path: "/race/", label: "Race", requirements: ["FR-011"], query: ["t"], summary: "A follower's view of a race: read check-ins, leave a comment." },

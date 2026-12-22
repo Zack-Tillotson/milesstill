@@ -1,4 +1,4 @@
-// In-memory Garmin ports for tests and Storybook. They follow the real behaviour: connect stores no key, and
+// In-memory Garmin ports for tests and Storybook. They follow the real behavior: connect stores no key, and
 // subscribers hear about every change. Nothing here reaches a network or a database.
 import type { GarminPorts } from "../ports";
 import { nextGarminState, type GarminStatus } from "../model/records";

@@ -80,8 +80,8 @@ export const LoadError = {
   ],
 };
 
-// An athlete who chose kilometres. The distances choice shows it selected.
-export const Kilometres = {
+// An athlete who chose kilometers. The distances choice shows it selected.
+export const Kilometers = {
   decorators: [
     withIdentity({
       uid: "athlete-alex",

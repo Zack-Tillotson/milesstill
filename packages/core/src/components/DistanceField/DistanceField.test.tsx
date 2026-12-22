@@ -9,13 +9,13 @@ function render(props: React.ComponentProps<typeof DistanceField>) {
 }
 
 describe("DistanceField", () => {
-  it("shows metres converted to kilometres", () => {
+  it("shows meters converted to kilometers", () => {
     const html = render({ label: "Distance", value: 8000, unit: "km", onChange: () => undefined });
     expect(html).toContain('value="8"');
     expect(html).toContain(">km</span>");
     expect(html).toContain('aria-label="Distance (km)"');
   });
-  it("shows metres converted to miles", () => {
+  it("shows meters converted to miles", () => {
     const html = render({ label: "Distance", value: 8046.72, unit: "mi", onChange: () => undefined });
     expect(html).toContain('value="5"');
     expect(html).toContain(">mi</span>");

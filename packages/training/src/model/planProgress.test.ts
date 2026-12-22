@@ -13,9 +13,9 @@ describe("progressSeries", () => {
     const series = progressSeries(RANGE, [run("2027-01-04", 10), run("2027-01-11", 20)], [log("2027-01-04", 8)], "2027-01-06");
     expect(series.totalDays).toBe(21);
     expect(series.totalWeeks).toBe(3);
-    expect(series.planned[series.planned.length - 1]).toEqual({ day: 21, metres: 30_000 });
+    expect(series.planned[series.planned.length - 1]).toEqual({ day: 21, meters: 30_000 });
     expect(series.actual).not.toBeNull();
-    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 3, metres: 8_000 });
+    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 3, meters: 8_000 });
   });
 
   it("has no actual line before the plan starts", () => {
@@ -24,7 +24,7 @@ describe("progressSeries", () => {
 
   it("runs the actual line to the end of the plan once it is over", () => {
     const series = progressSeries(RANGE, [run("2027-01-04", 10)], [log("2027-01-04", 10), log("2027-01-20", 5)], "2027-02-10");
-    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 21, metres: 15_000 });
+    expect(series.actual?.[series.actual.length - 1]).toEqual({ day: 21, meters: 15_000 });
     expect(series.actualMetres).toBe(15_000);
   });
 
@@ -35,7 +35,7 @@ describe("progressSeries", () => {
   });
 
   it("gives a plan with no runs a flat completed line at zero", () => {
-    expect(progressSeries(RANGE, [run("2027-01-04", 10)], [], "2027-01-06").actual).toEqual([{ day: 0, metres: 0 }]);
+    expect(progressSeries(RANGE, [run("2027-01-04", 10)], [], "2027-01-06").actual).toEqual([{ day: 0, meters: 0 }]);
   });
 });
 

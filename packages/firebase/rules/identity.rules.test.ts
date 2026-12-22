@@ -86,7 +86,7 @@ describe("coach applications: the owner and an admin read them; functions write 
 describe("preferences: the owner chooses their own unit (D-120)", () => {
   const path = `users/${ATHLETE}/preferences`;
 
-  it("lets the owner choose miles or kilometres", async () => {
+  it("lets the owner choose miles or kilometers", async () => {
     await t.seed({ [`users/${ATHLETE}`]: { profile, roles: ["athlete"], status: "active" } });
     await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path), { units: "mi" }));
     await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path), { units: "km" }));

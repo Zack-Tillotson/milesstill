@@ -33,7 +33,7 @@ export function EventForm({ event, onSaved }: Props) {
   }, [commentsFromServer]);
 
   const unit: DistanceUnit = draft.units ?? viewerUnits;
-  // The goal pace is stored per kilometre; the field shows it per the unit the race is in.
+  // The goal pace is stored per kilometer; the field shows it per the unit the race is in.
   const goalPaceInUnit = draft.goalPaceSecondsPerKm === null ? null : paceForUnit(draft.goalPaceSecondsPerKm, unit);
 
   const set = <K extends keyof EventDraft>(key: K, value: EventDraft[K]) => {
@@ -108,14 +108,14 @@ export function EventForm({ event, onSaved }: Props) {
           <Group mt="xs" gap="lg">
             <Radio value="mine" label={`Mine (${unitLabel(viewerUnits)})`} />
             <Radio value="mi" label="Miles" />
-            <Radio value="km" label="Kilometres" />
+            <Radio value="km" label="Kilometers" />
           </Group>
         </Radio.Group>
         <DistanceField
           label="Race distance (optional)"
           unit={unit}
           value={draft.goalDistanceMetres}
-          onChange={(metres) => set("goalDistanceMetres", metres)}
+          onChange={(meters) => set("goalDistanceMetres", meters)}
           error={errors.goalDistance}
         />
         <DurationField
@@ -123,7 +123,7 @@ export function EventForm({ event, onSaved }: Props) {
           value={goalPaceInUnit}
           onChange={(seconds) => set("goalPaceSecondsPerKm", seconds === null ? null : paceToSecondsPerKm(seconds, unit))}
           error={errors.goalPace}
-          description={`Minutes and seconds per ${unit === "mi" ? "mile" : "kilometre"}, for example 8:22`}
+          description={`Minutes and seconds per ${unit === "mi" ? "mile" : "kilometer"}, for example 8:22`}
         />
 
         <Title order={2} size="h3" mt="sm">

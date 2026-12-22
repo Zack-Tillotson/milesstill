@@ -11,7 +11,7 @@ const light = spec.color.light;
 const dark = spec.color.dark;
 
 describe("brand tokens match docs/brand/tokens.json", () => {
-  it("brand colours", () => {
+  it("brand colors", () => {
     expect(brand.ink).toBe(light.brandInk);
     expect(brand.lilac).toBe(light.brandLilac);
     expect(brand.violet).toBe(light.brandViolet);
@@ -20,7 +20,7 @@ describe("brand tokens match docs/brand/tokens.json", () => {
     expect(brand.noteDark).toBe(dark.noteTint);
   });
 
-  it("each shade ramp has the spec base colour at shade 6", () => {
+  it("each shade ramp has the spec base color at shade 6", () => {
     expect(shades.interactive[6]).toBe(light.interactive);
     expect(shades.success[6]).toBe(light.success);
     expect(shades.warning[6]).toBe(light.warning);
@@ -40,7 +40,7 @@ describe("brand tokens match docs/brand/tokens.json", () => {
     expect(textMuted.dark).toBe(dark.textMuted);
   });
 
-  it("dark-mode interactive and status colours", () => {
+  it("dark-mode interactive and status colors", () => {
     expect(darkMode.interactive).toBe(dark.interactive);
     expect(darkMode.interactiveHover).toBe(dark.interactiveHover);
     expect(darkMode.onInteractive).toBe(dark.onInteractive);

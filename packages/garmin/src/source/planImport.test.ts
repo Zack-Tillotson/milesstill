@@ -23,7 +23,7 @@ const workout = (overrides: Partial<PlannedWorkout> & { id: string }): PlannedWo
 const base = { athleteId: "athlete-alex", existingExternalIds: new Set<string>(), workoutsByDate: {} };
 
 describe("planImport", () => {
-  it("creates a garmin log for each new activity, with its metres, seconds and zone", () => {
+  it("creates a garmin log for each new activity, with its meters, seconds and zone", () => {
     const plan = planImport({
       ...base,
       activities: [activity({ externalId: "1", zone: 3, zoneSeconds: [0, 0, 1800, 0, 0] })],

@@ -34,7 +34,7 @@ const sample = () => (cached ??= buildSample());
 
 // A fixed sample of the athlete's Training page: the plan's progress graph and the latest weeks. It is for pages that
 // show what the product looks like, such as the front page. Nothing is read from the database, and the data is
-// invented, so say so next to it. The data is in metres, so it reads in whichever unit the page asks for.
+// invented, so say so next to it. The data is in meters, so it reads in whichever unit the page asks for.
 export function PlanProgressPreview({ unit }: { unit: DistanceUnit }) {
   const { name, workouts, series, rows } = sample();
 

@@ -9,7 +9,7 @@ type Props = {
   /** The label after the first press. Pressing it again runs onConfirm. */
   confirmLabel?: string;
   onConfirm: () => void;
-  /** A Mantine colour name or a status colour. Defaults to error, for destructive actions. */
+  /** A Mantine color name or a status color. Defaults to error, for destructive actions. */
   color?: string;
   loading?: boolean;
   disabled?: boolean;

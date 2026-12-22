@@ -36,14 +36,14 @@ export const WithError: Story = {
   args: { error: "Enter a distance above zero.", value: 0 },
 };
 
-// Type in one unit and the stored value follows. The readout shows the metres that are stored.
+// Type in one unit and the stored value follows. The readout shows the meters that are stored.
 function Converting({ initial, unit }: { initial: number | null; unit: DistanceUnit }) {
-  const [metres, setMetres] = useState<number | null>(initial);
+  const [meters, setMetres] = useState<number | null>(initial);
   return (
     <Stack gap="xs" maw={320}>
-      <DistanceField label="Distance" value={metres} onChange={setMetres} unit={unit} />
+      <DistanceField label="Distance" value={meters} onChange={setMetres} unit={unit} />
       <Text size="sm" c="dimmed">
-        Stored: {metres === null ? "nothing yet" : `${Math.round(metres)} m`}
+        Stored: {meters === null ? "nothing yet" : `${Math.round(meters)} m`}
       </Text>
     </Stack>
   );

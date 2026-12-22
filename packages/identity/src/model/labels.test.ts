@@ -17,7 +17,7 @@ describe("labels", () => {
     expect(APPLICATION_STATUSES.map(applicationStatusLabel)).toEqual(["Pending", "Approved", "Rejected"]);
   });
 
-  it("colours an active account green, a suspended one red, and a pending one amber", () => {
+  it("colors an active account green, a suspended one red, and a pending one amber", () => {
     expect(userStatusTone("active")).toBe("success");
     expect(userStatusTone("suspended")).toBe("error");
     expect(userStatusTone("pending")).toBe("warning");
@@ -29,7 +29,7 @@ describe("labels", () => {
     expect(userStatusLabel("pending")).toBe("Pending");
   });
 
-  it("colours application decisions", () => {
+  it("colors application decisions", () => {
     expect(applicationStatusTone("approved")).toBe("success");
     expect(applicationStatusTone("rejected")).toBe("error");
     expect(applicationStatusTone("pending")).toBe("warning");

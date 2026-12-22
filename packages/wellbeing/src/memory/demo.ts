@@ -37,7 +37,7 @@ export function buildDemoWellbeing(now: Date = new Date()): Required<WellbeingSe
   };
 
   const updates: InjuryUpdate[] = [
-    { id: "u-calf-1", injuryId: calf.id, kind: "reported", severity: "noticed", note: "Tight from the first kilometre. Eased off at 6 km.", attachments: [], createdAt: at(6) },
+    { id: "u-calf-1", injuryId: calf.id, kind: "reported", severity: "noticed", note: "Tight from the first kilometer. Eased off at 6 km.", attachments: [], createdAt: at(6) },
     { id: "u-calf-2", injuryId: calf.id, kind: "update", severity: "needs-attention", note: "Worse after Thursday's tempo. It hurts to push off.", attachments: sampleAttachments(2, demoIds.athlete), createdAt: at(4) },
     { id: "u-calf-3", injuryId: calf.id, kind: "update", severity: "managing", note: "Rested two days and rolled it. Walking is fine, running is not yet.", attachments: [], createdAt: at(1) },
     { id: "u-knee-1", injuryId: knee.id, kind: "reported", severity: "noticed", note: "A twinge on downhills.", attachments: [], createdAt: at(60) },

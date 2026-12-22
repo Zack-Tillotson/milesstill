@@ -91,7 +91,7 @@ export const PostingComment = {
   play: postAComment,
 };
 
-// A race the athlete set to kilometres. Everyone sees kilometres, whatever their own setting.
+// A race the athlete set to kilometers. Everyone sees kilometers, whatever their own setting.
 export const InKilometres = {
   args: { linkId: DEMO_ENDED_LINK },
   decorators: [withFollower(demoRaceDay)],

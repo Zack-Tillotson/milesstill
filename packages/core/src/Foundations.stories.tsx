@@ -3,7 +3,7 @@ import { Badge, Button, Group, Stack, Text, Title, Anchor } from "@mantine/core"
 import { brand, shades } from "./tokens";
 import { Num } from "./components/Num/Num";
 
-// Brand demonstration (NFR-007): the colour roles, type, and the standard interactive and status colours.
+// Brand demonstration (NFR-007): the color roles, type, and the standard interactive and status colors.
 function Swatch({ label, value, text = "#12161A" }: { label: string; value: string; text?: string }) {
   return (
     <Stack gap={4} w={150}>

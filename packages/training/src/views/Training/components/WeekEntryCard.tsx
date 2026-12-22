@@ -1,6 +1,6 @@
 "use client";
 
-import { Anchor, Group, Paper, Stack, Text } from "@mantine/core";
+import { Anchor, Box, Group, Paper, Stack, Text } from "@mantine/core";
 import { CoachNote, Num, StatusBadge, formatDistance, formatDuration, type DistanceUnit } from "@milesstill/core";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
 import { RunNotes } from "../../../components/RunNotes/RunNotes";
@@ -83,7 +83,10 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
               </Text>
             ) : null}
           </Stack>
-          <StatusBadge status={badge.status}>{badge.label}</StatusBadge>
+          {/* The badge keeps its words on a narrow phone: it never shrinks, so "Done" is not cut to "DO…". */}
+          <Box style={{ flexShrink: 0 }}>
+            <StatusBadge status={badge.status}>{badge.label}</StatusBadge>
+          </Box>
         </Group>
 
         {workout && !isRest ? (

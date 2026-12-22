@@ -12,7 +12,7 @@ export type PlanWorkoutLike = { date: DateKey; type: WorkoutType; distanceMetres
 export type ProgressLog = { date: DateKey; distanceMetres: number; feeling?: number | null };
 
 /** A point on the graph: `day` counts days from the start of the plan (the end of day 1 is day 1). */
-export type ProgressPoint = { day: number; metres: number };
+export type ProgressPoint = { day: number; meters: number };
 
 export type ProgressSeries = {
   /** The length of the plan in days. */
@@ -75,28 +75,28 @@ export function progressSeries(range: DateRange, workouts: readonly PlanWorkoutL
     actualByDay[dayIndex(range, log.date)] += Math.max(0, log.distanceMetres);
   }
 
-  const planned: ProgressPoint[] = [{ day: 0, metres: 0 }];
+  const planned: ProgressPoint[] = [{ day: 0, meters: 0 }];
   let runningPlanned = 0;
   for (let day = 0; day < totalDays; day += 1) {
     runningPlanned += plannedByDay[day];
-    planned.push({ day: day + 1, metres: runningPlanned });
+    planned.push({ day: day + 1, meters: runningPlanned });
   }
 
   const elapsed = elapsedDays(range, totalDays, today);
   let actual: ProgressPoint[] | null = null;
   let actualMetres = 0;
   if (elapsed >= 0) {
-    actual = [{ day: 0, metres: 0 }];
+    actual = [{ day: 0, meters: 0 }];
     let runningActual = 0;
     for (let day = 0; day <= elapsed; day += 1) {
       runningActual += actualByDay[day];
-      actual.push({ day: day + 1, metres: runningActual });
+      actual.push({ day: day + 1, meters: runningActual });
     }
     actualMetres = runningActual;
-    if (!loggedAny) actual = [{ day: 0, metres: 0 }];
+    if (!loggedAny) actual = [{ day: 0, meters: 0 }];
   }
 
-  return { totalDays, totalWeeks, planned, actual, plannedMetres: plannedByDay.reduce((sum, metres) => sum + metres, 0), actualMetres };
+  return { totalDays, totalWeeks, planned, actual, plannedMetres: plannedByDay.reduce((sum, meters) => sum + meters, 0), actualMetres };
 }
 
 export type WeekRowsOptions = {

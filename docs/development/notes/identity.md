@@ -22,7 +22,7 @@ Routes: `apps/web/src/navigation/routes.ts` is unchanged. The roles and paths fo
 
 ## Ports
 
-| Port | Method | Kind | Behaviour |
+| Port | Method | Kind | Behavior |
 | --- | --- | --- | --- |
 | `profiles` | `get(uid)` | read | The account: profile, roles and status. Null when there is no profile. |
 | `applications` | `get(uid)` | read | One application, or null. |
@@ -68,7 +68,7 @@ No rules were changed, so no tests were added under `packages/firebase/rules/`. 
 ## Assumptions
 
 - **A1. The ports are for one signed-in user.** `applications.submit` takes only `{ reason }`, as the contract does. The Firebase adapter sends it through the callable, which identifies the caller. The memory ports act for `seed.currentUid`.
-- **A2. A rejected applicant cannot apply again in the app.** Decisions are final in the MVP (`canDecideApplication`). The form is hidden once an application exists, whatever its status. The memory adapter refuses a second submit. The server's behaviour on a second submit is not in the contract and should refuse it too.
+- **A2. A rejected applicant cannot apply again in the app.** Decisions are final in the MVP (`canDecideApplication`). The form is hidden once an application exists, whatever its status. The memory adapter refuses a second submit. The server's behavior on a second submit is not in the contract and should refuse it too.
 - **A3. The admin's note is not shown to the applicant.** The `ApplyCoachView` shows the status and dates only. The PRD does not say the applicant sees a reason. The lead can change this.
 - **A4. Field limits in the UI.** The reason is 1 to 1000 characters after trimming (A10 in `api.md`). The admin note is at most 500 characters. Both are checked in `model/validation.ts`.
 - **A5. A missing `users/{uid}/status` reads as `pending`.** A new account with no status has no access to role callables (api notes A8), so `pending` is the honest label. It also means the admin sees no suspend action on it.
@@ -135,6 +135,6 @@ Run in the worktree on `wp/identity`:
 
 Storybook was also loaded in headless Chromium for all 36 identity stories (no console errors, the expected text on each), and two of the dense views were checked at 360px width.
 
-Not run: `next build`, `pnpm build:hosting` (the lead runs them). The Storybook a11y addon runs in the browser, not in the build; the stories use labelled inputs, labelled switches, and status badges with text, but the addon was not run.
+Not run: `next build`, `pnpm build:hosting` (the lead runs them). The Storybook a11y addon runs in the browser, not in the build; the stories use labeled inputs, labeled switches, and status badges with text, but the addon was not run.
 
 _Folded into `docs/high-level-design.md` (v0.13) and `docs/detailed-design.md` (v0.4) on 2026-12-20._

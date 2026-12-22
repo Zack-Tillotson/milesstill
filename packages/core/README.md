@@ -19,17 +19,17 @@ src/
 ## Components
 
 - `PageHeader`: page title (h1), optional back link above it, and actions that wrap under the title on phones.
-- `EmptyState`: centred message for a list or page with nothing in it, with one action.
+- `EmptyState`: centered message for a list or page with nothing in it, with one action.
 - `LoadingState`: a status line with a spinner and a visible label.
 - `ErrorState`: an error alert with an optional retry button.
 - `ConfirmButton`: a two-press button for actions that cannot be undone. Escape or blur cancels the first press.
 - `CopyLinkField`: a read-only field with a copy button.
-- `DistanceField`: a distance input. Stores metres, shows km or mi.
+- `DistanceField`: a distance input. Stores meters, shows km or mi.
 - `DurationField`: a time input (`h:mm:ss`, `m:ss`). Stores seconds.
 - `FeelingScale`: how the run felt, 1 to 10, as a radio group.
 - `HeartRateZonePicker`: heart rate zones Z1 to Z5, as a radio group with names.
 - `WeekStrip`: the days of a week with each day's status. Days can be selectable.
-- `StatusBadge`: a label in one of the four status colours, or neutral, with an icon.
+- `StatusBadge`: a label in one of the four status colors, or neutral, with an icon.
 - `NotificationBell`: the bell with an unread count, opening a menu of notifications.
 - `CoachNote`, `Num`: see their stories.
 

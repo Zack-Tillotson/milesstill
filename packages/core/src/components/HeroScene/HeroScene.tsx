@@ -2,7 +2,7 @@ import { brand } from "../../tokens";
 
 // The brand hero (docs/brand/identity.md, section 5) as a scene for the top of the front page, drawn as line art: two
 // ridges as thin lilac lines on the ink, and one flat yellow sun behind the far ridge, with only its top showing. There is
-// no gradient, no glow and no fill beyond the ink. The sun is the one moment of colour (D-112, D-113, D-114).
+// no gradient, no glow and no fill beyond the ink. The sun is the one moment of color (D-112, D-113, D-114).
 //
 // The ridges scroll sideways for ever, slowly, as if the camera were moving along the ground: the near ridge faster than
 // the far one. The sun does not move, and the far ridge passes in front of it. Each ridge is a tile that repeats, and the
@@ -58,11 +58,11 @@ function groundPath(ridge: Ridge): string {
 const farRidge: Ridge = { base: 0.64, amplitude: 0.06, phase: 0.6, harmonics: [1, 0.3] };
 const nearRidge: Ridge = { base: 0.88, amplitude: 0.05, phase: 1.9, harmonics: [1, 0.35] };
 
-/** The sun's colour. The brand's lime is the wordmark's "i", and the sun is not a brand colour, so it is a warm yellow. */
+/** The sun's color. The brand's lime is the wordmark's "i", and the sun is not a brand color, so it is a warm yellow. */
 export const SUN_COLOR = "#FFC93C";
 
-// The sun is a large disc, a little right of centre, behind the far ridge. The ridge passes in front of it as it scrolls,
-// so its centre sits below the ridge's average skyline by most of its radius, and only the top shows.
+// The sun is a large disc, a little right of center, behind the far ridge. The ridge passes in front of it as it scrolls,
+// so its center sits below the ridge's average skyline by most of its radius, and only the top shows.
 const sunFraction = 0.56;
 const sunX = sunFraction * TILE_WIDTH;
 const sunRadius = 250;

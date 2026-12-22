@@ -182,7 +182,7 @@ The core athlete experience: follow the plan, log activity, track progress.
 **FR-009 Log training events** (high, user_input)
 *As an athlete, I want to record a run Garmin did not, so that my coach sees the full picture.* Garmin is the record (FR-015). Adding a run by hand is the secondary way, and a later Garmin import of the same run takes over the manual log instead of adding a second (D-118).
 - An athlete can select a planned workout and mark it as complete.
-- When logging, the athlete can record actual metrics: distance, time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21). Distances show in miles by default, or in kilometres when the athlete chooses them in their account. A race can set its own unit for everyone who views it, and a single workout can be flipped for one visit (D-120).
+- When logging, the athlete can record actual metrics: distance, time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21). Distances show in miles by default, or in kilometers when the athlete chooses them in their account. A race can set its own unit for everyone who views it, and a single workout can be flipped for one visit (D-120).
 - The athlete can optionally add a comment and a feeling score from 1 to 10 (section 14).
 
 **FR-020 Check-in notes** (high, user_input)
@@ -205,11 +205,17 @@ The core athlete experience: follow the plan, log activity, track progress.
 - Photos are private. The athlete and their active coach can open them, through a link that works for 15 minutes.
 
 **FR-023 Distance units** (medium, user_input)
-*As an athlete, I want my distances in miles or kilometres, so that the app reads the way I think.*
-- The athlete chooses miles or kilometres in their account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.
+*As an athlete, I want my distances in miles or kilometers, so that the app reads the way I think.*
+- The athlete chooses miles or kilometers in their account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.
 - Every distance and pace follows the chosen unit: plans, runs, progress, the run list and the coach's view of an athlete's runs (in the coach's own unit).
 - A race event can set its own unit, for everyone who views it. It can also have a distance and a goal pace. Followers see the race's unit and distance, not the goal pace.
 - A single workout can be flipped to the other unit for the current visit. That never changes the account setting.
+
+**FR-024 A public page explains Miles Still** (medium, user_input)
+*As someone deciding whether the app is for me, I want to read what it is for and what it holds to, without signing in.*
+- The front page sells the product: who the app is for, how it works, the screens that do it, what is different, and one action that is repeated. Athletes come first. Coaches have one section, with an apply action.
+- `/why-miles-still/` is public, with no sign-in. It holds the story: what the app is for, the beliefs it holds to, the coach's voice and the people behind the athlete.
+- Proof is plain, checkable facts. No ratings, counts or quotes appear until there are real users to quote (D-121).
 
 **FR-010 View training progress and volume** (medium, user_input)
 *As an athlete, I want to see my progress, so that I stay motivated and can show my coach.*
@@ -398,7 +404,7 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | 2026-12-20 | An account can hold more than one role. The product owner holds Coach and Athlete. | Product owner (OQ-18, OQ-26) |
 | 2026-12-20 | **Import interval** of one hour is agreed (OQ-16). Garmin's contract has no live endpoint, so race days do not get a faster rate. | Product owner |
 | 2026-12-20 | **Invitation links** are valid for one day, can be used once, and the coach can revoke them before they are accepted (OQ-20). | Product owner |
-| 2026-12-20 | **Units.** The athlete picks kilometres or miles (OQ-21). **Heart-rate zones** use Garmin's zones (OQ-21). | Product owner |
+| 2026-12-20 | **Units.** The athlete picks kilometers or miles (OQ-21). **Heart-rate zones** use Garmin's zones (OQ-21). | Product owner |
 | 2026-12-20 | **Race Day comments** are not anonymous. The athlete can hide comments or turn commenting off. Spam is handled manually, comment by comment (OQ-23). | Product owner |
 | 2026-12-20 | **Brand direction D, long and quiet**, with light and dark modes. The name "Long Walk" is to be replaced, because of its association with the 1864 Navajo forced march (OQ-24). Options are in `docs/brand/brainstorm.md`. | Product owner |
 | 2026-12-20 | **Working name.** "Long Walk" is used across the docs until the rename (OQ-25). The GitHub repository was renamed to `longwalk` (OQ-27). | Product owner |
@@ -443,4 +449,5 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | 2026-12-20 | 0.16 | Internal name `milestill`. GitHub repository renamed to `milestill` (D-061, D-062). |
 | 2026-12-20 | 0.17 | FR-001 (plan templates) deferred after the MVP (D-075). Coaches see Garmin information read-only; messages are sent under database rules (D-076). |
 | 2026-12-21 | 0.18 | Internal name corrected to `milesstill` (the earlier `milestill` misspelled "Miles Still"). The GitHub repository is renamed to `milesstill` (D-119). |
-| 2026-12-22 | 0.19 | Units: miles by default, and each account chooses kilometres or miles. A race can set its own unit and goal distance and pace. A workout can be flipped for one visit (D-120, FR-023). |
+| 2026-12-22 | 0.19 | Units: miles by default, and each account chooses kilometers or miles. A race can set its own unit and goal distance and pace. A workout can be flipped for one visit (D-120, FR-023). |
+| 2026-12-22 | 0.20 | The front page sells the product: athletes first, with the screens of the plan, the check-in and the coach's view, what is different, and plain facts. The story moves to a public page, Why Miles Still (FR-024, D-121, D-122). |

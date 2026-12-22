@@ -44,7 +44,7 @@ export const NoComments: Story = {
 
 export const Loading: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.coach} roles={coachRoles} seed={{ behaviour: { reads: "pending", writes: "ok" } }}>
+    <StoryHarness uid={demoIds.coach} roles={coachRoles} seed={{ behavior: { reads: "pending", writes: "ok" } }}>
       <CommentThreadView {...args} />
     </StoryHarness>
   ),
@@ -52,7 +52,7 @@ export const Loading: Story = {
 
 export const ReadError: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.coach} roles={coachRoles} seed={{ behaviour: { reads: "error", writes: "ok" } }}>
+    <StoryHarness uid={demoIds.coach} roles={coachRoles} seed={{ behavior: { reads: "error", writes: "ok" } }}>
       <CommentThreadView {...args} />
     </StoryHarness>
   ),

@@ -4,7 +4,7 @@ import { metresToUnit, type DistanceUnit } from "@milesstill/core/units";
 /** Pace is per the same unit as distance. */
 export type PaceUnit = DistanceUnit;
 
-/** Seconds per kilometre (or mile). Null when there is no distance to divide by, or the inputs are not numbers. */
+/** Seconds per kilometer (or mile). Null when there is no distance to divide by, or the inputs are not numbers. */
 export function paceSecondsPerUnit(distanceMetres: number, durationSeconds: number, unit: PaceUnit): number | null {
   if (!Number.isFinite(distanceMetres) || !Number.isFinite(durationSeconds)) return null;
   if (distanceMetres <= 0 || durationSeconds < 0) return null;

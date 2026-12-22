@@ -86,7 +86,7 @@ export const LongConversation: Story = {
 // Type a message and send: the send stays in progress, so the composer shows its sending state.
 export const Sending: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behaviour: { reads: "ok", writes: "pending" } }}>
+    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behavior: { reads: "ok", writes: "pending" } }}>
       <ConversationView {...args} />
     </StoryHarness>
   ),
@@ -95,7 +95,7 @@ export const Sending: Story = {
 // Type a message and send: the send fails, and the error offers a retry with the text kept.
 export const SendError: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behaviour: { reads: "ok", writes: "fail" } }}>
+    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behavior: { reads: "ok", writes: "fail" } }}>
       <ConversationView {...args} />
     </StoryHarness>
   ),
@@ -103,7 +103,7 @@ export const SendError: Story = {
 
 export const Loading: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behaviour: { reads: "pending", writes: "ok" } }}>
+    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behavior: { reads: "pending", writes: "ok" } }}>
       <ConversationView {...args} />
     </StoryHarness>
   ),
@@ -111,7 +111,7 @@ export const Loading: Story = {
 
 export const ReadError: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behaviour: { reads: "error", writes: "ok" } }}>
+    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behavior: { reads: "error", writes: "ok" } }}>
       <ConversationView {...args} />
     </StoryHarness>
   ),

@@ -14,7 +14,7 @@ async function eventEnv(options: { commentsEnabled?: boolean } = {}): Promise<{ 
   seedAccount(env, "ath", { roles: ["athlete"], status: "active", displayName: "Alex Chen" });
   const event = await saveRaceEvent.handle(
     asUser("ath", {
-      name: "Harbour Marathon",
+      name: "Harbor Marathon",
       date: "2027-01-10",
       coachNotes: "Go out at 5:10 per km",
       shareFields: { notes: true, checkIns: true },
@@ -41,7 +41,7 @@ describe("saveRaceEvent", () => {
     expect(event).toMatchObject({
       id: eventId,
       athleteId: "ath",
-      name: "Harbour Marathon",
+      name: "Harbor Marathon",
       date: "2027-01-10",
       coachNotes: "Go out at 5:10 per km",
       linkId,
@@ -59,11 +59,11 @@ describe("saveRaceEvent", () => {
     const { env, eventId } = await eventEnv();
     const shareFields = { notes: true, checkIns: true };
     const set = await saveRaceEvent.handle(
-      asUser("ath", { eventId, name: "Harbour Marathon", date: "2027-01-10", shareFields, units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 }),
+      asUser("ath", { eventId, name: "Harbor Marathon", date: "2027-01-10", shareFields, units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 }),
       env.deps,
     );
     expect(set).toMatchObject({ units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 });
-    const kept = await saveRaceEvent.handle(asUser("ath", { eventId, name: "Harbour Marathon 2", date: "2027-01-10", shareFields }), env.deps);
+    const kept = await saveRaceEvent.handle(asUser("ath", { eventId, name: "Harbor Marathon 2", date: "2027-01-10", shareFields }), env.deps);
     expect(kept).toMatchObject({ units: "km", goalDistanceMetres: 42_195, goalPaceSecondsPerKm: 312 });
     expect(env.db.value(raceEventPath("ath", eventId))).toMatchObject({ units: "km" });
   });
@@ -71,9 +71,9 @@ describe("saveRaceEvent", () => {
   it("clears the unit and goals when they are sent as null, so the viewer's own setting applies again", async () => {
     const { env, eventId } = await eventEnv();
     const shareFields = { notes: true, checkIns: true };
-    await saveRaceEvent.handle(asUser("ath", { eventId, name: "Harbour Marathon", date: "2027-01-10", shareFields, units: "mi", goalDistanceMetres: 10_000 }), env.deps);
+    await saveRaceEvent.handle(asUser("ath", { eventId, name: "Harbor Marathon", date: "2027-01-10", shareFields, units: "mi", goalDistanceMetres: 10_000 }), env.deps);
     const cleared = await saveRaceEvent.handle(
-      asUser("ath", { eventId, name: "Harbour Marathon", date: "2027-01-10", shareFields, units: null, goalDistanceMetres: null }),
+      asUser("ath", { eventId, name: "Harbor Marathon", date: "2027-01-10", shareFields, units: null, goalDistanceMetres: null }),
       env.deps,
     );
     expect(cleared).not.toHaveProperty("units");
@@ -81,7 +81,7 @@ describe("saveRaceEvent", () => {
     expect(env.db.value(raceEventPath("ath", eventId))).not.toHaveProperty("units");
   });
 
-  it("refuses a unit that is not miles or kilometres, and a goal pace out of range", async () => {
+  it("refuses a unit that is not miles or kilometers, and a goal pace out of range", async () => {
     const env = testEnv();
     seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
     const shareFields = { notes: false, checkIns: false };
@@ -102,11 +102,11 @@ describe("saveRaceEvent", () => {
     env.db.seed(`${raceEventPath("ath", eventId)}/checkIns/c1`, { id: "c1", time: 5, note: "Mile 10", source: "manual" });
 
     const updated = await saveRaceEvent.handle(
-      asUser("ath", { eventId, name: "Harbour Marathon 2", date: "2027-03-20", shareFields: { notes: false, checkIns: true }, active: true }),
+      asUser("ath", { eventId, name: "Harbor Marathon 2", date: "2027-03-20", shareFields: { notes: false, checkIns: true }, active: true }),
       env.deps,
     );
 
-    expect(updated).toMatchObject({ id: eventId, linkId, name: "Harbour Marathon 2", date: "2027-03-20", deactivatesAt: raceDeactivationAt("2027-03-20") });
+    expect(updated).toMatchObject({ id: eventId, linkId, name: "Harbor Marathon 2", date: "2027-03-20", deactivatesAt: raceDeactivationAt("2027-03-20") });
     // Coach notes were not in the input, so the stored note stays.
     expect(updated.coachNotes).toBe("Go out at 5:10 per km");
     expect(env.db.value(raceEventPath("ath", eventId)).checkIns).toEqual({ c1: { id: "c1", time: 5, note: "Mile 10", source: "manual" } });
@@ -271,7 +271,7 @@ describe("getRacePublic", () => {
     const result = await getRacePublic.handle(asUser(null, { linkId }), env.deps);
 
     expect(result).toEqual({
-      name: "Harbour Marathon",
+      name: "Harbor Marathon",
       date: "2027-01-10",
       coachNotes: "Go out at 5:10 per km",
       commentsEnabled: true,
@@ -288,7 +288,7 @@ describe("getRacePublic", () => {
   it("hides the notes and check-ins the athlete did not share", async () => {
     const { env, eventId, linkId } = await eventEnv();
     env.db.seed(`${raceEventPath("ath", eventId)}/checkIns/c1`, { id: "c1", time: 1, note: "n", source: "manual" });
-    await saveRaceEvent.handle(asUser("ath", { eventId, name: "Harbour Marathon", date: "2027-01-10", shareFields: { notes: false, checkIns: false }, commentsEnabled: true }), env.deps);
+    await saveRaceEvent.handle(asUser("ath", { eventId, name: "Harbor Marathon", date: "2027-01-10", shareFields: { notes: false, checkIns: false }, commentsEnabled: true }), env.deps);
     const result = await getRacePublic.handle(asUser(null, { linkId }), env.deps);
     expect(result.coachNotes).toBeUndefined();
     expect(result.checkIns).toEqual([]);

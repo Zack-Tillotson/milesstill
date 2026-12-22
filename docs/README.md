@@ -7,7 +7,7 @@ The design and product documents. These are the source of truth: when code and a
 | `prd.md` | Product requirements (FR, NFR, open questions, decisions). | The product changes. |
 | `features.json` | Requirements as data, grouped by feature, with status. | A requirement or its status changes. |
 | `high-level-design.md` | Architecture: containers, packages, routes, authorization, data model, key flows, ADRs, risks. | A package, route, dependency, or architectural decision changes. |
-| `detailed-design.md` | How the built parts work: auth, profile, rules, validation, configuration, tests. | Any built behaviour changes. |
+| `detailed-design.md` | How the built parts work: auth, profile, rules, validation, configuration, tests. | Any built behavior changes. |
 | `development/feature-guide.md` | How to build a feature, the shared-file rules, and the definition of done. | The way the team works changes. |
 | `development/views-plan.md` | Every view that builds out the product, its package, route, requirements, and the work packages for parallel build. | A view is added, moved, or finished, or a work package changes. |
 | `brand/` | Brand story, personality, identity, logo, tokens (`tokens.json`), and `decisions.md`. | A brand decision is made. `scratch/` is git-ignored working material. |

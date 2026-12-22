@@ -15,9 +15,9 @@ export type RaceEvent = {
    * and a follower with no account sees miles.
    */
   units?: DistanceUnit;
-  /** The race distance, in metres. Optional. */
+  /** The race distance, in meters. Optional. */
   goalDistanceMetres?: number;
-  /** The goal pace, in seconds per kilometre. It shows per mile when the race is in miles. Optional. */
+  /** The goal pace, in seconds per kilometer. It shows per mile when the race is in miles. Optional. */
   goalPaceSecondsPerKm?: number;
   /** The UUID v4 the athlete shares offline. `raceLinks/{linkId}` maps it back to the event (functions only). */
   linkId: string;

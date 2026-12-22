@@ -17,7 +17,7 @@ export type CoachAthletesViewProps = {
   invitationsHref: string;
 };
 
-// The words for each reason. Attention is shown as text as well as colour (NFR-002).
+// The words for each reason. Attention is shown as text as well as color (NFR-002).
 const REASON_TEXT: Record<AttentionReason, string> = {
   injury: "Injury needs attention",
   "missed-runs": "Missed a run",

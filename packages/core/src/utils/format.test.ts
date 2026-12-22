@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_UNIT, formatDistance, formatDuration, isDistanceUnit, otherUnit, unitLabel } from "./format";
 
 describe("formatDistance", () => {
-  it("formats kilometres to one decimal", () => {
+  it("formats kilometers to one decimal", () => {
     expect(formatDistance(8000, "km")).toBe("8.0 km");
     expect(formatDistance(42195, "km")).toBe("42.2 km");
   });
@@ -32,7 +32,7 @@ describe("formatDuration", () => {
 describe("unit helpers", () => {
   it("names the units, and flips between them", () => {
     expect(unitLabel("mi")).toBe("Miles");
-    expect(unitLabel("km")).toBe("Kilometres");
+    expect(unitLabel("km")).toBe("Kilometers");
     expect(otherUnit("mi")).toBe("km");
     expect(otherUnit("km")).toBe("mi");
   });

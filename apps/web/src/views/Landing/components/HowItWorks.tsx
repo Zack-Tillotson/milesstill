@@ -3,15 +3,15 @@ import classes from "../Landing.module.css";
 import { SplitSection } from "./SplitSection";
 
 const steps: { icon: IconName; title: string; body: string }[] = [
-  { icon: "plan", title: "Plan", body: "The coach sets the week. Easy days are marked easy." },
-  { icon: "log", title: "Log", body: "You record the run and how it felt, in your own words, from 1 to 10." },
-  { icon: "sync", title: "Adjust", body: "The plan listens. The honest answer shapes the next week." },
+  { icon: "plan", title: "Your coach writes the plan", body: "The week is set by someone who knows you. Easy days are marked easy." },
+  { icon: "garmin", title: "Runs arrive, or go in by hand", body: "Runs come from Garmin. A run Garmin missed takes a minute to add. Say how it felt, from 1 to 10." },
+  { icon: "sync", title: "Your coach reads it and replies", body: "The honest answer shapes the next week. A short note back, not a report." },
 ];
 
-// How we work (story.md, D-007). White, with violet icons: one colour per context (identity.md, section 4).
+// How it works, as the product does it (D-007, D-121). White, with violet icons: one color per context (identity.md, section 4).
 export function HowItWorks() {
   return (
-    <SplitSection titleId="how-title" eyebrow="How it works" title="A plan that listens.">
+    <SplitSection titleId="how-title" eyebrow="How it works" title="Three steps, one plan." divided={false}>
       <ol className={classes.steps} role="list">
         {steps.map((step, index) => {
           const Icon = icons[step.icon];

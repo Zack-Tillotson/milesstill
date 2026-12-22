@@ -15,7 +15,7 @@ const withNotes = (notes: object) => createMemoryTrainingPorts({ notes: [{ athle
 export default {
   title: "Training/Views/DayNotes",
   component: DayNotesView,
-  args: { ports: withNotes({ feeling: 4, comment: "Left calf tight from the first kilometre. Eased off at 6 km." }), date: DATE },
+  args: { ports: withNotes({ feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km." }), date: DATE },
   argTypes: { ports: { control: false, table: { disable: true } } },
   decorators: [(Story: () => ReactNode) => <Box maw={390}><Story /></Box>],
   render: ({ ports, date }: Args) => (

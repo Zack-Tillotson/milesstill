@@ -10,7 +10,7 @@ type Props = {
   title?: string;
 };
 
-// The "mi" icon: the app icon and favicon. The "i" is the spark, in the brand colour (D-048).
+// The "mi" icon: the app icon and favicon. The "i" is the spark, in the brand color (D-048).
 export function BrandMark({ variant = "ink", size = 32, title = "Miles Still" }: Props) {
   const icon = appIcons[variant];
   return (

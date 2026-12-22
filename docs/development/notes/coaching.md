@@ -62,7 +62,7 @@ Errors: `getInvitationPreview` must return `not-found` for an unknown id. The ad
    - If the rule cannot allow this query, the fallback is a per-coach index `coachInvitations/{coachId}/{invitationId}` written by the functions. The view and port are the same; only `invitationPort.ts` changes.
 3. **`coachDashboards/{coachId}`**: `.read` for `auth.uid === $coachId`, no client write.
 
-## Functions behaviour needed (for the functions agent)
+## Functions behavior needed (for the functions agent)
 
 - `createInvitation`: coach role. UUID v4 id. `status: "pending"`, `createdAt`, `expiresAt = createdAt + 1 day`. `coachId` and `coachDisplayName` set from the caller. `athleteLabel` trimmed, optional.
 - `revokeInvitation`: caller must be the invitation's coach, and the invitation must be `pending` and unexpired (`canRevokeInvitation`). Sets `status: "revoked"`.
@@ -93,7 +93,7 @@ The signed-in routes (`/app/coach/`, `/app/coach/invitations/`, `/app/coach/prof
 2. Expiry: a pending invitation at or after `expiresAt` shows as expired (derived). The stored status stays `pending` until a function changes it.
 3. Expiry dates and times are shown in UTC ("21 Dec, 09:00 UTC") so every viewer sees the same instant.
 4. An athlete's name on an invitation is optional and kept on the coach's list only ("No name given" when blank). It is not shown to the athlete.
-5. "Needs attention" is missed runs in the last 7 days, or any unread message or comment. The list sorts attention first, then by name. Attention is shown as text ("Needs attention", "Missed a run", "Unread messages") as well as colour.
+5. "Needs attention" is missed runs in the last 7 days, or any unread message or comment. The list sorts attention first, then by name. Attention is shown as text ("Needs attention", "Missed a run", "Unread messages") as well as color.
 6. Profile limits are assumptions, not from the PRD: name 100, bio 2000, photo URL 2048, qualification 200 (max 20), offering name 100, description 500, price text 100 (max 20 offerings).
 7. Photo: https URL only, pasted by the coach. No upload for a coach's profile photo (per the brief). Photos on notes, comments and injuries are a separate feature (FR-022, `packages/media`).
 8. Pricing is free text. The platform does not process payments (ADR-006). The public page says so in words.

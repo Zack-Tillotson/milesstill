@@ -11,11 +11,11 @@ const render = (unit: "mi" | "km") =>
   );
 
 describe("WorkoutUnitToggle", () => {
-  it("offers kilometres when the workout is in miles", () => {
-    expect(render("mi")).toContain("Show in kilometres");
+  it("offers kilometers when the workout is in miles", () => {
+    expect(render("mi")).toContain("Show in kilometers");
   });
 
-  it("offers miles when the workout is in kilometres", () => {
+  it("offers miles when the workout is in kilometers", () => {
     expect(render("km")).toContain("Show in miles");
   });
 });

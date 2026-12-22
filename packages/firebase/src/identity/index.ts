@@ -42,7 +42,7 @@ export function createIdentityPorts(deps: DataDeps): IdentityPorts {
     subscribe: (uid, onChange, onError) => watch(userPreferencesPath(uid), parsePreferences)(onChange, onError),
     async save(uid, next) {
       const checked = parsePreferences(next);
-      if (!checked) throw new Error("Choose miles or kilometres.");
+      if (!checked) throw new Error("Choose miles or kilometers.");
       await set(ref(db, userPreferencesPath(uid)), checked);
     },
   };

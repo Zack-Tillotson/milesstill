@@ -47,7 +47,7 @@ function templateFor(dayIndex: number, week: number): Template | null {
         title: "Steady tempo",
         km: 12,
         zone: 3,
-        notes: week === 0 ? "Settle into the steady part by the second kilometre." : undefined,
+        notes: week === 0 ? "Settle into the steady part by the second kilometer." : undefined,
       };
     case 5:
       return { type: "recovery", title: "Recovery run", km: 6, zone: 1 };
@@ -216,7 +216,7 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
       {
         athleteId: demoIds.athlete,
         date: addDays(today, -2),
-        notes: { feeling: 4, comment: "Left calf tight from the first kilometre. Eased off at 6 km.", attachments: sampleAttachments(2, demoIds.athlete) },
+        notes: { feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km.", attachments: sampleAttachments(2, demoIds.athlete) },
       },
       // A check-in on a day with no run: how the athlete feels, said to the coach.
       { athleteId: demoIds.athlete, date: addDays(today, -4), notes: { feeling: 5, comment: "Sleeping badly this week, and work is heavy. Not sure the long run will go well." } },

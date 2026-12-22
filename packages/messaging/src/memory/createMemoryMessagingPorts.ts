@@ -14,7 +14,7 @@ type Listener = () => void;
  */
 export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): MessagingPorts {
   const data: MessagingSeed = { ...demoMessaging, ...seed };
-  const behaviour: Required<MemoryBehaviour> = { reads: "ok", writes: "ok", ...data.behaviour };
+  const behavior: Required<MemoryBehaviour> = { reads: "ok", writes: "ok", ...data.behavior };
   const conversations = new Map(Object.entries(data.conversations).map(([k, v]) => [k, [...v]]));
   const comments = new Map(Object.entries(data.comments).map(([k, v]) => [k, [...v]]));
   const notifications = new Map(Object.entries(data.notifications).map(([k, v]) => [k, v.map((n) => ({ ...n }))]));
@@ -40,17 +40,17 @@ export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): Messa
     for (const listener of listeners.get(key) ?? []) listener();
   }
 
-  /** Runs a read or write under the behaviour setting. */
+  /** Runs a read or write under the behavior setting. */
   function behave<T>(mode: "ok" | "fail" | "pending" | "error", value: () => T): Promise<T> {
     if (mode === "pending") return new Promise<T>(() => undefined);
     if (mode === "fail" || mode === "error") return Promise.reject(new Error("Could not reach the database. Try again."));
     return Promise.resolve().then(value);
   }
 
-  /** Live reads: the behaviour decides whether the list loads, fails, or stays loading. */
+  /** Live reads: the behavior decides whether the list loads, fails, or stays loading. */
   function live<T>(key: string, read: () => T, onValue: (value: T) => void, onError?: (error: Error) => void): Unsubscribe {
-    if (behaviour.reads === "pending") return () => undefined;
-    if (behaviour.reads === "error") {
+    if (behavior.reads === "pending") return () => undefined;
+    if (behavior.reads === "error") {
       const timer = setTimeout(() => onError?.(new Error("Could not load. Try again.")), 0);
       return () => clearTimeout(timer);
     }
@@ -77,7 +77,7 @@ export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): Messa
         if (!coachId) throw new Error("This athlete has no coach yet, so there is nobody to message.");
         const checked = checkMessageText(text, MESSAGE_MAX_LENGTH);
         if (!checked.ok) throw new Error(checked.reason === "empty" ? "Write a message first." : "That message is too long.");
-        return behave(behaviour.writes, () => {
+        return behave(behavior.writes, () => {
           const message = messageRecord({ id: nextId("m"), senderId: data.currentUserId, text: checked.text, sentAt: Date.now() });
           conversations.set(athleteId, [...(conversations.get(athleteId) ?? []), message]);
           changed(conversationKey(athleteId));
@@ -97,7 +97,7 @@ export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): Messa
       async add({ athleteId, logId, text, authorDisplayName, attachments = [] }) {
         const checked = checkComment(text, attachments, COMMENT_MAX_LENGTH);
         if (!checked.ok) throw new Error(checked.reason === "empty" ? "Write a comment, or add a photo." : "That comment is too long.");
-        return behave(behaviour.writes, () => {
+        return behave(behavior.writes, () => {
           const key = `${athleteId}/${logId}`;
           const comment: LogComment = {
             id: nextId("c"),
@@ -123,7 +123,7 @@ export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): Messa
         );
       },
       async markRead(uid, notificationId) {
-        return behave(behaviour.writes, () => {
+        return behave(behavior.writes, () => {
           const item: AppNotification | undefined = (notifications.get(uid) ?? []).find((n) => n.id === notificationId);
           if (!item || item.readAt !== undefined) return;
           item.readAt = Date.now();
@@ -131,7 +131,7 @@ export function createMemoryMessagingPorts(seed?: Partial<MessagingSeed>): Messa
         });
       },
       async dismiss(uid, dismissed) {
-        return behave(behaviour.writes, () => {
+        return behave(behavior.writes, () => {
           const now = Date.now();
           const ids = new Set(dismissed.map((n) => n.id));
           for (const item of notifications.get(uid) ?? []) {

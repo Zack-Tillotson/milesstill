@@ -31,7 +31,7 @@ describe("the web app manifest", () => {
   it("uses the brand's ink for the window and the splash screen", () => {
     expect(m.theme_color).toBe("#12161A");
     expect(m.background_color).toBe("#12161A");
-    // The page's own theme colour (layout.tsx) is the same.
+    // The page's own theme color (layout.tsx) is the same.
     expect(readFileSync(`${__dirname}/../app/layout.tsx`, "utf8")).toContain('themeColor: "#12161A"');
   });
 

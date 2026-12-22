@@ -47,7 +47,7 @@ export function Actions() {
         </Group>
       </Example>
 
-      <Example label='color="interactive | success | warning | error | info | gray" (a theme colour name)'>
+      <Example label='color="interactive | success | warning | error | info | gray" (a theme color name)'>
         <Group>
           {colors.map((c) => (
             <Button key={c} color={c}>

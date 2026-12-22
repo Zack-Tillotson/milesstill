@@ -15,7 +15,7 @@ export function Feedback() {
       intro="How the app tells the user what happened. Alert and Notification for messages, Badge for labels, Loader, Progress, and Skeleton for waiting."
       terms={["Alert", "Badge", "color", "variant", "title", "icon", "Loader type", "Progress sections"]}
     >
-      <Example label="Alert: color is the status. Uses this app's four status colours, each with an icon.">
+      <Example label="Alert: color is the status. Uses this app's four status colors, each with an icon.">
         <Stack gap="sm" maw={560}>
           <Alert color="success" title="Logged" icon={<CheckCircle size={20} />}>8.0 km saved to Tuesday.</Alert>
           <Alert color="warning" title="Key expires soon" icon={<Warning size={20} />}>Your Garmin key expires in 6 days.</Alert>

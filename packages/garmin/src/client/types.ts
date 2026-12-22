@@ -309,7 +309,7 @@ export type SummaryDTO = {
   startTimeGMT?: string;
   startLatitude?: number;
   startLongitude?: number;
-  /** Metres. */
+  /** Meters. */
   distance?: number;
   /** Seconds. */
   duration?: number;
@@ -385,7 +385,7 @@ export type SummarizedExerciseSet = {
 };
 
 /**
- * `SummarizedActivityDTO`: one item from the activity search. Durations are seconds, distances are metres,
+ * `SummarizedActivityDTO`: one item from the activity search. Durations are seconds, distances are meters,
  * and startTimeLocal is "yyyy-MM-dd HH:mm:ss" in the activity's own time zone (no offset).
  * Typed fields are the ones this package reads plus the training metrics of FR-015. The spec defines more.
  */

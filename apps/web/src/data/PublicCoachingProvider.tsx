@@ -16,16 +16,16 @@ export function PublicCoachingProvider({ children }: { children: ReactNode }) {
   const [ports, setPorts] = useState<CoachingPorts | null>(null);
   useEffect(() => {
     if (!demoReady) return;
-    let cancelled = false;
+    let canceled = false;
     if (demoRole !== null) {
       void loadDemoCoachingPublic().then((demo) => {
-        if (!cancelled && demo) setPorts(demo);
+        if (!canceled && demo) setPorts(demo);
       });
     } else {
       setPorts(createCoachingPublicPorts(firebaseApp()));
     }
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [demoReady, demoRole]);
   if (!ports) return <LoadingState />;

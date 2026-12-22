@@ -59,7 +59,7 @@ export function DataDisplay() {
         </Group>
       </Example>
 
-      <Example label='ThemeIcon: an icon in a coloured shape. variant and size.'>
+      <Example label='ThemeIcon: an icon in a colored shape. variant and size.'>
         <Group>
           <ThemeIcon size="lg"><Timer size={20} /></ThemeIcon>
           <ThemeIcon size="lg" variant="light" color="success"><Flag size={20} /></ThemeIcon>

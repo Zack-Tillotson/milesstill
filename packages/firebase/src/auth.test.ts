@@ -4,7 +4,7 @@ import { describeSignInError } from "./auth";
 describe("describeSignInError", () => {
   it("shows nothing when the user closes or replaces the popup", () => {
     expect(describeSignInError({ code: "auth/popup-closed-by-user" })).toBeNull();
-    expect(describeSignInError({ code: "auth/cancelled-popup-request" })).toBeNull();
+    expect(describeSignInError({ code: "auth/canceled-popup-request" })).toBeNull();
   });
   it("explains a blocked popup, a network failure, and a suspended account", () => {
     expect(describeSignInError({ code: "auth/popup-blocked" })).toMatch(/pop-ups/);

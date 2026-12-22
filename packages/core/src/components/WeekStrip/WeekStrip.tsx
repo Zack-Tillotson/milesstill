@@ -23,13 +23,13 @@ type Props = {
   ariaLabel?: string;
 };
 
-// Each status has a word and an icon as well as a colour (a colour alone is not enough).
-// "colour" is the status colour, or dimmed for quiet states, or undefined to keep the text colour.
-const statusMeta: Record<Status, { text: string; icon: typeof icons.done; colour?: string }> = {
-  planned: { text: "Planned", icon: icons.plannedRun, colour: "dimmed" },
-  done: { text: "Done", icon: icons.success, colour: "success" },
-  missed: { text: "Missed", icon: icons.missedRun, colour: "error" },
-  rest: { text: "Rest", icon: icons.more, colour: "dimmed" },
+// Each status has a word and an icon as well as a color (a color alone is not enough).
+// "color" is the status color, or dimmed for quiet states, or undefined to keep the text color.
+const statusMeta: Record<Status, { text: string; icon: typeof icons.done; color?: string }> = {
+  planned: { text: "Planned", icon: icons.plannedRun, color: "dimmed" },
+  done: { text: "Done", icon: icons.success, color: "success" },
+  missed: { text: "Missed", icon: icons.missedRun, color: "error" },
+  rest: { text: "Rest", icon: icons.more, color: "dimmed" },
   today: { text: "Today", icon: icons.week },
 };
 
@@ -58,7 +58,7 @@ export function WeekStrip({ days, selected, onSelect, ariaLabel = "Week" }: Prop
               {dayOfMonth(day.date)}
             </Num>
             {status && StatusIcon ? (
-              <Box component="span" display="flex" c={status.colour} style={{ justifyContent: "center", alignItems: "center", gap: 2 }}>
+              <Box component="span" display="flex" c={status.color} style={{ justifyContent: "center", alignItems: "center", gap: 2 }}>
                 <StatusIcon aria-hidden="true" size={14} weight="duotone" color="currentColor" />
                 <Text component="span" fz={11} lh={1.2}>
                   {status.text}

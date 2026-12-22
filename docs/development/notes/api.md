@@ -44,7 +44,7 @@ Realtime Database paths. "Athlete" is the athlete's uid, "coach" the coach's uid
 | `raceComments/{eventId}/{commentId}` | `RaceComment` (race-day) | athlete, coach, followers through `getRacePublic` (visible only) | functions (`postRaceComment`, `hideComment`) |
 | `raceEventOwner/{eventId}` | string: the athlete id (addition, see `rules.md`). The rules need it to find the athlete of a race comment's event | athlete (the one named in it) | functions (`saveRaceEvent`) |
 
-Date-keyed paths (`workouts`, `logs`) use `DateKey` (`YYYY-MM-DD`). All timestamps are epoch milliseconds, distances metres, durations seconds, zones 1 to 5, feelings 1 to 10.
+Date-keyed paths (`workouts`, `logs`) use `DateKey` (`YYYY-MM-DD`). All timestamps are epoch milliseconds, distances meters, durations seconds, zones 1 to 5, feelings 1 to 10.
 
 ## Callables
 
@@ -100,7 +100,7 @@ These are what the lead must confirm or change.
 
 **A12. Dominant heart-rate zone.** `dominantZone` picks the zone with the most seconds. A tie goes to the lower zone. An import stores `zone` from it, and the five-zone seconds are kept on the activity, not on the log.
 
-**A13. Activity sources return converted units.** `ImportedActivity` is metres and seconds, with `date` the local calendar day of the start (matching uses the date, FR-016). `ActivitySource` lives in `training/src/model/records.ts`, because `training` owns it and `garmin` implements it.
+**A13. Activity sources return converted units.** `ImportedActivity` is meters and seconds, with `date` the local calendar day of the start (matching uses the date, FR-016). `ActivitySource` lives in `training/src/model/records.ts`, because `training` owns it and `garmin` implements it.
 
 **A14. Notification and comment type names.** `Notification` and `Comment` clash with DOM types, so the records are `AppNotification` and `LogComment`. The stored shape is unchanged.
 

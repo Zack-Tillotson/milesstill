@@ -15,7 +15,7 @@ describe("paceSecondsPerUnit", () => {
 });
 
 describe("formatPace", () => {
-  it("formats minutes and seconds per kilometre", () => {
+  it("formats minutes and seconds per kilometer", () => {
     expect(formatPace(10000, 3120, "km")).toBe("5:12 /km");
     expect(formatPace(10000, 3125, "km")).toBe("5:13 /km");
   });
@@ -25,7 +25,7 @@ describe("formatPace", () => {
     expect(formatPace(1000, 3700, "km")).toBe("1:01:40 /km");
   });
 
-  it("gives a different figure per mile than per kilometre for the same run", () => {
+  it("gives a different figure per mile than per kilometer for the same run", () => {
     // 10 km in 52:00 is 5:12 per km, and 8:22 per mile.
     expect(formatPace(10000, 3120, "km")).toBe("5:12 /km");
     expect(formatPace(10000, 3120, "mi")).toBe("8:22 /mi");

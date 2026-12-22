@@ -1,5 +1,5 @@
 // Sample photos for Storybook, the demo and tests. They are drawn, not photographed: two ridge lines and a sun, in the brand's
-// colours (D-112, D-114). No real photo is shipped with the app.
+// colors (D-112, D-114). No real photo is shipped with the app.
 import { attachmentPath, type Attachment } from "../model/attachment";
 
 const INK = "#12161A";

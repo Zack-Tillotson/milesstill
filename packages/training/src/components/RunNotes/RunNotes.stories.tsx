@@ -35,7 +35,7 @@ export const FeelingOnly = { args: { notes: { feeling: 8 } } };
 export const ReadOnlyForCoach = { args: { notes: { feeling: 4, comment: "Hills on tired legs." }, onSave: undefined } };
 
 /** A note with photos. The coach sees them too. */
-export const WithPhotos = { args: { notes: { feeling: 5, comment: "Calf tight from the first kilometre.", attachments: sampleAttachments(2) } } };
+export const WithPhotos = { args: { notes: { feeling: 5, comment: "Calf tight from the first kilometer.", attachments: sampleAttachments(2) } } };
 
 /** Photos and nothing else: a note can be only a picture. */
 export const PhotosOnly = { args: { notes: { attachments: sampleAttachments(1) } } };

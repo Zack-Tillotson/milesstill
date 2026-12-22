@@ -33,7 +33,7 @@ describe("createGarminActivitySource", () => {
     expect(typeof port.listActivities).toBe("function");
   });
 
-  it("returns running activities only, converted to metres, seconds, the local date, and the dominant zone", async () => {
+  it("returns running activities only, converted to meters, seconds, the local date, and the dominant zone", async () => {
     const { client } = clientWith({ search: () => jsonResponse(activitySearch) });
     const source = createGarminActivitySource({ client, getKey: async () => "key" });
     const activities = await source.listActivities(range);

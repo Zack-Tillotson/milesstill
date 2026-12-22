@@ -25,7 +25,7 @@ const ZONE_NAMES: Record<HeartRateZone, string> = {
   5: "VO2 max",
 };
 
-/** "Z2 Easy". The zone number is always shown, so colour is not the only cue. */
+/** "Z2 Easy". The zone number is always shown, so color is not the only cue. */
 export function zoneLabel(zone: HeartRateZone): string {
   return `Z${zone} ${ZONE_NAMES[zone]}`;
 }

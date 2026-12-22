@@ -4,7 +4,7 @@ Status: final (D-011). See `decisions.md`.
 
 ## The story (agreed, D-005, D-011)
 
-Most of running is not the race. It is the Tuesday eight kilometres in the rain, the long run that goes slower than planned, the week nobody sees. Miles Still is for those miles. It keeps a record of what you did and how it felt, honestly, so a hard stretch shows up as a stretch, not a failure. The people behind you can see where you are, and cheer you on. There are miles still to go.
+Most of running is not the race. It is the Tuesday five miles in the rain, the long run that goes slower than planned, the week nobody sees. Miles Still is for those miles. It keeps a record of what you did and how it felt, honestly, so a hard stretch shows up as a stretch, not a failure. The people behind you can see where you are, and cheer you on. There are miles still to go.
 
 ## What we believe
 

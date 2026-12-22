@@ -166,7 +166,7 @@ export function InviteAcceptView({ invitationId, signedIn, onSignIn, appHref }: 
         ) : null}
 
         {info.state === "revoked" ? (
-          <Alert color="warning" variant="light" title="This invitation was cancelled">
+          <Alert color="warning" variant="light" title="This invitation was canceled">
             Ask your coach for a new invitation.
           </Alert>
         ) : null}

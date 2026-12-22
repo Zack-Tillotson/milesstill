@@ -11,7 +11,7 @@ type Props = {
   edited?: boolean;
 };
 
-// Where a run came from. The words say it, so the badge does not rely on colour.
+// Where a run came from. The words say it, so the badge does not rely on color.
 export function LogSourceBadge({ source, edited }: Props) {
   const Icon = source === "garmin" ? icons.garmin : icons.log;
   return (

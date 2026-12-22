@@ -23,8 +23,8 @@ const marathon: RaceEvent = {
   athleteId: DEMO_ATHLETE_ID,
   name: "Coastal Marathon",
   date: marathonDate,
-  coachNotes: "Start at the pace we practised, not the crowd's. Gels at 30 and 35 km. Walk the water stops if you need to.",
-  // No unit: each viewer sees the race in their own setting. The distance and goal pace are in metres and seconds per km.
+  coachNotes: "Start at the pace we practiced, not the crowd's. Gels at 30 and 35 km. Walk the water stops if you need to.",
+  // No unit: each viewer sees the race in their own setting. The distance and goal pace are in meters and seconds per km.
   goalDistanceMetres: 42_195,
   goalPaceSecondsPerKm: 312,
   linkId: DEMO_MARATHON_LINK,
@@ -40,7 +40,7 @@ const ended: RaceEvent = {
   athleteId: DEMO_ATHLETE_ID,
   name: "Ridge Trail Ultra",
   date: endedDate,
-  // A race with its own unit: it reads in kilometres for everyone, whatever their own setting.
+  // A race with its own unit: it reads in kilometers for everyone, whatever their own setting.
   units: "km",
   goalDistanceMetres: 50_000,
   linkId: DEMO_ENDED_LINK,

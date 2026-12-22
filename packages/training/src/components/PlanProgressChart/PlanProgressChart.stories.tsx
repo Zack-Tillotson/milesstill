@@ -34,7 +34,7 @@ export const NothingCompletedYet = {
   args: { unit: "mi", series: progressSeries(RANGE, planned, [], "2027-01-06"), showActual: true, label: "Planned and completed distance over the plan" },
 };
 
-// The same plan in kilometres: the axis, its label and the caption follow the unit.
+// The same plan in kilometers: the axis, its label and the caption follow the unit.
 export const InKilometres = {
   args: { unit: "km", series, showActual: true, label: "Planned and completed distance over the plan" },
 };

@@ -57,7 +57,7 @@ export function createMemoryIdentityPorts(seed: IdentitySeed = demoIdentity): Id
       },
       async save(uid, next) {
         const checked = parsePreferences(next);
-        if (!checked) throw new Error("Choose miles or kilometres.");
+        if (!checked) throw new Error("Choose miles or kilometers.");
         preferences.set(uid, checked);
         changed(preferenceListeners.get(uid) ?? new Set());
       },

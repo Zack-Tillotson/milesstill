@@ -6,13 +6,13 @@ import { icons } from "../../icons";
 
 type Status = "success" | "warning" | "error" | "info" | "neutral";
 
-// The four status colours (D-025), each with its icon. Neutral is grey and uses a plain mark.
-const statusMeta: Record<Status, { colour: string; icon: typeof icons.success }> = {
-  success: { colour: "success", icon: icons.success },
-  warning: { colour: "warning", icon: icons.warning },
-  error: { colour: "error", icon: icons.error },
-  info: { colour: "info", icon: icons.info },
-  neutral: { colour: "gray", icon: icons.more },
+// The four status colors (D-025), each with its icon. Neutral is gray and uses a plain mark.
+const statusMeta: Record<Status, { color: string; icon: typeof icons.success }> = {
+  success: { color: "success", icon: icons.success },
+  warning: { color: "warning", icon: icons.warning },
+  error: { color: "error", icon: icons.error },
+  info: { color: "info", icon: icons.info },
+  neutral: { color: "gray", icon: icons.more },
 };
 
 type Props = {
@@ -21,9 +21,9 @@ type Props = {
 };
 
 export function StatusBadge({ status, children }: Props) {
-  const { colour, icon: Icon } = statusMeta[status];
+  const { color, icon: Icon } = statusMeta[status];
   return (
-    <Badge color={colour} variant="light" leftSection={<Icon aria-hidden="true" size={14} weight="duotone" color="currentColor" />}>
+    <Badge color={color} variant="light" leftSection={<Icon aria-hidden="true" size={14} weight="duotone" color="currentColor" />}>
       {children}
     </Badge>
   );

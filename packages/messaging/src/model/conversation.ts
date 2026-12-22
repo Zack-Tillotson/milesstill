@@ -23,7 +23,7 @@ export function metaAfterMessage(
   };
 }
 
-/** Is this message the viewer's own? Own messages are shown differently, by more than colour. */
+/** Is this message the viewer's own? Own messages are shown differently, by more than color. */
 export function isOwnMessage(message: Pick<Message, "senderId">, uid: string): boolean {
   return message.senderId === uid;
 }

@@ -6,7 +6,7 @@ export default {
   component: SeverityBadge,
 };
 
-/** All three steps, mildest first. Each has its own colour and icon as well as its words. */
+/** All three steps, mildest first. Each has its own color and icon as well as its words. */
 export const AllSteps = {
   render: () => (
     <Group gap="sm">

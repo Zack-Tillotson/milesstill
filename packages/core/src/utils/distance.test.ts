@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { distanceInputValue, metresToUnit, unitToMetres } from "./distance";
 
 describe("metresToUnit", () => {
-  it("converts metres to kilometres and miles", () => {
+  it("converts meters to kilometers and miles", () => {
     expect(metresToUnit(8000, "km")).toBe(8);
     expect(metresToUnit(1609.344, "mi")).toBeCloseTo(1, 10);
   });
 });
 
 describe("unitToMetres", () => {
-  it("converts kilometres and miles to metres", () => {
+  it("converts kilometers and miles to meters", () => {
     expect(unitToMetres(1.23, "km")).toBe(1230);
     expect(unitToMetres(1, "mi")).toBe(1609.3);
   });

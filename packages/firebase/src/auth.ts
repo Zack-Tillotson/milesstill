@@ -46,7 +46,7 @@ export function describeSignInError(error: unknown): string | null {
   const code = typeof error === "object" && error !== null && "code" in error ? String((error as { code: unknown }).code) : "";
   switch (code) {
     case "auth/popup-closed-by-user":
-    case "auth/cancelled-popup-request":
+    case "auth/canceled-popup-request":
       return null;
     case "auth/popup-blocked":
       return "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.";

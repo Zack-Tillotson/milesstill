@@ -84,20 +84,20 @@ describe("conversation port", () => {
     await expect(ports.conversations.send({ athleteId: athlete, text: "Hi" })).rejects.toThrow(/no coach/);
   });
 
-  it("fails sends when the behaviour says so", async () => {
-    const ports = createMemoryMessagingPorts({ behaviour: { reads: "ok", writes: "fail" } });
+  it("fails sends when the behavior says so", async () => {
+    const ports = createMemoryMessagingPorts({ behavior: { reads: "ok", writes: "fail" } });
     await expect(ports.conversations.send({ athleteId: athlete, text: "Hi" })).rejects.toThrow(/Could not reach/);
   });
 
-  it("reports a read error through onError when the behaviour says so", async () => {
-    const ports = createMemoryMessagingPorts({ behaviour: { reads: "error", writes: "ok" } });
+  it("reports a read error through onError when the behavior says so", async () => {
+    const ports = createMemoryMessagingPorts({ behavior: { reads: "error", writes: "ok" } });
     await expect(
       firstValue<Message[]>((onValue, onError) => ports.conversations.subscribeMessages(athlete, 5, onValue, onError)),
     ).rejects.toThrow(/Could not load/);
   });
 
   it("never settles a pending send", async () => {
-    const ports = createMemoryMessagingPorts({ behaviour: { reads: "ok", writes: "pending" } });
+    const ports = createMemoryMessagingPorts({ behavior: { reads: "ok", writes: "pending" } });
     const result = await Promise.race([
       ports.conversations.send({ athleteId: athlete, text: "Hi" }).then(() => "sent"),
       new Promise((r) => setTimeout(() => r("still sending"), 10)),
