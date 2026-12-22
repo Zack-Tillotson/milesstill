@@ -45,5 +45,5 @@ All wordmarks and icons are outlines built from Manrope Bold, so they render the
 ## Open items
 
 - Trademark and clearance checks for "Miles Still" and the mark (OQ-24).
-- Favicon set (16, 32, 48 px, and the apple-touch icon): generate from `icon-mi-ink.svg` when the app is built.
+- Favicon set: the SVG favicon, the 180 px Apple icon, and the 192, 512 and maskable install icons are generated from `icon-mi-ink.svg` by `scripts/build-app-icons.mjs` (D-115). A 16, 32, 48 px `.ico` for old browsers is not made.
 - A social share image, built from the hero illustration and the wordmark.

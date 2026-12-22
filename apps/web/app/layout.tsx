@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "Miles Still",
   description: "We keep track. You keep going. A record of the ordinary miles, and how they felt.",
   applicationName: "Miles Still",
+  // Added to an iPhone's home screen, it opens as an app, with a dark status bar over the ink.
+  appleWebApp: { capable: true, title: "Miles Still", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

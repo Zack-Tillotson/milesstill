@@ -72,6 +72,8 @@ Routes are static pages (ADR-003). Each route is pre-rendered, and decides what 
 | `signed-out` | Log in (outlined) | `/sign-in/` |
 | `signed-in` | Open app | `/app/` |
 
+**Installable app.** `apps/web/app/manifest.ts` builds `/manifest.webmanifest` at build time (`dynamic = "force-static"`). `apps/web/src/manifest.test.ts` checks it: the app opens at `/app/` with scope `/`, the colours are the brand ink and match the page's theme colour, every icon exists at the size the manifest says, there is a 192 px, a 512 px and a maskable icon, and every shortcut is a real route in the registry. Chrome's own check (`Page.getInstallabilityErrors`) reports no errors on the built site. The icons are `apps/web/public/icons/icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, and `apps/web/app/apple-icon.png`. `node scripts/build-app-icons.mjs` renders them from `docs/brand/logo/icon-mi-ink.svg`, using the copy of `sharp` that Next.js installs.
+
 ## 3. Authentication
 
 ### 3.1 Auth states
@@ -452,3 +454,4 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-21 | 0.8 | Hero timings: the pan takes 3.2 s, then the sun rises. Both end within five seconds (tested). |
 | 2026-12-21 | 0.9 | Hero timings: the trail draws over 4.4 s, and the sun rises linearly once the pan has settled. |
 | 2026-12-21 | 1.0 | Hero scene reduced to line art: the sun is static, the trail is removed, and the only animation is the ridges' endless slow scroll, animated on the compositor, with a pause control and no motion under reduced motion (D-114). |
+| 2026-12-21 | 1.1 | Web app manifest, install icons and Apple icon, iOS home screen metadata, and `scripts/build-app-icons.mjs` (section 2, D-115). |
