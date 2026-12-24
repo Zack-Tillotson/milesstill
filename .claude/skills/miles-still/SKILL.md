@@ -9,8 +9,9 @@ Miles Still is a personal coaching app for distance runners. An athlete follows 
 
 ## Setup
 
-- The key is in the `MILES_STILL_KEY` environment variable. It looks like `msk_<id>_<secret>`. Never print it, never write it to a file, and never put it in a command the person can see. If it is missing, tell the person to make one: in Miles Still, open Account, then Agent access, choose a name and only the scopes the task needs, and copy the key once.
+- The key is `MILES_STILL_KEY`. The client reads it from the environment, or from a `.env` file in this skill's folder (`.claude/skills/miles-still/.env`, one line: `MILES_STILL_KEY=msk_...`). That file is git-ignored, so keep the key there and nowhere else, and keep the file readable by the owner only (`chmod 600`). A variable set in the environment wins over the file. It looks like `msk_<id>_<secret>`. Never print the key, never read or show the `.env` file, never write the key anywhere else, and never put it in a command the person can see. If it is missing, tell the person to make one: in Miles Still, open Account, then Agent access, choose a name and only the scopes the task needs, and copy the key once.
 - Run the client from the repository root: `node .claude/skills/miles-still/scripts/miles-still.mjs <command>`. It needs no install. Run it with no arguments to see every command and its usage.
+- **Pick the first command by the key's role.** To check that the key works, an athlete's key runs `plan`, and a coach's key runs `roster`. A coach account is not an athlete, so a coach key can never hold the athlete scopes, and `plan`, `week`, `runs`, `strength`, `notes`, `injuries`, `messages`, `races`, `check-in` and the rest of the `me` commands will always be refused for it. Do not use `plan` as a test on a coach key. If you do not know the role, ask the person.
 - Output is JSON on stdout. A failure is JSON on stderr and exit code 1. A mistake in the command itself exits 2 and sends nothing.
 
 ## Scopes: ask for the smallest set
@@ -36,7 +37,35 @@ Each command needs one scope. A key with too few scopes is refused with `403`, a
 | `athletes:read` | `athlete` (coach, one athlete, read only) |
 | `plans:write` | `save-plan`, `assign-plan` (coach) |
 
+A coach who writes plans needs `roster:read` too, to find the athlete's id, and `athletes:read` to see what the athlete already has. A key with only `plans:write` can save and assign a plan if it is given the athlete id, and nothing else.
+
 Athletes cannot change their plan. Coaches cannot read an athlete they no longer coach; the API refuses that.
+
+## Coaches
+
+A key is for one role. An athlete's key reads its own plan with `plan`. A coach's key cannot, and gets `missing-scope` for `plan`, so start a coach's session with `roster`.
+
+1. `roster` lists the athletes the coach coaches. Use the `athleteId` from it. Never guess an id.
+2. `athlete ATHLETE_ID week FROM TO` or `athlete ATHLETE_ID plan` reads an athlete, if the key has `athletes:read`.
+3. To write a plan, save a draft and then assign it. Both need `plans:write`. Write the body to a file, for example `plan.json`, then run `save-plan ATHLETE_ID --file plan.json`. The reply has the `planId`. Assigning a draft is `assign-plan ATHLETE_ID PLAN_ID --yes`, and it puts the plan in front of the athlete, so confirm first.
+
+The plan body:
+
+```json
+{
+  "plan": { "name": "Spring 10K", "description": "Optional.", "startDate": "2027-03-01", "endDate": "2027-03-28" },
+  "workouts": [
+    { "date": "2027-03-02", "title": "Easy run", "type": "easy", "distanceMetres": 8000, "durationSeconds": 2880, "zone": 2 },
+    { "date": "2027-03-04", "title": "Strength", "type": "strength", "durationSeconds": 2700 }
+  ]
+}
+```
+
+- `startDate` and `endDate` are `YYYY-MM-DD`. Every workout's `date` must fall inside them.
+- `type` is one of `easy`, `long`, `tempo`, `intervals`, `recovery`, `race`, `rest`, `cross`, `strength`.
+- `zone` is 1 to 5, and optional. `notes` is optional, up to 1,000 characters. `title` is up to 120 characters. The plan name is up to 120 characters, and the description up to 2,000.
+- Distances are metres and durations are seconds in the body, as with runs.
+- Saving a plan again with the same `planId` in the body replaces that draft. Send the id from the first reply to change it.
 
 ## Commands
 

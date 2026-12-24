@@ -1,7 +1,10 @@
 // Run with: node --test .claude/skills/miles-still/scripts
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { UsageError, baseUrlFrom, buildRequest, distanceMetres, keyFrom, parseArgs, parseDuration, run } from "./miles-still.mjs";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { UsageError, baseUrlFrom, buildRequest, distanceMetres, keyFrom, parseArgs, parseDuration, readEnvFile, run } from "./miles-still.mjs";
 
 const KEY = "msk_0123456789abcdef_secretsecret";
 const ENV = { MILES_STILL_KEY: KEY };
@@ -148,6 +151,13 @@ describe("sending", () => {
     assert.equal(limited.retryAfter, "30");
   });
 
+  it("adds a hint to a missing-scope refusal, so a coach key is steered to roster", async () => {
+    const result = await run(["plan"], ENV, fakeFetch(403, { error: { code: "missing-scope", message: 'This key does not have the "plan:read" scope.' } }).impl);
+    assert.equal(result.status, 403);
+    assert.match(result.body.error.hint, /roster/);
+    assert.equal(result.body.error.code, "missing-scope");
+  });
+
   it("reports a reply that is not JSON without throwing", async () => {
     const result = await run(["plan"], ENV, fakeFetch(502, "<html>bad gateway</html>").impl);
     assert.equal(result.body.error.code, "bad-response");
@@ -158,5 +168,27 @@ describe("sending", () => {
     await assert.rejects(run(["delete-run", "2027-03-10", "abc"], ENV, impl), UsageError);
     await assert.rejects(run(["plan"], {}, impl), UsageError);
     assert.equal(calls.length, 0);
+  });
+});
+
+describe("the .env file", () => {
+  const write = (text) => {
+    const path = join(mkdtempSync(join(tmpdir(), "ms-env-")), ".env");
+    writeFileSync(path, text);
+    return path;
+  };
+
+  it("reads the key and the address, with quotes, export and comments", () => {
+    const path = write(`# a comment\nexport MILES_STILL_KEY="${KEY}"\nMILES_STILL_URL='http://localhost:5001/api'\n`);
+    assert.deepEqual(readEnvFile(path), { MILES_STILL_KEY: KEY, MILES_STILL_URL: "http://localhost:5001/api" });
+  });
+
+  it("reads only the two names, so the file cannot set PATH or anything else", () => {
+    const path = write(`PATH=/tmp/evil\nNODE_OPTIONS=--require x\nMILES_STILL_KEY=${KEY}\n`);
+    assert.deepEqual(readEnvFile(path), { MILES_STILL_KEY: KEY });
+  });
+
+  it("is empty when the file is missing", () => {
+    assert.deepEqual(readEnvFile(join(tmpdir(), "does-not-exist", ".env")), {});
   });
 });

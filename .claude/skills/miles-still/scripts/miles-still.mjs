@@ -8,7 +8,7 @@
 // Run it with no arguments to see every command.
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const DEFAULT_BASE = "https://miles-still.web.app/api";
 const METRES_PER_MILE = 1609.344;
@@ -303,12 +303,39 @@ export async function run(argv, env = process.env, fetchImpl = fetch) {
     body = { error: { code: "bad-response", message: text.slice(0, 200) } };
   }
   const retryAfter = response.headers?.get?.("retry-after");
+  if (body?.error?.code === "missing-scope") {
+    body.error.hint = "An athlete's key runs plan, week, runs and the other athlete commands. A coach's key runs roster, athlete, save-plan and assign-plan, and never holds athlete scopes. Choose a command your key's scopes allow, or make a key with the scope in Account, Agent access.";
+  }
   return { status: response.status, body, ...(retryAfter ? { retryAfter } : {}) };
+}
+
+const ENV_FILE = fileURLToPath(new URL("../.env", import.meta.url));
+const ENV_NAMES = new Set(["MILES_STILL_KEY", "MILES_STILL_URL"]);
+
+/**
+ * The two settings this client uses, from a `.env` file beside the skill (git-ignored). Only those two names are read, so the file
+ * cannot change anything else. A missing or unreadable file is no error: the key may come from the environment instead.
+ */
+export function readEnvFile(path = ENV_FILE) {
+  let text;
+  try {
+    text = readFileSync(path, "utf-8");
+  } catch {
+    return {};
+  }
+  const found = {};
+  for (const line of text.split(/\r?\n/)) {
+    const match = /^\s*(?:export\s+)?([A-Z_]+)\s*=\s*(.*?)\s*$/.exec(line);
+    if (!match || !ENV_NAMES.has(match[1])) continue;
+    found[match[1]] = match[2].replace(/^(["'])(.*)\1$/, "$2");
+  }
+  return found;
 }
 
 async function main() {
   try {
-    const result = await run(process.argv.slice(2));
+    // A variable set in the environment wins over the file.
+    const result = await run(process.argv.slice(2), { ...readEnvFile(), ...process.env });
     const ok = result.status >= 200 && result.status < 300;
     (ok ? process.stdout : process.stderr).write(`${JSON.stringify(ok ? result.body : { status: result.status, ...(result.retryAfter ? { retryAfterSeconds: Number(result.retryAfter) } : {}), ...result.body }, null, 2)}\n`);
     process.exitCode = ok ? 0 : 1;
