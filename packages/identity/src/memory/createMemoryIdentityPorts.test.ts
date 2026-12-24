@@ -82,4 +82,53 @@ describe("memory identity ports", () => {
     const ports = createMemoryIdentityPorts(seed());
     expect((await ports.applications.list()).map((a) => a.uid)).toEqual(["athlete-jo"]);
   });
+
+  describe("agent keys", () => {
+    it("lists the signed-in user's keys newest first, and none for a user who has made none", async () => {
+      const alex = createMemoryIdentityPorts(seed({ currentUid: "athlete-alex" }));
+      const keys = await alex.agentKeys.list();
+      expect(keys.map((key) => key.keyId)).toEqual(["demo-key-1", "demo-key-0"]);
+      const sam = createMemoryIdentityPorts(seed({ currentUid: "coach-sam" }));
+      expect(await sam.agentKeys.list()).toEqual([]);
+    });
+
+    it("makes a key, shows the secret once, and lists it without the secret", async () => {
+      const ports = createMemoryIdentityPorts(seed({ currentUid: "athlete-alex" }));
+      const made = await ports.agentKeys.create({ name: "  Phone shortcut  ", scopes: ["plan:read", "plan:read", "runs:write"], lifetimeDays: 30 });
+      expect(made.key.startsWith("msk_")).toBe(true);
+      const [newest] = await ports.agentKeys.list();
+      expect(newest).toMatchObject({ keyId: made.keyId, name: "Phone shortcut", scopes: ["plan:read", "runs:write"], expiresAt: made.expiresAt });
+      expect(JSON.stringify(newest)).not.toContain(made.key);
+    });
+
+    it("refuses an empty name, a long name, no scopes, a scope the roles do not allow, and an unlisted lifetime", async () => {
+      const ports = createMemoryIdentityPorts(seed({ currentUid: "athlete-alex" }));
+      await expect(ports.agentKeys.create({ name: "  ", scopes: ["plan:read"] })).rejects.toThrow(/name/i);
+      await expect(ports.agentKeys.create({ name: "x".repeat(61), scopes: ["plan:read"] })).rejects.toThrow(/60/);
+      await expect(ports.agentKeys.create({ name: "Key", scopes: [] })).rejects.toThrow(/scope/i);
+      // Alex is an athlete only, so a coach scope is refused.
+      await expect(ports.agentKeys.create({ name: "Key", scopes: ["roster:read"] })).rejects.toThrow(/cannot give/);
+      await expect(ports.agentKeys.create({ name: "Key", scopes: ["plan:read"], lifetimeDays: 7 })).rejects.toThrow(/lifetime/i);
+    });
+
+    it("refuses an eleventh live key, and counts only keys that still work", async () => {
+      const ports = createMemoryIdentityPorts(seed({ currentUid: "athlete-alex" }));
+      // The seed holds one live key and one revoked key. Nine more make ten live keys.
+      for (let i = 0; i < 9; i += 1) await ports.agentKeys.create({ name: `Key ${i}`, scopes: ["plan:read"] });
+      await expect(ports.agentKeys.create({ name: "One too many", scopes: ["plan:read"] })).rejects.toThrow(/10 keys/);
+      const [first] = await ports.agentKeys.list();
+      await ports.agentKeys.revoke(first.keyId);
+      await expect(ports.agentKeys.create({ name: "Room again", scopes: ["plan:read"] })).resolves.toBeDefined();
+    });
+
+    it("revokes a key and keeps the first revocation time on a repeat", async () => {
+      const ports = createMemoryIdentityPorts(seed({ currentUid: "athlete-alex" }));
+      await ports.agentKeys.revoke("demo-key-1");
+      const revoked = (await ports.agentKeys.list()).find((key) => key.keyId === "demo-key-1");
+      expect(revoked?.revokedAt).toBeDefined();
+      await ports.agentKeys.revoke("demo-key-1");
+      expect((await ports.agentKeys.list()).find((key) => key.keyId === "demo-key-1")?.revokedAt).toBe(revoked?.revokedAt);
+      await expect(ports.agentKeys.revoke("nope")).rejects.toThrow(/not found/);
+    });
+  });
 });

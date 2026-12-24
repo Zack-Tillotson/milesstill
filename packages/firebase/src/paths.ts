@@ -106,6 +106,14 @@ export const logCommentPath = (athleteId: string, logId: string, commentId: stri
 
 // notifications/{uid}/{notificationId}
 export const notificationsPath = (uid: string) => `notifications/${id(uid, "uid")}`;
+
+// Agent keys (D-124). Functions only: the `private` tree and the bookkeeping below have no client rule, so they are denied.
+export const agentKeysPath = (uid: string) => `private/agentKeys/${id(uid, "uid")}`;
+export const agentKeyPath = (uid: string, keyId: string) => `${agentKeysPath(uid)}/${id(keyId, "keyId")}`;
+export const agentKeyIndexPath = (keyId: string) => `private/agentKeyIndex/${id(keyId, "keyId")}`;
+export const agentAuditPath = (uid: string) => `auditLog/${id(uid, "uid")}`;
+export const agentIdempotencyPath = (uid: string, key: string) => `idempotency/${id(uid, "uid")}/${id(key, "idempotencyKey")}`;
+export const agentRateLimitPath = (keyId: string, window: string) => `rateLimits/${id(keyId, "keyId")}/${id(window, "window")}`;
 export const notificationPath = (uid: string, notificationId: string) =>
   `${notificationsPath(uid)}/${id(notificationId, "notificationId")}`;
 

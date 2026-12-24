@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./model": "./src/model/records.ts",
+    "./model/checkInForm": "./src/model/checkInForm.ts",
     "./contracts": "./src/contracts.ts"
   },
   "scripts": {

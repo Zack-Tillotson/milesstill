@@ -22,6 +22,10 @@ export const access = {
   decideApplication: ["admin"],
   setRoles: ["admin"],
   setStatus: ["admin"],
+  // Agent keys (D-124): an active athlete or coach makes and revokes their own.
+  createAgentKey: ["athlete", "coach"],
+  listAgentKeys: ["athlete", "coach"],
+  revokeAgentKey: ["athlete", "coach"],
   // coaching
   createInvitation: ["coach"],
   revokeInvitation: ["coach"],

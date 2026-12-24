@@ -1,0 +1,69 @@
+---
+name: miles-still
+description: Read and change a runner's or coach's Miles Still training data (plan, week, runs, strength, check-in notes, injuries, messages, races; for coaches the roster and their athletes) through the Miles Still API with a personal agent key. Use when the person asks about their training in Miles Still, or to log, change or note a run, strength session, injury, check-in or message there.
+---
+
+# Miles Still
+
+Miles Still is a personal coaching app for distance runners. An athlete follows a plan, logs runs and strength sessions, writes a check-in note on how a day felt, reports injuries, and messages their coach. A coach sees the athletes they coach, writes plans, and messages and comments on their runs. Everything is per person: a key only ever reaches the data of the person who made it.
+
+## Setup
+
+- The key is in the `MILES_STILL_KEY` environment variable. It looks like `msk_<id>_<secret>`. Never print it, never write it to a file, and never put it in a command the person can see. If it is missing, tell the person to make one: in Miles Still, open Account, then Agent access, choose a name and only the scopes the task needs, and copy the key once.
+- Run the client from the repository root: `node .claude/skills/miles-still/scripts/miles-still.mjs <command>`. It needs no install. Run it with no arguments to see every command and its usage.
+- Output is JSON on stdout. A failure is JSON on stderr and exit code 1. A mistake in the command itself exits 2 and sends nothing.
+
+## Scopes: ask for the smallest set
+
+Each command needs one scope. A key with too few scopes is refused with `403`, and the message names the missing scope. Tell the person which scope to add in Agent access, and do not try another route to the same data.
+
+| Scope | Commands |
+| --- | --- |
+| `plan:read` | `plan`, `week` |
+| `runs:read` | `runs` |
+| `runs:write` | `log-run`, `edit-run`, `delete-run` (manual runs only) |
+| `strength:read` | `strength` |
+| `strength:write` | `log-strength`, `edit-strength`, `delete-strength` (manual sessions only) |
+| `notes:read` | `notes` |
+| `notes:write` | `set-notes`, `clear-notes` |
+| `injuries:read` | `injuries` |
+| `injuries:write` | `report-injury`, `injury-update`, `heal-injury` |
+| `messages:read` | `messages`, `comments`, `athlete-messages`, `athlete-comments` |
+| `messages:write` | `send-message`, `comment`, `athlete-send-message`, `athlete-comment` |
+| `race:read` | `races` |
+| `race:write` | `check-in` |
+| `roster:read` | `roster` (coach) |
+| `athletes:read` | `athlete` (coach, one athlete, read only) |
+| `plans:write` | `save-plan`, `assign-plan` (coach) |
+
+Athletes cannot change their plan. Coaches cannot read an athlete they no longer coach; the API refuses that.
+
+## Commands
+
+Dates are `YYYY-MM-DD`. Durations are `44:00`, `1:05:30` or plain seconds. Distances are `--km`, `--mi` or `--meters`, and the client sends meters.
+
+- Reads: `plan`, `week FROM TO`, `runs FROM TO`, `strength FROM TO`, `notes FROM TO`, `injuries`, `messages [--limit N]`, `comments LOG_ID`, `races`, `roster`, `athlete ATHLETE_ID plan|week|logs|strength|notes|injuries [FROM TO]`, `athlete-messages ATHLETE_ID`, `athlete-comments ATHLETE_ID LOG_ID`.
+- Runs: `log-run DATE --km 8 --duration 44:00 [--zone 1-5] [--feeling 1-10] [--comment TEXT]`; `edit-run DATE ID [fields] [--clear zone,feeling,comment]`; `delete-run DATE ID --yes`.
+- Strength: `log-strength DATE --duration 45:00 [--name TEXT] [--zone N] [--sets N] [--reps N]`; `edit-strength DATE ID [fields] [--new-date DATE]`; `delete-strength DATE ID --yes`.
+- Notes: `set-notes DATE [--feeling 1-10] [--comment TEXT]`; `clear-notes DATE --yes`.
+- Injuries: `report-injury --title TEXT --severity SEVERITY --started-on DATE [--note TEXT]`; `injury-update ID [--severity SEVERITY] [--note TEXT]`; `heal-injury ID [--note TEXT]`.
+- Messages: `send-message --text TEXT`; `comment LOG_ID --text TEXT`. Coach: `athlete-send-message ATHLETE_ID --text TEXT`; `athlete-comment ATHLETE_ID LOG_ID --text TEXT`.
+- Races: `check-in EVENT_ID --note TEXT [--place TEXT]`.
+- Coach plans: `save-plan ATHLETE_ID --file plan.json`; `assign-plan ATHLETE_ID PLAN_ID --yes`.
+- Anything else under `/v1/`: `request METHOD PATH [--query a=1] [--file body.json]`. Prefer a named command.
+
+Writes send an `Idempotency-Key` for you. If a write fails in a way that might have gone through (a timeout, a dropped connection, a `500`), check the state with a read before writing again. If you do retry, pass the same `--idempotency-key VALUE` so the write happens once.
+
+## Rules for the agent
+
+- **Never invent data.** Log a run only if the person says it happened, with the distance and time they gave. Do not estimate a distance, a time or a feeling, and do not add a note they did not ask for.
+- **Ask before anything that cannot be undone or that another person will see.** That means deleting a run, session or notes, assigning a plan, and sending a message or comment. Show the exact text or change first, and run the command only after a yes in the conversation. The client also refuses those commands without `--yes`, which is the point to ask.
+- **Imported runs and sessions are read only here.** A run or session that came from Garmin cannot be edited or deleted through the API; the API says so. Tell the person to change it in Garmin.
+- **Dates are the person's local day.** If you do not know the person's date or time zone, ask before logging a run or check-in. Do not log to a day you guessed.
+- **Units.** Storage is meters and seconds. The API has no route for the person's unit setting, so show distances in both kilometers and miles unless the person has said which they use.
+- **Keep the key out of the output.** Quote the person's data, not the key or any part of it.
+- **Failures.** `401`: the key is wrong, expired or revoked. Ask the person to make a new key. `403`: the key lacks a scope (see the table) or the person no longer has the role. `422`: the message says which field is wrong; fix it and say what you changed. `429`: wait for `retryAfterSeconds` and try again. Say plainly when something did not work.
+
+## What the API does not do
+
+Photos on notes, Garmin connection and disconnection, changes to roles or status, coach applications, and managing keys are all outside the API. Point the person to the app for them.

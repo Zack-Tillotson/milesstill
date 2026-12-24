@@ -2,7 +2,7 @@
 // calls a callable (contracts.ts), so the function re-checks the caller. See docs/development/feature-guide.md.
 import { get, onValue, ref, set } from "firebase/database";
 import { parsePreferences } from "@milesstill/identity/model/preferences";
-import type { AdminPort, ApplicationPort, IdentityPorts, PreferencesPort, ProfilePort, Unsubscribe } from "@milesstill/identity";
+import type { AdminPort, AgentKeysPort, ApplicationPort, IdentityPorts, PreferencesPort, ProfilePort, Unsubscribe } from "@milesstill/identity";
 import { callIdentity } from "../callables";
 import type { DataDeps } from "../data";
 import { applicationPath, applicationsPath, userPreferencesPath, userProfilePath, userRolesPath, userStatusPath, usersPath } from "../paths";
@@ -47,6 +47,17 @@ export function createIdentityPorts(deps: DataDeps): IdentityPorts {
     },
   };
 
+  // Keys are read and written only through callables: the database keeps their hashes where no client can read.
+  const agentKeys: AgentKeysPort = {
+    async list() {
+      return (await callIdentity(app, "listAgentKeys", {})).keys;
+    },
+    create: (input) => callIdentity(app, "createAgentKey", input),
+    async revoke(keyId) {
+      await callIdentity(app, "revokeAgentKey", { keyId });
+    },
+  };
+
   const applications: ApplicationPort = {
     async get(uid) {
       return toApplication(uid, await readValue(applicationPath(uid)));
@@ -68,5 +79,5 @@ export function createIdentityPorts(deps: DataDeps): IdentityPorts {
     setStatus: (input) => callIdentity(app, "setStatus", input),
   };
 
-  return { profiles, preferences, applications, admin };
+  return { profiles, preferences, agentKeys, applications, admin };
 }

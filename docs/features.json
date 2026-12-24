@@ -560,6 +560,64 @@
       ],
       "risks": [],
       "user_stories": []
+    },
+    {
+      "id": "FEAT-007",
+      "jira_key": "",
+      "title": "Agent Access",
+      "description": "Lets an AI agent read and change a person's training data for them, through a personal key the person makes on the Account view, with scopes they choose and can revoke. The agent reaches the same data and checks as the app.",
+      "priority": "medium",
+      "functional_requirements": [
+        {
+          "id": "FR-027",
+          "title": "An AI agent acts for the person, with a key they control",
+          "description": "An athlete or coach makes a scoped, expiring key that an AI agent uses to read and change only their own data, through an HTTP API.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "An athlete or coach makes a key on the Account view, with a name, scopes, and a lifetime of 30, 90 or 365 days. The key is shown once.",
+            "A key reaches only the data of the person who made it, within its scopes. A coach's key reads an athlete only while the coaching relationship is active.",
+            "A key cannot change roles or status, decide applications, connect or disconnect Garmin, or make, list or revoke keys. Photos are not part of the first version.",
+            "The person can revoke a key at any time, and it stops working on the next request.",
+            "A write can be retried without making a second record."
+          ],
+          "source": "user_input",
+          "status": "partial",
+          "status_note": "Built and tested in code. Not yet deployed. The owner's own key is the first to be tried."
+        }
+      ],
+      "non_functional_requirements": [
+        {
+          "id": "NFR-009",
+          "category": "security",
+          "description": "An agent key is a credential that can act for one person.",
+          "acceptance_criteria": "Keys are stored only as hashes and shown once. Each request is checked for expiry, revocation, the owner's status and roles, and scope, and is recorded in an audit log without bodies or keys. Tests cover each refusal."
+        }
+      ],
+      "dependencies": [
+        "FEAT-002",
+        "FEAT-003",
+        "FEAT-004"
+      ],
+      "assumptions": [
+        "An agent runs on a machine the person controls, and holds the key only in an environment variable."
+      ],
+      "constraints": [
+        "Keys are hashed, not encrypted, because the server never needs the secret back."
+      ],
+      "out_of_scope": [
+        "Photos through the API.",
+        "An MCP server. The same API can carry one later.",
+        "Connecting Garmin and managing keys through the API."
+      ],
+      "risks": [
+        {
+          "id": "RISK-011",
+          "description": "An agent key leaks, or an agent acts beyond what the person intended. The key can read injury notes and messages.",
+          "severity": "high",
+          "mitigation": "Keys are hashed and shown once, scoped, expire in 90 days by default, and are revoked at once. Each key is limited per minute and per day. The skill asks for the smallest scope and asks before any deletion or message. The audit log records routes and outcomes, never bodies or keys."
+        }
+      ],
+      "user_stories": []
     }
   ]
 }

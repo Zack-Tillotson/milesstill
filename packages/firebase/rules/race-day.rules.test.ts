@@ -63,11 +63,20 @@ describe("check-ins: the athlete adds manual check-ins to their own event", () =
     await assertFails(set(ref(athlete, checkInPath()), noSource));
   });
 
-  it("refuses a note over 1000 characters, and a position outside the globe", async () => {
+  it("lets the athlete add a place in their own words, up to 80 characters, as the app does", async () => {
     await t.seed({ [eventPath]: event });
     const athlete = t.as(ATHLETE, claims.athlete);
-    await assertSucceeds(set(ref(athlete, checkInPath("ci-1")), checkIn({ note: "n".repeat(1000) })));
-    await assertFails(set(ref(athlete, checkInPath("ci-2")), checkIn({ note: "n".repeat(1001) })));
+    await assertSucceeds(set(ref(athlete, checkInPath("ci-1")), checkIn({ place: "Mile 18" })));
+    await assertSucceeds(set(ref(athlete, checkInPath("ci-2")), checkIn({ id: "ci-2", place: "p".repeat(80) })));
+    await assertFails(set(ref(athlete, checkInPath("ci-3")), checkIn({ id: "ci-3", place: "p".repeat(81) })));
+    await assertFails(set(ref(athlete, checkInPath("ci-4")), checkIn({ id: "ci-4", place: 18 })));
+  });
+
+  it("refuses a note over 280 characters, the limit the app shows", async () => {
+    await t.seed({ [eventPath]: event });
+    const athlete = t.as(ATHLETE, claims.athlete);
+    await assertSucceeds(set(ref(athlete, checkInPath("ci-1")), checkIn({ note: "n".repeat(280) })));
+    await assertFails(set(ref(athlete, checkInPath("ci-2")), checkIn({ note: "n".repeat(281) })));
     await assertFails(set(ref(athlete, checkInPath("ci-3")), checkIn({ position: { lat: 91, lng: 0 } })));
     await assertFails(set(ref(athlete, checkInPath("ci-4")), checkIn({ position: { lat: 0, lng: 181 } })));
   });

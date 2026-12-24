@@ -52,7 +52,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 | `/app/admin/users/` | Admin | Users, roles, suspension (V-06). | As `/app/`. |
 | `/app/admin/applications/` | Admin | Coach applications (V-05). | As `/app/`. |
 | `/app/admin/templates/` | Admin | A placeholder. Templates are deferred (D-075). | As `/app/`. |
-| `/app/account/` | Any signed-in user | Account details and sign-out (V-02). | As `/app/`. |
+| `/app/account/` | Any signed-in user | Account details, the distance unit (D-120), agent access (D-124), and sign-out (V-02). | As `/app/`. |
 | `/app/apply/` | Any signed-in user | Apply for a coach account (V-04). | As `/app/`. |
 | `/brand/` | Anyone | Storybook: the brand and component library. | None. |
 
@@ -161,6 +161,7 @@ The rules are in `database.rules.json`. The full list of paths and rules is in `
 4. **Server-owned paths are written by functions.** Roles, status, applications, invitations, relationships, `athleteCoach`, summaries, assigned plans, drafts, the Garmin key, race links, and comment limits have no client write. The Admin SDK bypasses the rules, so the function is the check (HLD section 8).
 5. **Shape enforced where the client writes.** Profiles, coach profiles, manual logs, messages, comments, check-ins, notes, injuries and their updates, photos, and notification read and dismissed times are checked for fields, types, and lengths.
 6. **Sent records are kept.** Messages and log comments can be created, but not edited or deleted. Garmin logs cannot be deleted from the client. The `original` of an import is fixed once set.
+7. **Agent keys and their bookkeeping are server-only.** `private/agentKeys`, `private/agentKeyIndex`, `auditLog`, `idempotency` and `rateLimits` have no client rule. Every client read and write is refused, the owner's included. The API's functions check the key themselves and use the Admin SDK (D-124, D-125, ADR-025).
 
 **Rules by area** (summary; the full list is in `rules.md`):
 
@@ -239,10 +240,16 @@ The rules are tested in `packages/firebase/rules/`, against the Realtime Databas
 | Coach profile | Name 1 to 100; bio 0 to 2,000; photo https URL up to 2,048; qualifications 1 to 200 each, at most 20; offerings at most 20, with name 100, description 500, and price text 100 | Client, rule |
 | Race event name | 120 characters | Client, function |
 | Race coach notes | 2,000 characters. A blank value clears the note. | Client, function |
-| Race check-in note | Client 280 characters; rule 1,000 characters. The client limit is the one the athlete sees. | Client, rule |
-| Race check-in place | 80 characters | Client |
+| Race check-in note | 280 characters, in the client and in the rule. | Client, rule |
+| Race check-in place | 80 characters, in the client and in the rule. Text only. | Client, rule |
 | Race check-in position | Latitude -90 to 90, longitude -180 to 180, when present | Rule |
 | Race check-in time | Not more than a minute after now. A datetime that does not exist is refused. | Client |
+| Agent key name | 1 to 60 characters, not blank. | Callable, client |
+| Agent key scopes | At least one. Each is a scope the app knows, and each is allowed by the account's roles at the moment the key is made. | Callable, client |
+| Agent key lifetime | 30, 90 or 365 days. The default is 90. | Callable, client |
+| Agent keys per account | Ten live keys (not revoked and not expired). | Callable |
+| API race check-in | The note 1 to 280 characters. The place, if sent, is text of 80 characters at most. The event must be the athlete's own. | API handler |
+| API run and session writes | Manual records only. A date later than the allowed day is refused, and so is a distance of zero. Garmin records are changed in Garmin. | API handler |
 | Follower name | 1 to 60 characters, trimmed | Client, function |
 | Follower comment | 1 to 1,000 characters, trimmed | Client, function |
 | Garmin key | 1 to 500 characters, trimmed. Checked with Garmin before storing. | Function |
@@ -349,7 +356,7 @@ The items below are gathered from the build notes. Each one names what needs a d
 - Logs keep the dominant heart-rate zone only (OQ-H9). The applied freeze is whole-log (OQ-H10).
 - Time zones: "today" is the UTC day (OQ-H12).
 - Account rules for applicants and invitations (OQ-H14). Re-assignment (OQ-H16).
-- Plan description limit: the editor allows 1,000 characters, `savePlan` allows 2,000 (OQ-H17). Check-in note: the client allows 280, the rule allows 1,000. Confirm both.
+- Plan description limit: the editor allows 1,000 characters, `savePlan` allows 2,000 (OQ-H17).
 - `savePlan` needs an athlete (OQ-H15). `LogComment` has no `logDate` (OQ-H13).
 - Garmin: key lifetime, the key-creation steps in the connect view, and the activity types (OQ-H24, OQ-H25).
 - Application decisions are not notified in-app (OQ-H18).
@@ -364,6 +371,12 @@ The items below are gathered from the build notes. Each one names what needs a d
 - Proposed ADRs that the build follows: ADR-007, ADR-008, ADR-012 (OQ-H28).
 
 **Accepted for the MVP.** `acceptInvitation` can leave the claims behind the database for a rare failure, until the next role or status change (section 11). The admin lock is a 10-second lease. Two triggers that race can leave a coach's summary one change behind.
+
+**Agent API (D-124, ADR-025)**
+- Photos are not in the API. Notes and comments are written without them.
+- `auditLog`, `idempotency` and `rateLimits` have no cleanup job, so they grow with use.
+- The owner's own key is tried first, against the deployed `/api/v1/me/week`, before anyone else is given a key.
+- No MCP server. The same routes can carry one later.
 
 ### Strength sessions (D-123)
 
@@ -400,6 +413,9 @@ The contracts are in `packages/<domain>/src/contracts.ts`. The browser adapters 
 | `hideComment` | Athlete, own event | `{ eventId, commentId, status: visible \| hidden }` | `{ status }` | A deleted comment is refused. |
 | `postRaceComment` | Public | `{ linkId, authorName, text }` | `{ commentId, createdAt }` | Live link, commenting on, rate limit, then a visible comment. A refused comment writes nothing. |
 | `getRacePublic` | Public | `{ linkId }` | `PublicRace` | Only the shared fields, shared check-ins (without `source`), and visible comments. Not live: `not-found`. |
+| `createAgentKey` | Athlete or coach, active | `{ name, scopes, lifetimeDays? }` | `{ keyId, key, expiresAt }` | Makes a key: a random 256-bit secret, stored as its SHA-256 hash, with the index entry, in one update. `key` is returned once. Refuses a scope the roles do not allow, a lifetime off the list, and an eleventh live key. |
+| `listAgentKeys` | Athlete or coach, active | none | `{ keys }` | The caller's keys, newest first, without the hash or the secret. |
+| `revokeAgentKey` | Athlete or coach, active (own key) | `{ keyId }` | `{ revokedAt }` | Sets `revokedAt`. The key stops working on its next request. Another person's key reads as not found. |
 
 ### 11.2 Triggers and the scheduled import
 
@@ -428,6 +444,37 @@ These are not callables, so they have no access rule in `policy.ts`. Each is a t
 **Race comment rate limit.** Per link: five comments in any ten minutes, and twenty in any 24 hours. A sliding window kept in `raceCommentLimits/{linkId}` (at most 20 entries, for 24 hours). The check and the write are one transaction, so two posts at the same moment cannot both pass (RISK-008).
 
 **Garmin state changes.** `connect` gives `connected` from any state. `disconnect` gives `disconnected` from any state. `auth-failed` moves `connected` to `needs-reconnect` and leaves other states alone, so a late failure cannot reconnect a disconnected account. A successful import changes only `lastImportAt`. Only `connected` accounts are imported (ADR-019).
+
+### 11.3 The agent API
+
+`api` (`apps/functions/src/api/http.ts`) is one HTTP function, reached at `/api/v1/...` through the Hosting rewrite of `/api/**` (`firebase.json`). It sets no CORS headers and runs up to 10 instances. Each request goes through one pipeline (`router.ts`): match the route, or 404 → authenticate the key (`auth.ts`), or 401 or 403 → check the route's scope, or 403 → check the per-key limit (`ratelimit.ts`, 429 with `Retry-After`) → for a write with an `Idempotency-Key`, claim it, or replay the stored answer (`idempotency.ts`) → run the handler → record the outcome in `auditLog/{uid}` (`audit.ts`, never throws) → respond. Errors have one shape, `{ error: { code, message } }` (`errors.ts`). Validation messages name the field.
+
+A key is accepted only while the account's status is `active`. Scopes are cut to the roles the account holds at each request.
+
+| Route | Scope | Handler and notes |
+| --- | --- | --- |
+| `GET /v1/me/plan` | `plan:read` | The athlete's plans, newest first. |
+| `GET /v1/me/week?from&to` | `plan:read` | Planned workouts in the range. |
+| `GET /v1/me/logs?from&to` | `runs:read` | Run logs in the range. |
+| `POST /v1/me/logs` | `runs:write` | A manual run (`validateRunLog`, not in the future). |
+| `PATCH` / `DELETE /v1/me/logs/{date}/{id}` | `runs:write` | Manual runs only. A Garmin run is refused. |
+| `GET` / `POST /v1/me/logs/{logId}/comments` | `messages:read` / `messages:write` | Comments on the athlete's own runs. The coach must be active. |
+| `GET /v1/me/strength?from&to` | `strength:read` | Strength sessions in the range. |
+| `POST /v1/me/strength`, `PATCH` / `DELETE /v1/me/strength/{date}/{id}` | `strength:write` | Manual sessions only (`validateStrengthInput`). |
+| `GET /v1/me/notes?from&to`, `PUT /v1/me/notes/{date}` | `notes:read` / `notes:write` | Feeling and comment. Empty removes the day's notes. |
+| `GET /v1/me/injuries` | `injuries:read` | The athlete's injuries. |
+| `POST /v1/me/injuries`, `POST .../{id}/updates`, `POST .../{id}/heal` | `injuries:write` | Injury lifecycle (`reportInjury`, `updateInjury`, `healInjury`). No change once healed. |
+| `GET` / `POST /v1/me/messages` | `messages:read` / `messages:write` | The athlete's conversation. Writing needs an active coach. |
+| `GET /v1/me/races`, `PUT /v1/me/races/{id}` | `race:read` / `race:write` | `saveRaceEvent`, the same handler as the app. |
+| `POST /v1/me/races/{id}/check-ins` | `race:write` | A manual check-in with optional place. The event must be the athlete's own. |
+| `GET /v1/coach/roster` | `roster:read` | The coach's roster rows. |
+| `GET /v1/coach/athletes/{id}/plan`, `week`, `logs`, `strength`, `notes`, `injuries` | `athletes:read` | Reads for one athlete. Each checks the active relationship first, since the Admin SDK skips the rules. |
+| `GET` / `POST /v1/coach/athletes/{id}/messages` | `messages:read` / `messages:write` | Messages with the athlete. |
+| `GET` / `POST /v1/coach/athletes/{id}/logs/{logId}/comments` | `messages:read` / `messages:write` | Comments on one athlete's run. |
+| `POST /v1/coach/athletes/{id}/plans`, `POST .../plans/{planId}/assign` | `plans:write` | `savePlan` and `assignPlan`, the same handlers as the app. |
+
+A key is never accepted for role or status changes, application decisions, Garmin connection or disconnection, or key management.
+
 
 ## 12. Domain views
 
@@ -509,6 +556,7 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-22 | 0.10 | Units (D-120): `users/{uid}/preferences` (section 4.3), the unit and goals on `saveRaceEvent`, and the Account view's unit choice. |
 | 2026-12-22 | 0.11 | The front page sells the product (D-121) and the story moves to `/why-miles-still/` (C-06, FR-024). `ProductFrame` frames the product screens. |
 | 2026-12-24 | 0.12 | Strength training (D-123): `strengthSessions` (rules, section 5), the strength validation (section 6), Garmin import of strength sessions (section 11.2), the route `/app/strength/` (V-27). |
+| 2026-12-24 | 0.13 | Agent access (D-124, D-125, ADR-025): the `api` HTTP function and its routes (section 11.3), the agent key callables (section 11.1), the Account view's Agent access panel (section 2), the server-only key and bookkeeping paths (section 5, rule 7), and the race check-in limits now the same in the client and the rule (section 6). |
 | 2026-12-21 | 1.0 | Internal name and repository corrected to `milesstill` (D-119): the `@milesstill/*` packages, the root package, the `milesstill.demo` session key, and the repository. |
 | 2026-12-21 | 1.0 | Hero scene reduced to line art: the sun is static, the trail is removed, and the only animation is the ridges' endless slow scroll, animated on the compositor, with a pause control and no motion under reduced motion (D-114). |
 | 2026-12-21 | 1.1 | Web app manifest, install icons and Apple icon, iOS home screen metadata, and `scripts/build-app-icons.mjs` (section 2, D-115). |

@@ -69,9 +69,11 @@ Read and write columns follow api.md. "Functions" means `.write: false`, because
 | `notifications/{uid}/{notificationId}` | write: the owner, only to set `readAt` once. Every other field is unchanged. Functions create notifications and delete them |
 | `garminStatus/{athleteId}` | read: the athlete, or the coach of the athlete (read-only). Write: functions only |
 | `private/garmin/**` | no read and no write (default) |
+| `private/agentKeys/**`, `private/agentKeyIndex/**` | no read and no write (default). The agent key functions write them with the Admin SDK (D-124). |
+| `auditLog/**`, `idempotency/**`, `rateLimits/**` | no read and no write (default). The agent API writes them (D-124, D-125). |
 | `raceEvents/{athleteId}` | read: the athlete, or the coach of the athlete |
 | `raceEvents/{athleteId}/{eventId}` | write: functions only (`saveRaceEvent`, `setCommenting`) |
-| `raceEvents/{athleteId}/{eventId}/checkIns/{checkInId}` | write: the athlete, when the event exists under their id. Validate: `id` equals the key, `time` a number, `note` up to 1000, `source` is `manual`, `position` lat -90 to 90 and lng -180 to 180 when present. Read: as the event (the athlete and the coach of the athlete) |
+| `raceEvents/{athleteId}/{eventId}/checkIns/{checkInId}` | write: the athlete, when the event exists under their id. Validate: `id` equals the key, `time` a number, `note` up to 280, `place` text of up to 80 characters, `source` is `manual`, `position` lat -90 to 90 and lng -180 to 180 when present. Read: as the event (the athlete and the coach of the athlete) |
 | `raceEventOwner/{eventId}` | read: the athlete named in it (`ACTIVE`). Write: functions only (addition, see below) |
 | `raceComments/{eventId}` | read: the athlete of the event, or the coach of that athlete with an active relationship. The athlete id comes from `raceEventOwner`. Write: functions only |
 | `raceLinks/**` | no read and no write (default) |

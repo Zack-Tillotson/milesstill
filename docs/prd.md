@@ -305,6 +305,17 @@ The project brief asks to integrate with Garmin's personal APIs to automate trac
 *As a coach, I want to plan strength sessions for an athlete and see how many they did, so that strength is part of the plan without counting as a run.*
 - A coach can add a strength workout to a plan. It needs no distance or time, and it is done by a strength session on its day.
 - The coach's roster shows the strength sessions in the last seven days, against the strength workouts planned for them. Strength never raises the needs-attention flag.
+
+### FEAT-007 Agent access (medium)
+
+**FR-027 An AI agent acts for the person, with a key they control** (medium, user_input)
+*As an athlete or coach, I want an AI agent to read and change my training data for me, so that I can ask how my week is going, log a run or add a note without opening the app.*
+- An athlete or coach makes a key on the Account view, with a name, the scopes the agent needs, and a lifetime of 30, 90 or 365 days. The key is shown once.
+- A key reaches only the data of the person who made it, and only within its scopes. A coach's key reads an athlete only while the coaching relationship is active.
+- A key cannot change roles or status, decide applications, connect or disconnect Garmin, or make, list or revoke keys. Photos are not part of the first version.
+- The person can revoke a key at any time, and it stops working on the next request.
+- A write can be retried without making a second record.
+
 ## 8. Garmin integration notes
 
 These notes come from Garmin's own Personal API documentation (the Program FAQ and the Swagger documentation). The contract we build against is `docs/garmin/personal-api.openapi.json`, with source notes in `docs/garmin/README.md`. Garmin's open-source Python client was used as a cross-check. They describe FR-014 to FR-019.
@@ -334,6 +345,7 @@ These notes come from Garmin's own Personal API documentation (the Program FAQ a
 | NFR-006 | Responsive design | Athletes log from phones, often right after a run. | All athlete screens are usable at phone width. | **Proposed** |
 | NFR-007 | Brand consistency | The brand is defined before development begins and kept consistent. | A Storybook "brand demonstration" page exists and is used to verify brand compliance. | **Proposed** (from brief) |
 | NFR-008 | Observability and operations | The team can detect and diagnose failures, especially in the Garmin import. | Import failures are logged and visible to operators. | **Proposed** |
+| NFR-009 | Security | An agent key is a credential that can act for one person. | Keys are stored only as hashes and shown once. Each request is checked for the key's expiry, revocation, the owner's status and roles, and its scope, and is recorded in an audit log without bodies or keys. Tests cover each refusal. | **Proposed** |
 
 **Scale (OQ-12).** The MVP has one user in each role, the product owner. A Race Day page has 0 to 10 followers.
 
@@ -379,6 +391,7 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | RISK-007 | Garmin keys are personal credentials. A leak would let someone read an athlete's Garmin data. | High | Encrypt at rest, keep them out of client-readable data, log no key values, and delete them on disconnect (FR-014). | **Proposed** |
 | RISK-008 | Race Day followers comment without an account, which invites spam and abuse. | Medium | Rate limit comments. Followers are named, and the athlete can hide comments or turn commenting off. Spam is handled manually, comment by comment (OQ-23). | **Proposed** |
 | RISK-009 | An invitation link is forwarded to someone other than the intended athlete, who then joins under the coach. | Medium | The coach can revoke an invitation. Links are valid for one day and single-use (OQ-20). The athlete's identity is their Google account. | **Proposed** |
+| RISK-011 | An agent key leaks, or an agent acts beyond what the person intended. The key can read injury notes and messages. | High | Keys are hashed and shown once, scoped, expire in 90 days by default, and are revoked at once. Each key is limited per minute and per day. The skill asks for the smallest scope and asks before any deletion or message. The audit log records routes and outcomes, never bodies or keys (ADR-025). | **Proposed** |
 
 ## 13. Open questions
 
@@ -424,6 +437,7 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | 2026-12-20 | **Two roles on one account** have separate views (OQ-26). | Product owner |
 | 2026-12-20 | **Name: Miles Still.** Chosen over Long Walk (the 1864 Navajo association), Long March, Unhurried, and Still Miles. The name references Frost's "miles to go before I sleep". Trademark, domain, and app-store checks are still needed (OQ-24). | Product owner |
 | 2026-12-20 | **Brand identity v0.1 proposed** (`docs/brand/identity.md`, tokens in `docs/brand/tokens.json`): direction D, Source Sans 3, sage and stone palette, light and dark modes, WCAG AA checked. Treated as a pre-session draft: the identity is being re-derived step by step in the brand working session (`docs/brand/decisions.md`). Clearance is still open (OQ-24). | Product owner |
+| 2026-12-24 | An AI agent may act for a person only through a personal key that the person makes, with scopes they choose and can revoke (D-124, D-125, ADR-025). | Product owner |
 
 ## 15. Glossary
 
@@ -438,6 +452,7 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 - **Race Day link:** a short-lived UUID link to a race page, shared offline by the athlete.
 - **Adherence:** the share of planned work the athlete actually completed.
 - **Personal API key:** a key the athlete creates in Garmin Connect to let Miles Still read their Garmin data.
+- **Agent key:** a key a person makes for an AI agent, with the scopes they choose and an expiry date. It is not the Garmin Personal API key (FEAT-007, D-124).
 
 ## 16. Change log
 
@@ -465,3 +480,4 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | 2026-12-22 | 0.19 | Units: miles by default, and each account chooses kilometers or miles. A race can set its own unit and goal distance and pace. A workout can be flipped for one visit (D-120, FR-023). |
 | 2026-12-22 | 0.20 | The front page sells the product: athletes first, with the screens of the plan, the check-in and the coach's view, what is different, and plain facts. The story moves to a public page, Why Miles Still (FR-024, D-121, D-122). |
 | 2026-12-24 | 0.21 | Strength training (D-123, FR-025, FR-026): strength sessions are recorded beside runs, imported from Garmin, logged by hand, planned by a coach, and shown on the roster. They never complete or miss a run. |
+| 2026-12-24 | 0.22 | Agent access (FEAT-007, FR-027, NFR-009, RISK-011, D-124, D-125, ADR-025): a personal HTTP API with scoped, hashed, revocable keys, and a Claude skill as its first client. |

@@ -519,7 +519,10 @@
                 ".validate": "newData.isNumber()"
               },
               "note": {
-                ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 1000"
+                ".validate": "newData.isString() && newData.val().length <= 280"
+              },
+              "place": {
+                ".validate": "newData.isString() && newData.val().length <= 80"
               },
               "position": {
                 ".validate": "newData.hasChildren(['lat', 'lng'])",

@@ -55,7 +55,7 @@ describe("function exports", () => {
   });
 
   it("export nothing that is not a contract callable or a background function", () => {
-    expect(Object.keys(functions).sort()).toEqual([...allNames, ...BACKGROUND].sort());
+    expect(Object.keys(functions).sort()).toEqual([...allNames, ...BACKGROUND, "api"].sort());
   });
 
   it("export the triggers and the scheduled import, which have no access rule (they are not callables)", () => {

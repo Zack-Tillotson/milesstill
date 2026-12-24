@@ -3,6 +3,7 @@
 // calls the callables in contracts.ts for every write. Views never see Firebase.
 import type { IdentityCallables } from "./contracts";
 import type { UserPreferences } from "./model/preferences";
+import type { AgentKeySummary } from "./model/agentKeys";
 import type { CoachApplication, UserStatus } from "./model/records";
 import type { Role } from "./roles";
 
@@ -68,9 +69,17 @@ export type AdminPort = {
   setStatus(input: SetStatusInput): Promise<SetStatusOutput>;
 };
 
+/** The signed-in person's agent keys (D-124). The secret is in `create`'s result once, and nowhere else. */
+export type AgentKeysPort = {
+  list(): Promise<AgentKeySummary[]>;
+  create(input: IdentityCallables["createAgentKey"]["input"]): Promise<IdentityCallables["createAgentKey"]["output"]>;
+  revoke(keyId: string): Promise<void>;
+};
+
 export type IdentityPorts = {
   profiles: ProfilePort;
   preferences: PreferencesPort;
+  agentKeys: AgentKeysPort;
   applications: ApplicationPort;
   admin: AdminPort;
 };

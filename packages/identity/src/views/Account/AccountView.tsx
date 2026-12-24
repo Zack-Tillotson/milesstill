@@ -8,6 +8,7 @@ import { useIdentityPorts } from "../../IdentityProvider";
 import { roleLabel, userStatusLabel, userStatusTone } from "../../model/labels";
 import { useSession } from "../../session";
 import { useUnits } from "../../UnitsProvider";
+import { AgentAccessPanel } from "./components/AgentAccessPanel";
 
 export type AccountViewProps = {
   onSignOut: () => void;
@@ -94,6 +95,8 @@ export function AccountView({ onSignOut, applyHref }: AccountViewProps) {
           </Group>
         </Radio.Group>
       </Paper>
+
+      <AgentAccessPanel roles={user.roles} />
 
       {isCoach ? null : (
         <Text>
