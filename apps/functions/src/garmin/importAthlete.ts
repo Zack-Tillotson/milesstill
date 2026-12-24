@@ -4,9 +4,9 @@
 import { canImport, nextGarminState, safeFailureReason, type GarminState, type GarminStatus } from "@milesstill/garmin/model/records";
 import { createGarminActivitySource, type GarminActivitySourceOptions } from "@milesstill/garmin/source";
 import { GarminRateLimitError } from "@milesstill/garmin/client";
-import { garminStatusPath, logsPath, privateGarminPath, workoutsPath } from "@milesstill/firebase/paths";
+import { garminStatusPath, logsPath, privateGarminPath, strengthSessionsPath, workoutsPath } from "@milesstill/firebase/paths";
 import type { DateKey } from "@milesstill/shared";
-import type { PlannedWorkout, RunLog, DateRange } from "@milesstill/training/model";
+import type { ImportedStrengthSession, PlannedWorkout, RunLog, DateRange, StrengthSession } from "@milesstill/training/model";
 import * as logger from "firebase-functions/logger";
 import { clean, readPath } from "../lib/accounts";
 import type { Deps } from "../lib/deps";
@@ -15,6 +15,7 @@ import { openGarminKey, type SealedKey } from "../lib/garminCrypto";
 import { notifyImported } from "../notifications/handlers";
 import { failureKindOf, StoredKeyError, errorNameOf, type FailureKind } from "./failure";
 import { planImportWrites, type KnownLog } from "./planWrites";
+import { planStrengthWrites, type KnownStrength } from "./strengthWrites";
 import { importRangeFor } from "./window";
 
 export type ImportResult =
@@ -46,8 +47,10 @@ export async function importAthleteRuns(deps: Deps, athleteId: string, options: 
     const { known, manual } = await readKnownLogs(deps, athleteId, range);
     const workoutsByDate = await readWorkoutsByDate(deps, athleteId, range);
     const plan = planImportWrites({ athleteId, activities, known, manual, workoutsByDate, now, newId: deps.newId });
+    const strength = await planStrength(deps, athleteId, source, range, now);
 
-    if (Object.keys(plan.writes).length > 0) await deps.db.ref().update(cleanAll(plan.writes));
+    const writes = { ...plan.writes, ...strength.writes };
+    if (Object.keys(writes).length > 0) await deps.db.ref().update(cleanAll(writes));
     const recorded = await markImportSucceeded(deps, athleteId, now, status);
     if (!recorded) logger.warn("garmin import finished after the connection changed", { athleteId });
 
@@ -62,6 +65,39 @@ export async function importAthleteRuns(deps: Deps, athleteId: string, options: 
   } catch (error) {
     return recordFailure(deps, athleteId, error, now, status);
   }
+}
+
+/**
+ * The strength sessions this run writes (D-123). A problem with the strength search is logged and skipped: it must not stop
+ * the athlete's runs from importing, since the type keys are not confirmed on a live account yet (OQ-28).
+ */
+async function planStrength(
+  deps: Deps,
+  athleteId: string,
+  source: ReturnType<typeof createGarminActivitySource>,
+  range: DateRange,
+  now: number,
+): Promise<{ writes: Record<string, StrengthSession> }> {
+  try {
+    const sessions: ImportedStrengthSession[] = await source.listStrengthSessions(range);
+    const known = await readKnownStrength(deps, athleteId, range);
+    return { writes: planStrengthWrites({ athleteId, sessions, known, now, newId: deps.newId }).writes };
+  } catch (error) {
+    // An expired key or a rate limit ends the whole import in the run search, which comes first. This is anything else.
+    logger.warn("garmin strength import skipped", { athleteId, error: errorNameOf(error) });
+    return { writes: {} };
+  }
+}
+
+async function readKnownStrength(deps: Deps, athleteId: string, range: DateRange): Promise<Map<string, KnownStrength>> {
+  const byDate = (await deps.db.ref(strengthSessionsPath(athleteId)).orderByKey().startAt(range.from).endAt(range.to).get()).val() as Dated<StrengthSession>;
+  const known = new Map<string, KnownStrength>();
+  for (const [date, byId] of Object.entries(byDate ?? {})) {
+    for (const [id, session] of Object.entries(byId ?? {})) {
+      if (session.externalId) known.set(session.externalId, { id, date: date as DateKey, session });
+    }
+  }
+  return known;
 }
 
 async function readApiKey(deps: Deps, athleteId: string): Promise<string> {
@@ -102,8 +138,8 @@ async function readWorkoutsByDate(deps: Deps, athleteId: string, range: DateRang
 }
 
 /** Drops undefined fields in every log, which the database rejects. */
-function cleanAll(writes: Record<string, RunLog>): Record<string, RunLog> {
-  return Object.fromEntries(Object.entries(writes).map(([path, log]) => [path, clean(log)]));
+function cleanAll<T extends object>(writes: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(writes).map(([path, value]) => [path, clean(value)]));
 }
 
 /**

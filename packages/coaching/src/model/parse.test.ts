@@ -28,6 +28,15 @@ describe("parseClientSummaries", () => {
   it("returns nothing for an empty dashboard", () => {
     expect(parseClientSummaries(null)).toEqual([]);
   });
+  it("reads the strength counts when there are some, and leaves them out of a row without any (D-123)", () => {
+    const out = parseClientSummaries({
+      a: { displayName: "A", strengthSessions7d: 2, strengthPlanned7d: 3 },
+      b: { displayName: "B", strengthSessions7d: 0 },
+    });
+    expect(out[0]).toMatchObject({ strengthSessions7d: 2, strengthPlanned7d: 3 });
+    expect(out[1]).not.toHaveProperty("strengthSessions7d");
+    expect(out[1]).not.toHaveProperty("strengthPlanned7d");
+  });
 });
 
 describe("parseCoachProfile", () => {

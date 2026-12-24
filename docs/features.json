@@ -128,6 +128,18 @@
           ],
           "source": "inferred",
           "status": "built"
+        },
+        {
+          "id": "FR-026",
+          "title": "A coach plans strength, and sees it",
+          "description": "A coach can add a strength workout to a plan, and the roster shows the strength sessions against it (D-123).",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "A strength workout needs no distance or time, and it is done by a strength session on its day.",
+            "The roster shows the strength sessions in the last seven days, and strength never raises the needs-attention flag."
+          ],
+          "source": "user_input",
+          "status": "built"
         }
       ],
       "non_functional_requirements": [],
@@ -457,6 +469,19 @@
             "An expired or revoked key stops the import, and the athlete is asked to reconnect."
           ],
           "source": "inferred",
+          "status": "built"
+        },
+        {
+          "id": "FR-025",
+          "title": "Strength sessions",
+          "description": "Garmin strength activities and sessions the athlete logs by hand are recorded beside runs, with no distance (D-123).",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "Garmin's strength activities are imported as strength sessions, and a repeat import updates the same session.",
+            "The athlete can log a session by hand, change one they logged, or remove it. A Garmin session is changed in Garmin.",
+            "A strength session never completes a run, is never matched to one, and does not count toward run volume or adherence."
+          ],
+          "source": "user_input",
           "status": "built"
         }
       ],

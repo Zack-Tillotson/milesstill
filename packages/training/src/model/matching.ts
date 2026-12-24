@@ -3,7 +3,7 @@
 // The rule: a run matches the planned run on the same calendar day. Rest workouts are not runs. When
 // several runs are planned that day, the one with the closest distance wins. An athlete's own choice
 // always wins over the rule: an existing log matched by the athlete keeps its match on re-import.
-import type { ImportedActivity, MatchSource, PlannedWorkout, RunLog } from "./records";
+import { isRunWorkout, type ImportedActivity, type MatchSource, type PlannedWorkout, type RunLog } from "./records";
 
 export type MatchResult = {
   /** Undefined when the run is unplanned. */
@@ -23,7 +23,7 @@ export function matchActivityToWorkout(
   }
 
   const candidates = workouts.filter(
-    (workout) => workout.date === activity.date && workout.type !== "rest",
+    (workout) => workout.date === activity.date && isRunWorkout(workout),
   );
   if (candidates.length === 0) return { matchedBy: "auto" };
 

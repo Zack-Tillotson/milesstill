@@ -43,6 +43,9 @@ const clients: ClientSummary[] = [
     // The calf in the wellbeing demo: open, and being managed, so it is shown but does not raise a flag.
     openInjuries: 1,
     worstInjury: "managing",
+    // Strength is shown beside the runs and never raises the flag (D-123): two of three sessions done this week.
+    strengthSessions7d: 2,
+    strengthPlanned7d: 3,
     updatedAt: demoNow,
   },
   {

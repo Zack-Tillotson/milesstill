@@ -12,12 +12,15 @@ export {
   isLogSource,
   isValidMetrics,
   isValidPlanRange,
+  isRunWorkout,
   isWorkoutType,
   type ActivitySource,
   type DateRange,
   type Feeling,
   type HeartRateZone,
   type ImportedActivity,
+  type ImportedStrengthSession,
+  type StrengthSession,
   type LogOriginal,
   type LogSource,
   type MatchSource,
@@ -28,6 +31,8 @@ export {
   type WorkoutType,
 } from "./records";
 export { DAY_STATUSES, dayStatusFor, weekStatusFor, type DayStatus } from "./status";
+export { STRENGTH_LIMITS, newManualStrengthSession, strengthDayStatus, validateStrengthInput, type StrengthErrors, type StrengthInput } from "./strength";
+export { isStrengthEntry, weekEntries, type WeekEntry } from "./weekList";
 export { adherencePercent, progressSummary, weeklyVolume, type ProgressSummary, type WeekVolume } from "./volume";
 export { formatPace, paceSecondsPerUnit, type PaceUnit } from "./pace";
 export { SAME_RUN_DISTANCE_TOLERANCE, findManualMatch, matchActivityToWorkout, type MatchResult } from "./matching";

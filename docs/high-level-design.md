@@ -257,6 +257,7 @@ Realtime Database is a single JSON tree. Data is organized by who reads it. Keys
 | `injuries/{athleteId}/{injuryId}` | An injury as it stands: title, severity (`noticed`, `managing`, `needs-attention`), `open` or `healed`, the day it started, the trend of its last update. Never deleted; a healed injury is final. | Athlete. Coach for their athletes (read only) | Athlete |
 | `injuryUpdates/{athleteId}/{injuryId}/{updateId}` | One entry in an injury's history: reported, update or healed, with severity, a note and up to four photos. Written once, in the same update as the injury's new severity. | Athlete. Coach for their athletes (read only) | Athlete, create only |
 | `logs/{athleteId}/{date}/{logId}` | Run logs, manual or Garmin. Imported logs keep `original`. | Athlete, coach of the athlete | Athlete (manual logs, and edits to own logs). Functions (import). |
+| `strengthSessions/{athleteId}/{date}/{sessionId}` | Strength sessions, manual or Garmin (D-123). No distance. Imported sessions keep the Garmin id and the activity type key. | Athlete (own manual sessions). Coach, while active. | Athlete creates, edits and deletes manual sessions. Functions write Garmin sessions. |
 | `conversations/{athleteId}/meta` | Last message time and sender | The two participants | The two participants, under rules, in the same update as a message |
 | `conversations/{athleteId}/messages/{messageId}` | Messages between the athlete and their coach | The two participants (newest 200 shown) | The two participants, create only |
 | `comments/{athleteId}/{logId}/{commentId}` | Comments on a run: text, photos, or both | The two participants | The two participants, create only |
@@ -292,7 +293,7 @@ Realtime Database is a single JSON tree. Data is organized by who reads it. Keys
 | Client summary | missed, planned, and completed runs in the last seven days; unread messages and comments; open injuries and the worst severity; last log date | One per relationship, stored under the coach. |
 | Template | name, description, duration, weekly structure. **Deferred (D-075).** | Created by admin. Copied, never linked, into plans. |
 | Plan | athlete, name, description, start and end dates. The coach keeps drafts (`PlanDraft`). No status: an assigned plan is active by date. | Contains planned workouts. |
-| Planned workout | date, title, type (run types or rest), distance, duration, zone, notes | Belongs to one plan. Matched by logs. |
+| Planned workout | date, title, type (run types, rest, cross training or strength),  distance, duration, zone, notes | Belongs to one plan. Matched by logs. |
 | Log | source (manual or garmin), date, distance, duration, zone, feeling, comment, match, `original` for imports | Belongs to one athlete. Imported logs keep original values (FR-017). |
 | Imported activity | Garmin activity id, start, date, distance, duration, five heart-rate zone times | Becomes a garmin log. The log keeps the dominant zone only (OQ-H9). |
 | Garmin connection | state (connected, needs-reconnect, disconnected), last import, last failure reason. The key is encrypted in `private/garmin`. | One per athlete. |
@@ -300,6 +301,7 @@ Realtime Database is a single JSON tree. Data is organized by who reads it. Keys
 | Race check-in | time, note, optional place, source (manual) | Belongs to a race event. |
 | Conversation | participants, meta, messages (text up to 4,000 characters; sent messages are not edited or deleted) | Between an athlete and their coach. |
 | Log comment | athlete, log, author id and display name, text up to 2,000 characters or photos or both, time; not edited or deleted | Belongs to one run. |
+| Strength session | source (manual or garmin), date, duration, optional name, zone, sets, reps, heart rate, calories, the Garmin id and type key. No distance and no pace (D-123). | Records |
 | Check-in note | athlete, day, feeling 1 to 10, comment up to 2,000 characters, up to four photos | One per athlete per day. Read by the coach. |
 | Injury | athlete, title, severity, status, start day, trend, healed time | Has a history of updates. Read by the coach. |
 | Injury update | kind (reported, update, healed), severity, note up to 2,000 characters, up to four photos, time | Belongs to one injury. Never edited or removed. |
@@ -516,7 +518,7 @@ Each decision is listed with its status. Accepted decisions are not edited in pl
 | OQ-H22 | The Storybook accessibility addon has not been run on the stories (identity, coaching, training, messaging, garmin, race-day). | Engineering |
 | OQ-H23 | Two devices editing one run can lose an edit: the update reads, then writes, without a transaction. A transaction on the log path would close it. | Engineering |
 | OQ-H24 | Garmin key lifetime: no key expiry is recorded (`keyExpiresAt` is never set). Decide how the lifetime is known. Check the key-creation steps in the connect view against Garmin Connect. | Owner |
-| OQ-H25 | Garmin activity types: only running and trail running are kept. How Garmin's subtypes behave under the parent filter is unconfirmed. Check with a real account. | Owner |
+| OQ-H25 | Garmin activity types: running, trail running, and strength sessions are kept (D-123). The strength child key and whether the parent filter returns it are checked on a live account (OQ-28). How Garmin's subtypes behave under the parent filter is unconfirmed. Check with a real account. | Owner |
 | OQ-H26 | `getInvitationPreview` has no rate limit. It is public, and its key is a 122-bit UUID. | Engineering |
 | OQ-H27 | Deployment order for the first release: rules, functions, environment variables, hosting. Not yet run. | Engineering |
 | OQ-H28 | ADR-007, ADR-008, and ADR-012 are Proposed, and the build follows them. Accept them, or change them. | Owner |
@@ -587,3 +589,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-21 | 0.24 | Internal name and repository corrected to `milesstill` (D-119): the `@milesstill/*` packages, the root package, the storage keys and the repository. |
 | 2026-12-22 | 0.25 | Units (D-120): the account's distance unit at `users/{uid}/preferences`, miles by default. A race can set its own unit and a goal distance and pace. The Account view and the race editor show the choice. |
 | 2026-12-22 | 0.26 | The front page sells the product (D-121): athletes first, the training week framed in the hero, the plan, the check-in and the coach's view, what is different, plain facts, a coach route. The story moves to `/why-miles-still/` (FR-024). The sample run is in miles (D-122). |
+| 2026-12-24 | 0.27 | Strength training (D-123, FR-025, FR-026): `strengthSessions` beside `logs`, with its own rules. Garmin's strength activities import as sessions. A strength workout never matches, completes or misses a run. |

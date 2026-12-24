@@ -121,3 +121,17 @@ describe("refreshClientSummary and injuries", () => {
   });
 });
 
+
+describe("refreshClientSummary and strength sessions (D-123)", () => {
+  it("writes the strength count from the sessions in the window, and leaves the run counts as they were", async () => {
+    const env = testEnv(NOW);
+    withRelationship(env);
+    const yesterday = utcDateKey(NOW - DAY);
+    env.db.seed(`strengthSessions/ath/${yesterday}/s1`, { id: "s1", athleteId: "ath", date: yesterday, source: "manual", durationSeconds: 2700, createdAt: 1, updatedAt: 1 });
+    env.db.seed(`strengthSessions/ath/2026-11-01/old`, { id: "old", athleteId: "ath", date: "2026-11-01", source: "manual", durationSeconds: 2700, createdAt: 1, updatedAt: 1 });
+
+    await refreshClientSummary(env.deps, "ath");
+    const row = env.db.value(clientSummaryPath("coach", "ath")) as Record<string, unknown>;
+    expect(row).toMatchObject({ strengthSessions7d: 1, missedRuns7d: 0, completedRuns7d: 0, plannedRuns7d: 0 });
+  });
+});

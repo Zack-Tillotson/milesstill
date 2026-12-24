@@ -4,16 +4,18 @@
 // Assumptions (documented in docs/development/notes/functions2.md):
 // - "Today" is the UTC calendar day. The athlete's own time zone is not stored yet.
 // - The 7-day window is the seven days before today. Today is not in it: a run planned for today is not missed yet.
-// - A run is a workout whose type is not `rest`. Planned runs are the runs in the window. A run is completed when
-//   its day has a log (dayStatusFor "done", the rule the week strip uses), and missed when its day is past with no log.
-//   Two planned runs on one day count twice. A log with no planned run is not counted here.
+// - A run is a workout that is not `rest` or `strength` (isRunWorkout). Planned runs are the runs in the window. A run is
+//   completed when its day has a log (dayStatusFor "done", the rule the week strip uses), and missed when its day is past
+//   with no log. Two planned runs on one day count twice. A log with no planned run is not counted here.
+// - Strength (D-123) is counted apart: planned strength workouts and the strength sessions in the window. A strength
+//   session never completes a run, and a planned strength workout is never missed as a run, so it never raises the flag.
 // - An unread message is an athlete message sent after the coach's latest message in the conversation.
 // - An open injury is an injury whose status is "open". The worst is the most serious severity among them (D-116).
 // - An unread comment is an athlete comment on a run, made in the last 14 days, after the coach's latest comment on
 //   that run. Comments on runs that were not created in the window are not read.
 import type { ClientSummary } from "@milesstill/coaching";
 import { addDays, type DateKey } from "@milesstill/shared";
-import { dayStatusFor, type PlannedWorkout, type RunLog } from "@milesstill/training/model";
+import { dayStatusFor, isRunWorkout, type PlannedWorkout, type RunLog, type StrengthSession } from "@milesstill/training/model";
 import { worstOpenSeverity, type Injury } from "@milesstill/wellbeing/model";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -53,6 +55,8 @@ export type ClientSummaryInput = {
   comments: readonly SummaryComment[];
   /** The athlete's injuries, open and healed. Only the status and severity are read. */
   injuries?: readonly Pick<Injury, "status" | "severity">[];
+  /** Strength sessions in (at least) the window (D-123). Other dates are ignored. */
+  strengthSessions7d?: readonly Pick<StrengthSession, "date">[];
 };
 
 export function computeClientSummary(input: ClientSummaryInput): ClientSummary {
@@ -60,7 +64,7 @@ export function computeClientSummary(input: ClientSummaryInput): ClientSummary {
   let completedRuns7d = 0;
   let missedRuns7d = 0;
   for (const day of days) {
-    const runs = input.workouts7d.filter((workout) => workout.date === day && workout.type !== "rest").length;
+    const runs = input.workouts7d.filter((workout) => workout.date === day && isRunWorkout(workout)).length;
     if (runs === 0) continue;
     const status = dayStatusFor(day, input.workouts7d, input.logs7d, input.today);
     if (status === "done") completedRuns7d += runs;
@@ -83,6 +87,9 @@ export function computeClientSummary(input: ClientSummaryInput): ClientSummary {
       comment.createdAt > (coachLastComment.get(comment.logId) ?? -Infinity),
   ).length;
 
+  const strengthPlanned7d = input.workouts7d.filter((workout) => workout.type === "strength" && days.includes(workout.date)).length;
+  const strengthSessions7d = (input.strengthSessions7d ?? []).filter((session) => days.includes(session.date)).length;
+
   const injuries = input.injuries ?? [];
   const openInjuries = injuries.filter((injury) => injury.status === "open").length;
   const worstInjury = worstOpenSeverity(injuries);
@@ -94,6 +101,9 @@ export function computeClientSummary(input: ClientSummaryInput): ClientSummary {
     missedRuns7d,
     plannedRuns7d: completedRuns7d + missedRuns7d,
     completedRuns7d,
+    // Strength is shown, never flagged (D-123): it is left out when there is none, so an athlete with none keeps the old row.
+    ...(strengthPlanned7d > 0 ? { strengthPlanned7d } : {}),
+    ...(strengthSessions7d > 0 ? { strengthSessions7d } : {}),
     unreadMessages,
     unreadComments,
     // Left out when there are none, so a row for an athlete with no injuries is the row it has always been.

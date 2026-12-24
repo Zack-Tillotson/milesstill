@@ -11,6 +11,8 @@ import {
 } from "@phosphor-icons/react";
 import {
   Barbell as BarbellPhosphor,
+  Bicycle as BicyclePhosphor,
+  HandFist as HandFistPhosphor,
   Bed as BedPhosphor,
   Leaf as LeafPhosphor,
   Path as PathPhosphor,
@@ -92,7 +94,9 @@ const rawIcons = {
   intervalsRun: RepeatPhosphor,
   recoveryRun: LeafPhosphor,
   restDay: BedPhosphor,
-  crossTraining: BarbellPhosphor,
+  crossTraining: BicyclePhosphor,
+  // A strength session: weights, bodyweight or a circuit. Its own icon, so it is never mistaken for cross training.
+  strength: HandFistPhosphor,
 } as const;
 
 /** The icon set, brand-colored by default (see brandIcon.tsx). */

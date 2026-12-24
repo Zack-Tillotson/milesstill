@@ -3,7 +3,7 @@ import { createMemoryTrainingPorts } from "./memoryTraining";
 import { demoIds, demoTrainingSeed } from "./demo";
 import { isEdited } from "../model/runLog";
 import { weekRange, weekStartOf } from "../model/week";
-import type { PlannedWorkout, RunLog } from "../model/records";
+import type { PlannedWorkout, RunLog, StrengthSession } from "../model/records";
 
 const today = "2026-12-20";
 
@@ -132,5 +132,47 @@ describe("createMemoryTrainingPorts", () => {
   it("refuses to assign a plan that is not a draft of the coach", async () => {
     const ports = createMemoryTrainingPorts({ coachId: demoIds.coach });
     await expect(ports.authoring.assign("missing", demoIds.athlete)).rejects.toThrow("not a draft");
+  });
+});
+
+describe("strength sessions in the memory ports (D-123)", () => {
+  const ath = "athlete-1";
+
+  it("creates, lists in range, edits and deletes a session, apart from runs", async () => {
+    const ports = createMemoryTrainingPorts();
+    const created = await ports.strength.create({ athleteId: ath, date: "2026-12-15", durationSeconds: 2700, name: "Legs" });
+    expect(created).toMatchObject({ source: "manual", durationSeconds: 2700, name: "Legs" });
+
+    const inRange = await next<StrengthSession[]>((onData) => ports.strength.subscribe(ath, "2026-12-14", "2026-12-20", onData));
+    expect(inRange).toHaveLength(1);
+    const outOfRange = await next<StrengthSession[]>((onData) => ports.strength.subscribe(ath, "2026-12-21", "2026-12-27", onData));
+    expect(outOfRange).toHaveLength(0);
+    // Never in the run logs.
+    const runs = await next<RunLog[]>((onData) => ports.logs.subscribeLogs(ath, "2026-12-14", "2026-12-20", onData));
+    expect(runs).toHaveLength(0);
+
+    const edited = await ports.strength.update(ath, "2026-12-15", created.id, { durationSeconds: 3000, name: null });
+    expect(edited.durationSeconds).toBe(3000);
+    expect(edited).not.toHaveProperty("name");
+
+    await ports.strength.delete(ath, "2026-12-15", created.id);
+    expect(await next<StrengthSession[]>((onData) => ports.strength.subscribe(ath, "2026-12-14", "2026-12-20", onData))).toHaveLength(0);
+  });
+
+  it("refuses to edit a session that is not there, or one that came from Garmin", async () => {
+    const garmin: StrengthSession = { id: "g1", athleteId: ath, date: "2026-12-15", source: "garmin", externalId: "9", durationSeconds: 2000, createdAt: 1, updatedAt: 1 };
+    const ports = createMemoryTrainingPorts({ strength: [garmin] });
+    await expect(ports.strength.update(ath, "2026-12-15", "nope", { durationSeconds: 5 })).rejects.toThrow(/not found/);
+    await expect(ports.strength.update(ath, "2026-12-15", "g1", { durationSeconds: 5 })).rejects.toThrow(/Garmin/);
+  });
+
+  it("gives the demo athlete strength workouts, and sessions for the past ones", () => {
+    const seed = demoTrainingSeed(today, 0);
+    expect(seed.workouts.some((w) => w.type === "strength")).toBe(true);
+    expect(seed.strength.length).toBeGreaterThan(0);
+    expect(seed.strength.every((s) => seed.workouts.some((w) => w.type === "strength" && w.date === s.date))).toBe(true);
+    // Runs are still only runs: no strength workout got a run log.
+    const strengthDates = new Set(seed.workouts.filter((w) => w.type === "strength").map((w) => w.date));
+    expect(seed.logs.every((log) => !strengthDates.has(log.date) || seed.workouts.some((w) => w.date === log.date && w.type !== "strength" && w.type !== "rest"))).toBe(true);
   });
 });

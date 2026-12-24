@@ -42,6 +42,18 @@ const failing: TrainingPorts = {
   },
 };
 
+// Only the strength read fails, as when the database rules that allow it are not deployed yet. The runs still show.
+const strengthUnavailable: TrainingPorts = {
+  ...demo,
+  strength: {
+    ...demo.strength,
+    subscribe: (_athlete, _from, _to, _onData, onError) => {
+      queueMicrotask(() => onError?.(new Error("permission_denied")));
+      return () => undefined;
+    },
+  },
+};
+
 const emptySeed: TrainingSeed = {};
 
 const meta = {
@@ -94,4 +106,9 @@ export const Loading = {
 
 export const ErrorState = {
   args: { ports: failing },
+};
+
+/** Strength sessions cannot be read. The week and the progress still show the runs, and no error is shown (D-123). */
+export const StrengthUnavailable = {
+  args: { ports: strengthUnavailable },
 };

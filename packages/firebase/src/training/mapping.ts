@@ -16,6 +16,7 @@ import {
   type DayNotes,
   type PlannedWorkout,
   type RunLog,
+  type StrengthSession,
 } from "@milesstill/training";
 
 type Json = Record<string, unknown>;
@@ -120,6 +121,52 @@ export function toLogs(value: unknown, athleteId: string): RunLog[] {
     }
   }
   return logs;
+}
+
+/**
+ * A strength session under `strengthSessions/{athleteId}/{date}/{id}` (D-123). Only the fields the model knows are kept,
+ * so a stray field is dropped on read. No distance is read: a session has none.
+ */
+export function toStrengthSession(raw: unknown, where: { athleteId: string; date: DateKey; id: string }): StrengthSession | null {
+  if (!isObject(raw) || !isLogSource(raw.source)) return null;
+  const duration = finite(raw.durationSeconds);
+  if (duration === undefined || duration <= 0) return null;
+  const session: StrengthSession = {
+    id: where.id,
+    athleteId: where.athleteId,
+    date: where.date,
+    source: raw.source,
+    durationSeconds: duration,
+    createdAt: finite(raw.createdAt) ?? 0,
+    updatedAt: finite(raw.updatedAt) ?? 0,
+  };
+  const name = text(raw.name);
+  if (name) session.name = name;
+  if (isHeartRateZone(raw.zone)) session.zone = raw.zone;
+  for (const key of ["averageHeartRate", "maxHeartRate", "calories", "totalSets", "totalReps"] as const) {
+    const value = finite(raw[key]);
+    if (value !== undefined && value >= 0) session[key] = value;
+  }
+  const externalId = text(raw.externalId);
+  if (externalId) session.externalId = externalId;
+  const activityTypeKey = text(raw.activityTypeKey);
+  if (activityTypeKey) session.activityTypeKey = activityTypeKey;
+  return session;
+}
+
+/** `strengthSessions/{athleteId}`: date, then session id. Sorted by date, then id. */
+export function toStrengthSessions(value: unknown, athleteId: string): StrengthSession[] {
+  if (!isObject(value)) return [];
+  const sessions: StrengthSession[] = [];
+  for (const date of Object.keys(value).sort()) {
+    const day = value[date];
+    if (!isDateKey(date) || !isObject(day)) continue;
+    for (const id of Object.keys(day).sort()) {
+      const session = toStrengthSession(day[id], { athleteId, date, id });
+      if (session) sessions.push(session);
+    }
+  }
+  return sessions;
 }
 
 /** A plan under `plans/{athleteId}/{planId}` or in a draft. */

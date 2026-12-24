@@ -170,3 +170,33 @@ describe("computeClientSummary and injuries", () => {
   });
 });
 
+
+describe("strength in the coach's summary (D-123)", () => {
+  const lift = (date: string, id = `s-${date}`): PlannedWorkout => ({ id, planId: "p", athleteId: ATHLETE, date: date as PlannedWorkout["date"], title: "Strength", type: "strength", durationSeconds: 2700 });
+  const session = (date: string) => ({ date: date as PlannedWorkout["date"] });
+
+  it("counts strength sessions and planned strength workouts apart from runs", () => {
+    const summary = computeClientSummary(
+      input({ workouts7d: [lift("2026-12-16"), lift("2026-12-18")], strengthSessions7d: [session("2026-12-16")] }),
+    );
+    expect(summary).toMatchObject({ strengthPlanned7d: 2, strengthSessions7d: 1, plannedRuns7d: 0, completedRuns7d: 0, missedRuns7d: 0 });
+  });
+
+  it("never marks a planned strength workout as a missed run, so it never raises the flag", () => {
+    const summary = computeClientSummary(input({ workouts7d: [lift("2026-12-16")] }));
+    expect(summary.missedRuns7d).toBe(0);
+    expect(summary).not.toHaveProperty("strengthSessions7d");
+  });
+
+  it("a strength session never completes a planned run on its day", () => {
+    const summary = computeClientSummary(input({ workouts7d: [run("2026-12-16")], strengthSessions7d: [session("2026-12-16")] }));
+    expect(summary).toMatchObject({ missedRuns7d: 1, completedRuns7d: 0 });
+  });
+
+  it("counts only sessions in the seven days before today, not today and not earlier", () => {
+    const outside = computeClientSummary(input({ strengthSessions7d: [session("2026-11-01"), session("2026-12-20")] }));
+    expect(outside).not.toHaveProperty("strengthSessions7d");
+    const inside = computeClientSummary(input({ strengthSessions7d: [session("2026-11-01"), session("2026-12-19")] }));
+    expect(inside.strengthSessions7d).toBe(1);
+  });
+});

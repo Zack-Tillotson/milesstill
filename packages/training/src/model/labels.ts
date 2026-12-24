@@ -10,6 +10,7 @@ export const WORKOUT_TYPE_LABELS: Record<WorkoutType, string> = {
   race: "Race",
   rest: "Rest",
   cross: "Cross training",
+  strength: "Strength",
 };
 
 export const LOG_SOURCE_LABELS: Record<LogSource, string> = {

@@ -86,3 +86,11 @@ describe("planWeekRows", () => {
     expect(row.averageFeeling).toBe(8);
   });
 });
+
+describe("strength workouts are not runs in the plan's progress (D-123)", () => {
+  it("leaves a strength workout out of the planned distance and the completed count", () => {
+    const lift: PlanWorkoutLike = { date: "2027-01-05", type: "strength" };
+    const rows = planWeekRows(RANGE, [lift], [], "2027-01-12");
+    expect(rows[0]).toMatchObject({ planned: 0, completed: 0 });
+  });
+});

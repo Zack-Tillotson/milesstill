@@ -4,7 +4,7 @@
 import { addDays, dateKeyOf, type DateKey } from "@milesstill/shared";
 import { sampleAttachments } from "@milesstill/media";
 import { weekStartOf } from "../model/week";
-import type { PlanDraft, PlannedWorkout, Plan, RunLog, WorkoutType, HeartRateZone } from "../model/records";
+import { isRunWorkout, type PlanDraft, type PlannedWorkout, type Plan, type RunLog, type StrengthSession, type WorkoutType, type HeartRateZone } from "../model/records";
 import type { TrainingSeed } from "./memoryTraining";
 
 /** A seed with every list filled in. */
@@ -109,10 +109,38 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
       workouts.push({ id: `${date}-rest`, planId: PLAN_ID, athleteId: demoIds.athlete, date, title: "Rest", type: "rest" });
     }
   }
+  // A strength session on Wednesday each week (D-123): a planned workout with no distance, done by a session, not a run.
+  for (let week = 0; week < 12; week++) {
+    const date = addDays(start, week * 7 + 2);
+    workouts.push({ id: `${date}-strength`, planId: PLAN_ID, athleteId: demoIds.athlete, date, title: "Strength", type: "strength", durationSeconds: 2700 });
+  }
   workouts.sort((a, b) => a.date.localeCompare(b.date));
 
+  // Strength sessions for the strength workouts before today. One is missed, and one came from Garmin.
+  const strength: StrengthSession[] = [];
+  workouts
+    .filter((w) => w.type === "strength" && w.date < today)
+    .forEach((workout, index) => {
+      if (workout.date === addDays(start, MISSED_WEEK * 7 + 2)) return;
+      const fromGarmin = index === 2;
+      strength.push({
+        id: `strength-${workout.date}`,
+        athleteId: demoIds.athlete,
+        date: workout.date,
+        source: fromGarmin ? "garmin" : "manual",
+        name: "Full body",
+        durationSeconds: 2640,
+        zone: 2,
+        totalSets: 24,
+        totalReps: 240,
+        ...(fromGarmin ? { externalId: `strength-${workout.date}`, activityTypeKey: "strength_training", calories: 310, averageHeartRate: 118, maxHeartRate: 146 } : {}),
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+
   // Logs for runs dated before today. The last run before today is an import from Garmin, edited by the athlete.
-  const past = workouts.filter((w) => w.type !== "rest" && w.date < today);
+  const past = workouts.filter((w) => isRunWorkout(w) && w.date < today);
   const lastRun = past[past.length - 1];
   const logs: RunLog[] = [];
   past.forEach((workout, index) => {
@@ -208,6 +236,7 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
     plans: [demoPlan(start, end, now)],
     workouts,
     logs,
+    strength,
     drafts,
     notes: [
       // Today's run has no log yet (the import is still to come), so its notes stand alone.

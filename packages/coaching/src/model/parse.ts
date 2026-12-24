@@ -59,6 +59,8 @@ export function parseClientSummaries(value: unknown): ClientSummary[] {
       completedRuns7d: num(entry.completedRuns7d),
       unreadMessages: num(entry.unreadMessages),
       unreadComments: num(entry.unreadComments),
+      ...(num(entry.strengthSessions7d) > 0 ? { strengthSessions7d: num(entry.strengthSessions7d) } : {}),
+      ...(num(entry.strengthPlanned7d) > 0 ? { strengthPlanned7d: num(entry.strengthPlanned7d) } : {}),
       ...(num(entry.openInjuries) > 0 ? { openInjuries: num(entry.openInjuries) } : {}),
       ...(isInjurySeverity(entry.worstInjury) ? { worstInjury: entry.worstInjury } : {}),
       updatedAt: num(entry.updatedAt),

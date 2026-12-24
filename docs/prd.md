@@ -217,6 +217,13 @@ The core athlete experience: follow the plan, log activity, track progress.
 - `/why-miles-still/` is public, with no sign-in. It holds the story: what the app is for, the beliefs it holds to, the coach's voice and the people behind the athlete.
 - Proof is plain, checkable facts. No ratings, counts or quotes appear until there are real users to quote (D-121).
 
+**FR-025 Strength sessions** (medium, user_input)
+*As an athlete, I want my strength sessions recorded beside my runs, so that the work that supports running is part of my record.*
+- A strength session is recorded with a time, and optionally a name, a heart-rate zone, sets and reps. It has no distance and no pace.
+- Garmin's strength activities are imported as strength sessions, not as runs, and a repeat import updates the same session (D-123).
+- The athlete can log a session by hand, change one they logged, or remove it. A Garmin session is changed in Garmin.
+- A strength session never completes a run, is never matched to one, and does not count toward run volume or adherence.
+
 **FR-010 View training progress and volume** (medium, user_input)
 *As an athlete, I want to see my progress, so that I stay motivated and can show my coach.*
 - The system displays progress against the plan as a percentage.
@@ -293,6 +300,11 @@ The project brief asks to integrate with Garmin's personal APIs to automate trac
 
 ---
 
+
+**FR-026 A coach plans strength, and sees it** (medium, user_input)
+*As a coach, I want to plan strength sessions for an athlete and see how many they did, so that strength is part of the plan without counting as a run.*
+- A coach can add a strength workout to a plan. It needs no distance or time, and it is done by a strength session on its day.
+- The coach's roster shows the strength sessions in the last seven days, against the strength workouts planned for them. Strength never raises the needs-attention flag.
 ## 8. Garmin integration notes
 
 These notes come from Garmin's own Personal API documentation (the Program FAQ and the Swagger documentation). The contract we build against is `docs/garmin/personal-api.openapi.json`, with source notes in `docs/garmin/README.md`. Garmin's open-source Python client was used as a cross-check. They describe FR-014 to FR-019.
@@ -373,6 +385,7 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | ID | Question |
 | --- | --- |
 | OQ-24 | **Brand identity and clearance.** The name is Miles Still. Direction D and light and dark modes are chosen. Palette, type, logo, and voice are in `docs/brand/identity.md`, for review. Trademark, domain, and app-store checks for "Miles Still" are still open. The brand must be settled before development (RISK-005). |
+| OQ-28 | **Strength activity types on Garmin.** The strength child key (`strength_training`) and whether the `fitness_equipment` parent search returns it are not in Garmin's spec. The first import after the change is checked on the owner's account, and the stored type key is compared with this list (D-123). | Open |
 
 **Resolved in this version** (answers in section 14): OQ-02 (delegated access removed), OQ-03, OQ-05 to OQ-12, OQ-14 to OQ-23, OQ-25, OQ-26.
 
@@ -451,3 +464,4 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | 2026-12-21 | 0.18 | Internal name corrected to `milesstill` (the earlier `milestill` misspelled "Miles Still"). The GitHub repository is renamed to `milesstill` (D-119). |
 | 2026-12-22 | 0.19 | Units: miles by default, and each account chooses kilometers or miles. A race can set its own unit and goal distance and pace. A workout can be flipped for one visit (D-120, FR-023). |
 | 2026-12-22 | 0.20 | The front page sells the product: athletes first, with the screens of the plan, the check-in and the coach's view, what is different, and plain facts. The story moves to a public page, Why Miles Still (FR-024, D-121, D-122). |
+| 2026-12-24 | 0.21 | Strength training (D-123, FR-025, FR-026): strength sessions are recorded beside runs, imported from Garmin, logged by hand, planned by a coach, and shown on the roster. They never complete or miss a run. |

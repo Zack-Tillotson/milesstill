@@ -11,6 +11,7 @@ export const WORKOUT_TYPE_ICONS: Record<WorkoutType, IconName> = {
   race: "race",
   rest: "restDay",
   cross: "crossTraining",
+  strength: "strength",
 };
 
 type Props = {

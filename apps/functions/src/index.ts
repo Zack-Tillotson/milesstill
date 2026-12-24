@@ -16,6 +16,7 @@ export {
   notifyOnNote,
   refreshSummaryOnComment,
   refreshSummaryOnInjury,
+  refreshSummaryOnStrength,
   refreshSummaryOnLog,
   refreshSummaryOnMessage,
   refreshSummaryOnRelationship,

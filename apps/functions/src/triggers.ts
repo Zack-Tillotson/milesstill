@@ -40,6 +40,10 @@ export const refreshSummaryOnComment = onValueCreated("/comments/{athleteId}/{lo
 
 export const refreshSummaryOnInjury = onValueWritten("/injuries/{athleteId}/{injuryId}", (event) => refreshFor(event.params.athleteId));
 
+export const refreshSummaryOnStrength = onValueWritten("/strengthSessions/{athleteId}/{date}/{sessionId}", (event) =>
+  refreshFor(event.params.athleteId),
+);
+
 export const refreshSummaryOnRelationship = onValueWritten("/relationships/{coachId}/{athleteId}", (event) =>
   handleRelationshipWritten(event.params, (event.data.after.val() ?? null) as Relationship | null, productionDeps()),
 );

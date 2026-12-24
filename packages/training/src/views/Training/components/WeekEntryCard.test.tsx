@@ -10,7 +10,7 @@ const garminLog: RunLog = {
   id: "g1", athleteId: "ath", date: "2027-01-05", source: "garmin", distanceMetres: 8100, durationSeconds: 2680,
   externalId: "x", original: { distanceMetres: 8100, durationSeconds: 2680 }, createdAt: 1, updatedAt: 1,
 };
-const entry = (overrides: Partial<WeekEntry> = {}): WeekEntry => ({ key: "k", date: "2027-01-05", workout, logs: [], status: "today", ...overrides });
+const entry = (overrides: Partial<WeekEntry> = {}): WeekEntry => ({ key: "k", date: "2027-01-05", workout, logs: [], sessions: [], status: "today", ...overrides });
 const card = (e: WeekEntry, props: object = {}) =>
   renderForTest(createElement(WeekEntryCard, { athleteId: "ath", entry: e, readOnly: false, logHref: (id: string) => `/app/log/?w=${id}`, ...props }));
 
@@ -37,5 +37,46 @@ describe("WeekEntryCard", () => {
 
   it("says where a logged run came from", () => {
     expect(card(entry({ logs: [garminLog], status: "done" }))).toContain("From Garmin");
+  });
+});
+
+describe("WeekEntryCard for strength (D-123)", () => {
+  const lift: PlannedWorkout = { id: "w2", planId: "p", athleteId: "ath", date: "2027-01-05", title: "Strength", type: "strength", durationSeconds: 2700 };
+  const session = { id: "s1", athleteId: "ath", date: "2027-01-05", source: "manual" as const, durationSeconds: 2640, totalSets: 24, totalReps: 240, name: "Full body", createdAt: 1, updatedAt: 1 };
+  const strengthHref = (date: string, id?: string) => `/app/strength/?d=${date}${id ? `&s=${id}` : ""}`;
+
+  it("is a strength card: no run figures, and no offer to add a run", () => {
+    const html = card(entry({ workout: lift, status: "today" }), { strengthHref });
+    expect(html).toContain("Strength");
+    expect(html).not.toContain("Add this run by hand");
+    expect(html).not.toContain("Pace");
+  });
+
+  it("offers to log the session until one is logged", () => {
+    const html = card(entry({ workout: lift, status: "today" }), { strengthHref });
+    expect(html).toContain("Log this session");
+    expect(html).toContain('href="/app/strength/?d=2027-01-05"');
+  });
+
+  it("shows the session's figures, and an edit link for one logged by hand", () => {
+    const html = card(entry({ workout: lift, sessions: [session], status: "done" }), { strengthHref });
+    expect(html).toContain("Full body");
+    expect(html).toContain("24");
+    expect(html).toContain("Edit this session");
+    expect(html).toContain('href="/app/strength/?d=2027-01-05&amp;s=s1"');
+    expect(html).not.toContain("Log this session");
+  });
+
+  it("shows no links to a coach", () => {
+    const html = card(entry({ workout: lift, sessions: [session], status: "done" }), { strengthHref, readOnly: true });
+    expect(html).toContain("Full body");
+    expect(html).not.toContain("Edit this session");
+    expect(html).not.toContain("Log this session");
+  });
+
+  it("shows a session logged on a day with no workout, as a strength session and not a run", () => {
+    const html = card(entry({ workout: null, sessions: [session], status: "done" }), { strengthHref });
+    expect(html).toContain("Strength session");
+    expect(html).not.toContain("Your run");
   });
 });

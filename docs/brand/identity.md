@@ -87,7 +87,7 @@ Rules:
 2. The app's own text uses no "I" or "we". The promise is brand copy, used on public pages and invitations.
 3. The coach's words are in first person, in the note panel, labeled "Note from your coach".
 4. Followers appear by name, in their own words. The app never writes for them.
-5. The product says "run" (distance running only), "log", "plan", and "zone".
+5. The product says "run" for a run, "session" for strength training, "log", "plan", and "zone".
 6. Dates read "Tue 22 Dec". Times read "47:10". Distances use the athlete's unit, kilometers or miles.
 
 ## 8. Personality

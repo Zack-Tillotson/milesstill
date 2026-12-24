@@ -73,6 +73,11 @@ export const workoutPath = (athleteId: string, day: DateKey, workoutId: string) 
 export const logsPath = (athleteId: string) => `logs/${id(athleteId, "athleteId")}`;
 export const logsDayPath = (athleteId: string, day: DateKey) => `${logsPath(athleteId)}/${date(day)}`;
 export const logPath = (athleteId: string, day: DateKey, logId: string) => `${logsDayPath(athleteId, day)}/${id(logId, "logId")}`;
+// Strength sessions sit beside runs, never inside `logs` (D-123).
+export const strengthSessionsPath = (athleteId: string) => `strengthSessions/${id(athleteId, "athleteId")}`;
+export const strengthSessionsDayPath = (athleteId: string, day: DateKey) => `${strengthSessionsPath(athleteId)}/${date(day)}`;
+export const strengthSessionPath = (athleteId: string, day: DateKey, sessionId: string) =>
+  `${strengthSessionsDayPath(athleteId, day)}/${id(sessionId, "sessionId")}`;
 
 // The athlete's notes on a day's run: how it felt, and a comment. One record per day, kept apart from the logs so it can
 // be written before the run is imported (D-111).

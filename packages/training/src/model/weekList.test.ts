@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlannedWorkout, RunLog } from "./records";
-import { weekEntries } from "./weekList";
+import { isStrengthEntry, weekEntries } from "./weekList";
 import { weekDays } from "./week";
 
 const DAYS = weekDays("2027-01-04"); // Monday to Sunday
@@ -55,5 +55,35 @@ describe("weekEntries", () => {
 
   it("is empty for a week with nothing in it", () => {
     expect(weekEntries([], [], DAYS, TODAY)).toEqual([]);
+  });
+});
+
+describe("weekEntries with strength sessions (D-123)", () => {
+  const session = (id: string, date: string) => ({ id, athleteId: "a", date, source: "manual" as const, durationSeconds: 2700, createdAt: 1, updatedAt: 1 });
+
+  it("marks a strength workout done by a session on its day, and missed without one", () => {
+    const entries = weekEntries([workout("lift-mon", "2027-01-04", "strength"), workout("lift-tue", "2027-01-05", "strength")], [], DAYS, TODAY, [session("s1", "2027-01-04")]);
+    expect(entries.map((e) => [e.key, e.status])).toEqual([["lift-mon", "done"], ["lift-tue", "missed"]]);
+    expect(entries[0].sessions).toHaveLength(1);
+  });
+
+  it("never lets a run complete a strength workout, or a session complete a run", () => {
+    const entries = weekEntries([workout("lift", "2027-01-04", "strength"), workout("easy", "2027-01-05")], [log("l1", "2027-01-04")], DAYS, TODAY, [session("s1", "2027-01-05")]);
+    const byKey = Object.fromEntries(entries.map((e) => [e.key, e.status]));
+    expect(byKey.lift).toBe("missed");
+    expect(byKey.easy).toBe("missed");
+  });
+
+  it("gives a session on a day with no workout its own entry", () => {
+    const entries = weekEntries([], [], DAYS, TODAY, [session("s1", "2027-01-05")]);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ workout: null, logs: [], status: "done" });
+    expect(isStrengthEntry(entries[0])).toBe(true);
+  });
+
+  it("keeps a run and a session on the same day as two entries", () => {
+    const entries = weekEntries([workout("easy", "2027-01-05")], [log("l1", "2027-01-05")], DAYS, TODAY, [session("s1", "2027-01-05")]);
+    expect(entries).toHaveLength(2);
+    expect(entries.filter(isStrengthEntry)).toHaveLength(1);
   });
 });

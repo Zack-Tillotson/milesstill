@@ -82,3 +82,13 @@ describe("progressSummary", () => {
     });
   });
 });
+
+describe("strength workouts are not runs (D-123)", () => {
+  const lift = { id: "lift", planId: "p", athleteId: "a", date: "2027-01-05", title: "Strength", type: "strength" as const, durationSeconds: 2700 };
+
+  it("does not count a strength workout as a planned run, a done run or a due run", () => {
+    const [week] = weeklyVolume(["2027-01-04"], [lift], []);
+    expect(week).toMatchObject({ plannedRuns: 0, completedRuns: 0, plannedMetres: 0 });
+    expect(adherencePercent([lift], [], "2027-01-10")).toBeNull();
+  });
+});

@@ -1,7 +1,7 @@
 // Volume, adherence and the progress summary (FR-010, FR-018). Pure. A planned run counts as done when a
-// log exists on its date (the date rule of FR-016). Rest workouts are not runs.
+// log exists on its date (the date rule of FR-016). Rest and strength workouts are not runs (D-123).
 import type { DateKey } from "@milesstill/shared";
-import type { PlannedWorkout, RunLog } from "./records";
+import { isRunWorkout, type PlannedWorkout, type RunLog } from "./records";
 import { inRange, weekRange, weekStartOf } from "./week";
 
 export type WeekVolume = {
@@ -21,7 +21,7 @@ export type ProgressSummary = {
   longestRunMetres: number;
 };
 
-const isRun = (workout: PlannedWorkout) => workout.type !== "rest";
+const isRun = isRunWorkout;
 
 /** The planned runs (not rest) that have a log on their date. */
 function completedRunsIn(workouts: readonly PlannedWorkout[], logs: readonly RunLog[]) {

@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, LoadingState, PageHeader, WeekStrip, icons, typ
 import { useSession } from "@milesstill/identity";
 import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useAsyncValue, useLiveValue } from "../../hooks/useData";
+import { useStrengthSessions } from "../../hooks/useStrengthSessions";
 import { useTrainingPorts } from "../../TrainingProvider";
 import { weekStatusFor } from "../../model/status";
 import { formatWeekRange, shiftWeek, weekdayLabel, weekDays, weekRange, weekStartOf } from "../../model/week";
@@ -21,6 +22,8 @@ export type WeekPlanViewProps = {
   logHref?: (workoutId: string) => string;
   /** The link to edit an existing run, from its `logRef` (see model/logRef.ts). */
   editLogHref?: (logRef: string) => string;
+  /** The link to log or edit a strength session on a day (D-123). Not shown when readOnly. */
+  strengthHref?: (date: DateKey, sessionId?: string) => string;
   /** The day to open on. Defaults to today. */
   initialDate?: DateKey;
 };
@@ -32,7 +35,7 @@ function useToday(): DateKey {
 
 // The athlete's week (FR-008): seven days with their status, the selected day's planned runs and logged runs,
 // and the week before and after. Live, so a run logged on another device appears here.
-export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHref, editLogHref, initialDate }: WeekPlanViewProps) {
+export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHref, editLogHref, strengthHref, initialDate }: WeekPlanViewProps) {
   const ports = useTrainingPorts();
   const session = useSession();
   const athleteId = athleteIdProp ?? session.uid;
@@ -51,9 +54,11 @@ export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHr
     (onData, onError) => ports.logs.subscribeLogs(athleteId, range.from, range.to, onData, onError),
     `logs|${athleteId}|${range.from}`,
   );
+  // Strength is an extra: if it cannot be read, the week still shows the runs (see useStrengthSessions).
+  const sessions = useStrengthSessions(athleteId, range, "weekplan");
   const plan = useAsyncValue(() => ports.plans.getActivePlan(athleteId), `plan|${athleteId}`);
 
-  const loading = workouts.loading || logs.loading || plan.loading;
+  const loading = workouts.loading || logs.loading || sessions.loading || plan.loading;
   const failure = workouts.error ?? logs.error ?? plan.error;
   const retry = () => {
     workouts.retry();
@@ -125,7 +130,8 @@ export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHr
     );
   }
 
-  const statuses = weekStatusFor(weekWorkouts, weekLogs, today, days);
+  const weekSessions = sessions.sessions.filter((session) => days.includes(session.date));
+  const statuses = weekStatusFor(weekWorkouts, weekLogs, today, days, weekSessions);
   const weekDaysForStrip: WeekDay[] = days.map((date) => ({
     date,
     label: weekdayLabel(date),
@@ -144,9 +150,11 @@ export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHr
         status={statuses[selected]}
         workouts={dayWorkouts}
         logs={dayLogs}
+        sessions={weekSessions.filter((s) => s.date === selected)}
         readOnly={readOnly}
         logHref={logHref}
         editLogHref={editLogHref}
+        strengthHref={strengthHref}
       />
     </Stack>
   );

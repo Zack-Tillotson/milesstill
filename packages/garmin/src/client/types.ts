@@ -441,6 +441,10 @@ export type SummarizedActivityDTO = {
   locationName?: string;
   summarizedDiveInfo?: SummarizedDiveInfoDTO;
   summarizedExerciseSets?: SummarizedExerciseSet[];
+  /** Strength totals for a strength session (D-123). */
+  totalSets?: number;
+  activeSets?: number;
+  totalReps?: number;
   parent?: boolean;
   decoDive?: boolean;
   manualActivity?: boolean;

@@ -73,6 +73,9 @@ export type ClientSummary = {
   completedRuns7d: number;
   unreadMessages: number;
   unreadComments: number;
+  /** Strength sessions in the last 7 days, and strength workouts planned for them (D-123). Never a missed run. Absent when none. */
+  strengthSessions7d?: number;
+  strengthPlanned7d?: number;
   /** How many injuries are open. Absent from a row written before injuries existed, which reads as none. */
   openInjuries?: number;
   /** The worst severity among the open injuries. Absent when none are open. */

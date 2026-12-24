@@ -84,7 +84,8 @@ export function CoachAthletesView({ coachId, athleteHref, invitationsHref }: Coa
   );
 }
 
-function AthleteRow({ athlete, href }: { athlete: ClientSummary; href: string }) {
+/** One athlete on the roster. Exported so its lines can be tested without the live roster. */
+export function AthleteRow({ athlete, href }: { athlete: ClientSummary; href: string }) {
   const reasons = attentionReasons(athlete);
   const flagged = needsAttention(athlete);
   return (
@@ -110,6 +111,13 @@ function AthleteRow({ athlete, href }: { athlete: ClientSummary; href: string })
           <Num>{athlete.unreadMessages}</Num> unread {athlete.unreadMessages === 1 ? "message" : "messages"},{" "}
           <Num>{athlete.unreadComments}</Num> unread {athlete.unreadComments === 1 ? "comment" : "comments"}.
         </Text>
+
+        {athlete.strengthPlanned7d || athlete.strengthSessions7d ? (
+          <Text size="sm">
+            <Num>{athlete.strengthSessions7d ?? 0}</Num> strength {(athlete.strengthSessions7d ?? 0) === 1 ? "session" : "sessions"} in the last 7
+            days{athlete.strengthPlanned7d ? <>, <Num>{athlete.strengthPlanned7d}</Num> planned</> : null}.
+          </Text>
+        ) : null}
 
         {athlete.openInjuries ? (
           <Text size="sm">

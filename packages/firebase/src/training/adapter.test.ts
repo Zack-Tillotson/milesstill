@@ -3,7 +3,7 @@ import type { PlannedWorkout, RunLog } from "@milesstill/training";
 import { resetPatch, editRunLog } from "@milesstill/training";
 import { buildTrainingPorts } from "./adapter";
 import { createFakeTrainingStore, type FakeTrainingStore } from "./fakeDatabase";
-import { toLogs, toWorkouts } from "./mapping";
+import { toLogs, toStrengthSessions, toWorkouts } from "./mapping";
 
 const today = "2026-12-20";
 const athlete = "athlete-alex";
@@ -262,5 +262,62 @@ describe("the fake database", () => {
     const store = createFakeTrainingStore({ logs: { a: { "2026-12-20": { x: { distanceMetres: 1 } } } } });
     await store.write("logs/a/2026-12-20/x", null);
     expect(store.get("logs")).toBeNull();
+  });
+});
+
+describe("strength sessions (D-123)", () => {
+  const raw = (over: Record<string, unknown> = {}) => ({ source: "manual", durationSeconds: 2700, createdAt: 1, updatedAt: 1, ...over });
+
+  it("reads a session from its path, keeps only the fields it knows, and needs no distance", () => {
+    const sessions = toStrengthSessions(
+      { "2026-12-19": { s1: raw({ name: "Legs", zone: 2, totalSets: 20, totalReps: 180, averageHeartRate: 118, calories: 300, isImported: true }) } },
+      athlete,
+    );
+    expect(sessions).toEqual([
+      { id: "s1", athleteId: athlete, date: "2026-12-19", source: "manual", durationSeconds: 2700, name: "Legs", zone: 2, averageHeartRate: 118, calories: 300, totalSets: 20, totalReps: 180, createdAt: 1, updatedAt: 1 },
+    ]);
+  });
+
+  it("leaves out a record with no source, no time, or a time of zero, and a day that is not a date", () => {
+    const sessions = toStrengthSessions(
+      { "2026-12-19": { a: raw({ source: "other" }), b: raw({ durationSeconds: undefined }), c: raw({ durationSeconds: 0 }), d: raw() }, notaday: { e: raw() } },
+      athlete,
+    );
+    expect(sessions.map((s) => s.id)).toEqual(["d"]);
+  });
+
+  it("keeps the Garmin id and the type key a Garmin session came from", () => {
+    const [session] = toStrengthSessions({ "2026-12-19": { g: raw({ source: "garmin", externalId: "99", activityTypeKey: "strength_training" }) } }, athlete);
+    expect(session).toMatchObject({ source: "garmin", externalId: "99", activityTypeKey: "strength_training" });
+  });
+
+  it("creates a manual session under its day, lists it in range, edits it, moves it to another day, and deletes it", async () => {
+    const { store, ports } = setup();
+    const created = await ports.strength.create({ athleteId: athlete, date: "2026-12-19", durationSeconds: 2700, name: "Legs" });
+    expect(created).toMatchObject({ source: "manual", name: "Legs", createdAt: 1000 });
+    expect(store.get(`strengthSessions/${athlete}/2026-12-19/${created.id}`)).toMatchObject({ durationSeconds: 2700 });
+    // Never in the runs: the only write is to the strength path.
+    expect(store.writes).toEqual([`strengthSessions/${athlete}/2026-12-19/${created.id}`]);
+
+    const listed = await firstValue<import("@milesstill/training").StrengthSession[]>((onData) => ports.strength.subscribe(athlete, "2026-12-14", "2026-12-20", onData));
+    expect(listed.map((s) => s.id)).toEqual([created.id]);
+
+    const edited = await ports.strength.update(athlete, "2026-12-19", created.id, { durationSeconds: 3000, name: null });
+    expect(edited.durationSeconds).toBe(3000);
+    expect(edited).not.toHaveProperty("name");
+
+    const moved = await ports.strength.update(athlete, "2026-12-19", created.id, { date: "2026-12-18" });
+    expect(moved.date).toBe("2026-12-18");
+    expect(store.get(`strengthSessions/${athlete}/2026-12-18/${created.id}`)).toBeTruthy();
+    expect(store.get(`strengthSessions/${athlete}/2026-12-19/${created.id}`)).toBeFalsy();
+
+    await ports.strength.delete(athlete, "2026-12-18", created.id);
+    expect(store.get(`strengthSessions/${athlete}/2026-12-18/${created.id}`)).toBeFalsy();
+  });
+
+  it("refuses to edit a session that is not there, or one that came from Garmin", async () => {
+    const { ports } = setup({ strengthSessions: { [athlete]: { "2026-12-19": { g1: raw({ source: "garmin", externalId: "9", activityTypeKey: "strength_training" }) } } } });
+    await expect(ports.strength.update(athlete, "2026-12-19", "missing", { durationSeconds: 5 })).rejects.toThrow(/not found/);
+    await expect(ports.strength.update(athlete, "2026-12-19", "g1", { durationSeconds: 5 })).rejects.toThrow(/Garmin/);
   });
 });

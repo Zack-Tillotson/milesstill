@@ -16,12 +16,14 @@ export type TrainingViewProps = {
   readOnly?: boolean;
   logHref?: (workoutId: string) => string;
   editLogHref?: (logRef: string) => string;
+  /** The link to log or edit a strength session on a day (D-123). */
+  strengthHref?: (date: DateKey, sessionId?: string) => string;
   initialDate?: DateKey;
 };
 
 // The athlete's training on one page (FR-008, FR-010): progress over the whole plan at the top, then this week's
 // workouts as a list.
-export function TrainingView({ athleteId: athleteIdProp, readOnly = false, logHref, editLogHref, initialDate }: TrainingViewProps) {
+export function TrainingView({ athleteId: athleteIdProp, readOnly = false, logHref, editLogHref, strengthHref, initialDate }: TrainingViewProps) {
   const ports = useTrainingPorts();
   const session = useSession();
   const athleteId = athleteIdProp ?? session.uid;
@@ -34,13 +36,14 @@ export function TrainingView({ athleteId: athleteIdProp, readOnly = false, logHr
         <Title order={2} id="progress-heading" size="h2">
           Progress
         </Title>
-        <PlanProgressSection athleteId={athleteId} plan={plan.data} logHref={logHref} editLogHref={editLogHref} />
+        <PlanProgressSection athleteId={athleteId} plan={plan.data} logHref={logHref} editLogHref={editLogHref} strengthHref={strengthHref} />
       </Stack>
       <ThisWeekSection
         athleteId={athleteId}
         readOnly={readOnly}
         logHref={logHref}
         editLogHref={editLogHref}
+        strengthHref={strengthHref}
         initialDate={initialDate}
         hasPlan={plan.data !== null && plan.data !== undefined}
       />

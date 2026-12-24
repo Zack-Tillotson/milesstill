@@ -29,6 +29,7 @@ const BACKGROUND = [
   "refreshSummaryOnLog",
   "refreshSummaryOnMessage",
   "refreshSummaryOnRelationship",
+  "refreshSummaryOnStrength",
   "refreshSummaryOnWorkout",
 ];
 

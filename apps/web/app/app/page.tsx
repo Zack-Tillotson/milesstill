@@ -9,6 +9,7 @@ export default function Page() {
     <TrainingView
       logHref={(workoutId) => `/app/log/?w=${encodeURIComponent(workoutId)}`}
       editLogHref={(logRef) => `/app/log/?l=${encodeURIComponent(logRef)}`}
+      strengthHref={(date, sessionId) => `/app/strength/?d=${date}${sessionId ? `&s=${encodeURIComponent(sessionId)}` : ""}`}
     />
   );
 }

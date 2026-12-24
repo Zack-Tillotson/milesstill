@@ -155,3 +155,82 @@ function running(id: string): SummarizedActivityDTO {
     hrTimeInZone_5: 0,
   };
 }
+
+/** A strength session as Garmin's search returns it: no distance, a duration, heart rate and set and rep totals. */
+function strength(id: string, typeKey = "strength_training"): SummarizedActivityDTO {
+  return {
+    activityId: Number(id),
+    activityName: "Full body",
+    startTimeLocal: "2026-12-16 18:00:00",
+    startTimeGMT: "2026-12-17 01:00:00",
+    activityType: { typeKey, parentTypeId: 29 },
+    duration: 2640.4,
+    calories: 310.6,
+    averageHR: 118.2,
+    maxHR: 146,
+    totalSets: 24,
+    totalReps: 240,
+    hrTimeInZone_1: 600,
+    hrTimeInZone_2: 1800,
+    hrTimeInZone_3: 240,
+    hrTimeInZone_4: 0,
+    hrTimeInZone_5: 0,
+  };
+}
+
+describe("createGarminActivitySource strength sessions (D-123)", () => {
+  it("asks Garmin for the strength parent type, not for running", async () => {
+    const { client, calls } = clientWith({ search: () => jsonResponse([]) });
+    await createGarminActivitySource({ client, getKey: async () => "key" }).listStrengthSessions(range);
+    const search = calls.find((url) => url.includes("/activities/search/activities")) ?? "";
+    expect(search).toContain("activityType=fitness_equipment");
+    expect(search).not.toContain("activityType=running");
+  });
+
+  it("converts a strength session: a time, heart rate, calories and set and rep totals, and no distance", async () => {
+    const { client } = clientWith({ search: () => jsonResponse([strength("21000000050")]) });
+    const [session] = await createGarminActivitySource({ client, getKey: async () => "key" }).listStrengthSessions(range);
+    expect(session).toEqual({
+      externalId: "21000000050",
+      startTime: Date.parse("2026-12-17T01:00:00Z"),
+      date: "2026-12-16",
+      name: "Full body",
+      durationSeconds: 2640.4,
+      zone: 2,
+      averageHeartRate: 118,
+      maxHeartRate: 146,
+      calories: 311,
+      totalSets: 24,
+      totalReps: 240,
+      activityTypeKey: "strength_training",
+    });
+    expect(session).not.toHaveProperty("distanceMetres");
+  });
+
+  it("keeps the parent type key too, since the child key is not confirmed, and records which it saw", async () => {
+    const { client } = clientWith({ search: () => jsonResponse([strength("21000000051", "fitness_equipment")]) });
+    const [session] = await createGarminActivitySource({ client, getKey: async () => "key" }).listStrengthSessions(range);
+    expect(session.activityTypeKey).toBe("fitness_equipment");
+  });
+
+  it("drops other types and a session with no duration or no day", async () => {
+    const odd: SummarizedActivityDTO[] = [
+      strength("1"),
+      { ...strength("2"), activityType: { typeKey: "yoga" } },
+      { ...strength("3"), duration: 0 },
+      { ...strength("4"), startTimeLocal: "not a date" },
+      { ...strength("5"), activityId: undefined },
+    ];
+    const { client } = clientWith({ search: () => jsonResponse(odd) });
+    const sessions = await createGarminActivitySource({ client, getKey: async () => "key" }).listStrengthSessions(range);
+    expect(sessions.map((s) => s.externalId)).toEqual(["1"]);
+  });
+
+  it("leaves running out of the strength list, and strength out of the run list", async () => {
+    const mixed = [running("100"), strength("200")];
+    const { client } = clientWith({ search: () => jsonResponse(mixed) });
+    const source = createGarminActivitySource({ client, getKey: async () => "key" });
+    expect((await source.listStrengthSessions(range)).map((s) => s.externalId)).toEqual(["200"]);
+    expect((await source.listActivities(range)).map((a) => a.externalId)).toEqual(["100"]);
+  });
+});

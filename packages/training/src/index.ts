@@ -2,7 +2,7 @@
 
 // Ports, the provider, and the in-memory implementation and demo data.
 export { TrainingProvider, useTrainingPorts } from "./TrainingProvider";
-export type { AssignResult, LogPort, PlanAuthoringPort, PlanReadPort, SaveDraftInput, SaveDraftResult, TrainingPorts, Unsubscribe } from "./ports";
+export type { AssignResult, LogPort, PlanAuthoringPort, PlanReadPort, SaveDraftInput, SaveDraftResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
 export { createMemoryTrainingPorts, type TrainingSeed } from "./memory/memoryTraining";
 export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory/demo";
 
@@ -37,6 +37,8 @@ export {
   type Feeling,
   type HeartRateZone,
   type ImportedActivity,
+  type ImportedStrengthSession,
+  type StrengthSession,
   type LogOriginal,
   type LogSource,
   type MatchSource,
@@ -48,6 +50,10 @@ export {
 } from "./model/records";
 export { trainingCallableNames, type PlanInput, type PlannedWorkoutInput, type TrainingCallables } from "./contracts";
 export { DAY_STATUSES, dayStatusFor, weekStatusFor, type DayStatus } from "./model/status";
+export { STRENGTH_LIMITS, newManualStrengthSession, strengthDayStatus, validateStrengthInput, type StrengthErrors, type StrengthInput } from "./model/strength";
+export { editStrengthSession, newStrengthSession, type StrengthCreateInput, type StrengthPatch } from "./model/strengthLog";
+export { isStrengthEntry, weekEntries, type WeekEntry } from "./model/weekList";
+export { isRunWorkout } from "./model/records";
 export { adherencePercent, progressSummary, weeklyVolume, type ProgressSummary, type WeekVolume } from "./model/volume";
 export { formatPace, paceSecondsPerUnit, type PaceUnit } from "./model/pace";
 export { SAME_RUN_DISTANCE_TOLERANCE, findManualMatch, matchActivityToWorkout, type MatchResult } from "./model/matching";
@@ -96,3 +102,5 @@ export { PlanProgressPreview } from "./components/PlanProgressPreview/PlanProgre
 export { FlippableRunFigures } from "./components/WorkoutUnitToggle/FlippableRunFigures";
 export { WorkoutUnitToggle } from "./components/WorkoutUnitToggle/WorkoutUnitToggle";
 export { useWorkoutUnit } from "./components/WorkoutUnitToggle/useWorkoutUnit";
+export { StrengthLogView, type StrengthLogViewProps } from "./views/StrengthLog/StrengthLogView";
+export { StrengthSessionFigures } from "./components/StrengthSessionFigures/StrengthSessionFigures";

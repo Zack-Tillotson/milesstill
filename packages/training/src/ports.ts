@@ -7,7 +7,8 @@ import type { DateKey } from "@milesstill/shared";
 import type { TrainingCallables } from "./contracts";
 import type { CreateLogInput, LogPatch } from "./model/runLog";
 import type { DayNotes } from "./model/notes";
-import type { Plan, PlanDraft, PlannedWorkout, RunLog } from "./model/records";
+import type { Plan, PlanDraft, PlannedWorkout, RunLog, StrengthSession } from "./model/records";
+import type { StrengthCreateInput, StrengthPatch } from "./model/strengthLog";
 
 /** Stops a live subscription. Safe to call more than once. */
 export type Unsubscribe = () => void;
@@ -52,6 +53,23 @@ export interface LogPort {
   deleteLog(athleteId: string, date: DateKey, id: string): Promise<void>;
 }
 
+/** Strength sessions (D-123, FR-025): manual sessions and Garmin imports, kept apart from runs. */
+export interface StrengthPort {
+  /** Live. Calls `onData` with the sessions dated from `from` to `to` (both inclusive), in date order, now and on every change. */
+  subscribe(
+    athleteId: string,
+    from: DateKey,
+    to: DateKey,
+    onData: (sessions: StrengthSession[]) => void,
+    onError?: (error: Error) => void,
+  ): Unsubscribe;
+  /** Creates a session the athlete logged by hand. Resolves with the stored session. */
+  create(input: StrengthCreateInput): Promise<StrengthSession>;
+  /** Edits a session the athlete logged by hand. Garmin sessions are not edited here. */
+  update(athleteId: string, date: DateKey, id: string, patch: StrengthPatch): Promise<StrengthSession>;
+  delete(athleteId: string, date: DateKey, id: string): Promise<void>;
+}
+
 /** The athlete's notes on each day's run: how it felt and a comment (D-111). Written by the athlete; read by their coach. */
 export interface NotesPort {
   /** Live. Calls `onData` with the notes for each day from `from` to `to` (both inclusive), keyed by date. */
@@ -82,6 +100,7 @@ export interface PlanAuthoringPort {
 export type TrainingPorts = {
   plans: PlanReadPort;
   logs: LogPort;
+  strength: StrengthPort;
   notes: NotesPort;
   authoring: PlanAuthoringPort;
 };

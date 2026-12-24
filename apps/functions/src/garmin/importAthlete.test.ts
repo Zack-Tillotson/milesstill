@@ -4,6 +4,7 @@ import { sealGarminKey } from "../lib/garminCrypto";
 import { fakeGarminFetch, loadActivityFixture, seedAccount, testEnv, type FakeActivity, type TestEnv } from "../lib/testing";
 import { importAthleteRuns } from "./importAthlete";
 import type { Deps } from "../lib/deps";
+import type { FetchLike } from "@milesstill/garmin/client";
 
 const NOW = Date.UTC(2026, 11, 20, 12);
 const KEY = "garmin-personal-key-SECRET-123";
@@ -11,10 +12,10 @@ const NO_SLEEP = { sleep: async () => {} };
 
 type Setup = { env: TestEnv; deps: Deps; calls: { url: string }[] };
 
-async function setup(options: { activities?: FakeActivity[]; token?: (apiKey: string) => Response; search?: () => Response; state?: string; storeKey?: boolean; status?: Record<string, unknown> } = {}): Promise<Setup> {
+async function setup(options: { wrap?: (fetch: FetchLike) => FetchLike; activities?: FakeActivity[]; token?: (apiKey: string) => Response; search?: () => Response; state?: string; storeKey?: boolean; status?: Record<string, unknown> } = {}): Promise<Setup> {
   const activities = options.activities ?? (await loadActivityFixture());
   const fake = fakeGarminFetch({ activities, token: options.token, search: options.search });
-  const env = testEnv(NOW, { garminFetch: fake.fetch });
+  const env = testEnv(NOW, { garminFetch: options.wrap ? options.wrap(fake.fetch) : fake.fetch });
   seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
   if (options.storeKey !== false) {
     const sealed = sealGarminKey(KEY, "ath", env.deps.garminDataKey());
@@ -168,3 +169,71 @@ describe("importAthleteRuns and a run logged by hand", () => {
   });
 });
 
+
+describe("importAthleteRuns with strength sessions (D-123)", () => {
+  const lift = (id: number, day: string, over: Record<string, unknown> = {}): FakeActivity => ({
+    activityId: id,
+    activityName: "Full body",
+    startTimeLocal: `${day} 18:00:00`,
+    startTimeGMT: `${day} 18:00:00`,
+    activityType: { typeKey: "strength_training" },
+    duration: 2640,
+    calories: 310,
+    averageHR: 118,
+    totalSets: 24,
+    totalReps: 240,
+    ...over,
+  });
+
+  it("writes a strength session to strengthSessions, never to logs, and leaves the run count alone", async () => {
+    const fixture = await loadActivityFixture();
+    const { env, deps } = await setup({ activities: [...fixture, lift(21000000099, "2026-12-18")] });
+    const result = await runAt(deps);
+
+    expect(result).toEqual({ result: "imported", created: 4, updated: 0 });
+    const sessions = Object.values(env.db.value("strengthSessions/ath/2026-12-18") as Record<string, { source: string; externalId: string; durationSeconds: number }>);
+    expect(sessions).toEqual([expect.objectContaining({ source: "garmin", externalId: "21000000099", durationSeconds: 2640 })]);
+    const logs = Object.values(env.db.value("logs/ath") as Record<string, Record<string, { externalId: string }>>).flatMap((d) => Object.values(d));
+    expect(logs.map((l) => l.externalId)).not.toContain("21000000099");
+  });
+
+  it("does not notify about a strength session, only about runs", async () => {
+    const { env, deps } = await setup({ activities: [lift(21000000099, "2026-12-18")] });
+    await runAt(deps);
+    expect(env.db.value("notifications/ath")).toBeFalsy();
+  });
+
+  it("a repeat import adds no second session and writes nothing when Garmin has not changed", async () => {
+    const { env, deps } = await setup({ activities: [lift(21000000099, "2026-12-18")] });
+    await runAt(deps);
+    const first = JSON.stringify(env.db.value("strengthSessions/ath"));
+    env.setNow(NOW + 3_600_000);
+    await runAt(deps);
+    expect(JSON.stringify(env.db.value("strengthSessions/ath"))).toBe(first);
+  });
+
+  it("updates a session when Garmin changes it", async () => {
+    const first = await setup({ activities: [lift(21000000099, "2026-12-18")] });
+    await runAt(first.deps);
+    const second = fakeGarminFetch({ activities: [lift(21000000099, "2026-12-18", { duration: 3300 })] });
+    first.env.deps.garmin = (await import("@milesstill/garmin/client")).createGarminClient({ fetch: second.fetch });
+    first.env.setNow(NOW + 3_600_000);
+    await runAt(first.deps);
+    const [session] = Object.values(first.env.db.value("strengthSessions/ath/2026-12-18") as Record<string, { durationSeconds: number }>);
+    expect(session.durationSeconds).toBe(3300);
+  });
+});
+
+describe("a failing strength search never stops the runs (D-123, OQ-28)", () => {
+  // The strength search is the part not confirmed against a live account: Garmin may refuse the parent type.
+  const refuseStrength = (fetch: FetchLike): FetchLike => async (url, init) =>
+    url.includes("activityType=fitness_equipment") ? new Response("bad request", { status: 400 }) : fetch(url, init);
+
+  it("still imports the runs, and records a successful import, when the strength search is refused", async () => {
+    const { env, deps } = await setup({ wrap: refuseStrength });
+    const result = await runAt(deps);
+    expect(result).toEqual({ result: "imported", created: 4, updated: 0 });
+    expect(env.db.value("strengthSessions/ath")).toBeFalsy();
+    expect(env.db.value(garminStatusPath("ath"))).toMatchObject({ state: "connected", lastImportAt: NOW });
+  });
+});

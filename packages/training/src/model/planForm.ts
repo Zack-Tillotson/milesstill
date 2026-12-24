@@ -68,11 +68,11 @@ export type PlanFormErrors = {
 };
 
 /**
- * A run needs a distance or a time, so the athlete knows what to do. Rest and cross training do not: cross training
- * can be done for any length of time, or by feel, so its distance and time are optional.
+ * A run needs a distance or a time, so the athlete knows what to do. Rest, cross training and strength do not: they can
+ * be done for any length of time, or by feel, so their distance and time are optional.
  */
 export function needsDistanceOrTime(type: EditorWorkout["type"]): boolean {
-  return type !== "rest" && type !== "cross";
+  return type !== "rest" && type !== "cross" && type !== "strength";
 }
 
 function hasWorkoutRequirement(workout: Pick<EditorWorkout, "type" | "distanceMetres" | "durationSeconds">): boolean {

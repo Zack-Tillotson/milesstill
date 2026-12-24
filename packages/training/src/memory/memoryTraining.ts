@@ -5,8 +5,9 @@ import type { TrainingPorts, SaveDraftInput, SaveDraftResult, AssignResult, Unsu
 import { activePlanFor, buildPlanDraft } from "../model/plan";
 import type { DayNotes } from "../model/notes";
 import { editRunLog, newRunLog, type CreateLogInput, type LogPatch } from "../model/runLog";
+import { editStrengthSession, newStrengthSession, type StrengthCreateInput, type StrengthPatch } from "../model/strengthLog";
 import { inRange } from "../model/week";
-import { isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout, type RunLog } from "../model/records";
+import { isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout, type RunLog, type StrengthSession } from "../model/records";
 
 /** Starting data. Every list is optional. Missing lists are empty. */
 export type TrainingSeed = {
@@ -15,6 +16,8 @@ export type TrainingSeed = {
   plans?: Plan[];
   workouts?: PlannedWorkout[];
   logs?: RunLog[];
+  /** Strength sessions (D-123). */
+  strength?: StrengthSession[];
   drafts?: PlanDraft[];
   /** The athlete's notes, keyed by athlete and date. */
   notes?: { athleteId: string; date: string; notes: DayNotes }[];
@@ -27,6 +30,7 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
   let plans: Plan[] = [...(seed.plans ?? [])];
   let workouts: PlannedWorkout[] = [...(seed.workouts ?? [])];
   let logs: RunLog[] = [...(seed.logs ?? [])];
+  let strength: StrengthSession[] = [...(seed.strength ?? [])];
   let drafts: PlanDraft[] = [...(seed.drafts ?? [])];
   let notes: { athleteId: string; date: string; notes: DayNotes }[] = [...(seed.notes ?? [])];
   const listeners = new Set<Listener>();
@@ -121,6 +125,34 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
     },
   };
 
+  const sortedStrength = (list: StrengthSession[]) => [...list].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const strengthPort: TrainingPorts["strength"] = {
+    subscribe(athleteId, from, to, onData) {
+      return subscribe(
+        () => sortedStrength(strength.filter((s) => s.athleteId === athleteId && inRange(s.date, { from, to }))),
+        onData,
+      );
+    },
+    async create(input: StrengthCreateInput) {
+      const session = newStrengthSession(input, nextId("strength"), Date.now());
+      strength = [...strength, session];
+      changed();
+      return session;
+    },
+    async update(athleteId, date, id, patch: StrengthPatch) {
+      const current = strength.find((s) => s.athleteId === athleteId && s.date === date && s.id === id);
+      if (!current) throw new Error("That session was not found.");
+      const next = editStrengthSession(current, patch, Date.now());
+      strength = strength.map((s) => (s === current ? next : s));
+      changed();
+      return next;
+    },
+    async delete(athleteId, date, id) {
+      strength = strength.filter((s) => !(s.athleteId === athleteId && s.date === date && s.id === id));
+      changed();
+    },
+  };
+
   const authoring: TrainingPorts["authoring"] = {
     async listDrafts(coach) {
       return drafts.filter((draft) => draft.plan.coachId === coach);
@@ -160,5 +192,5 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
     },
   };
 
-  return { plans: planPort, logs: logPort, notes: notesPort, authoring };
+  return { plans: planPort, logs: logPort, strength: strengthPort, notes: notesPort, authoring };
 }

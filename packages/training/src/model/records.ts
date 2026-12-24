@@ -23,8 +23,17 @@ export type PlanDraft = {
   workouts: Record<string, PlannedWorkout>;
 };
 
-export const WORKOUT_TYPES = ["easy", "long", "tempo", "intervals", "recovery", "race", "rest", "cross"] as const;
+/**
+ * Planned workout kinds. `strength` is a session with no distance: it is kept apart from runs (D-123), so it never
+ * matches a run, marks a run done, or counts toward run volume.
+ */
+export const WORKOUT_TYPES = ["easy", "long", "tempo", "intervals", "recovery", "race", "rest", "cross", "strength"] as const;
 export type WorkoutType = (typeof WORKOUT_TYPES)[number];
+
+/** A planned workout the athlete runs. Rest and strength are not runs: they never match a run or count in run volume. */
+export function isRunWorkout(workout: { type: WorkoutType }): boolean {
+  return workout.type !== "rest" && workout.type !== "strength";
+}
 
 export function isWorkoutType(value: unknown): value is WorkoutType {
   return typeof value === "string" && (WORKOUT_TYPES as readonly string[]).includes(value);
@@ -66,6 +75,31 @@ export type LogSource = (typeof LOG_SOURCES)[number];
 export function isLogSource(value: unknown): value is LogSource {
   return typeof value === "string" && (LOG_SOURCES as readonly string[]).includes(value);
 }
+
+/**
+ * A strength session (D-123, FR-025). Kept apart from runs: it has no distance, no pace, and it never completes a run.
+ * `strengthSessions/{athleteId}/{date}/{sessionId}`. Manual sessions are written by the athlete, Garmin ones by functions.
+ */
+export type StrengthSession = {
+  id: string;
+  athleteId: string;
+  date: DateKey;
+  source: LogSource;
+  name?: string;
+  durationSeconds: number;
+  zone?: HeartRateZone;
+  averageHeartRate?: number;
+  maxHeartRate?: number;
+  calories?: number;
+  totalSets?: number;
+  totalReps?: number;
+  /** The Garmin activity id, for imported sessions. A repeated import updates the same session. */
+  externalId?: string;
+  /** The Garmin activity type key the session came from (for example strength_training). Kept so it can be checked. */
+  activityTypeKey?: string;
+  createdAt: number;
+  updatedAt: number;
+};
 
 /** Auto matching by date (FR-016), or set by the athlete. An athlete's choice is never overwritten by a re-import. */
 export const MATCH_SOURCES = ["auto", "athlete"] as const;
@@ -116,11 +150,29 @@ export type ImportedActivity = {
   zoneSeconds?: [number, number, number, number, number];
 };
 
+/** A Garmin strength session as an activity source returns it, in the app's units (D-123). No distance. */
+export type ImportedStrengthSession = {
+  externalId: string;
+  startTime: number;
+  date: DateKey;
+  name?: string;
+  durationSeconds: number;
+  zone?: HeartRateZone;
+  averageHeartRate?: number;
+  maxHeartRate?: number;
+  calories?: number;
+  totalSets?: number;
+  totalReps?: number;
+  activityTypeKey?: string;
+};
+
 export type DateRange = { from: DateKey; to: DateKey };
 
 /** The port that imports activities. Implemented by `packages/garmin`; the import function calls it. */
 export interface ActivitySource {
   listActivities(range: DateRange): Promise<ImportedActivity[]>;
+  /** Strength sessions in the range (D-123). Separate from runs, so they never match or count as one. */
+  listStrengthSessions(range: DateRange): Promise<ImportedStrengthSession[]>;
 }
 
 /** A plan's dates are real calendar days and the end is not before the start. */

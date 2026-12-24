@@ -39,6 +39,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 | `/coaches/?c=` | Anyone with the link | A coach's public profile (V-11). | None. |
 | `/app/` | Athlete | This week's planned workouts (V-12). | Signed out: to `/sign-in/`. |
 | `/app/check-in/` | Athlete | Check-in (C-05): the day's note with photos (V-30), and injuries (V-28), which open in place (V-29). | As `/app/`. |
+| `/app/strength/?d=` and `?s=` | Athlete | Log a strength session by hand (`d`: the day), or change one (`s`): a time, and optionally a name, zone, sets and reps (V-27). | As `/app/`. |
 | `/app/log/?w=` and `?l=` | Athlete | Add a run by hand (V-13), or an existing or imported run (V-14) with its comments and photos (C-02). Not in the navigation. | As `/app/`. |
 | `/app/messages/` | Athlete | Conversation with the coach (V-20). | As `/app/`. |
 | `/app/garmin/` | Athlete | Connect, status, disconnect Garmin (V-23). | As `/app/`. |
@@ -173,6 +174,7 @@ The rules are in `database.rules.json`. The full list of paths and rules is in `
 | Plans and workouts | The athlete, and the coach while active. | None. |
 | Drafts (`planDrafts`) | The coach only. | None (functions write drafts, D-092). |
 | Logs | The athlete, and the coach while active. | The athlete: create, edit, and delete manual logs. Edit own Garmin logs, but not `source`, `externalId`, or `original`. |
+| Strength sessions | The athlete, and the coach while active. | The athlete: create, edit, and delete manual sessions. Functions write Garmin sessions, and the athlete cannot change them (D-123). | Garmin import (functions). |
 | Conversations and comments | The two participants. | The two participants: create only. Text 1 to 4,000 (messages) and 1 to 2,000 (comments) characters, not only spaces. A comment may be photos alone: it needs text or a photo. |
 | Notes (`reflections`) | The athlete, and the coach while active. | The athlete: a feeling, a comment or photos, one record a day. |
 | Injuries (`injuries`) | The athlete, and the coach while active. | The athlete: create and change, never delete. A healed injury is final. The start day and creation time are fixed. |
@@ -200,6 +202,8 @@ The rules are tested in `packages/firebase/rules/`, against the Realtime Databas
 | Photo address up to 2048 characters | Database rule; builder omits an absent photo | rules test; `profile.test.ts` |
 | `createdAt` a number, fixed once written | Database rule | rules test |
 | No unknown fields | Database rule (`$other` refused) | rules test |
+| Sets and reps are whole numbers in range. Name up to 80 characters. Zone 1 to 5 | `validateStrengthInput`; database rule | `strength.test.ts`; `strength.rules.test.ts` |
+| Strength session needs a time, above zero and up to six hours. No distance is kept | `validateStrengthInput`; database rule | `strength.test.ts`; `strength.rules.test.ts` |
 
 **Field limits across the build.** These limits are assumptions, chosen for display and abuse control. They are not from the PRD (api notes A10). Each one must be confirmed. "Client" is the form; "function" is the callable's input check; "rule" is the database rule. Input is trimmed before it is checked, except where noted.
 
@@ -361,6 +365,12 @@ The items below are gathered from the build notes. Each one names what needs a d
 
 **Accepted for the MVP.** `acceptInvitation` can leave the claims behind the database for a rare failure, until the next role or status change (section 11). The admin lock is a 10-second lease. Two triggers that race can leave a coach's summary one change behind.
 
+### Strength sessions (D-123)
+
+A strength session is recorded at `strengthSessions/{athleteId}/{date}/{sessionId}`. The athlete writes manual sessions under the rules. A coach with an active relationship reads them. Functions write Garmin sessions. A Garmin session keeps the Garmin id and the activity type key it came from, and the athlete cannot change it.
+
+The importer searches Garmin's `fitness_equipment` parent type as well as `running`, and sends each strength activity through `toStrengthSession`. A strength search that fails does not stop the runs from importing (the child key is not confirmed on a live account, OQ-28).
+
 ## 11. Cloud Functions
 
 The functions are in `apps/functions`. They are described in `apps/functions/README.md` and `docs/development/notes/functions.md` and `functions2.md`. Each callable runs in this order: its access rule (`policy.ts`), its input check (`validate.ts`), then its work. Errors use these codes: `unauthenticated` (no sign-in), `permission-denied` (suspended, not active, wrong role, or not on the coach's roster), `failed-precondition` (the state does not allow it), `not-found` (an id that does not exist, or a link that is not live), `resource-exhausted` (rate limit), `invalid-argument` (input), and `unavailable` or `internal` (Garmin or configuration).
@@ -498,6 +508,7 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-21 | 0.9 | Hero timings: the trail draws over 4.4 s, and the sun rises linearly once the pan has settled. |
 | 2026-12-22 | 0.10 | Units (D-120): `users/{uid}/preferences` (section 4.3), the unit and goals on `saveRaceEvent`, and the Account view's unit choice. |
 | 2026-12-22 | 0.11 | The front page sells the product (D-121) and the story moves to `/why-miles-still/` (C-06, FR-024). `ProductFrame` frames the product screens. |
+| 2026-12-24 | 0.12 | Strength training (D-123): `strengthSessions` (rules, section 5), the strength validation (section 6), Garmin import of strength sessions (section 11.2), the route `/app/strength/` (V-27). |
 | 2026-12-21 | 1.0 | Internal name and repository corrected to `milesstill` (D-119): the `@milesstill/*` packages, the root package, the `milesstill.demo` session key, and the repository. |
 | 2026-12-21 | 1.0 | Hero scene reduced to line art: the sun is static, the trail is removed, and the only animation is the ridges' endless slow scroll, animated on the compositor, with a pause control and no motion under reduced motion (D-114). |
 | 2026-12-21 | 1.1 | Web app manifest, install icons and Apple icon, iOS home screen metadata, and `scripts/build-app-icons.mjs` (section 2, D-115). |

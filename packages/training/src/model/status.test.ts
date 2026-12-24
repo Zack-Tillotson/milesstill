@@ -64,3 +64,35 @@ describe("weekStatusFor", () => {
     expect(statuses).toEqual({ "2026-12-22": "planned" });
   });
 });
+
+describe("strength workouts (D-123)", () => {
+  const sessionOn = (date: string) => ({ date });
+
+  it("reads a strength-only day from its sessions, not from runs", () => {
+    const w = [workout("2026-12-16", "strength"), workout("2026-12-22", "strength")];
+    expect(dayStatusFor("2026-12-16", w, [], today, [])).toBe("missed");
+    expect(dayStatusFor("2026-12-16", w, [], today, [sessionOn("2026-12-16")])).toBe("done");
+    expect(dayStatusFor("2026-12-22", w, [], today, [])).toBe("planned");
+  });
+
+  it("never lets a strength session complete a run", () => {
+    const w = [workout("2026-12-16", "easy")];
+    expect(dayStatusFor("2026-12-16", w, [], today, [sessionOn("2026-12-16")])).toBe("missed");
+  });
+
+  it("never lets a run complete a strength workout", () => {
+    const w = [workout("2026-12-16", "strength")];
+    expect(dayStatusFor("2026-12-16", w, [], today, [])).toBe("missed");
+  });
+
+  it("leaves a day with a run and a strength workout to the run", () => {
+    const w = [workout("2026-12-16", "easy"), workout("2026-12-16", "strength")];
+    expect(dayStatusFor("2026-12-16", w, [log("2026-12-16")], today, [])).toBe("done");
+    expect(dayStatusFor("2026-12-16", w, [], today, [sessionOn("2026-12-16")])).toBe("missed");
+  });
+
+  it("passes the sessions to the week", () => {
+    const w = [workout("2026-12-16", "strength")];
+    expect(weekStatusFor(w, [], today, ["2026-12-16"], [sessionOn("2026-12-16")])["2026-12-16"]).toBe("done");
+  });
+});

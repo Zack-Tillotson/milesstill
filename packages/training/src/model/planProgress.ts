@@ -1,7 +1,7 @@
 // The plan's progress, from its planned workouts and the runs logged against it. Pure: no clock reads, so the caller
 // passes today. Used by the athlete's progress graph and calendar, and by the coach's view of a plan (planned only).
 import type { DateKey } from "@milesstill/shared";
-import type { DateRange, WorkoutType } from "./records";
+import { isRunWorkout, type DateRange, type WorkoutType } from "./records";
 import { inclusiveDays, planWeeks } from "./planGrid";
 import { weekStartOf } from "./week";
 
@@ -133,7 +133,7 @@ export function planWeekRows(
     let planned = 0;
     let completed = 0;
     for (const day of days) {
-      const runs = weekWorkouts.filter((w) => w.date === day && w.type !== "rest").length;
+      const runs = weekWorkouts.filter((w) => w.date === day && isRunWorkout(w)).length;
       const done = weekLogs.filter((l) => l.date === day).length;
       planned += runs;
       completed += Math.min(runs, done);

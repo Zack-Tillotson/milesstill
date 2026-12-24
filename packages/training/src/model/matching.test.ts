@@ -91,3 +91,14 @@ describe("findManualMatch", () => {
   });
 });
 
+
+describe("strength workouts are never matched to a run (D-123)", () => {
+  it("leaves a run unplanned when the only workout that day is strength", () => {
+    expect(matchActivityToWorkout(activity("2026-12-16", 8), [workout("lift", "2026-12-16", "strength")])).toEqual({ matchedBy: "auto" });
+  });
+
+  it("picks the run, not the strength workout, on a day with both", () => {
+    const workouts = [workout("lift", "2026-12-16", "strength"), workout("easy", "2026-12-16", "easy", 8)];
+    expect(matchActivityToWorkout(activity("2026-12-16", 8), workouts)).toEqual({ plannedWorkoutId: "easy", matchedBy: "auto" });
+  });
+});

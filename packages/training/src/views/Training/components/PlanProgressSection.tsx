@@ -5,6 +5,7 @@ import { Stack, Text } from "@mantine/core";
 import { EmptyState, ErrorState, LoadingState, icons } from "@milesstill/core";
 import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useLiveValue } from "../../../hooks/useData";
+import { useStrengthSessions } from "../../../hooks/useStrengthSessions";
 import { useTrainingPorts } from "../../../TrainingProvider";
 import { PlanProgressChart } from "../../../components/PlanProgressChart/PlanProgressChart";
 import { PlanWeekCalendar } from "../../../components/PlanWeekCalendar/PlanWeekCalendar";
@@ -21,11 +22,12 @@ export type PlanProgressSectionProps = {
   plan: Plan | null | undefined;
   logHref?: (workoutId: string) => string;
   editLogHref?: (logRef: string) => string;
+  strengthHref?: (date: DateKey, sessionId?: string) => string;
 };
 
 // The athlete's progress over the whole plan (FR-010): a graph of planned against completed distance by week, and a
 // calendar of the weeks, latest first. Opening a week shows its workouts.
-export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: PlanProgressSectionProps) {
+export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, strengthHref }: PlanProgressSectionProps) {
   const { units } = useUnits();
   const ports = useTrainingPorts();
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
@@ -44,6 +46,8 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
     (onData, onError) => (range ? ports.notes.subscribe(athleteId, range.from, range.to, onData, onError) : () => undefined),
     `plan-notes|${athleteId}|${plan?.id ?? "none"}`,
   );
+  // Strength is an extra: if it cannot be read, the progress still shows the runs (see useStrengthSessions).
+  const sessions = useStrengthSessions(athleteId, range, "plan");
 
   if (!plan || !range) {
     return (
@@ -54,7 +58,7 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
       />
     );
   }
-  if (workouts.loading || logs.loading || notes.loading) return <LoadingState label="Loading your progress" />;
+  if (workouts.loading || logs.loading || notes.loading || sessions.loading) return <LoadingState label="Loading your progress" />;
   if (workouts.error || logs.error || notes.error) {
     return (
       <ErrorState
@@ -78,7 +82,8 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
     const days = weekDays(row.weekStart);
     const weekPlanned = planned.filter((w) => days.includes(w.date));
     const weekDone = done.filter((l) => days.includes(l.date));
-    const entries = weekEntries(weekPlanned, weekDone, days, today);
+    const weekSessions = sessions.sessions.filter((s) => days.includes(s.date));
+    const entries = weekEntries(weekPlanned, weekDone, days, today, weekSessions);
     if (entries.length === 0) return <Text c="dimmed">Nothing was planned for this week.</Text>;
     return (
       <Stack gap="md" pt="sm">
@@ -90,6 +95,7 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref }: P
             readOnly={!logHref}
             logHref={logHref}
             editLogHref={editLogHref}
+            strengthHref={strengthHref}
             notes={dayNotesFor(entry.date, dayNotes, done)}
             onSaveNotes={logHref ? (value) => ports.notes.save(athleteId, entry.date, value) : undefined}
           />
