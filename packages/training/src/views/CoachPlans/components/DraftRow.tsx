@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button, Group, Paper, Select, Stack, Text } from "@mantine/core";
 import { ConfirmButton, StatusBadge, icons } from "@milesstill/core";
-import { assignConfirmation, type DraftRow as Row, type RosterAthlete } from "../../../model/planList";
+import { assignConfirmation, deleteDraftConfirmation, type DraftRow as Row, type RosterAthlete } from "../../../model/planList";
+import { ReviewedAction } from "../../../components/ReviewedAction/ReviewedAction";
 
 type Props = {
   row: Row;
@@ -14,11 +15,13 @@ type Props = {
   /** This plan is being assigned. */
   assigning: boolean;
   onAssign: (athleteId: string) => void;
+  /** Deletes this draft. Nothing reaches an athlete (D-126). */
+  onDelete: () => void;
 };
 
 // One draft: its name, dates, workouts and where it is assigned, with edit and assign. Assigning is two presses,
 // and the confirmation says the athlete will see the workouts (FR-005).
-export function DraftRow({ row, athletes, editHref, disabled, assigning, onAssign }: Props) {
+export function DraftRow({ row, athletes, editHref, disabled, assigning, onAssign, onDelete }: Props) {
   const roster = athletes.some((a) => a.athleteId === row.athleteId) ? row.athleteId : null;
   const [athleteId, setAthleteId] = useState<string | null>(roster);
   const athlete = athletes.find((a) => a.athleteId === athleteId) ?? null;
@@ -36,9 +39,17 @@ export function DraftRow({ row, athletes, editHref, disabled, assigning, onAssig
               {row.dates}, {row.workoutLabel.toLowerCase()}
             </Text>
           </Stack>
-          <Button component="a" href={editHref} variant="default" aria-label={`Edit ${row.name}`} leftSection={<icons.edit aria-hidden="true" size={16} weight="bold" />}>
-            Edit
-          </Button>
+          <Group gap="xs">
+            <Button component="a" href={editHref} variant="default" aria-label={`Edit ${row.name}`} leftSection={<icons.edit aria-hidden="true" size={16} weight="bold" />}>
+              Edit
+            </Button>
+            <ReviewedAction
+              openLabel={`Delete ${row.name}`}
+              {...deleteCopy(row)}
+              onConfirm={onDelete}
+              disabled={disabled}
+            />
+          </Group>
         </Group>
 
         <Group gap="xs" align="center">
@@ -91,4 +102,9 @@ export function DraftRow({ row, athletes, editHref, disabled, assigning, onAssig
       </Stack>
     </Paper>
   );
+}
+
+function deleteCopy(row: Row) {
+  const copy = deleteDraftConfirmation({ planName: row.name, workoutCount: row.workoutCount });
+  return { title: copy.title, body: copy.body, confirmLabel: copy.confirmLabel };
 }

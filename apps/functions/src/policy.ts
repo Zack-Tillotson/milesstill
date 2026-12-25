@@ -35,6 +35,8 @@ export const access = {
   // training
   savePlan: ["coach"],
   assignPlan: ["coach"],
+  removePlan: ["coach"],
+  deleteDraft: ["coach"],
   // garmin
   connectGarmin: ["athlete"],
   disconnectGarmin: ["athlete"],

@@ -156,6 +156,8 @@ Tools for coaches to manage athlete relationships, service offerings, and plan d
 - The plan can be customized for an individual athlete.
 - The assigned plan becomes the athlete's active training plan.
 - Workouts are distance-running workouts. Intensity targets use heart-rate zones.
+- A coach can remove an assigned plan from an athlete. Its workouts leave the athlete's week, and a run that was matched to one of them keeps the run and loses the match (D-126).
+- A coach can delete a draft they wrote. No athlete sees a draft, so nothing changes for an athlete.
 
 **FR-006 Monitor client progress** (high, inferred)
 *As a coach, I want to see what my clients did against the plan, so that I can adjust training and follow up on missed work.*
@@ -481,3 +483,4 @@ Garmin is in Phase 2 on the assumption that manual logging ships first. Garmin i
 | 2026-12-22 | 0.20 | The front page sells the product: athletes first, with the screens of the plan, the check-in and the coach's view, what is different, and plain facts. The story moves to a public page, Why Miles Still (FR-024, D-121, D-122). |
 | 2026-12-24 | 0.21 | Strength training (D-123, FR-025, FR-026): strength sessions are recorded beside runs, imported from Garmin, logged by hand, planned by a coach, and shown on the roster. They never complete or miss a run. |
 | 2026-12-24 | 0.22 | Agent access (FEAT-007, FR-027, NFR-009, RISK-011, D-124, D-125, ADR-025): a personal HTTP API with scoped, hashed, revocable keys, and a Claude skill as its first client. |
+| 2026-12-25 | 0.23 | A coach can remove an assigned plan from an athlete, and delete a draft (FR-005, D-126). |

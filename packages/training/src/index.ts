@@ -2,7 +2,7 @@
 
 // Ports, the provider, and the in-memory implementation and demo data.
 export { TrainingProvider, useTrainingPorts } from "./TrainingProvider";
-export type { AssignResult, LogPort, PlanAuthoringPort, PlanReadPort, SaveDraftInput, SaveDraftResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
+export type { AssignResult, DeleteDraftResult, LogPort, PlanAuthoringPort, PlanReadPort, RemovePlanResult, SaveDraftInput, SaveDraftResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
 export { createMemoryTrainingPorts, type TrainingSeed } from "./memory/memoryTraining";
 export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory/demo";
 
@@ -81,7 +81,7 @@ export {
 } from "./model/notes";
 export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./model/logValidation";
 export { MAX_WORKOUTS_PER_PLAN, activePlanFor, buildPlanDraft, type SavePlanInput } from "./model/plan";
-export { type RosterAthlete } from "./model/planList";
+export { deleteDraftConfirmation, removeConfirmation, type RosterAthlete } from "./model/planList";
 export { logRef, parseLogRef } from "./model/logRef";
 export {
   formatDayMonth,

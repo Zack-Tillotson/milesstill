@@ -1,8 +1,8 @@
 // Training callables (contract: packages/training/src/contracts.ts).
 import type { TrainingCallables } from "@milesstill/training/contracts";
-import { HEART_RATE_ZONES, WORKOUT_TYPES, isHeartRateZone, isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout } from "@milesstill/training/model";
+import { HEART_RATE_ZONES, WORKOUT_TYPES, isHeartRateZone, isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout, type RunLog } from "@milesstill/training/model";
 import type { DateKey } from "@milesstill/shared";
-import { planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
+import { logsPath, planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
 import type { Relationship } from "@milesstill/coaching";
 import { callableDefiner } from "../lib/callable";
 import { notifyPlanAssigned } from "../notifications/handlers";
@@ -156,5 +156,75 @@ export const assignPlan = define("assignPlan", {
     await deps.db.ref().update(Object.fromEntries(writes));
     await notifyPlanAssigned(deps, { athleteId, coachId, planName: plan.name });
     return { assignedAt, workoutCount: incoming.length };
+  },
+});
+
+/**
+ * Every workout the plan put in the athlete's week, found by its plan id. The workouts sit under their dates, so the walk is by
+ * the plan's own date range. A workout's date is always inside that range, because `assignPlan` keeps it there.
+ */
+async function planWorkoutPaths(deps: Pick<Deps, "db">, athleteId: string, planId: string, range: Plan): Promise<string[]> {
+  const days = ((await deps.db.ref(workoutsPath(athleteId)).orderByKey().startAt(range.startDate).endAt(range.endDate).get()).val() ??
+    {}) as Record<string, Record<string, PlannedWorkout> | null>;
+  const paths: string[] = [];
+  for (const [day, workouts] of Object.entries(days)) {
+    for (const [workoutId, workout] of Object.entries(workouts ?? {})) {
+      if (workout.planId === planId) paths.push(workoutPath(athleteId, day as DateKey, workoutId));
+    }
+  }
+  return paths;
+}
+
+export const removePlan = define("removePlan", {
+  access: access.removePlan,
+  parse: (data) => {
+    const input = v.requireObject(data);
+    return { planId: v.requireId(input, "planId"), athleteId: v.requireId(input, "athleteId") };
+  },
+  run: async ({ planId, athleteId }, caller, deps) => {
+    const coachId = uidOf(caller);
+    await requireActiveRelationship(deps, coachId, athleteId);
+
+    const plan = (await deps.db.ref(planPath(athleteId, planId)).get()).val() as Plan | null;
+    if (!plan) throw notFound("This plan is not on the athlete's plans.");
+    // The plan was assigned by this coach: a coach can only remove what they assigned.
+    if (plan.coachId !== coachId) throw permissionDenied("Only the coach who assigned this plan can remove it.");
+
+    const workoutPaths = await planWorkoutPaths(deps, athleteId, planId, plan);
+    const writes = new Map<string, unknown>();
+    for (const path of workoutPaths) writes.set(path, null);
+
+    // A run matched to one of these workouts keeps the run and loses the match. The match would otherwise point at nothing (D-126).
+    const removed = new Set(workoutPaths.map((path) => path.slice(path.lastIndexOf("/") + 1)));
+    const logs = ((await deps.db.ref(logsPath(athleteId)).get()).val() ?? {}) as Record<string, Record<string, Record<string, Partial<RunLog> | null>>>;
+    let clearedRunCount = 0;
+    for (const [day, runs] of Object.entries(logs)) {
+      for (const [logId, run] of Object.entries(runs ?? {})) {
+        if (typeof run?.plannedWorkoutId !== "string" || !removed.has(run.plannedWorkoutId)) continue;
+        writes.set(`${logsPath(athleteId)}/${day}/${logId}/plannedWorkoutId`, null);
+        writes.set(`${logsPath(athleteId)}/${day}/${logId}/matchedBy`, null);
+        clearedRunCount += 1;
+      }
+    }
+
+    const removedAt = deps.now();
+    writes.set(planPath(athleteId, planId), null);
+    await deps.db.ref().update(Object.fromEntries(writes));
+    return { removedAt, workoutCount: workoutPaths.length, clearedRunCount };
+  },
+});
+
+export const deleteDraft = define("deleteDraft", {
+  access: access.deleteDraft,
+  parse: (data) => {
+    const input = v.requireObject(data);
+    return { planId: v.requireId(input, "planId") };
+  },
+  run: async ({ planId }, caller, deps) => {
+    const coachId = uidOf(caller);
+    const draft = (await deps.db.ref(planDraftPath(coachId, planId)).get()).val() as PlanDraft | null;
+    if (!draft) throw notFound("This draft was not found.");
+    await deps.db.ref(planDraftPath(coachId, planId)).remove();
+    return { deletedAt: deps.now() };
   },
 });

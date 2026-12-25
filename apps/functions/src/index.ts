@@ -3,7 +3,7 @@
 export { submitApplication, decideApplication, setRoles, setStatus } from "./callables/identity";
 export { createAgentKey, listAgentKeys, revokeAgentKey } from "./callables/agentKeys";
 export { createInvitation, revokeInvitation, getInvitationPreview, acceptInvitation, endRelationship } from "./callables/coaching";
-export { savePlan, assignPlan } from "./callables/training";
+export { savePlan, assignPlan, removePlan, deleteDraft } from "./callables/training";
 export { connectGarmin, disconnectGarmin } from "./callables/garmin";
 export { getAttachmentUrls } from "./callables/media";
 // The HTTP API for agents (D-124, ADR-025). Hosting forwards /api/** to it.

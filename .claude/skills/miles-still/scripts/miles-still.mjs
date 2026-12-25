@@ -220,6 +220,14 @@ export const COMMANDS = {
   "athlete-comments": ["athlete-comments ATHLETE_ID LOG_ID", ({ positional }) => ({ method: "GET", path: `/v1/coach/athletes/${positional[0]}/logs/${positional[1]}/comments` })],
   "athlete-comment": ["athlete-comment ATHLETE_ID LOG_ID --text TEXT", ({ positional, flags }) => ({ method: "POST", path: `/v1/coach/athletes/${positional[0]}/logs/${positional[1]}/comments`, body: { text: String(flags.text ?? "") } })],
   "save-plan": ["save-plan ATHLETE_ID (--file plan.json | --json '{...}')", ({ positional, flags }) => ({ method: "POST", path: `/v1/coach/athletes/${positional[0]}/plans`, body: bodyFrom(flags) })],
+  "remove-plan": [
+    "remove-plan ATHLETE_ID PLAN_ID --yes",
+    ({ positional, flags }) => (confirmed(flags, "Removing a plan deletes its workouts from the athlete's week."), { method: "DELETE", path: `/v1/coach/athletes/${positional[0]}/plans/${positional[1]}` }),
+  ],
+  "delete-draft": [
+    "delete-draft PLAN_ID --yes",
+    ({ positional, flags }) => (confirmed(flags, "Deleting a draft cannot be undone."), { method: "DELETE", path: `/v1/coach/plans/${positional[0]}` }),
+  ],
   "assign-plan": [
     "assign-plan ATHLETE_ID PLAN_ID --yes",
     ({ positional, flags }) => (confirmed(flags, "Assigning a plan puts it in front of the athlete."), { method: "POST", path: `/v1/coach/athletes/${positional[0]}/plans/${positional[1]}/assign` }),

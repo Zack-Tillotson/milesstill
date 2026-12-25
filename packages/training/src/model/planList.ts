@@ -23,7 +23,8 @@ export type DraftRow = {
   statusText: string;
 };
 
-export type AssignedPlanRow = { planId: string; name: string; dates: string };
+/** `workoutCount` is known while the coach's draft of the plan exists, which it does until the coach deletes it. */
+export type AssignedPlanRow = { planId: string; athleteId: string; name: string; dates: string; workoutCount?: number };
 
 export type AssignedGroup = { athleteId: string; displayName: string; plans: AssignedPlanRow[] };
 
@@ -73,12 +74,19 @@ export function buildPlanList(drafts: readonly PlanDraft[], assigned: readonly {
       };
     });
 
+  const draftCounts = new Map(drafts.map((draft) => [draft.plan.id, Object.keys(draft.workouts).length]));
   const groups: AssignedGroup[] = assigned.map(({ athlete, plans }) => ({
     athleteId: athlete.athleteId,
     displayName: athlete.displayName,
     plans: [...plans]
       .sort((a, b) => b.updatedAt - a.updatedAt)
-      .map((plan) => ({ planId: plan.id, name: plan.name, dates: planDatesLabel(plan.startDate, plan.endDate) })),
+      .map((plan) => ({
+        planId: plan.id,
+        athleteId: athlete.athleteId,
+        name: plan.name,
+        dates: planDatesLabel(plan.startDate, plan.endDate),
+        workoutCount: draftCounts.get(plan.id),
+      })),
   }));
 
   return { drafts: draftRows, assigned: groups };
@@ -108,4 +116,42 @@ export function assignConfirmation({ athleteName, planName, workoutCount }: { at
 export function assignedNotice({ athleteName, workoutCount }: { athleteName: string; workoutCount: number }): string {
   if (workoutCount === 0) return `Assigned to ${athleteName}. The plan has no workouts yet.`;
   return `Assigned to ${athleteName}. ${workoutCount === 1 ? "1 workout is" : `${workoutCount} workouts are`} now in their week.`;
+}
+
+/**
+ * The words in the confirmation before a plan comes off an athlete. Its workouts leave their week at once. A run that was
+ * matched to one of them stays, with its match cleared, so the copy says so.
+ */
+export function removeConfirmation({ athleteName, planName, workoutCount }: { athleteName: string; planName: string; workoutCount?: number }): {
+  title: string;
+  body: string;
+  confirmLabel: string;
+} {
+  const workouts =
+    workoutCount === undefined
+      ? `Its workouts come out of ${athleteName}'s week straight away.`
+      : workoutCount === 0
+        ? "It has no workouts."
+        : `Its ${workoutCountLabel(workoutCount)} come out of ${athleteName}'s week straight away.`;
+  return {
+    title: `Remove "${planName}" from ${athleteName}?`,
+    body: `${workouts} Any run that was matched to one of them stays, but is no longer matched. This cannot be undone. The draft is kept, so you can assign it again.`,
+    confirmLabel: `Yes, remove from ${athleteName}`,
+  };
+}
+
+/** The words in the confirmation before a draft is deleted. Nothing reaches an athlete, so only the draft goes. */
+export function deleteDraftConfirmation({ planName, workoutCount }: { planName: string; workoutCount: number }): { title: string; body: string; confirmLabel: string } {
+  return {
+    title: `Delete the draft "${planName}"?`,
+    body: `${workoutCount === 0 ? "It has no workouts." : `Its ${workoutCountLabel(workoutCount)} are deleted with it.`} No athlete sees the draft, so nothing changes for them. This cannot be undone.`,
+    confirmLabel: "Yes, delete the draft",
+  };
+}
+
+/** The line shown after a plan comes off an athlete. Says how many workouts left, and how many runs lost their match. */
+export function removedNotice({ athleteName, planName, workoutCount, clearedRunCount }: { athleteName: string; planName: string; workoutCount: number; clearedRunCount: number }): string {
+  const left = `${planName} is off ${athleteName}'s plans. ${workoutCountLabel(workoutCount)} left their week.`;
+  if (clearedRunCount === 0) return left;
+  return `${left} ${clearedRunCount === 1 ? "1 run is" : `${clearedRunCount} runs are`} no longer matched to a planned workout.`;
 }

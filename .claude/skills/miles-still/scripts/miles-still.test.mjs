@@ -94,6 +94,16 @@ describe("building a request", () => {
     assert.throws(() => buildRequest(["athlete", "ath-1", "everything"]), UsageError);
   });
 
+  it("builds a plan removal and a draft delete, and needs --yes for both", () => {
+    assert.throws(() => buildRequest(["remove-plan", "ath", "plan"]), /--yes/);
+    assert.throws(() => buildRequest(["delete-draft", "plan"]), /--yes/);
+    assert.deepEqual(
+      { method: buildRequest(["remove-plan", "ath", "plan", "--yes"]).method, path: buildRequest(["remove-plan", "ath", "plan", "--yes"]).path },
+      { method: "DELETE", path: "/v1/coach/athletes/ath/plans/plan" },
+    );
+    assert.equal(buildRequest(["delete-draft", "plan", "--yes"]).path, "/v1/coach/plans/plan");
+  });
+
   it("limits the generic request to the v1 API and to known methods", () => {
     assert.throws(() => buildRequest(["request", "GET", "/admin/users"]), UsageError);
     assert.throws(() => buildRequest(["request", "TRACE", "/v1/me/plan"]), UsageError);

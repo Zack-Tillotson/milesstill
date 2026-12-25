@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentKeyIndexPath, agentKeyPath, athleteCoachPath, logPath, raceCheckInPath, raceEventPath, relationshipPath } from "@milesstill/firebase/paths";
+import { agentKeyIndexPath, agentKeyPath, athleteCoachPath, logPath, planDraftPath, planPath, raceCheckInPath, raceEventPath, relationshipPath, workoutPath } from "@milesstill/firebase/paths";
 import { seedAccount, testEnv, T0, type TestEnv } from "../lib/testing";
 import type { AgentScope } from "@milesstill/identity/model/agentKeys";
 import { newAgentKey } from "./keyCrypto";
@@ -233,6 +233,64 @@ describe("race check-ins: the same limits the app and the database enforce", () 
     seedEvent(env, "other");
     const token = makeKey(env, "ath", ["race:write"]);
     expect((await call(env, "POST", "/v1/me/races/race-1/check-ins", { token, body: { note: "Sneaky" } })).status).toBe(404);
+  });
+});
+
+describe("removing a plan and deleting a draft through the API", () => {
+  const PLAN = "plan-1";
+  const seedPlan = (env: TestEnv, coach: string, ath: string) => {
+    env.db.seed(planPath(ath, PLAN), { id: PLAN, athleteId: ath, coachId: coach, name: "Spring", startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 });
+    env.db.seed(workoutPath(ath, "2027-02-02" as never, "w1"), { id: "w1", planId: PLAN, athleteId: ath, date: "2027-02-02", title: "Easy", type: "easy" });
+    env.db.seed(logPath(ath, "2027-02-02" as never, "r1"), { id: "r1", athleteId: ath, date: "2027-02-02", source: "manual", distanceMetres: 8000, durationSeconds: 2700, plannedWorkoutId: "w1", matchedBy: "auto", createdAt: 1, updatedAt: 1 });
+  };
+
+  it("needs plans:write to remove a plan, and a key without it is refused with the scope named", async () => {
+    const env = testEnv();
+    seedAccount(env, "coach", { roles: ["coach"], status: "active" });
+    env.db.seed(relationshipPath("coach", "ath"), { coachId: "coach", athleteId: "ath", status: "active", startedAt: 1, athleteDisplayName: "A" });
+    seedPlan(env, "coach", "ath");
+    const token = makeKey(env, "coach", ["athletes:read"]);
+    const reply = await call(env, "DELETE", `/v1/coach/athletes/ath/plans/${PLAN}`, { token });
+    expect(reply.status).toBe(403);
+    expect(JSON.stringify(reply.body)).toContain("plans:write");
+    expect(env.db.value(planPath("ath", PLAN))).not.toBeNull();
+  });
+
+  it("removes the plan from the athlete, and clears the run's match, for a coach with the relationship", async () => {
+    const env = testEnv();
+    seedAccount(env, "coach", { roles: ["coach"], status: "active" });
+    env.db.seed(relationshipPath("coach", "ath"), { coachId: "coach", athleteId: "ath", status: "active", startedAt: 1, athleteDisplayName: "A" });
+    seedPlan(env, "coach", "ath");
+    const token = makeKey(env, "coach", ["plans:write"]);
+    const reply = await call(env, "DELETE", `/v1/coach/athletes/ath/plans/${PLAN}`, { token });
+    expect(reply.status).toBe(200);
+    expect(reply.body).toEqual({ deleted: true });
+    expect(env.db.value(planPath("ath", PLAN))).toBeNull();
+    expect(env.db.value(workoutPath("ath", "2027-02-02" as never, "w1"))).toBeNull();
+    expect(env.db.value(logPath("ath", "2027-02-02" as never, "r1"))).not.toHaveProperty("plannedWorkoutId");
+  });
+
+  it("refuses to remove a plan from an athlete the coach no longer coaches, even with the scope", async () => {
+    const env = testEnv();
+    seedAccount(env, "coach", { roles: ["coach"], status: "active" });
+    seedPlan(env, "coach", "ath");
+    const token = makeKey(env, "coach", ["plans:write"]);
+    const reply = await call(env, "DELETE", `/v1/coach/athletes/ath/plans/${PLAN}`, { token });
+    expect(reply.status).toBe(403);
+    expect(env.db.value(planPath("ath", PLAN))).not.toBeNull();
+  });
+
+  it("deletes a coach's own draft, and refuses another coach's", async () => {
+    const env = testEnv();
+    seedAccount(env, "coach", { roles: ["coach"], status: "active" });
+    seedAccount(env, "other", { roles: ["coach"], status: "active" });
+    env.db.seed(planDraftPath("coach", "d1"), { plan: { id: "d1", coachId: "coach", athleteId: "ath", name: "Draft", startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 }, workouts: {} });
+    env.db.seed(planDraftPath("other", "d2"), { plan: { id: "d2", coachId: "other", athleteId: "ath", name: "Theirs", startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 }, workouts: {} });
+    const token = makeKey(env, "coach", ["plans:write"]);
+    expect((await call(env, "DELETE", "/v1/coach/plans/d2", { token })).status).toBe(404);
+    expect(env.db.value(planDraftPath("other", "d2"))).not.toBeNull();
+    expect((await call(env, "DELETE", "/v1/coach/plans/d1", { token })).status).toBe(200);
+    expect(env.db.value(planDraftPath("coach", "d1"))).toBeNull();
   });
 });
 

@@ -405,6 +405,8 @@ The contracts are in `packages/<domain>/src/contracts.ts`. The browser adapters 
 | `endRelationship` | Coach, active (own athlete) | `{ athleteId }` | `{ status: "ended", endedAt }` | Ends the relationship, removes `athleteCoach` and the summary row. A relationship that has ended is refused. |
 | `savePlan` | Coach, active relationship with the athlete | `{ athleteId, planId?, plan, workouts }` | `{ planId, updatedAt, workoutCount }` | Writes the whole draft to `planDrafts`. Workout dates must be in the plan's dates. Ids are unique. |
 | `assignPlan` | Coach, active relationship | `{ planId, athleteId }` | `{ assignedAt, workoutCount }` | Writes the plan and its workouts for the athlete, and removes this plan's older workouts in the old and new ranges. Keeps the draft. Writes the plan notification. |
+| `removePlan` | Coach, active relationship, assigned by this coach | `{ planId, athleteId }` | `{ removedAt, workoutCount, clearedRunCount }` | Deletes the plan and each workout that carries its id, in the athlete's week, and clears `plannedWorkoutId` and `matchedBy` on each run matched to one of them. The run is kept (D-126). Refused for a plan the athlete does not have, and for a plan another coach assigned. |
+| `deleteDraft` | Coach (own draft) | `{ planId }` | `{ deletedAt }` | Deletes the coach's draft. The athlete's assigned copy is not touched, and nothing reaches the athlete (D-126). A draft that is not the coach's reads as not found. |
 | `connectGarmin` | Athlete, owner only (`GARMIN_ALLOWED_UIDS`) | `{ apiKey }` | `{ status }` | Checks the key with Garmin, encrypts it, writes the key and `garminStatus`. A refused key stores nothing. |
 | `disconnectGarmin` | Athlete | none | `{ status }` | Deletes the key and sets `disconnected`. Keeps the last import time. |
 | `getAttachmentUrls` | Athlete or coach, active | `{ athleteId, paths }` (1 to 8) | `{ urls: { [path]: { url, expiresAt } } }` | The caller must be that athlete, or their coach with an active relationship. Each photo must be in the athlete's folder, in a folder of a coach the athlete has had (an athlete), or in the coach's own (a coach). Returns a 15-minute V4 signed URL for each, or refuses all of them with one message. |
@@ -472,6 +474,8 @@ A key is accepted only while the account's status is `active`. Scopes are cut to
 | `GET` / `POST /v1/coach/athletes/{id}/messages` | `messages:read` / `messages:write` | Messages with the athlete. |
 | `GET` / `POST /v1/coach/athletes/{id}/logs/{logId}/comments` | `messages:read` / `messages:write` | Comments on one athlete's run. |
 | `POST /v1/coach/athletes/{id}/plans`, `POST .../plans/{planId}/assign` | `plans:write` | `savePlan` and `assignPlan`, the same handlers as the app. |
+| `DELETE /v1/coach/athletes/{id}/plans/{planId}` | `plans:write` | `removePlan`, the same handler as the app (D-126). The coach must still coach the athlete. |
+| `DELETE /v1/coach/plans/{planId}` | `plans:write` | `deleteDraft`, the same handler as the app (D-126). |
 
 A key is never accepted for role or status changes, application decisions, Garmin connection or disconnection, or key management.
 
@@ -557,6 +561,7 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-22 | 0.11 | The front page sells the product (D-121) and the story moves to `/why-miles-still/` (C-06, FR-024). `ProductFrame` frames the product screens. |
 | 2026-12-24 | 0.12 | Strength training (D-123): `strengthSessions` (rules, section 5), the strength validation (section 6), Garmin import of strength sessions (section 11.2), the route `/app/strength/` (V-27). |
 | 2026-12-24 | 0.13 | Agent access (D-124, D-125, ADR-025): the `api` HTTP function and its routes (section 11.3), the agent key callables (section 11.1), the Account view's Agent access panel (section 2), the server-only key and bookkeeping paths (section 5, rule 7), and the race check-in limits now the same in the client and the rule (section 6). |
+| 2026-12-25 | 0.14 | Remove a plan from an athlete, and delete a draft (D-126): the `removePlan` and `deleteDraft` callables (section 11.1), the two DELETE routes (section 11.3), and the Coach plans screen's remove and delete actions. Matched runs keep their runs and lose their match. |
 | 2026-12-21 | 1.0 | Internal name and repository corrected to `milesstill` (D-119): the `@milesstill/*` packages, the root package, the `milesstill.demo` session key, and the repository. |
 | 2026-12-21 | 1.0 | Hero scene reduced to line art: the sun is static, the trail is removed, and the only animation is the ridges' endless slow scroll, animated on the compositor, with a pause control and no motion under reduced motion (D-114). |
 | 2026-12-21 | 1.1 | Web app manifest, install icons and Apple icon, iOS home screen metadata, and `scripts/build-app-icons.mjs` (section 2, D-115). |

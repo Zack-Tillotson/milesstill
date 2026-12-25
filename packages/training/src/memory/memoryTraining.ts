@@ -1,7 +1,7 @@
 // In-memory training ports for tests, Storybook and the demo mode. Same rules as the database adapter,
 // because both call the pure functions in model/. Calls resolve on the next tick, like a network call would.
 import { dateKeyOf } from "@milesstill/shared";
-import type { TrainingPorts, SaveDraftInput, SaveDraftResult, AssignResult, Unsubscribe } from "../ports";
+import type { TrainingPorts, SaveDraftInput, SaveDraftResult, AssignResult, DeleteDraftResult, RemovePlanResult, Unsubscribe } from "../ports";
 import { activePlanFor, buildPlanDraft } from "../model/plan";
 import type { DayNotes } from "../model/notes";
 import { editRunLog, newRunLog, type CreateLogInput, type LogPatch } from "../model/runLog";
@@ -189,6 +189,32 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
     },
     async listAssigned(athleteId) {
       return plansOf(athleteId);
+    },
+    async removeAssigned(athleteId, planId): Promise<RemovePlanResult> {
+      const plan = plans.find((p) => p.athleteId === athleteId && p.id === planId);
+      if (!plan) throw new Error("That plan is not on this athlete's plans.");
+      if (plan.coachId !== coachId) throw new Error("Only the coach who assigned this plan can remove it.");
+      const removed = workouts.filter((w) => w.athleteId === athleteId && w.planId === planId);
+      const removedIds = new Set(removed.map((w) => w.id));
+      // A matched run keeps the run and loses the match (D-126).
+      let clearedRunCount = 0;
+      logs = logs.map((log) => {
+        if (log.athleteId !== athleteId || !log.plannedWorkoutId || !removedIds.has(log.plannedWorkoutId)) return log;
+        clearedRunCount += 1;
+        const { plannedWorkoutId: _id, matchedBy: _by, ...rest } = log;
+        return rest;
+      });
+      workouts = workouts.filter((w) => !(w.athleteId === athleteId && w.planId === planId));
+      plans = plans.filter((p) => !(p.athleteId === athleteId && p.id === planId));
+      changed();
+      return { removedAt: Date.now(), workoutCount: removed.length, clearedRunCount };
+    },
+    async deleteDraft(planId): Promise<DeleteDraftResult> {
+      const exists = drafts.some((d) => d.plan.coachId === coachId && d.plan.id === planId);
+      if (!exists) throw new Error("That draft was not found.");
+      drafts = drafts.filter((d) => !(d.plan.coachId === coachId && d.plan.id === planId));
+      changed();
+      return { deletedAt: Date.now() };
     },
   };
 

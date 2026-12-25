@@ -3,7 +3,7 @@
 import { coachDashboardPath } from "@milesstill/firebase/paths";
 import { requireActiveRelationship } from "./handlers/common";
 import type { Deps } from "../lib/deps";
-import { assignPlan, savePlan } from "../callables/training";
+import { assignPlan, deleteDraft, removePlan, savePlan } from "../callables/training";
 import { ApiError } from "./errors";
 
 export async function roster(deps: Deps, coachId: string) {
@@ -28,4 +28,15 @@ export async function saveAthletePlan(deps: Deps, coachId: string, athleteId: st
 export async function assignAthletePlan(deps: Deps, coachId: string, athleteId: string, planId: string) {
   await forAthlete(deps, coachId, athleteId);
   return assignPlan.handle({ auth: { uid: coachId }, data: { planId, athleteId } }, deps);
+}
+
+/** Removes an assigned plan from the athlete, through the same callable the app uses (D-126). */
+export async function removeAthletePlan(deps: Deps, coachId: string, athleteId: string, planId: string) {
+  await forAthlete(deps, coachId, athleteId);
+  return removePlan.handle({ auth: { uid: coachId }, data: { planId, athleteId } }, deps);
+}
+
+/** Deletes a draft the coach wrote, through the same callable the app uses (D-126). */
+export async function deleteCoachDraft(deps: Deps, coachId: string, planId: string) {
+  return deleteDraft.handle({ auth: { uid: coachId }, data: { planId } }, deps);
 }

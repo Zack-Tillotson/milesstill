@@ -10,6 +10,8 @@ import {
   newStrengthSession,
   type AssignResult,
   type CreateLogInput,
+  type DeleteDraftResult,
+  type RemovePlanResult,
   type LogPatch,
   type Plan,
   type SaveDraftInput,
@@ -41,6 +43,8 @@ export type TrainingBackend = {
   store: TrainingStore;
   savePlan: (input: SaveDraftInput) => Promise<SaveDraftResult>;
   assignPlan: (input: { planId: string; athleteId: string }) => Promise<AssignResult>;
+  removePlan: (input: { planId: string; athleteId: string }) => Promise<RemovePlanResult>;
+  deleteDraft: (input: { planId: string }) => Promise<DeleteDraftResult>;
   /** The calendar day today, used to pick the active plan. */
   today?: () => DateKey;
   /** Epoch milliseconds, for createdAt and updatedAt. */
@@ -159,6 +163,12 @@ export function buildTrainingPorts(backend: TrainingBackend): TrainingPorts {
       },
       listAssigned(athleteId) {
         return plansOf(athleteId);
+      },
+      removeAssigned(athleteId, planId) {
+        return backend.removePlan({ planId, athleteId });
+      },
+      deleteDraft(planId) {
+        return backend.deleteDraft({ planId });
       },
     },
   };

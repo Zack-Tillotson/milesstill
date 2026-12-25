@@ -5,7 +5,7 @@ import { saveRaceEvent } from "../callables/raceDay";
 import { readComments, readInjuries, readLogs, readMessages, readNotes, readPlans, readRaces, readStrength, readWeek } from "./handlers/reads";
 import { addInjuryUpdate, addRaceCheckIn, changeRun, changeStrength, commentOnRun, createRun, createStrength, healInjuryFor, removeRun, removeStrength, reportInjuryFor, sendMessage, writeNotes } from "./handlers/writes";
 import { dateOf, objectBody, rangeOf } from "./handlers/common";
-import { assignAthletePlan, forAthlete, roster, saveAthletePlan } from "./coach";
+import { assignAthletePlan, deleteCoachDraft, forAthlete, removeAthletePlan, roster, saveAthletePlan } from "./coach";
 import type { Route } from "./router";
 import { ApiError } from "./errors";
 
@@ -73,5 +73,7 @@ export const routes: Route[] = [
   { method: "POST", pattern: "/v1/coach/athletes/:athleteId/logs/:logId/comments", scope: "messages:write", write: true, run: async (ctx, p) => (await forAthlete(ctx.deps, me(ctx), p.athleteId), { status: 201, body: await commentOnRun(ctx.deps, p.athleteId, p.logId, me(ctx), ctx.body) }) },
   { method: "POST", pattern: "/v1/coach/athletes/:athleteId/plans", scope: "plans:write", write: true, run: async (ctx, p) => saveAthletePlan(ctx.deps, me(ctx), p.athleteId, ctx.body) },
   { method: "POST", pattern: "/v1/coach/athletes/:athleteId/plans/:planId/assign", scope: "plans:write", write: true, run: (ctx, p) => assignAthletePlan(ctx.deps, me(ctx), p.athleteId, p.planId) },
+  { method: "DELETE", pattern: "/v1/coach/athletes/:athleteId/plans/:planId", scope: "plans:write", write: true, run: async (ctx, p) => (await removeAthletePlan(ctx.deps, me(ctx), p.athleteId, p.planId), { deleted: true }) },
+  { method: "DELETE", pattern: "/v1/coach/plans/:planId", scope: "plans:write", write: true, run: async (ctx, p) => (await deleteCoachDraft(ctx.deps, me(ctx), p.planId), { deleted: true }) },
 ];
 

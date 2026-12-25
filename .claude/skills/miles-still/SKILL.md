@@ -47,7 +47,7 @@ A key is for one role. An athlete's key reads its own plan with `plan`. A coach'
 
 1. `roster` lists the athletes the coach coaches. Use the `athleteId` from it. Never guess an id.
 2. `athlete ATHLETE_ID week FROM TO` or `athlete ATHLETE_ID plan` reads an athlete, if the key has `athletes:read`.
-3. To write a plan, save a draft and then assign it. Both need `plans:write`. Write the body to a file, for example `plan.json`, then run `save-plan ATHLETE_ID --file plan.json`. The reply has the `planId`. Assigning a draft is `assign-plan ATHLETE_ID PLAN_ID --yes`, and it puts the plan in front of the athlete, so confirm first.
+3. To write a plan, save a draft and then assign it. To take a plan back off an athlete, run `remove-plan ATHLETE_ID PLAN_ID --yes`. That deletes the plan and all its workouts from the athlete's week, and clears the match on any run that was matched to them (the run itself stays). To delete a draft that was never assigned, run `delete-draft PLAN_ID --yes`. Both need `plans:write`, and both are irreversible: confirm with the person first, and say how many workouts the plan holds. Both need `plans:write`. Write the body to a file, for example `plan.json`, then run `save-plan ATHLETE_ID --file plan.json`. The reply has the `planId`. Assigning a draft is `assign-plan ATHLETE_ID PLAN_ID --yes`, and it puts the plan in front of the athlete, so confirm first.
 
 The plan body:
 
@@ -78,7 +78,7 @@ Dates are `YYYY-MM-DD`. Durations are `44:00`, `1:05:30` or plain seconds. Dista
 - Injuries: `report-injury --title TEXT --severity SEVERITY --started-on DATE [--note TEXT]`; `injury-update ID [--severity SEVERITY] [--note TEXT]`; `heal-injury ID [--note TEXT]`.
 - Messages: `send-message --text TEXT`; `comment LOG_ID --text TEXT`. Coach: `athlete-send-message ATHLETE_ID --text TEXT`; `athlete-comment ATHLETE_ID LOG_ID --text TEXT`.
 - Races: `check-in EVENT_ID --note TEXT [--place TEXT]`.
-- Coach plans: `save-plan ATHLETE_ID --file plan.json`; `assign-plan ATHLETE_ID PLAN_ID --yes`.
+- Coach plans: `save-plan ATHLETE_ID --file plan.json`; `assign-plan ATHLETE_ID PLAN_ID --yes`; `remove-plan ATHLETE_ID PLAN_ID --yes`; `delete-draft PLAN_ID --yes`.
 - Anything else under `/v1/`: `request METHOD PATH [--query a=1] [--file body.json]`. Prefer a named command.
 
 Writes send an `Idempotency-Key` for you. If a write fails in a way that might have gone through (a timeout, a dropped connection, a `500`), check the state with a read before writing again. If you do retry, pass the same `--idempotency-key VALUE` so the write happens once.

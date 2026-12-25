@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Alert, Button, Stack, Text, Title } from "@mantine/core";
 import { EmptyState, ErrorState, LoadingState, PageHeader, icons } from "@milesstill/core";
 import { useSession } from "@milesstill/identity";
-import { assignedNotice, buildPlanList, type RosterAthlete } from "../../model/planList";
+import { assignedNotice, buildPlanList, removeConfirmation, removedNotice, type RosterAthlete } from "../../model/planList";
+import { ReviewedAction } from "../../components/ReviewedAction/ReviewedAction";
 import { useTrainingPorts } from "../../TrainingProvider";
 import { DraftRow } from "./components/DraftRow";
 import { usePlanList } from "./hooks/usePlanList";
@@ -30,6 +31,7 @@ export function CoachPlansView({ coachId: coachIdProp, athletes, editHref, newHr
   const [notice, setNotice] = useState<string | null>(null);
   const [assigningId, setAssigningId] = useState<string | null>(null);
   const [assignError, setAssignError] = useState<string | null>(null);
+  const [changing, setChanging] = useState(false);
 
   const newPlan = (
     <Button component="a" href={newHref} leftSection={<icons.add aria-hidden="true" size={18} weight="bold" />}>
@@ -95,6 +97,41 @@ export function CoachPlansView({ coachId: coachIdProp, athletes, editHref, newHr
     }
   }
 
+  async function removeFromAthlete(planId: string, athleteId: string) {
+    const group = built.assigned.find((g) => g.athleteId === athleteId);
+    const row = group?.plans.find((p) => p.planId === planId);
+    if (!group || !row) return;
+    setChanging(true);
+    setNotice(null);
+    setAssignError(null);
+    try {
+      const result = await ports.authoring.removeAssigned(athleteId, planId);
+      setNotice(removedNotice({ athleteName: group.displayName, planName: row.name, workoutCount: result.workoutCount, clearedRunCount: result.clearedRunCount }));
+      list.reload();
+    } catch {
+      setAssignError(`${row.name} was not removed from ${group.displayName}. Check your connection and try again.`);
+    } finally {
+      setChanging(false);
+    }
+  }
+
+  async function deleteDraftRow(planId: string) {
+    const draft = built.drafts.find((row) => row.planId === planId);
+    if (!draft) return;
+    setChanging(true);
+    setNotice(null);
+    setAssignError(null);
+    try {
+      await ports.authoring.deleteDraft(planId);
+      setNotice(`${draft.name} was deleted. No athlete saw it.`);
+      list.reload();
+    } catch {
+      setAssignError(`${draft.name} was not deleted. Check your connection and try again.`);
+    } finally {
+      setChanging(false);
+    }
+  }
+
   return (
     <Stack gap="xl">
       {header}
@@ -123,9 +160,10 @@ export function CoachPlansView({ coachId: coachIdProp, athletes, editHref, newHr
               row={row}
               athletes={athletes}
               editHref={editHref(row.planId)}
-              disabled={assigningId !== null}
+              disabled={assigningId !== null || changing}
               assigning={assigningId === row.planId}
               onAssign={(athleteId) => void assign(row.planId, athleteId)}
+              onDelete={() => void deleteDraftRow(row.planId)}
             />
           ))
         )}
@@ -146,14 +184,27 @@ export function CoachPlansView({ coachId: coachIdProp, athletes, editHref, newHr
               </Text>
             ) : (
               <Stack component="ul" gap={4} style={{ listStyle: "none", padding: 0, margin: 0 }}>
-                {group.plans.map((plan) => (
-                  <Text component="li" key={plan.planId} size="sm">
-                    <Text component="span" fw={600}>
-                      {plan.name}
-                    </Text>
-                    , {plan.dates}
-                  </Text>
-                ))}
+                {group.plans.map((plan) => {
+                  const copy = removeConfirmation({ athleteName: group.displayName, planName: plan.name, workoutCount: plan.workoutCount });
+                  return (
+                    <Stack component="li" key={plan.planId} gap={4} style={{ listStyle: "none" }}>
+                      <Text size="sm">
+                        <Text component="span" fw={600}>
+                          {plan.name}
+                        </Text>
+                        , {plan.dates}
+                      </Text>
+                      <ReviewedAction
+                        openLabel={`Remove ${plan.name} from ${group.displayName}`}
+                        title={copy.title}
+                        body={copy.body}
+                        confirmLabel={copy.confirmLabel}
+                        onConfirm={() => void removeFromAthlete(plan.planId, plan.athleteId)}
+                        disabled={changing || assigningId !== null}
+                      />
+                    </Stack>
+                  );
+                })}
               </Stack>
             )}
           </Stack>

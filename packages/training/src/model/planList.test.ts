@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Plan, PlanDraft, PlannedWorkout } from "./records";
-import { assignConfirmation, assignedNotice, assignedStatusText, buildPlanList, planDatesLabel, workoutCountLabel, type RosterAthlete } from "./planList";
+import { assignConfirmation, assignedNotice, assignedStatusText, buildPlanList, deleteDraftConfirmation, planDatesLabel, removeConfirmation, removedNotice, workoutCountLabel, type RosterAthlete } from "./planList";
 
 const alex: RosterAthlete = { athleteId: "athlete-alex", displayName: "Alex Chen" };
 const jo: RosterAthlete = { athleteId: "athlete-jo", displayName: "Jo Park" };
@@ -94,8 +94,8 @@ describe("buildPlanList", () => {
         athleteId: "athlete-alex",
         displayName: "Alex Chen",
         plans: [
-          { planId: "new", name: "Plan new", dates: "1 Mar to 11 Apr 2027" },
-          { planId: "old", name: "Plan old", dates: "1 Mar to 11 Apr 2027" },
+          { planId: "new", athleteId: "athlete-alex", name: "Plan new", dates: "1 Mar to 11 Apr 2027" },
+          { planId: "old", athleteId: "athlete-alex", name: "Plan old", dates: "1 Mar to 11 Apr 2027" },
         ],
       },
       { athleteId: "athlete-jo", displayName: "Jo Park", plans: [] },
@@ -161,5 +161,54 @@ describe("changes not sent", () => {
     const [row] = buildPlanList([draft(500)], [sent]).drafts;
     expect(row.changesNotSent).toBe(false);
     expect(row.statusText).toBe("Assigned to Alex Chen");
+  });
+});
+
+describe("removal and deletion copy", () => {
+  it("says the workouts leave the athlete's week, that matched runs stay, and that the draft is kept", () => {
+    const copy = removeConfirmation({ athleteName: "Alex Chen", planName: "Spring build", workoutCount: 12 });
+    expect(copy.title).toBe('Remove "Spring build" from Alex Chen?');
+    expect(copy.body).toContain("12 workouts come out of Alex Chen's week");
+    expect(copy.body).toContain("stays, but is no longer matched");
+    expect(copy.body).toContain("The draft is kept");
+    expect(copy.confirmLabel).toBe("Yes, remove from Alex Chen");
+  });
+
+  it("uses the singular and handles a plan with no workouts", () => {
+    expect(removeConfirmation({ athleteName: "Alex", planName: "P", workoutCount: 1 }).body).toContain("1 workout come out");
+    expect(removeConfirmation({ athleteName: "Alex", planName: "P", workoutCount: 0 }).body).toContain("It has no workouts.");
+  });
+
+  it("says a draft delete changes nothing for the athlete", () => {
+    const copy = deleteDraftConfirmation({ planName: "Autumn 10 K", workoutCount: 3 });
+    expect(copy.title).toBe('Delete the draft "Autumn 10 K"?');
+    expect(copy.body).toContain("3 workouts are deleted with it");
+    expect(copy.body).toContain("No athlete sees the draft");
+  });
+});
+
+describe("assigned rows", () => {
+  it("carries the athlete id, so a plan can be removed from the right athlete", () => {
+    const list = buildPlanList([], [{ athlete: alex, plans: [{ id: "p9", athleteId: alex.athleteId, coachId: "c", name: "Spring", startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 }] }]);
+    expect(list.assigned[0].plans[0]).toMatchObject({ planId: "p9", athleteId: alex.athleteId, name: "Spring" });
+  });
+});
+
+describe("the assigned row's workout count, and the removal notice", () => {
+  it("takes the count from the coach's draft of the plan, and leaves it out once the draft is gone", () => {
+    const plan = { id: "p9", athleteId: alex.athleteId, coachId: "c", name: "Spring", startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 };
+    const withDraft = buildPlanList([draftOf("p9", ["w1", "w2", "w3"])], [{ athlete: alex, plans: [plan] }]);
+    expect(withDraft.assigned[0].plans[0].workoutCount).toBe(3);
+    const withoutDraft = buildPlanList([], [{ athlete: alex, plans: [plan] }]);
+    expect(withoutDraft.assigned[0].plans[0].workoutCount).toBeUndefined();
+  });
+
+  it("says how many workouts left and how many runs lost their match", () => {
+    expect(removedNotice({ athleteName: "Alex", planName: "Spring", workoutCount: 155, clearedRunCount: 0 })).toBe("Spring is off Alex's plans. 155 workouts left their week.");
+    expect(removedNotice({ athleteName: "Alex", planName: "Spring", workoutCount: 1, clearedRunCount: 2 })).toContain("2 runs are no longer matched");
+  });
+
+  it("words the removal copy without a count when the count is not known", () => {
+    expect(removeConfirmation({ athleteName: "Alex", planName: "P" }).body).toContain("Its workouts come out of Alex's week");
   });
 });

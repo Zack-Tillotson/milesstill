@@ -14,8 +14,10 @@ function setup(tree: Record<string, unknown> = {}) {
   const store = createFakeTrainingStore(tree);
   const savePlan = vi.fn(async (input: { workouts: unknown[] }) => ({ planId: "plan-new", updatedAt: 5, workoutCount: input.workouts.length }));
   const assignPlan = vi.fn(async () => ({ assignedAt: 6, workoutCount: 2 }));
-  const ports = buildTrainingPorts({ store, savePlan, assignPlan, today: () => today, now: () => 1000 });
-  return { store, ports, savePlan, assignPlan };
+  const removePlan = vi.fn(async () => ({ removedAt: 7, workoutCount: 2, clearedRunCount: 1 }));
+  const deleteDraft = vi.fn(async () => ({ deletedAt: 8 }));
+  const ports = buildTrainingPorts({ store, savePlan, assignPlan, removePlan, deleteDraft, today: () => today, now: () => 1000 });
+  return { store, ports, savePlan, assignPlan, removePlan, deleteDraft };
 }
 
 /** The first value a live subscription sends. */
@@ -319,5 +321,13 @@ describe("strength sessions (D-123)", () => {
     const { ports } = setup({ strengthSessions: { [athlete]: { "2026-12-19": { g1: raw({ source: "garmin", externalId: "9", activityTypeKey: "strength_training" }) } } } });
     await expect(ports.strength.update(athlete, "2026-12-19", "missing", { durationSeconds: 5 })).rejects.toThrow(/not found/);
     await expect(ports.strength.update(athlete, "2026-12-19", "g1", { durationSeconds: 5 })).rejects.toThrow(/Garmin/);
+  });
+
+  it("removes an assigned plan through the removePlan callable, and deletes a draft through deleteDraft", async () => {
+    const { ports, removePlan, deleteDraft } = setup();
+    await expect(ports.authoring.removeAssigned("ath", "plan-1")).resolves.toEqual({ removedAt: 7, workoutCount: 2, clearedRunCount: 1 });
+    expect(removePlan).toHaveBeenCalledWith({ planId: "plan-1", athleteId: "ath" });
+    await expect(ports.authoring.deleteDraft("draft-1")).resolves.toEqual({ deletedAt: 8 });
+    expect(deleteDraft).toHaveBeenCalledWith({ planId: "draft-1" });
   });
 });

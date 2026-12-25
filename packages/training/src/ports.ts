@@ -16,6 +16,8 @@ export type Unsubscribe = () => void;
 export type SaveDraftInput = TrainingCallables["savePlan"]["input"];
 export type SaveDraftResult = TrainingCallables["savePlan"]["output"];
 export type AssignResult = TrainingCallables["assignPlan"]["output"];
+export type RemovePlanResult = TrainingCallables["removePlan"]["output"];
+export type DeleteDraftResult = TrainingCallables["deleteDraft"]["output"];
 
 /** Plans and planned workouts, as an athlete sees them. */
 export interface PlanReadPort {
@@ -95,6 +97,10 @@ export interface PlanAuthoringPort {
   assign(planId: string, athleteId: string): Promise<AssignResult>;
   /** The plans assigned to one athlete. */
   listAssigned(athleteId: string): Promise<Plan[]>;
+  /** Takes an assigned plan off the athlete: its workouts go, and matched runs keep their runs (the `removePlan` callable, D-126). */
+  removeAssigned(athleteId: string, planId: string): Promise<RemovePlanResult>;
+  /** Deletes a draft the coach wrote (the `deleteDraft` callable, D-126). The athlete never had it. */
+  deleteDraft(planId: string): Promise<DeleteDraftResult>;
 }
 
 export type TrainingPorts = {

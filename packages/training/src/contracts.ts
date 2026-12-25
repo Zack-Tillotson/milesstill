@@ -33,6 +33,16 @@ export type TrainingCallables = {
     input: { planId: string; athleteId: string };
     output: { assignedAt: number; workoutCount: number };
   };
+  /** Coach, active relationship. Removes an assigned plan from the athlete: the plan, its workouts, and the run matches to them (D-126). */
+  removePlan: {
+    input: { planId: string; athleteId: string };
+    output: { removedAt: number; workoutCount: number; clearedRunCount: number };
+  };
+  /** Coach. Deletes a draft that was never assigned, or that the coach no longer needs (D-126). Does not touch the athlete. */
+  deleteDraft: {
+    input: { planId: string };
+    output: { deletedAt: number };
+  };
 };
 
-export const trainingCallableNames = ["savePlan", "assignPlan"] as const satisfies readonly (keyof TrainingCallables)[];
+export const trainingCallableNames = ["savePlan", "assignPlan", "removePlan", "deleteDraft"] as const satisfies readonly (keyof TrainingCallables)[];

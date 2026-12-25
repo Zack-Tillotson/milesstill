@@ -11,5 +11,7 @@ export function createTrainingPorts(deps: DataDeps): TrainingPorts {
     store: realtimeStore(deps.db),
     savePlan: (input) => callTraining(deps.app, "savePlan", input),
     assignPlan: (input) => callTraining(deps.app, "assignPlan", input),
+    removePlan: (input) => callTraining(deps.app, "removePlan", input),
+    deleteDraft: (input) => callTraining(deps.app, "deleteDraft", input),
   });
 }

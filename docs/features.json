@@ -96,7 +96,9 @@
             "A coach can use a system-provided template (created by an Admin) to start a new plan.",
             "The plan can be customized for an individual athlete.",
             "The assigned plan becomes the athlete's active training plan.",
-            "Workouts are distance-running workouts. Intensity targets use heart-rate zones."
+            "Workouts are distance-running workouts. Intensity targets use heart-rate zones.",
+            "A coach can remove an assigned plan from an athlete. Its workouts leave the athlete's week, and a run matched to one of them keeps the run and loses the match.",
+            "A coach can delete a draft they wrote, and no athlete sees it."
           ],
           "source": "inferred",
           "status": "partial",
