@@ -1,5 +1,7 @@
 # Notes: messaging (V-20, V-21, V-22)
 
+> Removed in the single-owner refactor (commit 37ebaf2, ADR-026): conversations and run comments are gone. What replaced it: the owner's diary (`/app/diary/`), and the race link for followers (`/race/?t=`), where followers comment on the race. The notifications bell (V-22) stays and shows only import notices (6b62cb2).
+
 Branch `wp/messaging`. The lead folds these into `docs/high-level-design.md` (sections 9.1 and 10.5) and `docs/detailed-design.md`. This file is not a design document.
 
 ## Built

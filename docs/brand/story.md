@@ -16,8 +16,8 @@ Most of running is not the race. It is the Tuesday five miles in the rain, the l
 
 ## How we work (agreed, D-007)
 
-1. **Plan.** The coach sets the week. Easy days are marked easy.
-2. **Log.** The athlete records the run and how it felt, in their own words, from 1 to 10.
+1. **Plan.** The runner sets the week. Easy days are marked easy.
+2. **Log.** The runner records the run and how it felt, in their own words, from 1 to 10.
 3. **Adjust.** The plan listens. The honest answer shapes the next week.
 
 ## Promise and motto (agreed, D-008)

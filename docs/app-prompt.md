@@ -7,3 +7,5 @@ I am creating a new web application in this folder.
 * i want to integrate with garmin personal APIs (https://developer.garmin.com/gc-developer-program/personal/swagger-docs/) to automate tracking events.
 
 i want to start by defining a PRD based on the features defined in the docs/features.json file. the prd will industry standard format and content requirements. next we'll create a system design document then implement.
+
+Update (2026-12-31, D-127): the direction is now single-owner. Miles Still serves one runner, the owner, and the people who follow the owner's race. The coach, admin, invitation and messaging parts are removed (from commit 37ebaf2 onwards).

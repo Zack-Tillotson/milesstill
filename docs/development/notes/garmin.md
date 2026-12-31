@@ -42,7 +42,7 @@ Changes to shared files: none. `contracts.ts` and `records.ts` are unchanged. `s
 
 | Path | Who | How |
 | --- | --- | --- |
-| `garminStatus/{athleteId}` | Athlete and their coach (read) | The adapter's `subscribeStatus`, `onValue`. |
+| `garminStatus/{athleteId}` | The owner (read) | The adapter's `subscribeStatus`, `onValue`. |
 | `garminStatus/{athleteId}` | Functions (write) | `connectGarmin`, `disconnectGarmin`, and the import. |
 | `private/garmin/{athleteId}` | Functions only | The encrypted key. The client never reads it. |
 | `logs/{athleteId}/{date}/{logId}` | Import function (write) | Written from `plan.create`. Read first for existing `externalId`s. |
@@ -109,11 +109,11 @@ Error classes are exported from `@milesstill/garmin`, so the function can use `i
 8. **Existing logs.** `planImport` skips any `externalId` already present. It never updates. HLD 10.3 step 4 says a repeat import "updates the same log". Deciding that is the import function's job: it may update logs the athlete has not edited (no `matchedBy: "athlete"`, no `original`), and must never overwrite an athlete's correction (FR-017).
 9. **Connect failure message.** The view shows a plain message and never the server's reason, in case it describes the key. The key field is cleared on submit, so a failed connect means re-entering the key.
 10. **Key creation steps.** I could not check Garmin's current Personal API key page or menu path, so the five steps in `ConnectSteps` are general ("in your account settings, find the Personal API key section"). **Check them against Garmin Connect before release.**
-11. **Single athlete.** PRD section 8 says only the product owner's athlete account may connect Garmin, and that this needs enforcing in code. This package does not enforce it. `connectGarmin` must.
+11. **Owner only.** PRD section 8 says only the product owner's account may connect Garmin. `connectGarmin` enforces it through `GARMIN_ALLOWED_UIDS` (`apps/functions/src/lib/garminAccess.ts`). This package does not enforce it.
 12. **Types.** The four large schemas (`SummarizedActivityDTO`, `SummaryDTO`, `SplitSummaryDTO`, `MinimalSplitSummaryDTO`) are typed with the fields this app reads, plus the likely ones. The rest of the spec's fields are omitted. Unknown fields at runtime are ignored.
 13. **Stories.** `packages/garmin` does not depend on Storybook, so the stories use a local meta shape and no `storybook/test` play functions. The connect-refused and connecting states are shown through `GarminBody` with the state set directly.
 14. **Memory port.** `connect` accepts any non-empty key and does not keep it. `connect` and `disconnect` act for the seed's `athleteId` (default `alex-chen`).
-15. **Coach status.** `GarminStatusView` takes an `athleteId` prop. It needs `GarminProvider` above it (the C-01 composition).
+15. **Read-only status (removed).** `GarminStatusView` took an `athleteId` prop and needed `GarminProvider` above it. It was the coach's view in C-01, which is removed (ADR-026).
 
 ## Wiring (for DataProviders)
 
@@ -136,14 +136,14 @@ For the lead:
 
 For the rules agent (`database.rules.json` and `packages/firebase/rules/`). No Garmin rules exist yet:
 
-1. `garminStatus/{athleteId}`: read by the athlete (`auth.uid == athleteId`) and by a coach with an active relationship to that athlete. Client writes denied.
+1. `garminStatus/{athleteId}`: read by the owner only (`auth.token.owner == true` and `auth.uid == athleteId`). Client writes denied.
 2. `private/garmin/{athleteId}`: no client read or write. Functions only.
-3. `logs/{athleteId}/{date}/{logId}`: the athlete may create manual logs and edit corrections on imported ones. The athlete may not write `source`, `externalId`, or `original`, and may not create a `garmin` log. The import function (admin SDK) writes them. The coach reads.
-4. Tests for each role: owner athlete, coach of the athlete, other coach, other athlete, anonymous.
+3. `logs/{athleteId}/{date}/{logId}`: the athlete may create manual logs and edit corrections on imported ones. The athlete may not write `source`, `externalId`, or `original`, and may not create a `garmin` log. The import function (admin SDK) writes them. The owner reads.
+4. Tests for the owner, another signed-in account, and anonymous readers.
 
 For the functions agent (`apps/functions`):
 
-1. `connectGarmin({ apiKey })`: check the caller is the athlete (and the single-athlete rule, assumption 11). Call `createGarminClient().getToken(apiKey)`; a `GarminAuthError` means refused. Encrypt the key with KMS to `private/garmin/{athleteId}`. Write the status with `nextGarminState(state, "connect")`, clear the failure fields. Return `{ status }`. Never return or log the key.
+1. `connectGarmin({ apiKey })`: check the caller is the owner (`GARMIN_ALLOWED_UIDS`, assumption 11). Call `createGarminClient().getToken(apiKey)`; a `GarminAuthError` means refused. Encrypt the key with KMS to `private/garmin/{athleteId}`. Write the status with `nextGarminState(state, "connect")`, clear the failure fields. Return `{ status }`. Never return or log the key.
 2. `disconnectGarmin({})`: delete `private/garmin/{athleteId}`, set the state with `nextGarminState(state, "disconnect")`, return `{ status }`.
 3. The scheduled import, as described above, every hour per athlete (ADR-009), only while `canImport(state)`.
 

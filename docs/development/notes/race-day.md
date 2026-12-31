@@ -1,5 +1,7 @@
 # Race Day notes (`@milesstill/race-day`)
 
+> This document describes the build before the single-owner refactor (commits 37ebaf2 onwards). The current design is `docs/detailed-design.md` and `docs/high-level-design.md` (ADR-026, ADR-027). The per-athlete `raceEvents` paths, `raceEventOwner` and the coach's access below no longer hold, because the owner has one race (`race/{uid}`, ADR-027); the follower's callables still hold.
+
 Work package WP-7: V-24 `RaceEventEditorView` and V-25 `RaceFollowerView` (PRD FR-011, HLD 10.6, ADR-010). Branch `wp/race-day`. Written for the lead to fold into the HLD and DLD. The design documents are not edited here.
 
 ## Built

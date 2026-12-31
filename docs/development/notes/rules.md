@@ -1,5 +1,7 @@
 # Notes: database rules
 
+> This document describes the build before the single-owner refactor (commits 37ebaf2 onwards). The current design is `docs/detailed-design.md` and `docs/high-level-design.md` (ADR-026, ADR-027). The role and status claims, the rules that check them, and the rules for relationships, invitations, messages, plan drafts and `raceEvents` below no longer hold; the owner claim (`auth.token.owner`) replaces them.
+
 Working notes from the rules work package (branch `wp/rules`). The source is `database.rules.json`; the tests are in `packages/firebase/rules/`. Where this file and `api.md` disagree, the deviations below are the ones taken on purpose.
 
 ## Claim shape (the functions must match this)
