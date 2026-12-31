@@ -44,8 +44,8 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
   );
 
   const notes = useLiveValue<Map<DateKey, DayNotes>>(
-    (onData, onError) => (range ? ports.notes.subscribe(athleteId, range.from, range.to, onData, onError) : () => undefined),
-    `plan-notes|${athleteId}|${planKey}`,
+    (onData, onError) => (range ? ports.diary.subscribe(athleteId, range.from, range.to, onData, onError) : () => undefined),
+    `plan-diary|${athleteId}|${planKey}`,
   );
   // Strength is an extra: if it cannot be read, the progress still shows the runs (see useStrengthSessions).
   const sessions = useStrengthSessions(athleteId, range, "plan");
@@ -97,7 +97,7 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
             editLogHref={editLogHref}
             strengthHref={strengthHref}
             notes={dayNotesFor(entry.date, dayNotes, done)}
-            onSaveNotes={logHref ? (value) => ports.notes.save(athleteId, entry.date, value) : undefined}
+            onSaveNotes={(value) => ports.diary.save(athleteId, entry.date, value)}
           />
         ))}
       </Stack>

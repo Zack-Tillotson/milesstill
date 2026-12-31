@@ -42,8 +42,8 @@ export function ImportedRunView({ logId, date, athleteId: athleteIdProp, onSaved
   );
 
   const dayNotes = useLiveValue<Map<DateKey, DayNotes>>(
-    (onData, onError) => ports.notes.subscribe(athleteId, date, date, onData, onError),
-    `notes|${athleteId}|${date}`,
+    (onData, onError) => ports.diary.subscribe(athleteId, date, date, onData, onError),
+    `diary|${athleteId}|${date}`,
   );
 
   // The log as last saved here. Until the athlete saves, the fetched log is the current one.
@@ -160,7 +160,7 @@ export function ImportedRunView({ logId, date, athleteId: athleteIdProp, onSaved
       <RunNotes
         athleteId={athleteId}
         notes={dayNotesFor(log.date, dayNotes.data ?? new Map<DateKey, DayNotes>(), [log])}
-        onSave={(value) => ports.notes.save(athleteId, log.date, value)}
+        onSave={(value) => ports.diary.save(athleteId, log.date, value)}
       />
 
       {message ? <Alert role="status" variant="light" color="success" title={message} /> : null}

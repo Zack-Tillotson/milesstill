@@ -195,7 +195,7 @@ describe("writing the athlete's own runs", () => {
   });
 });
 
-describe("injuries and notes", () => {
+describe("injuries and the diary", () => {
   it("reports an injury, and refuses an update once it is healed", async () => {
     const env = testEnv();
     athlete(env);
@@ -207,13 +207,16 @@ describe("injuries and notes", () => {
     expect((await call(env, "POST", `/v1/me/injuries/${id}/updates`, { token, body: { severity: "noticed" } })).status).toBe(422);
   });
 
-  it("writes a day's notes, and removes them when they are empty", async () => {
+  it("writes a day's diary entry, reads it back in a range, and removes it when it is empty", async () => {
     const env = testEnv();
     athlete(env);
-    const token = makeKey(env, "ath", ["notes:write"]);
-    expect((await call(env, "PUT", "/v1/me/notes/2027-01-09", { token, body: { feeling: 6, comment: "Legs heavy." } })).status).toBe(200);
+    const token = makeKey(env, "ath", ["diary:write", "diary:read"]);
+    expect((await call(env, "PUT", "/v1/me/diary/2027-01-09", { token, body: { feeling: 6, comment: "Legs heavy." } })).status).toBe(200);
     expect(env.db.value("reflections/ath/2027-01-09")).toMatchObject({ feeling: 6, comment: "Legs heavy." });
-    expect((await call(env, "PUT", "/v1/me/notes/2027-01-09", { token, body: {} })).status).toBe(200);
+    const read = await call(env, "GET", "/v1/me/diary", { token, query: { from: "2027-01-01", to: "2027-01-31" } });
+    expect(read.status).toBe(200);
+    expect(read.body).toEqual([expect.objectContaining({ date: "2027-01-09", feeling: 6, comment: "Legs heavy." })]);
+    expect((await call(env, "PUT", "/v1/me/diary/2027-01-09", { token, body: {} })).status).toBe(200);
     expect(env.db.value("reflections/ath/2027-01-09")).toBeNull();
   });
 });

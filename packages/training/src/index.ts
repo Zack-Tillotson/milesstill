@@ -2,7 +2,7 @@
 
 // Ports, the provider, and the in-memory implementation and demo data.
 export { TrainingProvider, useTrainingPorts } from "./TrainingProvider";
-export type { LogPort, PlanEditPort, PlanReadPort, SavePlanResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
+export type { DiaryPort, LogPort, PlanEditPort, PlanReadPort, SavePlanResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
 export { createMemoryTrainingPorts, type TrainingSeed } from "./memory/memoryTraining";
 export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory/demo";
 
@@ -13,8 +13,8 @@ export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/
 export { ProgressView, type ProgressViewProps } from "./views/Progress/ProgressView";
 export { TrainingView, type TrainingViewProps } from "./views/Training/TrainingView";
 export { DayNotesView, type DayNotesViewProps } from "./views/DayNotes/DayNotesView";
-export { DayCheckInView, type DayCheckInViewProps } from "./views/DayCheckIn/DayCheckInView";
-export { RecentNotesView, type RecentNotesViewProps } from "./views/RecentNotes/RecentNotesView";
+export { DiaryDayView, type DiaryDayViewProps } from "./views/DiaryDay/DiaryDayView";
+export { DiaryView, type DiaryViewProps } from "./views/Diary/DiaryView";
 export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
 export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
 

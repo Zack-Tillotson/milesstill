@@ -121,12 +121,13 @@ export function buildTrainingPorts(backend: TrainingBackend): TrainingPorts {
       },
     },
 
-    notes: {
+    // The diary's entries live at reflections/{athleteId}/{date}: the path is kept from the check-in notes, so no data moves.
+    diary: {
       subscribe(athleteId, from, to, onData, onError = noop): Unsubscribe {
         return store.subscribeRange(reflectionsPath(athleteId), from, to, (value) => onData(toNotes(value)), onError);
       },
-      async save(athleteId, date, value) {
-        const record = value ? notesRecord(value, now()) : null;
+      async save(athleteId, date, entry) {
+        const record = entry ? notesRecord(entry, now()) : null;
         await store.write(reflectionPath(athleteId, date), record);
       },
     },

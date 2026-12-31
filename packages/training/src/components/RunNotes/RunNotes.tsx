@@ -8,15 +8,15 @@ import { NOTE_LIMITS, hasNotes, notesFormOf, notesFromForm, validateNotes, type 
 import { isFeeling } from "../../model/records";
 
 type Props = {
-  /** The athlete whose notes these are. Their photos are opened on this athlete's behalf, so the reader is checked against it. */
+  /** The athlete whose entry this is. Their photos are opened on this athlete's behalf, so the reader is checked against it. */
   athleteId: string;
-  /** What is saved for the day. Empty when there are no notes yet. */
+  /** What is saved for the day. Empty when there is no entry yet. */
   notes: DayNotes;
-  /** Saves the notes, or clears them when given null. Missing for a coach's read-only view. */
-  onSave?: (notes: DayNotes | null) => Promise<void>;
-  /** The run has not been imported or logged yet. The notes are still kept, and join the run when it arrives. */
+  /** Saves the entry, or clears it when given null. */
+  onSave: (notes: DayNotes | null) => Promise<void>;
+  /** The run has not been imported or logged yet. The entry is still kept, and joins the run when it arrives. */
   runPending?: boolean;
-  /** What the section is called. A day's run: "How it felt". A day with no run, on the Check-in page, says what it is. */
+  /** What the section is called. A day's run: "How it felt". A day with no run, in the diary, says what it is. */
   title?: string;
   /** What is shown when there is nothing yet. */
   emptyText?: string;
@@ -24,7 +24,7 @@ type Props = {
 
 // How a day felt, in the athlete's own words: a feeling from 1 to 10, a comment and photos. It is a separate piece from the
 // run's figures (distance, time, zone), because those come from Garmin or the log, and these are the athlete's. They can
-// be written before the run is imported, and the import never changes them. The coach reads them too.
+// be written before the run is imported, and the import never changes them.
 export function RunNotes({ athleteId, notes, onSave, runPending = false, title = "How it felt", emptyText = "Add how it felt and any comments." }: Props) {
   const noted = hasNotes(notes);
   const lower = title.toLowerCase();
@@ -48,19 +48,8 @@ export function RunNotes({ athleteId, notes, onSave, runPending = false, title =
     </Stack>
   ) : null;
 
-  // A coach sees what the athlete wrote, and nothing to change.
-  if (!onSave) {
-    if (!noted) return null;
-    return (
-      <Stack gap={4} component="section" aria-label={title}>
-        <Text fw={600}>{title}</Text>
-        {summary}
-      </Stack>
-    );
-  }
-
   async function save() {
-    if (!onSave || invalid) return;
+    if (invalid) return;
     setSaving(true);
     setError(null);
     try {
@@ -148,9 +137,6 @@ export function RunNotes({ athleteId, notes, onSave, runPending = false, title =
                 {errors.attachments}
               </Text>
             ) : null}
-            <Text size="xs" c="dimmed" mt={4}>
-              Your coach can see your notes and photos.
-            </Text>
           </div>
           {error ? <Alert color="error" variant="light" role="alert">{error}</Alert> : null}
           <Group gap="sm">

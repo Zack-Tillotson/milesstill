@@ -49,8 +49,8 @@ export function ThisWeekSection({ logHref, editLogHref, strengthHref, initialDat
   // Strength is an extra: if it cannot be read, the week still shows the runs (see useStrengthSessions).
   const sessions = useStrengthSessions(athleteId, range, "week");
   const notes = useLiveValue<Map<DateKey, DayNotes>>(
-    (onData, onError) => ports.notes.subscribe(athleteId, range.from, range.to, onData, onError),
-    `notes|${athleteId}|${range.from}`,
+    (onData, onError) => ports.diary.subscribe(athleteId, range.from, range.to, onData, onError),
+    `diary|${athleteId}|${range.from}`,
   );
 
   const heading = (
@@ -117,7 +117,7 @@ export function ThisWeekSection({ logHref, editLogHref, strengthHref, initialDat
                 editLogHref={editLogHref}
                 strengthHref={strengthHref}
                 notes={dayNotesFor(entry.date, dayNotes, dayLogs)}
-                onSaveNotes={(value) => ports.notes.save(athleteId, entry.date, value)}
+                onSaveNotes={(value) => ports.diary.save(athleteId, entry.date, value)}
               />
             </li>
           ))}

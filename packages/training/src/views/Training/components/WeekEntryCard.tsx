@@ -35,10 +35,10 @@ type Props = {
   editLogHref?: (logRef: string) => string;
   /** The link to log or edit a strength session on this day (D-123). */
   strengthHref?: (date: DateKey, sessionId?: string) => string;
-  /** The athlete's notes on this day: how it felt, and a comment. They are shown apart from the run's figures. */
+  /** The athlete's diary entry on this day: how it felt, and a comment. They are shown apart from the run's figures. */
   notes?: DayNotes;
-  /** Saves the notes. */
-  onSaveNotes?: (notes: DayNotes | null) => Promise<void>;
+  /** Saves the day's entry, or clears it. */
+  onSaveNotes: (notes: DayNotes | null) => Promise<void>;
 };
 
 // What was planned, in one line, for a workout that has only some of the figures (cross training may have none).

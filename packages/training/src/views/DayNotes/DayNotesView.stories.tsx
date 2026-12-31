@@ -10,12 +10,12 @@ import type { TrainingPorts } from "../../ports";
 const DATE = "2027-01-04";
 type Args = { ports: TrainingPorts; date: string };
 
-const withNotes = (notes: object) => createMemoryTrainingPorts({ notes: [{ athleteId: demoIds.athlete, date: DATE, notes }] });
+const withEntry = (entry: object) => createMemoryTrainingPorts({ diary: [{ athleteId: demoIds.athlete, date: DATE, entry }] });
 
 export default {
   title: "Training/Views/DayNotes",
   component: DayNotesView,
-  args: { ports: withNotes({ feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km." }), date: DATE },
+  args: { ports: withEntry({ feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km." }), date: DATE },
   argTypes: { ports: { control: false, table: { disable: true } } },
   decorators: [(Story: () => ReactNode) => <Box maw={390}><Story /></Box>],
   render: ({ ports, date }: Args) => (
@@ -25,11 +25,11 @@ export default {
   ),
 };
 
-/** What a coach reads: how the day felt, and what the athlete wrote. */
+/** The day's entry, as the athlete wrote it: how the day felt, and what they wrote. Edit opens it in place. */
 export const Default = {};
 
 /** The athlete added photos. */
-export const WithPhotos = { args: { ports: withNotes({ feeling: 4, comment: "Calf, day three.", attachments: sampleAttachments(2) }) } };
+export const WithPhotos = { args: { ports: withEntry({ feeling: 4, comment: "Calf, day three.", attachments: sampleAttachments(2) }) } };
 
-/** The athlete wrote nothing for the day, so nothing shows. */
+/** Nothing written for the day yet, so the section offers to add an entry. */
 export const NoNotes = { args: { ports: createMemoryTrainingPorts({}) } };

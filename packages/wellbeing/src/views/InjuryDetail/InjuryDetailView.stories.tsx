@@ -31,16 +31,6 @@ export const Open = {};
 /** A healed injury: its history is read only. */
 export const Healed = { args: { injuryId: demoIds.knee } };
 
-/** A coach's view of an open injury: the history, with nothing to change. */
-export const ReadOnlyForCoach = {
-  args: { readOnly: true, athleteId: demoIds.athlete },
-  render: ({ ports, ...args }: Args) => (
-    <WellbeingStory ports={ports} uid="coach-sam">
-      <InjuryDetailView {...args} />
-    </WellbeingStory>
-  ),
-};
-
 export const NotFound = { args: { injuryId: "nope" } };
 
 export const Loading = { args: { ports: never } };

@@ -188,17 +188,17 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
     workouts,
     logs,
     strength,
-    notes: [
-      // Today's run has no log yet (the import is still to come), so its notes stand alone.
-      { athleteId: demoIds.athlete, date: today, notes: { feeling: 6, comment: "Legs felt heavy for the first 3 km, then loosened up." } },
-      // A note with photos, on a day with a run.
+    diary: [
+      // Today's run has no log yet (the import is still to come), so its entry stands alone.
+      { athleteId: demoIds.athlete, date: today, entry: { feeling: 6, comment: "Legs felt heavy for the first 3 km, then loosened up." } },
+      // An entry with photos, on a day with a run.
       {
         athleteId: demoIds.athlete,
         date: addDays(today, -2),
-        notes: { feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km.", attachments: sampleAttachments(2, demoIds.athlete) },
+        entry: { feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km.", attachments: sampleAttachments(2, demoIds.athlete) },
       },
-      // A check-in on a day with no run: how the athlete feels, in the training journal.
-      { athleteId: demoIds.athlete, date: addDays(today, -4), notes: { feeling: 5, comment: "Sleeping badly this week, and work is heavy. Not sure the long run will go well." } },
+      // An entry on a day with no run: how the athlete feels, in the training journal.
+      { athleteId: demoIds.athlete, date: addDays(today, -4), entry: { feeling: 5, comment: "Sleeping badly this week, and work is heavy. Not sure the long run will go well." } },
     ],
   };
 }

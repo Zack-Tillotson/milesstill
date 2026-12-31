@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
-import { RecentNotesView } from "./RecentNotesView";
+import { DiaryView } from "./DiaryView";
 import { renderForTest } from "../../memory/renderForTest";
 
-describe("RecentNotesView", () => {
+describe("DiaryView", () => {
   it("shows the loading state on the first paint", () => {
-    expect(renderForTest(createElement(RecentNotesView, { athleteId: "athlete-alex" }))).toContain("Loading notes");
+    expect(renderForTest(createElement(DiaryView, { athleteId: "athlete-alex", onOpenDay: () => undefined }))).toContain("Loading your diary");
   });
 });

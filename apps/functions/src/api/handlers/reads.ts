@@ -1,5 +1,5 @@
-// What the API reads for an athlete (D-124): the week, the plan, runs, strength, notes, injuries and races. The same
-// functions serve an athlete reading their own data and a coach reading an athlete's, once the relationship is checked.
+// What the API reads for an athlete (D-124): the week, the plan, runs, strength, the diary, injuries and the race. The
+// functions act for the key's own person, who is the owner (api/auth.ts).
 // Values are as stored: distances in meters, durations in seconds, times in epoch milliseconds, days as YYYY-MM-DD.
 import {
   injuriesPath,
@@ -36,8 +36,8 @@ export async function readWeek(deps: Deps, athleteId: string, range: Range) {
   return { workouts, logs, strength };
 }
 
-/** Day notes (the check-in) by day. A day with no note is absent. */
-export async function readNotes(deps: Deps, athleteId: string, range: Range) {
+/** The diary entries by day, in the range. A day with no entry is absent. */
+export async function readDiary(deps: Deps, athleteId: string, range: Range) {
   const byDate = ((await deps.db.ref(reflectionsPath(athleteId)).orderByKey().startAt(range.from).endAt(range.to).get()).val() ?? {}) as Record<string, object>;
   return Object.keys(byDate)
     .sort()

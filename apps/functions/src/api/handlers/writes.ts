@@ -188,9 +188,9 @@ export async function removeStrength(deps: Deps, athleteId: string, date: DateKe
   await deps.db.ref(strengthSessionPath(athleteId, date, id)).remove();
 }
 
-// ---- Check-in notes -----------------------------------------------------------------------------------------------------
+// ---- Diary entries ------------------------------------------------------------------------------------------------------
 
-export async function writeNotes(deps: Deps, athleteId: string, date: DateKey, body: unknown): Promise<{ notes: object | null }> {
+export async function writeDiary(deps: Deps, athleteId: string, date: DateKey, body: unknown): Promise<{ notes: object | null }> {
   const input = objectBody(body);
   const feeling = (optionalNumber(input.feeling, "feeling") ?? null) as Feeling | null;
   const comment = optionalText(input.comment, "comment", 2000) ?? "";

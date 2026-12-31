@@ -35,26 +35,14 @@ describe("RunNotes", () => {
     expect(html({ notes: {}, onSave: save, runPending: true })).toContain("The run is not imported yet. Your notes are kept");
   });
 
-  it("shows a coach what the athlete wrote, with nothing to change", () => {
-    const out = html({ notes: { feeling: 8, comment: "Hard day." } });
-    expect(out).toContain("Hard day.");
-    expect(out).not.toContain("Edit how it felt");
-    expect(out).not.toContain("Save notes");
-  });
-
-  it("shows a coach nothing when the athlete wrote nothing", () => {
-    expect(html({ notes: {} })).not.toContain("How it felt");
-  });
-
-  it("shows the photos on a note, to the athlete and to the coach", () => {
+  it("shows the photos on a note, with a way to edit them", () => {
     const notes = { attachments: sampleAttachments(2) };
     expect(html({ notes, onSave: save })).toContain('aria-label="2 photos"');
-    expect(html({ notes })).toContain('aria-label="2 photos"');
   });
 
-  it("counts a note that is only photos as a note: the coach sees it, and the athlete can edit it", () => {
+  it("counts a note that is only photos as a note the athlete can edit", () => {
     const notes = { attachments: sampleAttachments(1) };
-    expect(html({ notes })).toContain("How it felt");
+    expect(html({ notes, onSave: save })).toContain("How it felt");
     expect(html({ notes, onSave: save })).toContain('aria-label="Edit how it felt"');
   });
 

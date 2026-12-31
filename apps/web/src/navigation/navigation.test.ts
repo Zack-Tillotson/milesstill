@@ -16,8 +16,8 @@ describe("navigationFor", () => {
 });
 
 describe("mobileTabs", () => {
-  it("is the owner's bottom bar: training and check-in, with a run added by hand as a page, not a tab", () => {
-    expect(mobileTabs().map((route) => route.id)).toEqual(["training", "check-in"]);
+  it("is the owner's bottom bar: training, plan, diary and race, with a run added by hand as a page, not a tab", () => {
+    expect(mobileTabs().map((route) => route.id)).toEqual(["training", "plan", "diary", "race-day"]);
     expect(routeForPath("/app/log/")?.label).toBe("Add a run by hand");
   });
 
@@ -35,7 +35,7 @@ describe("routeForPath and activeRouteId", () => {
 
   it("highlights the home route only on the home page, and a detail page highlights its list", () => {
     expect(activeRouteId("/app/")).toBe("training");
-    expect(activeRouteId("/app/check-in/")).toBe("check-in");
+    expect(activeRouteId("/app/diary/")).toBe("diary");
     expect(activeRouteId("/somewhere/")).toBeUndefined();
   });
 

@@ -32,16 +32,6 @@ export const Default = {};
 /** The athlete has nothing to report. */
 export const NoInjuries = { args: { ports: empty } };
 
-/** A coach's view: the same list, with nothing to report or change. */
-export const ReadOnlyForCoach = {
-  args: { readOnly: true, athleteId: demoIds.athlete },
-  render: ({ ports, ...args }: Args) => (
-    <WellbeingStory ports={ports} uid="coach-sam">
-      <InjuriesView {...args} />
-    </WellbeingStory>
-  ),
-};
-
 export const Loading = { args: { ports: never } };
 
 export const ErrorState = { args: { ports: failing } };

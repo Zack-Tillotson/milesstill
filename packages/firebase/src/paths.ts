@@ -50,8 +50,8 @@ export const strengthSessionsDayPath = (athleteId: string, day: DateKey) => `${s
 export const strengthSessionPath = (athleteId: string, day: DateKey, sessionId: string) =>
   `${strengthSessionsDayPath(athleteId, day)}/${id(sessionId, "sessionId")}`;
 
-// The athlete's notes on a day's run: how it felt, and a comment. One record per day, kept apart from the logs so it can
-// be written before the run is imported (D-111).
+// The athlete's diary entry for a day: how it felt, what they wrote, and photos. One record per day, kept apart from the logs so
+// it can be written before the run is imported (D-111). The path predates the diary, and is kept so no data moves.
 export const reflectionsPath = (athleteId: string) => `reflections/${id(athleteId, "athleteId")}`;
 export const reflectionPath = (athleteId: string, day: DateKey) => `${reflectionsPath(athleteId)}/${date(day)}`;
 

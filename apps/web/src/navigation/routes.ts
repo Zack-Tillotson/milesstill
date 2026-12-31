@@ -31,14 +31,14 @@ export type AppRoute = {
 };
 
 export const appRoutes: AppRoute[] = [
-  // The owner: follow the plan, log runs, check in.
+  // The owner: follow the plan, log runs, keep the diary, race.
   { id: "training", path: "/app/", label: "Training", icon: "week", section: "athlete", requirements: ["FR-008", "FR-010"], phase: 1, nav: true, mobileTab: true, summary: "This week's workouts as a list, and progress over the last twelve weeks." },
-  { id: "plan", path: "/app/plan/", label: "Plan", icon: "plan", section: "athlete", requirements: ["FR-005"], phase: 1, nav: true, mobileTab: false, summary: "The one plan, edited in place." },
-  { id: "check-in", path: "/app/check-in/", label: "Check-in", icon: "feeling", section: "athlete", requirements: ["FR-020"], phase: 1, nav: true, mobileTab: true, summary: "How the athlete feels, with a note and photos for their coach. Injuries are reported and updated here." },
+  { id: "plan", path: "/app/plan/", label: "Plan", icon: "plan", section: "athlete", requirements: ["FR-005"], phase: 1, nav: true, mobileTab: true, summary: "The one plan, edited in place." },
+  { id: "diary", path: "/app/diary/", label: "Diary", icon: "feeling", section: "athlete", requirements: ["FR-020", "FR-021"], phase: 1, nav: true, mobileTab: true, summary: "The training journal: one entry a day, with how it felt, what was written, photos, and any injuries." },
   { id: "log", path: "/app/log/", label: "Add a run by hand", icon: "log", section: "athlete", requirements: ["FR-009"], phase: 1, nav: false, query: ["w", "l"], summary: "Record a run Garmin did not, or open a run to edit it and read its comments. `w` is a planned workout; `l` is an existing or imported log." },
   { id: "strength", path: "/app/strength/", label: "Add a strength session", icon: "strength", section: "athlete", requirements: ["FR-025"], phase: 1, nav: false, query: ["d", "s"], summary: "Log a strength session by hand, or open one to change it. Garmin sessions arrive from the import." },
   { id: "garmin", path: "/app/garmin/", label: "Garmin", icon: "garmin", section: "athlete", requirements: ["FR-014", "FR-015", "FR-016", "FR-017", "FR-018", "FR-019"], phase: 2, nav: true, summary: "Connect a Garmin account and import runs." },
-  { id: "race-day", path: "/app/race-day/", label: "Race", icon: "race", section: "athlete", requirements: ["FR-011"], phase: 3, nav: true, summary: "The race: its name, date and notes, the follower link, check-ins, and follower comments to hide or show." },
+  { id: "race-day", path: "/app/race-day/", label: "Race", icon: "race", section: "athlete", requirements: ["FR-011"], phase: 3, nav: true, mobileTab: true, summary: "The race: its name, date and notes, the follower link, check-ins, and follower comments to hide or show." },
 
 
 

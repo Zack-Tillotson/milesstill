@@ -2,8 +2,8 @@
 // not written twice. Athlete routes live under /v1/me and act for the key's own person.
 import { saveRaceEvent } from "../callables/raceDay";
 import { savePlan } from "../callables/training";
-import { readInjuries, readLogs, readNotes, readPlan, readRace, readStrength, readWeek } from "./handlers/reads";
-import { addInjuryUpdate, addRaceCheckIn, changeRun, changeStrength, createRun, createStrength, healInjuryFor, removeRun, removeStrength, reportInjuryFor, writeNotes } from "./handlers/writes";
+import { readDiary, readInjuries, readLogs, readPlan, readRace, readStrength, readWeek } from "./handlers/reads";
+import { addInjuryUpdate, addRaceCheckIn, changeRun, changeStrength, createRun, createStrength, healInjuryFor, removeRun, removeStrength, reportInjuryFor, writeDiary } from "./handlers/writes";
 import { dateOf, objectBody, rangeOf } from "./handlers/common";
 import type { Route } from "./router";
 const me = (ctx: { principal: { uid: string } }) => ctx.principal.uid;
@@ -28,9 +28,9 @@ export const routes: Route[] = [
   { method: "PATCH", pattern: "/v1/me/strength/:date/:id", scope: "strength:write", write: true, run: (ctx, p) => changeStrength(ctx.deps, me(ctx), dateOf(p.date, "date"), p.id, ctx.body) },
   { method: "DELETE", pattern: "/v1/me/strength/:date/:id", scope: "strength:write", write: true, run: async (ctx, p) => (await removeStrength(ctx.deps, me(ctx), dateOf(p.date, "date"), p.id), { deleted: true }) },
 
-  // ---- Athlete: check-in notes -------------------------------------------------------------------------------------------
-  { method: "GET", pattern: "/v1/me/notes", scope: "notes:read", run: (ctx) => readNotes(ctx.deps, me(ctx), rangeOf(ctx.query)) },
-  { method: "PUT", pattern: "/v1/me/notes/:date", scope: "notes:write", write: true, run: (ctx, p) => writeNotes(ctx.deps, me(ctx), dateOf(p.date, "date"), ctx.body) },
+  // ---- Athlete: diary ----------------------------------------------------------------------------------------------------
+  { method: "GET", pattern: "/v1/me/diary", scope: "diary:read", run: (ctx) => readDiary(ctx.deps, me(ctx), rangeOf(ctx.query)) },
+  { method: "PUT", pattern: "/v1/me/diary/:date", scope: "diary:write", write: true, run: (ctx, p) => writeDiary(ctx.deps, me(ctx), dateOf(p.date, "date"), ctx.body) },
 
   // ---- Athlete: injuries -------------------------------------------------------------------------------------------------
   { method: "GET", pattern: "/v1/me/injuries", scope: "injuries:read", run: (ctx) => readInjuries(ctx.deps, me(ctx)) },

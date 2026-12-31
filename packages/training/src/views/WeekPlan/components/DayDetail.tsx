@@ -146,7 +146,7 @@ export function DayDetail({ athleteId, date, status, workouts, logs, sessions = 
         </Anchor>
       ) : null}
 
-      {/* How the day felt, in the athlete's words, with any photos. Read through the notes, so a coach sees what the athlete wrote. */}
+      {/* How the day felt, in the athlete's words, with any photos. The diary entry is edited here as it is in the diary. */}
       <DayNotesView athleteId={athleteId} date={date} logs={logs} />
 
       {workouts.length === 0 && logs.length === 0 && sessions.length === 0 ? (

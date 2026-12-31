@@ -12,7 +12,7 @@ const garminLog: RunLog = {
 };
 const entry = (overrides: Partial<WeekEntry> = {}): WeekEntry => ({ key: "k", date: "2027-01-05", workout, logs: [], sessions: [], status: "today", ...overrides });
 const card = (e: WeekEntry, props: object = {}) =>
-  renderForTest(createElement(WeekEntryCard, { athleteId: "ath", entry: e, logHref: (id: string) => `/app/log/?w=${id}`, ...props }));
+  renderForTest(createElement(WeekEntryCard, { athleteId: "ath", entry: e, logHref: (id: string) => `/app/log/?w=${id}`, onSaveNotes: async () => undefined, ...props }));
 
 describe("WeekEntryCard", () => {
   it("offers adding a run by hand as a quiet link, not a button, because the run is expected from Garmin", () => {

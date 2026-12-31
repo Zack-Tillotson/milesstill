@@ -8,7 +8,7 @@ const DAY = "2026-12-20";
 const path = (day = DAY, athlete = ATHLETE) => `reflections/${athlete}/${day}`;
 const notes = (overrides: Record<string, unknown> = {}) => ({ feeling: 6, comment: "Legs felt heavy.", updatedAt: 1, ...overrides });
 
-describe("reflections: the athlete's notes on a day's run", () => {
+describe("reflections: the diary entry for a day", () => {
   it("lets the athlete write and read their own notes", async () => {
     await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path()), notes()));
     await assertSucceeds(get(ref(t.as(ATHLETE, claims.athlete), path())));
@@ -25,7 +25,7 @@ describe("reflections: the athlete's notes on a day's run", () => {
     await assertSucceeds(remove(ref(t.as(ATHLETE, claims.athlete), path())));
   });
 
-    it("refuses a coach whose relationship has ended, a different coach, a different athlete, and a signed-out visitor", async () => {
+  it("refuses a visitor, another athlete, and a signed-out visitor", async () => {
     await t.seed({ ...{}, [path()]: notes() });
     await assertFails(get(ref(t.as(VISITOR, claims.visitor), path())));
     await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), path())));
@@ -37,7 +37,7 @@ describe("reflections: the athlete's notes on a day's run", () => {
     await assertFails(set(ref(t.as(OTHER_ATHLETE, claims.athlete), path()), notes()));
   });
 
-  it("refuses a suspended athlete, and an account with no status", async () => {
+  it("refuses the athlete's own entries to an account without the owner claim", async () => {
     await assertFails(set(ref(t.as(ATHLETE, claims.visitor), path()), notes()));
     await assertFails(set(ref(t.as(ATHLETE, claims.visitor), path()), notes()));
   });

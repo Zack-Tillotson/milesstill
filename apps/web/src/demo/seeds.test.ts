@@ -43,9 +43,9 @@ describe("demo seeds agree across packages", () => {
     }
   });
 
-  it("the photos in the demo notes and injuries are under their author's own folder", () => {
+  it("the photos in the demo diary and injuries are under their author's own folder", () => {
     const photos = [
-      ...seeds.training.notes.flatMap((note) => note.notes.attachments ?? []),
+      ...seeds.training.diary.flatMap((item) => item.entry.attachments ?? []),
       ...seeds.wellbeing.updates.flatMap((update) => update.attachments),
     ];
     expect(photos.length).toBeGreaterThan(0);

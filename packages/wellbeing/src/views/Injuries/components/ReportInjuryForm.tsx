@@ -17,8 +17,7 @@ type Props = {
   onCancel: () => void;
 };
 
-// Report a new injury (FR-021): what it is, how it is now, when it started, and a note and photos if they help. The coach
-// sees it as soon as it is saved.
+// Report a new injury (FR-021): what it is, how it is now, when it started, and a note and photos if they help.
 export function ReportInjuryForm({ athleteId, injuries, onReported, onCancel }: Props) {
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
   const [form, setForm] = useState<ReportForm>({ title: "", severity: null, startedOn: today, note: "", attachments: [] });
@@ -104,9 +103,6 @@ export function ReportInjuryForm({ athleteId, injuries, onReported, onCancel }: 
             </Text>
           ) : null}
         </div>
-        <Text size="sm" c="dimmed">
-          Your coach can see injuries and photos.
-        </Text>
         {saveError ? (
           <Alert color="error" variant="light" role="alert">
             {saveError}

@@ -73,18 +73,18 @@ export interface StrengthPort {
   delete(athleteId: string, date: DateKey, id: string): Promise<void>;
 }
 
-/** The athlete's notes on each day's run: how it felt and a comment (D-111). */
-export interface NotesPort {
-  /** Live. Calls `onData` with the notes for each day from `from` to `to` (both inclusive), keyed by date. */
+/** The training diary: one entry a day, with how it felt, what was written and photos (D-111, FR-020). */
+export interface DiaryPort {
+  /** Live. Calls `onData` with the entries for each day from `from` to `to` (both inclusive), keyed by date. */
   subscribe(
     athleteId: string,
     from: DateKey,
     to: DateKey,
-    onData: (notes: Map<DateKey, DayNotes>) => void,
+    onData: (entries: Map<DateKey, DayNotes>) => void,
     onError?: (error: Error) => void,
   ): Unsubscribe;
-  /** Saves the notes for a day. Null removes them. Never touches the day's runs. */
-  save(athleteId: string, date: DateKey, notes: DayNotes | null): Promise<void>;
+  /** Saves the entry for a day. Null removes it. Never touches the day's runs. */
+  save(athleteId: string, date: DateKey, entry: DayNotes | null): Promise<void>;
 }
 
 export type TrainingPorts = {
@@ -92,5 +92,5 @@ export type TrainingPorts = {
   planEdit: PlanEditPort;
   logs: LogPort;
   strength: StrengthPort;
-  notes: NotesPort;
+  diary: DiaryPort;
 };
