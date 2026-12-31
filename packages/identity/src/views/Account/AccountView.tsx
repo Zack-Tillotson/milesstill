@@ -13,11 +13,10 @@ import { AgentAccessPanel } from "./components/AgentAccessPanel";
 export type AccountViewProps = {
   onSignOut: () => void;
   /** Where the "Become a coach" link goes. The app passes /app/apply/. */
-  applyHref: string;
 };
 
 // The signed-in user's own account: name, email, roles and status, with sign out.
-export function AccountView({ onSignOut, applyHref }: AccountViewProps) {
+export function AccountView({ onSignOut }: AccountViewProps) {
   const { uid } = useSession();
   const ports = useIdentityPorts();
   const account = useLoad(() => ports.profiles.get(uid), [ports, uid]);
@@ -38,7 +37,6 @@ export function AccountView({ onSignOut, applyHref }: AccountViewProps) {
   }
 
   const user = account.data;
-  const isCoach = user.roles.includes("coach");
 
   return (
     <Stack gap="lg">
@@ -98,12 +96,6 @@ export function AccountView({ onSignOut, applyHref }: AccountViewProps) {
 
       <AgentAccessPanel roles={user.roles} />
 
-      {isCoach ? null : (
-        <Text>
-          Want to coach athletes?{" "}
-          <Anchor href={applyHref}>Become a coach</Anchor>. An admin reviews every application.
-        </Text>
-      )}
 
       <Group>
         <Button

@@ -1,6 +1,6 @@
 // Words the identity views show for stored values. One place, so the wording is the same everywhere.
 import type { Role } from "../roles";
-import type { ApplicationStatus, UserStatus } from "./records";
+import type { UserStatus } from "./records";
 
 export const ROLE_LABELS: Record<Role, string> = {
   coach: "Coach",
@@ -29,20 +29,4 @@ export function userStatusTone(status: UserStatus | null): "success" | "error" |
   if (status === "suspended") return "error";
   if (status === "pending") return "warning";
   return "neutral";
-}
-
-export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  rejected: "Rejected",
-};
-
-export function applicationStatusLabel(status: ApplicationStatus): string {
-  return APPLICATION_STATUS_LABELS[status];
-}
-
-export function applicationStatusTone(status: ApplicationStatus): "success" | "error" | "warning" {
-  if (status === "approved") return "success";
-  if (status === "rejected") return "error";
-  return "warning";
 }

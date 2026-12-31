@@ -1,11 +1,9 @@
 // The API's routes (D-124). Each route names the scope a key needs. The handlers are the ones the app's writes use, so a rule is
-// not written twice. Athlete routes live under /v1/me and act for the key's own person; coach routes under /v1/coach act for an
-// athlete the coach still coaches.
+// not written twice. Athlete routes live under /v1/me and act for the key's own person.
 import { saveRaceEvent } from "../callables/raceDay";
 import { readInjuries, readLogs, readNotes, readPlans, readRaces, readStrength, readWeek } from "./handlers/reads";
 import { addInjuryUpdate, addRaceCheckIn, changeRun, changeStrength, createRun, createStrength, healInjuryFor, removeRun, removeStrength, reportInjuryFor, writeNotes } from "./handlers/writes";
 import { dateOf, objectBody, rangeOf } from "./handlers/common";
-import { assignAthletePlan, deleteCoachDraft, forAthlete, removeAthletePlan, roster, saveAthletePlan } from "./coach";
 import type { Route } from "./router";
 const me = (ctx: { principal: { uid: string } }) => ctx.principal.uid;
 
@@ -42,17 +40,5 @@ export const routes: Route[] = [
   { method: "PUT", pattern: "/v1/me/races/:id", scope: "race:write", write: true, run: (ctx, p) => saveRaceEvent.handle({ auth: { uid: me(ctx) }, data: { ...objectBody(ctx.body), eventId: p.id } }, ctx.deps) },
   { method: "POST", pattern: "/v1/me/races/:id/check-ins", scope: "race:write", write: true, run: async (ctx, p) => ({ status: 201, body: await addRaceCheckIn(ctx.deps, me(ctx), p.id, ctx.body) }) },
 
-  // ---- Coach -------------------------------------------------------------------------------------------------------------
-  { method: "GET", pattern: "/v1/coach/roster", scope: "roster:read", run: (ctx) => roster(ctx.deps, me(ctx)) },
-  { method: "GET", pattern: "/v1/coach/athletes/:athleteId/plan", scope: "athletes:read", run: async (ctx, p) => (await forAthlete(ctx.deps, me(ctx), p.athleteId), readPlans(ctx.deps, p.athleteId)) },
-  { method: "GET", pattern: "/v1/coach/athletes/:athleteId/week", scope: "athletes:read", run: async (ctx, p) => (await forAthlete(ctx.deps, me(ctx), p.athleteId), (await readWeek(ctx.deps, p.athleteId, rangeOf(ctx.query))).workouts) },
-  { method: "GET", pattern: "/v1/coach/athletes/:athleteId/logs", scope: "athletes:read", run: async (ctx, p) => (await forAthlete(ctx.deps, me(ctx), p.athleteId), readLogs(ctx.deps, p.athleteId, rangeOf(ctx.query))) },
-  { method: "GET", pattern: "/v1/coach/athletes/:athleteId/strength", scope: "athletes:read", run: async (ctx, p) => (await forAthlete(ctx.deps, me(ctx), p.athleteId), readStrength(ctx.deps, p.athleteId, rangeOf(ctx.query))) },
-  { method: "GET", pattern: "/v1/coach/athletes/:athleteId/notes", scope: "athletes:read", run: async (ctx, p) => (await forAthlete(ctx.deps, me(ctx), p.athleteId), readNotes(ctx.deps, p.athleteId, rangeOf(ctx.query))) },
-  { method: "GET", pattern: "/v1/coach/athletes/:athleteId/injuries", scope: "athletes:read", run: async (ctx, p) => (await forAthlete(ctx.deps, me(ctx), p.athleteId), readInjuries(ctx.deps, p.athleteId)) },
-  { method: "POST", pattern: "/v1/coach/athletes/:athleteId/plans", scope: "plans:write", write: true, run: async (ctx, p) => saveAthletePlan(ctx.deps, me(ctx), p.athleteId, ctx.body) },
-  { method: "POST", pattern: "/v1/coach/athletes/:athleteId/plans/:planId/assign", scope: "plans:write", write: true, run: (ctx, p) => assignAthletePlan(ctx.deps, me(ctx), p.athleteId, p.planId) },
-  { method: "DELETE", pattern: "/v1/coach/athletes/:athleteId/plans/:planId", scope: "plans:write", write: true, run: async (ctx, p) => (await removeAthletePlan(ctx.deps, me(ctx), p.athleteId, p.planId), { deleted: true }) },
-  { method: "DELETE", pattern: "/v1/coach/plans/:planId", scope: "plans:write", write: true, run: async (ctx, p) => (await deleteCoachDraft(ctx.deps, me(ctx), p.planId), { deleted: true }) },
 ];
 

@@ -42,21 +42,10 @@ export const appRoutes: AppRoute[] = [
   { id: "garmin", path: "/app/garmin/", label: "Garmin", icon: "garmin", section: "athlete", roles: ["athlete"], requirements: ["FR-014", "FR-015", "FR-016", "FR-017", "FR-018", "FR-019"], phase: 2, nav: true, summary: "Connect a Garmin account and import runs." },
   { id: "race-day", path: "/app/race-day/", label: "Race Day", icon: "race", section: "athlete", roles: ["athlete"], requirements: ["FR-011"], phase: 3, nav: true, query: ["e"], summary: "Create a race page, share the link, post check-ins, and hide follower comments." },
 
-  // Coach: invite athletes, plan, monitor, message.
-  { id: "coach-athletes", path: "/app/coach/", label: "Athletes", icon: "athletes", section: "coach", roles: ["coach"], requirements: ["FR-004", "FR-006"], phase: 1, nav: true, summary: "All of the coach's athletes, and who needs attention." },
-  { id: "coach-athlete", path: "/app/coach/athlete/", label: "Athlete", icon: "athlete", section: "coach", roles: ["coach"], requirements: ["FR-006", "FR-007"], phase: 1, nav: false, query: ["a", "t"], summary: "One athlete: their calendar, progress, runs, health, messages, and comments. `t` opens a tab." },
-  { id: "coach-plans", path: "/app/coach/plans/", label: "Plans", icon: "plan", section: "coach", roles: ["coach"], requirements: ["FR-005"], phase: 1, nav: true, query: ["p"], summary: "Create, edit, and assign training plans, from scratch or a template." },
-  { id: "coach-invitations", path: "/app/coach/invitations/", label: "Invitations", icon: "invite", section: "coach", roles: ["coach"], requirements: ["FR-004"], phase: 1, nav: true, summary: "Create a one-day, single-use invitation link for an athlete." },
-  { id: "coach-profile", path: "/app/coach/profile/", label: "Profile", icon: "coach", section: "coach", roles: ["coach"], requirements: ["FR-003"], phase: 1, nav: true, summary: "The coach's profile and pricing, reached by direct link only." },
 
-  // Admin: users, coach applications, plan templates.
-  { id: "admin-users", path: "/app/admin/users/", label: "Users", icon: "athletes", section: "admin", roles: ["admin"], requirements: ["FR-002"], phase: 1, nav: true, summary: "All users, their roles, and suspension." },
-  { id: "admin-applications", path: "/app/admin/applications/", label: "Applications", icon: "invite", section: "admin", roles: ["admin"], requirements: ["FR-002", "FR-012"], phase: 1, nav: true, summary: "Approve or reject coach applications." },
-  { id: "admin-templates", path: "/app/admin/templates/", label: "Templates", icon: "template", section: "admin", roles: ["admin"], requirements: ["FR-001"], phase: "deferred", nav: false, query: ["t"], summary: "Deferred after the MVP (D-075). The library of plan templates coaches can start from." },
 
   // Account: any signed-in user.
   { id: "account", path: "/app/account/", label: "Account", icon: "settings", section: "account", roles: [], requirements: ["FR-013"], phase: 1, nav: true, summary: "The signed-in user's details, and sign out." },
-  { id: "apply", path: "/app/apply/", label: "Become a coach", icon: "coach", section: "account", roles: [], requirements: ["FR-012"], phase: 1, nav: false, summary: "Apply for a coach account. An admin approves it." },
 ];
 
 /** Pages anyone can open, signed in or not. They sit outside the signed-in shell. */
@@ -66,7 +55,5 @@ export const publicRoutes: PublicRoute[] = [
   { id: "landing", path: "/", label: "Home", requirements: [], summary: "The public landing page." },
   { id: "why", path: "/why-miles-still/", label: "Why Miles Still", requirements: ["FR-024"], summary: "The story behind the app, for anyone deciding whether it is for them. No sign-in." },
   { id: "sign-in", path: "/sign-in/", label: "Log in", requirements: ["FR-012", "FR-013"], summary: "Sign in with Google." },
-  { id: "invite", path: "/invite/", label: "Accept an invitation", requirements: ["FR-004", "FR-012"], query: ["i"], summary: "Accept a coach's invitation: sign in, then accept." },
   { id: "race", path: "/race/", label: "Race", requirements: ["FR-011"], query: ["t"], summary: "A follower's view of a race: read check-ins, leave a comment." },
-  { id: "coach-public", path: "/coaches/", label: "Coach", requirements: ["FR-003"], query: ["c"], summary: "A coach's public profile, reached by direct link only." },
 ];

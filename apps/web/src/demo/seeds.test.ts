@@ -1,16 +1,14 @@
 // The demo data is spread over several packages. These tests check that the ids agree, so a page for one role never
 // shows another domain's data for a person who does not exist there.
 import { describe, expect, it } from "vitest";
-import { demoCoaching } from "@milesstill/coaching";
 import { demoIdentity } from "@milesstill/identity";
 import { demoRaceDay } from "@milesstill/race-day";
 import { DEMO_IDS, DEMO_ROLES } from "./accounts";
 import { demoSeeds } from "./buildDemoPorts";
 
-const coachId = DEMO_IDS.coach;
-const roster = (demoCoaching.clients?.[coachId] ?? []).map((c) => c.athleteId);
 const identityIds = new Set(demoIdentity.users.map((u) => u.uid));
-const seeds = demoSeeds("admin", new Date(2026, 11, 19, 10, 0));
+const seeds = demoSeeds("athlete", new Date(2026, 11, 19, 10, 0));
+const athletes = [DEMO_IDS.athlete, DEMO_IDS.secondAthlete];
 
 describe("demo ids", () => {
   it("are the ids the packages use", () => {
@@ -19,20 +17,6 @@ describe("demo ids", () => {
 });
 
 describe("demo seeds agree across packages", () => {
-  it("roster: the coach's athletes are Alex and Jo, and the coach is Sam", () => {
-    expect(roster.sort()).toEqual([DEMO_IDS.athlete, DEMO_IDS.secondAthlete].sort());
-    expect(demoCoaching.coach).toEqual({ coachId, displayName: "Sam Rivera" });
-    expect(demoCoaching.profiles?.every((p) => p.coachId === coachId)).toBe(true);
-    expect(demoCoaching.invitations?.every((i) => i.coachId === coachId)).toBe(true);
-  });
-
-  it("every identity user exists for each roster athlete, and the coach is a coach", () => {
-    for (const athleteId of roster) expect(identityIds.has(athleteId), athleteId).toBe(true);
-    const sam = demoIdentity.users.find((u) => u.uid === coachId);
-    expect(sam?.roles).toContain("coach");
-    expect(demoIdentity.users.find((u) => u.uid === DEMO_IDS.athlete)?.roles).toEqual(["athlete"]);
-  });
-
   it("the signed-in identity of every demo role exists in the identity seed", () => {
     for (const role of DEMO_ROLES) {
       const uid = demoSeeds(role).identity.currentUid;
@@ -40,25 +24,18 @@ describe("demo seeds agree across packages", () => {
     }
   });
 
-  it("every athlete in the training seed is on the coach's roster", () => {
-    const athletes = new Set<string>([
+  it("every athlete in the training seed is a demo athlete", () => {
+    const seen = new Set<string>([
       ...seeds.training.plans.map((p) => p.athleteId),
       ...seeds.training.workouts.map((w) => w.athleteId),
       ...seeds.training.logs.map((l) => l.athleteId),
-      ...seeds.training.drafts.map((d) => d.plan.athleteId),
     ]);
-    for (const athleteId of athletes) expect(roster, athleteId).toContain(athleteId);
+    for (const athleteId of seen) expect(athletes, athleteId).toContain(athleteId);
   });
 
-  it("training drafts and the coach id belong to Sam", () => {
-    expect(seeds.training.coachId).toBe(coachId);
-    expect(seeds.training.drafts.every((d) => d.plan.coachId === coachId)).toBe(true);
-    expect(seeds.training.plans.every((p) => p.coachId === coachId)).toBe(true);
-  });
-
-  it("every injury is on the coach's roster, and every entry in an injury's history is for an injury that exists", () => {
+  it("every injury belongs to a demo athlete, and every entry in an injury's history is for an injury that exists", () => {
     const { injuries, updates } = seeds.wellbeing;
-    for (const injury of injuries) expect(roster, injury.id).toContain(injury.athleteId);
+    for (const injury of injuries) expect(athletes, injury.id).toContain(injury.athleteId);
     const ids = new Set(injuries.map((injury) => injury.id));
     for (const update of updates) expect(ids.has(update.injuryId), update.id).toBe(true);
     // Every injury has a first entry, and a healed one has a last entry that says so.
@@ -93,15 +70,9 @@ describe("demo seeds agree across packages", () => {
     expect(demoSeeds("athlete").messaging.currentUserId).toBe(DEMO_IDS.athlete);
   });
 
-  it("Garmin and Race Day seeds belong to Alex, who is on the roster", () => {
+  it("Garmin and Race Day seeds belong to Alex", () => {
     expect(seeds.garmin.athleteId).toBe(DEMO_IDS.athlete);
-    expect(roster).toContain(DEMO_IDS.athlete);
     expect(demoRaceDay.athleteId).toBe(DEMO_IDS.athlete);
     for (const event of demoRaceDay.events ?? []) expect(event.athleteId).toBe(DEMO_IDS.athlete);
-  });
-
-  it("Sam's roles in the identity seed follow the demo role", () => {
-    expect(demoSeeds("coach").identity.users.find((u) => u.uid === coachId)?.roles).toEqual(["coach"]);
-    expect(demoSeeds("admin").identity.users.find((u) => u.uid === coachId)?.roles).toEqual(["coach", "admin"]);
   });
 });

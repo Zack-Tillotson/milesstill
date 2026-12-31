@@ -14,7 +14,7 @@ import {
 import { activePlanFor, type Plan } from "@milesstill/training/model";
 import type { DateKey } from "@milesstill/shared";
 import type { Deps } from "../../lib/deps";
-import { utcDateKey } from "../../summary/clientSummary";
+import { utcDateKey } from "../../lib/dates";
 import { readDated } from "./common";
 
 type Range = { from: DateKey; to: DateKey };

@@ -1,7 +1,7 @@
 // The date range one import asks Garmin for (HLD 10.3 step 3). Pure.
 import type { DateRange } from "@milesstill/training/model";
 import { addDays, type DateKey } from "@milesstill/shared";
-import { utcDateKey } from "../summary/clientSummary";
+import { utcDateKey } from "../lib/dates";
 
 /** A first import reaches back this many days. */
 export const FIRST_IMPORT_DAYS = 14;

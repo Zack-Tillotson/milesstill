@@ -7,7 +7,6 @@ import { SiteHeader } from "../Shared/SiteHeader";
 import classes from "./Landing.module.css";
 import { SkipLink } from "../Shared/SkipLink";
 import { ClosingBand } from "./components/ClosingBand";
-import { CoachBand } from "./components/CoachBand";
 import { Differentiators } from "./components/Differentiators";
 import { FactsStrip } from "./components/FactsStrip";
 import { Hero } from "./components/Hero";
@@ -40,7 +39,6 @@ export function LandingView() {
         <InlineCta action={action} />
         <Differentiators />
         <FactsStrip />
-        <CoachBand />
         <ClosingBand action={action} />
       </main>
       <SiteFooter />

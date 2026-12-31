@@ -24,7 +24,6 @@ const nextConfig: NextConfig = {
     "@milesstill/firebase",
     "@milesstill/shared",
     "@milesstill/identity",
-    "@milesstill/coaching",
     "@milesstill/training",
     "@milesstill/messaging",
     "@milesstill/media",

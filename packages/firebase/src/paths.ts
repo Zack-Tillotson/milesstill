@@ -25,35 +25,19 @@ function date(value: DateKey): string {
   return value;
 }
 
-// users and applications as whole lists, for the admin views only. The rules decide who may read them.
+// users as a whole list, for the admin views only. The rules decide who may read it.
 export const usersPath = "users";
-export const applicationsPath = "applications";
 
 // users/{uid}/status: written by functions only.
 export const userStatusPath = (uid: string) => `users/${id(uid, "uid")}/status`;
 /** The user's own choices, such as the unit for distances (D-120). */
 export const userPreferencesPath = (uid: string) => `users/${id(uid, "uid")}/preferences`;
 
-// applications/{uid}
-export const applicationPath = (uid: string) => `applications/${id(uid, "uid")}`;
-
-// coachProfiles/{coachId}
-export const coachProfilePath = (coachId: string) => `coachProfiles/${id(coachId, "coachId")}`;
-
-// invitations (the collection, for the coach's own list query) and invitations/{uuid}
-export const invitationsPath = "invitations";
-export const invitationPath = (invitationId: string) => `invitations/${id(invitationId, "invitationId")}`;
-
 // relationships/{coachId}/{athleteId}, and the reverse index athleteCoach/{athleteId} (a coach id string)
 export const relationshipsOfCoachPath = (coachId: string) => `relationships/${id(coachId, "coachId")}`;
 export const relationshipPath = (coachId: string, athleteId: string) =>
   `${relationshipsOfCoachPath(coachId)}/${id(athleteId, "athleteId")}`;
 export const athleteCoachPath = (athleteId: string) => `athleteCoach/${id(athleteId, "athleteId")}`;
-
-// coachDashboards/{coachId}/{athleteId}: the ClientSummary a function writes
-export const coachDashboardPath = (coachId: string) => `coachDashboards/${id(coachId, "coachId")}`;
-export const clientSummaryPath = (coachId: string, athleteId: string) =>
-  `${coachDashboardPath(coachId)}/${id(athleteId, "athleteId")}`;
 
 // plans/{athleteId}/{planId}: assigned plans only
 export const plansPath = (athleteId: string) => `plans/${id(athleteId, "athleteId")}`;

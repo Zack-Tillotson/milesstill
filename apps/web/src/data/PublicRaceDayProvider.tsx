@@ -8,8 +8,7 @@ import { firebaseApp } from "../../app/firebase";
 import { useAuth } from "../auth/AuthProvider";
 import { loadDemoRaceDayPublic } from "../demo/ports";
 
-// The follower's race page is public (PRD FR-011): no signed-in user. Its port is built after mount, as the
-// coaching one is. In demo mode it reads the demo race.
+// The follower's race page is public (PRD FR-011): no signed-in user. Its port is built after mount. In demo mode it reads the demo race.
 export function PublicRaceDayProvider({ children }: { children: ReactNode }) {
   const { demoRole, demoReady } = useAuth();
   const [ports, setPorts] = useState<RaceDayPublicPorts | null>(null);

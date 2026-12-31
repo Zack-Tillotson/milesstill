@@ -55,34 +55,6 @@ describe("the admin lists users; everyone else reads only their own record", () 
   });
 });
 
-describe("coach applications: the owner and an admin read them; functions write them", () => {
-  it("lets the owner read their own application, even while it is pending", async () => {
-    await t.seed({ [`applications/${ATHLETE}`]: application });
-    await assertSucceeds(get(ref(t.as(ATHLETE, { status: "pending" }), `applications/${ATHLETE}`)));
-  });
-
-  it("lets an active admin read any application, and the whole list", async () => {
-    await t.seed({ [`applications/${ATHLETE}`]: application });
-    await assertSucceeds(get(ref(t.as(ADMIN, claims.admin), `applications/${ATHLETE}`)));
-    await assertSucceeds(get(ref(t.as(ADMIN, claims.admin), "applications")));
-  });
-
-  it("refuses another user, a coach, a suspended admin, and a signed-out visitor", async () => {
-    await t.seed({ [`applications/${ATHLETE}`]: application });
-    await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), `applications/${ATHLETE}`)));
-    await assertFails(get(ref(t.as(COACH, claims.coach), `applications/${ATHLETE}`)));
-    await assertFails(get(ref(t.as(ADMIN, { roles: { admin: true }, status: "suspended" }), "applications")));
-    await assertFails(get(ref(t.anon(), `applications/${ATHLETE}`)));
-  });
-
-  it("refuses every client write, since submitApplication and decideApplication write them", async () => {
-    await assertFails(set(ref(t.as(ATHLETE, { status: "pending" }), `applications/${ATHLETE}`), application));
-    await assertFails(set(ref(t.as(ADMIN, claims.admin), `applications/${ATHLETE}/status`), "approved"));
-    await t.seed({ [`applications/${ATHLETE}`]: application });
-    await assertFails(set(ref(t.as(ATHLETE, { status: "pending" }), `applications/${ATHLETE}/reason`), "changed"));
-  });
-});
-
 describe("preferences: the owner chooses their own unit (D-120)", () => {
   const path = `users/${ATHLETE}/preferences`;
 

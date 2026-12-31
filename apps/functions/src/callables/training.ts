@@ -3,9 +3,9 @@ import type { TrainingCallables } from "@milesstill/training/contracts";
 import { HEART_RATE_ZONES, WORKOUT_TYPES, isHeartRateZone, isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout, type RunLog } from "@milesstill/training/model";
 import type { DateKey } from "@milesstill/shared";
 import { logsPath, planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
-import type { Relationship } from "@milesstill/coaching";
+/** The coaching relationship, read from the database. Removed with the coach access in the owner switch. */
+type Relationship = { status: string; athleteDisplayName?: string };
 import { callableDefiner } from "../lib/callable";
-import { notifyPlanAssigned } from "../notifications/handlers";
 import { clean, uidOf } from "../lib/accounts";
 import type { Deps } from "../lib/deps";
 import { invalidArgument, notFound, permissionDenied } from "../lib/errors";
@@ -154,7 +154,6 @@ export const assignPlan = define("assignPlan", {
 
     writes.set(planPath(athleteId, planId), plan);
     await deps.db.ref().update(Object.fromEntries(writes));
-    await notifyPlanAssigned(deps, { athleteId, coachId, planName: plan.name });
     return { assignedAt, workoutCount: incoming.length };
   },
 });

@@ -39,6 +39,6 @@ export function demoAccountFor(role: DemoRole): DemoAccount {
 /** The route a demo role opens first. Switching roles goes here, so the new role lands on a page it can open. */
 export const DEMO_HOME: Record<DemoRole, string> = {
   athlete: "/app/",
-  coach: "/app/coach/",
-  admin: "/app/admin/users/",
+  coach: "/app/",
+  admin: "/app/",
 };

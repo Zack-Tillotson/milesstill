@@ -2,15 +2,14 @@
 // domains' demo data: coach-sam, athlete-alex and athlete-jo (see apps/web/src/demo).
 import type { AgentKeySummary } from "../model/agentKeys";
 import type { UserPreferences } from "../model/preferences";
-import type { CoachApplication, UserStatus } from "../model/records";
+import type { UserStatus } from "../model/records";
 import type { UserSummary } from "../ports";
 import type { Role } from "../roles";
 
 export type IdentitySeed = {
-  /** The signed-in user the ports act for. Used by `applications.submit` and as the decider. */
+  /** The signed-in user the ports act for. */
   currentUid: string;
   users: UserSummary[];
-  applications: CoachApplication[];
   /** uid to stored preferences. A user with no entry has chosen nothing, so the default unit applies. */
   preferences?: Record<string, UserPreferences>;
   /** uid to that person's agent keys, newest first (D-124). Secrets are never seeded: they are shown once, when made. */
@@ -53,15 +52,4 @@ export const demoIdentity: IdentitySeed = {
       },
     ],
   },
-  applications: [
-    {
-      uid: "athlete-jo",
-      displayName: "Jo Park",
-      email: "jo.park@example.com",
-      reason:
-        "I have coached a running club for six years, mostly first-time marathon runners. I would like to take on athletes training for a marathon or an ultramarathon.",
-      status: "pending",
-      createdAt: Date.UTC(2026, 11, 14, 9, 30),
-    },
-  ],
 };

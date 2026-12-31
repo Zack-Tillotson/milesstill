@@ -1,6 +1,5 @@
 // Builds the demo data and the in-memory ports for every domain. Loaded only by ./ports.ts, in demo mode.
 // Every id comes from DEMO_IDS, and seeds.test.ts checks that each package's own demo data agrees with it.
-import { createMemoryCoachingPorts, demoCoaching, type CoachingPorts, type CoachingSeed } from "@milesstill/coaching";
 import { createMemoryGarminPorts, demoGarmin, type GarminMemorySeed } from "@milesstill/garmin";
 import { createMemoryIdentityPorts, demoIdentity, type IdentitySeed } from "@milesstill/identity";
 import { createMemoryMediaPorts } from "@milesstill/media";
@@ -14,7 +13,6 @@ import type { AppPorts } from "./ports";
 
 export type DemoSeeds = {
   identity: IdentitySeed;
-  coaching: CoachingSeed;
   training: TrainingDemoSeed;
   messaging: MessagingSeed;
   garmin: GarminMemorySeed;
@@ -54,7 +52,6 @@ export function demoSeeds(role: DemoRole, now: Date = new Date()): DemoSeeds {
       currentUid: account.user.uid,
       users: demoIdentity.users.map((user) => (user.uid === DEMO_IDS.coach ? { ...user, roles: samRoles } : user)),
     },
-    coaching: demoCoaching,
     training,
     messaging: {
       ...messaging,
@@ -72,7 +69,6 @@ export function buildDemoPorts(role: DemoRole, now: Date = new Date()): AppPorts
   const seeds = demoSeeds(role, now);
   return {
     identity: createMemoryIdentityPorts(seeds.identity),
-    coaching: createMemoryCoachingPorts(seeds.coaching),
     messaging: createMemoryMessagingPorts(seeds.messaging),
     media: createMemoryMediaPorts({ uid: demoAccountFor(role).user.uid }),
     garmin: createMemoryGarminPorts(seeds.garmin),
@@ -80,11 +76,6 @@ export function buildDemoPorts(role: DemoRole, now: Date = new Date()): AppPorts
     training: createMemoryTrainingPorts(seeds.training),
     wellbeing: createMemoryWellbeingPorts(seeds.wellbeing, { athleteId: DEMO_IDS.athlete }),
   };
-}
-
-/** The coaching ports for the public pages (invitation preview, coach profile) in demo mode. */
-export function buildDemoCoachingPorts(): CoachingPorts {
-  return createMemoryCoachingPorts(demoCoaching);
 }
 
 /** The race follower's port for the public race page in demo mode. */

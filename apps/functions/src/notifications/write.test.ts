@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { notificationsPath } from "@milesstill/firebase/paths";
 import { testEnv, type TestEnv } from "../lib/testing";
 import { writeNotification } from "./write";
-import { planNotice, type NotificationDraft } from "./texts";
+import { importNotice, type NotificationDraft } from "./texts";
 
 /** A notification that collapses with the next one of its kind and link. */
 const collapsibleDraft = (senderName = "Sam Rivera"): NotificationDraft => ({
@@ -23,14 +23,14 @@ function list(env: TestEnv, uid: string): Array<{ id: string; title: string; bod
 describe("writeNotification", () => {
   it("adds a notification with no readAt, keyed so the newest sorts last", async () => {
     const env = testEnv(NOW);
-    const outcome = await writeNotification(env.deps, "ath", planNotice({ coachName: "Sam Rivera", planName: "Spring 10K" }));
+    const outcome = await writeNotification(env.deps, "ath", importNotice({ count: 2 }));
     expect(outcome).toBe("created");
     const [record] = list(env, "ath");
     expect(record).toEqual({
       id: expect.any(String),
-      kind: "plan",
-      title: "Sam Rivera assigned a plan",
-      body: "Spring 10K is now in your week view.",
+      kind: "import",
+      title: "2 runs were imported from Garmin",
+      body: "Open your week view to check them.",
       link: "/app/",
       createdAt: NOW,
     });

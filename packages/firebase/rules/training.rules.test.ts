@@ -61,29 +61,6 @@ describe("plans and workouts are read by the athlete and their active coach", ()
   });
 });
 
-describe("plan drafts are visible to their coach only", () => {
-  const draft = { plan, workouts: { "w-1": workout } };
-
-  it("lets the coach read their own draft", async () => {
-    await t.seed({ [`planDrafts/${COACH}/plan-1`]: draft });
-    await assertSucceeds(get(ref(t.as(COACH, claims.coach), `planDrafts/${COACH}/plan-1`)));
-  });
-
-  it("refuses the athlete, a different coach, a suspended coach, and a signed-out visitor", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [`planDrafts/${COACH}/plan-1`]: draft });
-    await assertFails(get(ref(t.as(ATHLETE, claims.athlete), `planDrafts/${COACH}/plan-1`)));
-    await assertFails(get(ref(t.as(OTHER_COACH, claims.coach), `planDrafts/${COACH}/plan-1`)));
-    await assertFails(get(ref(t.as(COACH, claims.suspendedCoach), `planDrafts/${COACH}/plan-1`)));
-    await assertFails(get(ref(t.anon(), `planDrafts/${COACH}/plan-1`)));
-  });
-
-  it("refuses every client write, since functions save drafts (savePlan)", async () => {
-    await assertFails(set(ref(t.as(COACH, claims.coach), `planDrafts/${COACH}/plan-1`), draft));
-    await t.seed({ [`planDrafts/${COACH}/plan-1`]: draft });
-    await assertFails(set(ref(t.as(COACH, claims.coach), `planDrafts/${COACH}/plan-1`), null));
-  });
-});
-
 describe("logs: the athlete writes their own manual runs and edits to imports", () => {
   it("lets the athlete create, edit, and delete a manual run", async () => {
     const athlete = t.as(ATHLETE, claims.athlete);

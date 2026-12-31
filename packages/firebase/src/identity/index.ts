@@ -2,11 +2,11 @@
 // calls a callable (contracts.ts), so the function re-checks the caller. See docs/development/feature-guide.md.
 import { get, onValue, ref, set } from "firebase/database";
 import { parsePreferences } from "@milesstill/identity/model/preferences";
-import type { AdminPort, AgentKeysPort, ApplicationPort, IdentityPorts, PreferencesPort, ProfilePort, Unsubscribe } from "@milesstill/identity";
+import type { AgentKeysPort, IdentityPorts, PreferencesPort, ProfilePort, Unsubscribe } from "@milesstill/identity";
 import { callIdentity } from "../callables";
 import type { DataDeps } from "../data";
-import { applicationPath, applicationsPath, userPreferencesPath, userProfilePath, userRolesPath, userStatusPath, usersPath } from "../paths";
-import { toApplication, toApplications, toUserSummaries, toUserSummary } from "./mapping";
+import { userPreferencesPath, userProfilePath, userRolesPath, userStatusPath } from "../paths";
+import { toUserSummary } from "./mapping";
 
 export function createIdentityPorts(deps: DataDeps): IdentityPorts {
   const { app, db } = deps;
@@ -58,26 +58,5 @@ export function createIdentityPorts(deps: DataDeps): IdentityPorts {
     },
   };
 
-  const applications: ApplicationPort = {
-    async get(uid) {
-      return toApplication(uid, await readValue(applicationPath(uid)));
-    },
-    submit: (input) => callIdentity(app, "submitApplication", input),
-    async list() {
-      return toApplications(await readValue(applicationsPath));
-    },
-    subscribe: watch(applicationsPath, toApplications),
-  };
-
-  const admin: AdminPort = {
-    async listUsers() {
-      return toUserSummaries(await readValue(usersPath));
-    },
-    subscribeUsers: watch(usersPath, toUserSummaries),
-    decideApplication: (input) => callIdentity(app, "decideApplication", input),
-    setRoles: (input) => callIdentity(app, "setRoles", input),
-    setStatus: (input) => callIdentity(app, "setStatus", input),
-  };
-
-  return { profiles, preferences, agentKeys, applications, admin };
+  return { profiles, preferences, agentKeys };
 }

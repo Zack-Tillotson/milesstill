@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  applicationPath,
   athleteCoachPath,
-  clientSummaryPath,
-  coachDashboardPath,
-  coachProfilePath,
   garminStatusPath,
-  invitationPath,
   logPath,
   injuriesPath,
   injuryPath,
@@ -50,14 +45,9 @@ const ids = {
 describe("paths", () => {
   it("builds the user, coaching, and application paths", () => {
     expect(userStatusPath(ids.uid)).toBe("users/uid1/status");
-    expect(applicationPath(ids.uid)).toBe("applications/uid1");
-    expect(coachProfilePath(ids.coach)).toBe("coachProfiles/coach1");
-    expect(invitationPath(ids.uuid)).toBe(`invitations/${ids.uuid}`);
     expect(relationshipsOfCoachPath(ids.coach)).toBe("relationships/coach1");
     expect(relationshipPath(ids.coach, ids.athlete)).toBe("relationships/coach1/ath1");
     expect(athleteCoachPath(ids.athlete)).toBe("athleteCoach/ath1");
-    expect(coachDashboardPath(ids.coach)).toBe("coachDashboards/coach1");
-    expect(clientSummaryPath(ids.coach, ids.athlete)).toBe("coachDashboards/coach1/ath1");
   });
 
   it("builds the plan, draft, and workout paths", () => {

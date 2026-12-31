@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@mantine/core": "^9.9.1",
-    "@milesstill/coaching": "workspace:*",
     "@milesstill/core": "workspace:*",
     "@milesstill/identity": "workspace:*",
     "@milesstill/media": "workspace:*",

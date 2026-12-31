@@ -54,11 +54,7 @@ export function Hero({ action }: { action: ReactNode }) {
             </p>
             <div className={classes.heroActions}>
               {action}
-              <Button component={Link} href="/sign-in/" variant="outline" size="lg" className={classes.cta} style={ghostOnInk}>
-                Apply to coach
-              </Button>
             </div>
-            <p className={classes.heroNote}>Athletes join through a coach&rsquo;s invitation. Coaches apply and are approved.</p>
           </div>
         </div>
       </PageContainer>

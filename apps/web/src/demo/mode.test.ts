@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { demoModeFrom, demoParamFrom } from "./mode";
-import { loadDemoPorts, loadDemoCoachingPublic } from "./ports";
+import { loadDemoPorts } from "./ports";
 
 const base = { nodeEnv: "development", search: "", stored: null, configured: undefined };
 
@@ -65,14 +65,13 @@ describe("demo code in a production build", () => {
   it("loads no demo ports", async () => {
     vi.stubEnv("NODE_ENV", "production");
     await expect(loadDemoPorts("athlete")).resolves.toBeNull();
-    await expect(loadDemoCoachingPublic()).resolves.toBeNull();
   });
 
   it("loads the demo ports outside production", async () => {
     vi.stubEnv("NODE_ENV", "development");
     const ports = await loadDemoPorts("athlete");
     expect(ports).not.toBeNull();
-    expect(Object.keys(ports ?? {}).sort()).toEqual(["coaching", "garmin", "identity", "media", "messaging", "raceDay", "training", "wellbeing"]);
+    expect(Object.keys(ports ?? {}).sort()).toEqual(["garmin", "identity", "media", "messaging", "raceDay", "training", "wellbeing"]);
     // It loads every package's demo data on a cold start, which can pass the default 5 seconds when the suite runs in parallel.
   }, 30_000);
 });

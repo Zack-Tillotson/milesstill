@@ -2,7 +2,8 @@
 import { MAX_URLS_PER_CALL, SIGNED_URL_LIFETIME_MS, type AttachmentUrl, type MediaCallables } from "@milesstill/media/contracts";
 import { parseAttachmentPath } from "@milesstill/media/model";
 import { relationshipPath } from "@milesstill/firebase/paths";
-import type { Relationship } from "@milesstill/coaching";
+/** The coaching relationship, read from the database. Removed with the coach access in the owner switch. */
+type Relationship = { status: string; athleteDisplayName?: string };
 import { callableDefiner } from "../lib/callable";
 import type { Deps } from "../lib/deps";
 import { invalidArgument, permissionDenied } from "../lib/errors";

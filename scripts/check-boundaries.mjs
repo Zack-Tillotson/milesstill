@@ -11,17 +11,16 @@ const allowed = {
   shared: [],
   core: [],
   identity: ["shared", "core"],
-  coaching: ["shared", "identity", "core"],
   // Photos on notes, comments and injuries (D-116, D-117). Domain packages may use it; it uses none of them.
   media: ["shared", "core"],
   // Injuries (D-116). Uses media for photos, and knows nothing of training or coaching.
   wellbeing: ["shared", "identity", "media", "core"],
-  training: ["shared", "identity", "coaching", "media", "core"],
-  messaging: ["shared", "identity", "coaching", "media", "core"],
-  "race-day": ["shared", "identity", "coaching", "core"],
+  training: ["shared", "identity", "media", "core"],
+  messaging: ["shared", "identity", "media", "core"],
+  "race-day": ["shared", "identity", "core"],
   garmin: ["shared", "identity", "training", "core"],
   // The adapter. It may depend on domain packages (to implement their ports), never the reverse.
-  firebase: ["shared", "identity", "coaching", "training", "garmin", "race-day", "messaging", "media", "wellbeing"],
+  firebase: ["shared", "identity", "training", "garmin", "race-day", "messaging", "media", "wellbeing"],
 };
 
 // The Storybook folder for each package's stories (.claude/rules/shared-components-have-stories.md).
@@ -30,7 +29,6 @@ const displayName = {
   shared: "Shared",
   firebase: "Firebase",
   identity: "Identity",
-  coaching: "Coaching",
   training: "Training",
   messaging: "Messaging",
   media: "Media",
@@ -40,7 +38,7 @@ const displayName = {
 };
 
 // These never import the Firebase SDK, the Firebase adapter, or Next.js.
-const pure = ["shared", "identity", "coaching", "training", "messaging", "media", "wellbeing", "garmin", "race-day"];
+const pure = ["shared", "identity", "training", "messaging", "media", "wellbeing", "garmin", "race-day"];
 const forbiddenImports = /(^|\/)(firebase|@firebase\/[^"']*|next|next\/[^"']*|@milesstill\/firebase)(\/[^"']*)?$/;
 
 const problems = [];

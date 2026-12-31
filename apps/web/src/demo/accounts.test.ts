@@ -17,6 +17,6 @@ describe("demo accounts", () => {
   });
 
   it("opens each role on a page that role may open", () => {
-    expect(DEMO_HOME).toEqual({ athlete: "/app/", coach: "/app/coach/", admin: "/app/admin/users/" });
+    expect(DEMO_HOME).toEqual({ athlete: "/app/", coach: "/app/", admin: "/app/" });
   });
 });

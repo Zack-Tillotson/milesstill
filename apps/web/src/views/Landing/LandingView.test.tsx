@@ -41,7 +41,7 @@ describe("LandingView", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
 
-  it("sells the product in order: hero, how it works, the plan, the check-in, the coach, what is different, facts, coaches, close", () => {
+  it("sells the product in order: hero, how it works, the plan, the check-in, the coach, what is different, facts, close", () => {
     const html = render("signed-out");
     const order = [
       "hero-title",
@@ -51,7 +51,6 @@ describe("LandingView", () => {
       "coach-title",
       "different-title",
       "facts-title",
-      "coaches-title",
       "closing-title",
     ];
     const positions = order.map((id) => html.indexOf(`id="${id}"`));
@@ -78,12 +77,6 @@ describe("LandingView", () => {
     const html = render("signed-out");
     expect(html.match(/>Log in</g)?.length ?? 0).toBeGreaterThanOrEqual(4);
     expect(html).not.toContain("Log in with Google");
-  });
-
-  it("has a route for coaches, which goes to the sign-in page", () => {
-    const html = render("signed-out");
-    expect(html).toContain("Coaching athletes?");
-    expect(html.match(/>Apply to coach</g)?.length ?? 0).toBeGreaterThanOrEqual(2);
   });
 
   it("claims only what can be checked: no ratings, counts or quotes", () => {

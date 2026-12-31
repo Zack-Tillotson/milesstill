@@ -17,16 +17,15 @@ describe("navigationFor", () => {
 
   it("shows only the areas for the roles held", () => {
     expect(navigationFor(["athlete"]).map((g) => g.section)).toEqual(["athlete", "account"]);
-    expect(navigationFor(["coach"]).map((g) => g.section)).toEqual(["coach", "account"]);
+    expect(navigationFor(["coach"]).map((g) => g.section)).toEqual(["account"]);
   });
 
   it("combines areas for a user who holds several roles", () => {
-    expect(navigationFor(["admin", "coach", "athlete"]).map((g) => g.section)).toEqual(["athlete", "coach", "admin", "account"]);
+    expect(navigationFor(["admin", "coach", "athlete"]).map((g) => g.section)).toEqual(["athlete", "account"]);
   });
 
   it("leaves detail pages out of the navigation", () => {
-    expect(ids(["coach"])).not.toContain("coach-athlete");
-    expect(ids([])).not.toContain("apply");
+    expect(ids(["athlete"])).not.toContain("log");
   });
 });
 
@@ -56,10 +55,10 @@ describe("canAccess and routeForPath", () => {
     expect(canAccess(account, [])).toBe(true);
   });
 
-  it("refuses a coach route to an athlete", () => {
-    const plans = appRoutes.find((r) => r.id === "coach-plans")!;
-    expect(canAccess(plans, ["athlete"])).toBe(false);
-    expect(canAccess(plans, ["athlete", "coach"])).toBe(true);
+  it("refuses an athlete route to someone who is not an athlete", () => {
+    const training = appRoutes.find((r) => r.id === "training")!;
+    expect(canAccess(training, ["coach"])).toBe(false);
+    expect(canAccess(training, ["athlete"])).toBe(true);
   });
 
   it("finds a route with or without the trailing slash", () => {
@@ -73,11 +72,6 @@ describe("activeRouteId", () => {
   it("highlights the home route only on the home page", () => {
     expect(activeRouteId("/app/")).toBe("training");
     expect(activeRouteId("/app/check-in/")).toBe("check-in");
-  });
-
-  it("highlights the list a detail page came from", () => {
-    expect(activeRouteId("/app/coach/athlete/")).toBe("coach-athletes");
-    expect(activeRouteId("/app/coach/plans/")).toBe("coach-plans");
   });
 
   it("highlights nothing for an unknown page", () => {

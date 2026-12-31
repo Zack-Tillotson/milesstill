@@ -1,20 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ROLES } from "../roles";
-import { USER_STATUSES, APPLICATION_STATUSES } from "./records";
-import {
-  applicationStatusLabel,
-  applicationStatusTone,
-  roleLabel,
-  userStatusLabel,
-  userStatusTone,
-} from "./labels";
+import { USER_STATUSES } from "./records";
+import { roleLabel, userStatusLabel, userStatusTone } from "./labels";
 import { formatShortDate } from "./format";
 
 describe("labels", () => {
   it("names every role and status for people to read", () => {
     expect(ROLES.map(roleLabel)).toEqual(["Admin", "Coach", "Athlete"]);
     expect(USER_STATUSES.map(userStatusLabel)).toEqual(["Active", "Suspended", "Pending"]);
-    expect(APPLICATION_STATUSES.map(applicationStatusLabel)).toEqual(["Pending", "Approved", "Rejected"]);
   });
 
   it("colors an active account green, a suspended one red, and a pending one amber", () => {
@@ -29,11 +22,6 @@ describe("labels", () => {
     expect(userStatusLabel("pending")).toBe("Pending");
   });
 
-  it("colors application decisions", () => {
-    expect(applicationStatusTone("approved")).toBe("success");
-    expect(applicationStatusTone("rejected")).toBe("error");
-    expect(applicationStatusTone("pending")).toBe("warning");
-  });
 });
 
 describe("formatShortDate", () => {

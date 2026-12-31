@@ -24,7 +24,7 @@ import { injuryPath, injuryUpdatePath, logPath, raceCheckInPath, raceEventPath, 
 import type { Deps } from "../../lib/deps";
 import { clean } from "../../lib/accounts";
 import { ApiError, underRules } from "../errors";
-import { latestAllowedDay, objectBody, requireActiveRelationship } from "./common";
+import { latestAllowedDay, objectBody } from "./common";
 
 const MAX_NAME = 80;
 
