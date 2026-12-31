@@ -3,7 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { RaceDayPorts, RaceFollowerPort } from "./ports";
 
-// The athlete's pages need both ports (createRaceDayPorts). The public follower page needs only the follower port
+// The owner's pages need both ports (createRaceDayPorts). The public follower page needs only the follower port
 // (createRaceDayPublicPorts), because it sits outside the signed-in data providers.
 type ProvidedPorts = Partial<RaceDayPorts>;
 
@@ -19,13 +19,13 @@ function useProvidedPorts(): ProvidedPorts {
   return ports;
 }
 
-/** Both athlete ports. Throws when the provider was given only the public ones. */
+/** Both owner ports. Throws when the provider was given only the public ones. */
 export function useRaceDayPorts(): RaceDayPorts {
   const ports = useProvidedPorts();
-  if (!ports.events || !ports.follower) {
-    throw new Error("The athlete's Race Day ports are not provided. Mount RaceDayProvider with createRaceDayPorts(deps).");
+  if (!ports.race || !ports.follower) {
+    throw new Error("The owner's Race Day ports are not provided. Mount RaceDayProvider with createRaceDayPorts(deps).");
   }
-  return { events: ports.events, follower: ports.follower };
+  return { race: ports.race, follower: ports.follower };
 }
 
 /** The follower port only. Works with both the athlete's ports and the public ones. */

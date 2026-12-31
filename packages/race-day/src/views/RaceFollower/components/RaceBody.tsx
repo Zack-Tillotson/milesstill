@@ -33,7 +33,7 @@ export function RaceBody({ race, linkId, onPosted, onGone }: Props) {
         ))}
       </Stack>
 
-      {race.coachNotes ? <CoachNote>{race.coachNotes}</CoachNote> : null}
+      {race.notes ? <CoachNote>{race.notes}</CoachNote> : null}
 
       <Stack component="section" gap="sm" aria-labelledby="race-check-ins">
         <Title order={2} size="h3" id="race-check-ins">

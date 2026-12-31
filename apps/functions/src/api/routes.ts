@@ -2,7 +2,7 @@
 // not written twice. Athlete routes live under /v1/me and act for the key's own person.
 import { saveRaceEvent } from "../callables/raceDay";
 import { savePlan } from "../callables/training";
-import { readInjuries, readLogs, readNotes, readPlan, readRaces, readStrength, readWeek } from "./handlers/reads";
+import { readInjuries, readLogs, readNotes, readPlan, readRace, readStrength, readWeek } from "./handlers/reads";
 import { addInjuryUpdate, addRaceCheckIn, changeRun, changeStrength, createRun, createStrength, healInjuryFor, removeRun, removeStrength, reportInjuryFor, writeNotes } from "./handlers/writes";
 import { dateOf, objectBody, rangeOf } from "./handlers/common";
 import type { Route } from "./router";
@@ -40,9 +40,11 @@ export const routes: Route[] = [
 
 
   // ---- Athlete: races ----------------------------------------------------------------------------------------------------
-  { method: "GET", pattern: "/v1/me/races", scope: "race:read", run: (ctx) => readRaces(ctx.deps, me(ctx)) },
-  { method: "PUT", pattern: "/v1/me/races/:id", scope: "race:write", write: true, run: (ctx, p) => saveRaceEvent.handle({ auth: { uid: me(ctx) }, data: { ...objectBody(ctx.body), eventId: p.id } }, ctx.deps) },
-  { method: "POST", pattern: "/v1/me/races/:id/check-ins", scope: "race:write", write: true, run: async (ctx, p) => ({ status: 201, body: await addRaceCheckIn(ctx.deps, me(ctx), p.id, ctx.body) }) },
+  // The owner has one race (ADR-027). The save is the same callable the app's race page saves with, so the owner check is the
+  // one the callable makes; the key's owner is checked on every request (api/auth.ts), so the claim is already met here.
+  { method: "GET", pattern: "/v1/me/race", scope: "race:read", run: (ctx) => readRace(ctx.deps, me(ctx)) },
+  { method: "PUT", pattern: "/v1/me/race", scope: "race:write", write: true, run: (ctx) => saveRaceEvent.handle({ auth: { uid: me(ctx), token: { owner: true } }, data: objectBody(ctx.body) }, ctx.deps) },
+  { method: "POST", pattern: "/v1/me/race/check-ins", scope: "race:write", write: true, run: async (ctx) => ({ status: 201, body: await addRaceCheckIn(ctx.deps, me(ctx), ctx.body) }) },
 
 ];
 

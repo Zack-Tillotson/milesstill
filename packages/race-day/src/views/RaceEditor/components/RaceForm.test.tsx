@@ -2,24 +2,22 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MilesStillProvider } from "@milesstill/core";
 import { StaticUnitsProvider } from "@milesstill/identity";
-import { createMemoryRaceDayPorts, demoRaceDay, DEMO_ENDED_ID } from "../../../memory";
+import { createMemoryRaceDayPorts, demoRace, demoRaceDay } from "../../../memory";
 import { RaceDayProvider } from "../../../RaceDayProvider";
-import { EventForm } from "./EventForm";
+import { RaceForm } from "./RaceForm";
 
-const render = (units: "mi" | "km", eventId?: string) => {
-  const event = demoRaceDay.events?.find((e) => e.id === eventId) ?? null;
-  return renderToStaticMarkup(
+const render = (units: "mi" | "km", race = demoRace) =>
+  renderToStaticMarkup(
     <MilesStillProvider>
       <StaticUnitsProvider units={units}>
         <RaceDayProvider ports={createMemoryRaceDayPorts(demoRaceDay)}>
-          <EventForm event={event} onSaved={() => undefined} />
+          <RaceForm race={race} onSaved={() => undefined} />
         </RaceDayProvider>
       </StaticUnitsProvider>
     </MilesStillProvider>,
   );
-};
 
-describe("EventForm units", () => {
+describe("RaceForm units", () => {
   it("offers the viewer's own setting by name, and asks for the pace per that unit", () => {
     const html = render("km");
     expect(html).toContain("Mine (Kilometers)");
@@ -33,8 +31,8 @@ describe("EventForm units", () => {
   });
 
   it("shows a race's own unit whatever the viewer's setting is", () => {
-    // The ended demo race is set to kilometers, with a 50 km distance.
-    const html = render("mi", DEMO_ENDED_ID);
+    // A race set to kilometers, with a 50 km distance.
+    const html = render("mi", { ...demoRace, units: "km", goalDistanceMetres: 50_000 });
     expect(html).toContain("per kilometer");
     expect(html).toContain('value="50"');
   });

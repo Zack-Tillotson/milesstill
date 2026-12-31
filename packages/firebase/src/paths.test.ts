@@ -13,12 +13,11 @@ import {
   notificationsPath,
   planPath,
   privateGarminPath,
+  racePath,
   raceCheckInPath,
   raceCheckInsPath,
   raceCommentPath,
   raceCommentsPath,
-  raceEventPath,
-  raceEventsPath,
   raceLinkPath,
   workoutPath,
   workoutsDayPath,
@@ -41,7 +40,7 @@ describe("paths", () => {
     expect(workoutPath(ids.athlete, "2027-01-04", "w9")).toBe("workouts/ath1/2027-01-04/w9");
   });
 
-  it("builds the log, messaging, and notification paths", () => {
+  it("builds the log, diary, and notification paths", () => {
     expect(logsDayPath(ids.athlete, "2027-01-04")).toBe("logs/ath1/2027-01-04");
     expect(logPath(ids.athlete, "2027-01-04", ids.log)).toBe("logs/ath1/2027-01-04/log1");
     expect(reflectionsPath(ids.athlete)).toBe("reflections/ath1");
@@ -59,14 +58,13 @@ describe("paths", () => {
     expect(privateGarminPath(ids.athlete)).toBe("private/garmin/ath1");
   });
 
-  it("builds the Race Day paths, with check-ins under the event", () => {
-    expect(raceEventsPath(ids.athlete)).toBe("raceEvents/ath1");
-    expect(raceEventPath(ids.athlete, "e1")).toBe("raceEvents/ath1/e1");
-    expect(raceCheckInsPath(ids.athlete, "e1")).toBe("raceEvents/ath1/e1/checkIns");
-    expect(raceCheckInPath(ids.athlete, "e1", "k1")).toBe("raceEvents/ath1/e1/checkIns/k1");
+  it("builds the Race Day paths: one race per owner, with check-ins under it", () => {
+    expect(racePath(ids.athlete)).toBe("race/ath1");
+    expect(raceCheckInsPath(ids.athlete)).toBe("race/ath1/checkIns");
+    expect(raceCheckInPath(ids.athlete, "k1")).toBe("race/ath1/checkIns/k1");
     expect(raceLinkPath(ids.uuid)).toBe(`raceLinks/${ids.uuid}`);
-    expect(raceCommentsPath("e1")).toBe("raceComments/e1");
-    expect(raceCommentPath("e1", "c1")).toBe("raceComments/e1/c1");
+    expect(raceCommentsPath(ids.athlete)).toBe("raceComments/ath1");
+    expect(raceCommentPath(ids.athlete, "c1")).toBe("raceComments/ath1/c1");
   });
 });
 
@@ -82,6 +80,8 @@ describe("path safety", () => {
     expect(() => planPath("[x]")).toThrow(/uid/);
     expect(() => planPath("a#b")).toThrow(/uid/);
     expect(() => workoutPath("ath1", "2027-01-04", "w.9")).toThrow(/workoutId/);
+    expect(() => racePath("ath/1")).toThrow(/uid/);
+    expect(() => raceCommentPath("ath1", "c.1")).toThrow(/commentId/);
   });
 
   it("refuses a date that is not a calendar day", () => {

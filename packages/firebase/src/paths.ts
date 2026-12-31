@@ -82,23 +82,18 @@ export const garminStatusPath = (athleteId: string) => `garminStatus/${id(athlet
 // private/garmin/{athleteId}: the encrypted key. Functions only. No client rule may grant read access.
 export const privateGarminPath = (athleteId: string) => `private/garmin/${id(athleteId, "athleteId")}`;
 
-// raceEvents/{athleteId}/{eventId} and its checkIns/{checkInId} child path
-export const raceEventsPath = (athleteId: string) => `raceEvents/${id(athleteId, "athleteId")}`;
-export const raceEventPath = (athleteId: string, eventId: string) => `${raceEventsPath(athleteId)}/${id(eventId, "eventId")}`;
-export const raceCheckInsPath = (athleteId: string, eventId: string) => `${raceEventPath(athleteId, eventId)}/checkIns`;
-export const raceCheckInPath = (athleteId: string, eventId: string, checkInId: string) =>
-  `${raceCheckInsPath(athleteId, eventId)}/${id(checkInId, "checkInId")}`;
+// race/{uid}: the owner's one race (ADR-027). Written by the saveRaceEvent callable only. Its checkIns/{checkInId} child is
+// the owner's manual check-ins.
+export const racePath = (uid: string) => `race/${id(uid, "uid")}`;
+export const raceCheckInsPath = (uid: string) => `${racePath(uid)}/checkIns`;
+export const raceCheckInPath = (uid: string, checkInId: string) => `${raceCheckInsPath(uid)}/${id(checkInId, "checkInId")}`;
 
-// raceEventOwner/{eventId}: the athlete id, so the rules can find an event's athlete. Functions write it on create.
-export const raceEventOwnerPath = (eventId: string) => `raceEventOwner/${id(eventId, "eventId")}`;
-
-// raceLinks/{uuid}: functions only
+// raceLinks/{uuid} = { athleteId }: functions only. It maps a follower's link to the owner's race.
 export const raceLinkPath = (linkId: string) => `raceLinks/${id(linkId, "linkId")}`;
 
-// raceComments/{eventId}/{commentId}
-export const raceCommentsPath = (eventId: string) => `raceComments/${id(eventId, "eventId")}`;
-export const raceCommentPath = (eventId: string, commentId: string) =>
-  `${raceCommentsPath(eventId)}/${id(commentId, "commentId")}`;
+// raceComments/{uid}/{commentId}: follower comments on the owner's race. Functions write them; the owner reads them.
+export const raceCommentsPath = (uid: string) => `raceComments/${id(uid, "uid")}`;
+export const raceCommentPath = (uid: string, commentId: string) => `${raceCommentsPath(uid)}/${id(commentId, "commentId")}`;
 
 // raceCommentLimits/{linkId}: the rate-limit window for follower comments. Functions only (RISK-008).
 export const raceCommentLimitPath = (linkId: string) => `raceCommentLimits/${id(linkId, "linkId")}`;

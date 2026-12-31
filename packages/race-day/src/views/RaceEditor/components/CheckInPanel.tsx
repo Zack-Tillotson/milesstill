@@ -3,20 +3,17 @@
 import { Stack, Text, Title } from "@mantine/core";
 import { ErrorState, LoadingState, Num } from "@milesstill/core";
 import { formatLocalDateTime } from "../../../model/dates";
-import type { CheckIn, RaceEvent } from "../../../model/records";
+import type { CheckIn, Race } from "../../../model/records";
 import { useRaceDayPorts } from "../../../RaceDayProvider";
 import { useLive } from "../hooks/useLive";
 import { CheckInForm } from "./CheckInForm";
 
-type Props = { athleteId: string; event: Pick<RaceEvent, "id" | "shareFields"> };
+type Props = { athleteId: string; race: Pick<Race, "shareFields"> };
 
-// Manual check-ins for this race (OQ-10). The list is the athlete's own; followers see it only when it is shared.
-export function CheckInPanel({ athleteId, event }: Props) {
-  const { events } = useRaceDayPorts();
-  const checkIns = useLive<CheckIn[]>(
-    (onValue, onError) => events.subscribeCheckIns(athleteId, event.id, onValue, onError),
-    `${athleteId}/${event.id}/checkIns`,
-  );
+// Manual check-ins for the race (OQ-10). The list is the owner's own; followers see it only when it is shared.
+export function CheckInPanel({ athleteId, race }: Props) {
+  const { race: port } = useRaceDayPorts();
+  const checkIns = useLive<CheckIn[]>((onValue, onError) => port.subscribeCheckIns(athleteId, onValue, onError), `${athleteId}/checkIns`);
 
   return (
     <Stack gap="md">
@@ -24,7 +21,7 @@ export function CheckInPanel({ athleteId, event }: Props) {
         Check-ins
       </Title>
       <Text c="dimmed" size="sm">
-        {event.shareFields.checkIns
+        {race.shareFields.checkIns
           ? "Followers can see these check-ins."
           : "Followers cannot see these check-ins, because you have not chosen to share them."}
       </Text>
@@ -47,7 +44,7 @@ export function CheckInPanel({ athleteId, event }: Props) {
           ))}
         </Stack>
       )}
-      <CheckInForm athleteId={athleteId} eventId={event.id} />
+      <CheckInForm athleteId={athleteId} />
     </Stack>
   );
 }

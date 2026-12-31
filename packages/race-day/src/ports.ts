@@ -1,38 +1,34 @@
 // The data Race Day views need, as interfaces (feature guide section 2). packages/firebase implements them;
 // ./memory implements them for stories and tests. Reads that change take a callback and return an unsubscribe.
 import type { RaceDayCallables } from "./contracts";
-import type { CheckIn, CheckInInput, PublicRace, RaceComment, RaceCommentStatus, RaceEvent } from "./model/records";
+import type { CheckIn, CheckInInput, PublicRace, Race, RaceComment, RaceCommentStatus } from "./model/records";
 
 export { RaceFollowerError, type RaceFollowerErrorCode } from "./model/errors";
 
 export type Unsubscribe = () => void;
 
-/** The athlete's save input, as the callable takes it (eventId is absent to create). */
+/** The owner's save input, as the callable takes it. */
 export type SaveRaceEventInput = RaceDayCallables["saveRaceEvent"]["input"];
 
-/** The athlete's view of their own events, check-ins and comments. Signed in. */
-export type RaceEventPort = {
-  /** Every event the athlete has, newest race first. */
-  subscribeEvents(athleteId: string, onChange: (events: RaceEvent[]) => void, onError?: (error: Error) => void): Unsubscribe;
-  /** One event, or null when there is none for this athlete. */
-  getEvent(athleteId: string, eventId: string): Promise<RaceEvent | null>;
-  /** Creates or updates an event through `saveRaceEvent`. Creating mints the link. */
-  save(input: SaveRaceEventInput): Promise<RaceEvent>;
+/** The owner's view of their one race, its check-ins and its comments. Signed in. */
+export type RacePort = {
+  /** The owner's race, or null when none is saved yet. */
+  get(athleteId: string): Promise<Race | null>;
+  /**
+   * Creates or updates the race through `saveRaceEvent`. Creating mints the link. Saving also sets the plan's end to the
+   * race date, when there is a plan.
+   */
+  save(input: SaveRaceEventInput): Promise<Race>;
   /** Turns follower commenting on or off through `setCommenting`. */
-  setCommenting(eventId: string, commentsEnabled: boolean): Promise<{ commentsEnabled: boolean }>;
-  /** The check-ins of one event, in time order. */
-  subscribeCheckIns(
-    athleteId: string,
-    eventId: string,
-    onChange: (checkIns: CheckIn[]) => void,
-    onError?: (error: Error) => void,
-  ): Unsubscribe;
+  setCommenting(commentsEnabled: boolean): Promise<{ commentsEnabled: boolean }>;
+  /** The race's check-ins, in time order. */
+  subscribeCheckIns(athleteId: string, onChange: (checkIns: CheckIn[]) => void, onError?: (error: Error) => void): Unsubscribe;
   /** Writes a manual check-in directly to the database (OQ-10). */
-  addCheckIn(athleteId: string, eventId: string, input: CheckInInput): Promise<CheckIn>;
-  /** Follower comments on one event, including hidden ones, in the order they were written. */
-  subscribeComments(eventId: string, onChange: (comments: RaceComment[]) => void, onError?: (error: Error) => void): Unsubscribe;
+  addCheckIn(athleteId: string, input: CheckInInput): Promise<CheckIn>;
+  /** Follower comments, including hidden ones, in the order they were written. */
+  subscribeComments(athleteId: string, onChange: (comments: RaceComment[]) => void, onError?: (error: Error) => void): Unsubscribe;
   /** Shows or hides a comment through `hideComment`. */
-  hideComment(eventId: string, commentId: string, status: "visible" | "hidden"): Promise<{ status: RaceCommentStatus }>;
+  hideComment(commentId: string, status: "visible" | "hidden"): Promise<{ status: RaceCommentStatus }>;
 };
 
 /** The follower's view. Public: no sign-in, only the link id. */
@@ -43,8 +39,8 @@ export type RaceFollowerPort = {
   postComment(input: { linkId: string; authorName: string; text: string }): Promise<{ commentId: string; createdAt: number }>;
 };
 
-/** Everything the athlete's Race Day pages need. */
-export type RaceDayPorts = { events: RaceEventPort; follower: RaceFollowerPort };
+/** Everything the owner's Race Day page needs. */
+export type RaceDayPorts = { race: RacePort; follower: RaceFollowerPort };
 
-/** What the public follower page needs. It has no athlete ports. */
+/** What the public follower page needs. It has no owner ports. */
 export type RaceDayPublicPorts = Pick<RaceDayPorts, "follower">;

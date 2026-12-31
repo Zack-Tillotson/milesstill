@@ -20,7 +20,7 @@ import {
 import { MAX_CHECK_IN_NOTE_LENGTH, MAX_CHECK_IN_PLACE_LENGTH } from "@milesstill/race-day/model/checkInForm";
 import { healInjury, isSeverity, reportInjury, updateInjury, validateReport, validateUpdate, type Injury, type InjuryUpdate, type Severity } from "@milesstill/wellbeing/model";
 import type { DateKey } from "@milesstill/shared";
-import { injuryPath, injuryUpdatePath, logPath, raceCheckInPath, raceEventPath, reflectionPath, strengthSessionPath, userProfilePath } from "@milesstill/firebase/paths";
+import { injuryPath, injuryUpdatePath, logPath, raceCheckInPath, racePath, reflectionPath, strengthSessionPath, userProfilePath } from "@milesstill/firebase/paths";
 import type { Deps } from "../../lib/deps";
 import { clean } from "../../lib/accounts";
 import { ApiError, underRules } from "../errors";
@@ -292,18 +292,19 @@ export async function healInjuryFor(deps: Deps, athleteId: string, injuryId: str
 
 // ---- Race check-ins -----------------------------------------------------------------------------------------------------
 
-export async function addRaceCheckIn(deps: Deps, athleteId: string, eventId: string, body: unknown): Promise<{ id: string; time: number }> {
+export async function addRaceCheckIn(deps: Deps, athleteId: string, body: unknown): Promise<{ id: string; time: number }> {
   const input = objectBody(body);
   const note = typeof input.note === "string" ? input.note.trim() : "";
   if (note.length < 1 || note.length > MAX_CHECK_IN_NOTE_LENGTH) throw new ApiError(422, "invalid", `note: Write what is happening, up to ${MAX_CHECK_IN_NOTE_LENGTH} characters.`);
   if (input.place !== undefined && typeof input.place !== "string") throw new ApiError(422, "invalid", "place: Use text, such as Mile 18.");
   const place = typeof input.place === "string" ? input.place.trim() : "";
   if (place.length > MAX_CHECK_IN_PLACE_LENGTH) throw new ApiError(422, "invalid", `place: Use ${MAX_CHECK_IN_PLACE_LENGTH} characters or fewer.`);
-  const event = (await deps.db.ref(raceEventPath(athleteId, eventId)).get()).val();
-  if (!event) throw new ApiError(404, "not-found", "That race event was not found.");
+  // The owner's race is the one the check-in hangs on. Without a race there is nothing to check in to.
+  const race = (await deps.db.ref(racePath(athleteId)).get()).val();
+  if (!race) throw new ApiError(404, "not-found", "There is no race yet. Save the race first.");
   const id = deps.newId();
   const time = deps.now();
-  await deps.db.ref(raceCheckInPath(athleteId, eventId, id)).set({ id, time, note, ...(place ? { place } : {}), source: "manual" });
+  await deps.db.ref(raceCheckInPath(athleteId, id)).set({ id, time, note, ...(place ? { place } : {}), source: "manual" });
   return { id, time };
 }
 

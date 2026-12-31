@@ -10,13 +10,22 @@ import { planRangeFor } from "../../model/planGrid";
 import { hasFormErrors, newFormValues, formValuesOf, toSavePlanInput, validatePlanForm, type PlanFormValues } from "../../model/planForm";
 import { initialPlanEditor, isDirty, planEditorReducer, type WorkoutInput } from "../../model/planEditor";
 import type { PlannedWorkout } from "../../model/records";
+import type { RaceSummary } from "../../components/RaceCountdown/RaceCountdown";
 import { useTrainingPorts } from "../../TrainingProvider";
 import { PlanOverview } from "./components/PlanOverview";
 import { WeekStructureEditor } from "./components/WeekStructureEditor";
 
+export type PlanEditorViewProps = {
+  /**
+   * The owner's race (ADR-027). The plan ends on its date, so the end date is shown, not typed. Null or missing: no race
+   * is saved yet, and the end date stays as the plan has it.
+   */
+  race?: RaceSummary | null;
+};
+
 // The owner's plan (FR-005): its dates, its description, and its weeks of workouts. There is one plan, and it is edited
 // in place. Saving writes the plan and makes the owner's workouts the ones on this page.
-export function PlanEditorView() {
+export function PlanEditorView({ race = null }: PlanEditorViewProps) {
   const ports = useTrainingPorts();
   const session = useSession();
   const athleteId = session.uid;
@@ -56,7 +65,7 @@ export function PlanEditorView() {
   }
 
   const initial: PlanFormValues = plan.data ? formValuesOf(plan.data, workouts.data ?? []) : newFormValues(today);
-  return <PlanEditorForm initial={initial} />;
+  return <PlanEditorForm initial={initial} race={race} />;
 }
 
 /** The line that says how many runs lost their match when a save removed the workouts they were matched to (D-126). */
@@ -65,9 +74,9 @@ function clearedRunsText(count: number): string {
   return `Saved. ${count === 1 ? "1 run is" : `${count} runs are`} no longer matched to a planned workout.`;
 }
 
-type FormProps = { initial: PlanFormValues };
+type FormProps = { initial: PlanFormValues; race: RaceSummary | null };
 
-function PlanEditorForm({ initial }: FormProps) {
+function PlanEditorForm({ initial, race }: FormProps) {
   const ports = useTrainingPorts();
   const [state, dispatch] = useReducer(planEditorReducer, initial, initialPlanEditor);
   const [savedText, setSavedText] = useState<string | null>(null);
@@ -115,7 +124,7 @@ function PlanEditorForm({ initial }: FormProps) {
 
   return (
     <Stack gap="xl">
-      <PageHeader title="Plan" description="Write the plan's weeks, then save it. Saving changes your week straight away." />
+      <PageHeader title={race ? race.name : "Plan"} description="Write the plan's weeks, then save it. Saving changes your week straight away." />
 
       {failed ? (
         <Alert color="error" variant="light" role="alert">
@@ -148,10 +157,10 @@ function PlanEditorForm({ initial }: FormProps) {
             />
             <TextInput
               type="date"
-              label="End date"
-              required
+              label={race ? "Race day" : "End date"}
+              description={race ? "The plan ends on the race. Change the race to move it." : "Save the race to make the plan end on race day."}
+              readOnly
               value={values.endDate}
-              onChange={(event) => dispatch({ type: "field", field: "endDate", value: event.currentTarget.value })}
               error={field(errors.details.endDate)}
             />
           </Group>

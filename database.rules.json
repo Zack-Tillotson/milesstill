@@ -308,57 +308,50 @@
         "state"
       ]
     },
-    "raceEvents": {
-      "$athleteId": {
-        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
-        "$eventId": {
-          "checkIns": {
-            "$checkInId": {
-              ".write": "auth != null && auth.token.owner === true && auth.uid === $athleteId && root.child('raceEvents/' + $athleteId + '/' + $eventId + '/id').exists()",
-              ".validate": "newData.hasChildren(['id', 'time', 'note', 'source'])",
-              "id": {
-                ".validate": "newData.val() === $checkInId"
+    "race": {
+      "$uid": {
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $uid",
+        "checkIns": {
+          "$checkInId": {
+            ".write": "auth != null && auth.token.owner === true && auth.uid === $uid && root.child('race/' + $uid).exists()",
+            ".validate": "newData.hasChildren(['id', 'time', 'note', 'source'])",
+            "id": {
+              ".validate": "newData.val() === $checkInId"
+            },
+            "time": {
+              ".validate": "newData.isNumber()"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 280"
+            },
+            "place": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "position": {
+              ".validate": "newData.hasChildren(['lat', 'lng'])",
+              "lat": {
+                ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
               },
-              "time": {
-                ".validate": "newData.isNumber()"
-              },
-              "note": {
-                ".validate": "newData.isString() && newData.val().length <= 280"
-              },
-              "place": {
-                ".validate": "newData.isString() && newData.val().length <= 80"
-              },
-              "position": {
-                ".validate": "newData.hasChildren(['lat', 'lng'])",
-                "lat": {
-                  ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
-                },
-                "lng": {
-                  ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
-                },
-                "$other": {
-                  ".validate": false
-                }
-              },
-              "source": {
-                ".validate": "newData.val() === 'manual'"
+              "lng": {
+                ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
               },
               "$other": {
                 ".validate": false
               }
+            },
+            "source": {
+              ".validate": "newData.val() === 'manual'"
+            },
+            "$other": {
+              ".validate": false
             }
           }
         }
       }
     },
-    "raceEventOwner": {
-      "$eventId": {
-        ".read": "auth != null && auth.uid === data.val()"
-      }
-    },
     "raceComments": {
-      "$eventId": {
-        ".read": "auth != null && auth.token.owner === true && auth.uid === root.child('raceEventOwner/' + $eventId).val()"
+      "$uid": {
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $uid"
       }
     },
     "strengthSessions": {

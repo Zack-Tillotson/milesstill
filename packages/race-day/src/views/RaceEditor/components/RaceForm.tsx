@@ -4,30 +4,30 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button, Group, Radio, Stack, Switch, Text, Textarea, TextInput, Title } from "@mantine/core";
 import { DistanceField, DurationField, ErrorState, unitLabel, type DistanceUnit } from "@milesstill/core";
 import { useUnits } from "@milesstill/identity";
-import { draftFromEvent, newEventDraft, validateEventDraft, type EventDraft, type EventErrors } from "../../../model/eventForm";
+import { draftFromRace, newRaceDraft, validateRaceDraft, type RaceDraft, type RaceErrors } from "../../../model/raceForm";
 import { paceForUnit, paceToSecondsPerKm } from "../../../model/goals";
-import type { RaceEvent } from "../../../model/records";
+import type { Race } from "../../../model/records";
 import { useRaceDayPorts } from "../../../RaceDayProvider";
 
 type Props = {
-  /** Null for a new race. */
-  event: RaceEvent | null;
-  onSaved: (event: RaceEvent, created: boolean) => void;
+  /** Null until the race is saved. */
+  race: Race | null;
+  onSaved: (race: Race) => void;
 };
 
 // The race details and sharing switches, saved through saveRaceEvent (the function mints the link on create).
-export function EventForm({ event, onSaved }: Props) {
-  const { events } = useRaceDayPorts();
-  // The race shows in its own unit when the athlete chose one, and in their own setting when not (D-120).
+export function RaceForm({ race, onSaved }: Props) {
+  const { race: port } = useRaceDayPorts();
+  // The race shows in its own unit when the owner chose one, and in their own setting when not (D-120).
   const { units: viewerUnits } = useUnits();
-  const [draft, setDraft] = useState<EventDraft>(() => (event ? draftFromEvent(event) : newEventDraft()));
-  const [errors, setErrors] = useState<EventErrors>({});
+  const [draft, setDraft] = useState<RaceDraft>(() => (race ? draftFromRace(race) : newRaceDraft()));
+  const [errors, setErrors] = useState<RaceErrors>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [failed, setFailed] = useState(false);
 
   // Turning comments off from the moderation switch also changes this switch. Follow the saved value.
-  const commentsFromServer = event?.commentsEnabled;
+  const commentsFromServer = race?.commentsEnabled;
   useEffect(() => {
     if (commentsFromServer !== undefined) setDraft((d) => ({ ...d, commentsEnabled: commentsFromServer }));
   }, [commentsFromServer]);
@@ -36,14 +36,14 @@ export function EventForm({ event, onSaved }: Props) {
   // The goal pace is stored per kilometer; the field shows it per the unit the race is in.
   const goalPaceInUnit = draft.goalPaceSecondsPerKm === null ? null : paceForUnit(draft.goalPaceSecondsPerKm, unit);
 
-  const set = <K extends keyof EventDraft>(key: K, value: EventDraft[K]) => {
+  const set = <K extends keyof RaceDraft>(key: K, value: RaceDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
     setSaved(false);
   };
 
   async function submit(submitEvent: FormEvent) {
     submitEvent.preventDefault();
-    const check = validateEventDraft(draft);
+    const check = validateRaceDraft(draft);
     if (!check.ok) {
       setErrors(check.errors);
       return;
@@ -53,10 +53,10 @@ export function EventForm({ event, onSaved }: Props) {
     setSaved(false);
     setFailed(false);
     try {
-      const result = await events.save(event ? { eventId: event.id, ...check.value } : check.value);
-      setDraft(draftFromEvent(result));
+      const result = await port.save(check.value);
+      setDraft(draftFromRace(result));
       setSaved(true);
-      onSaved(result, event === null);
+      onSaved(result);
     } catch {
       setFailed(true);
     } finally {
@@ -81,17 +81,18 @@ export function EventForm({ event, onSaved }: Props) {
         <TextInput
           type="date"
           label="Race date"
+          description="The plan ends on this day."
           value={draft.date}
           onChange={(e) => set("date", e.currentTarget.value)}
           error={errors.date}
           required
         />
         <Textarea
-          label="Coach notes"
-          description="Written by your coach. Followers see these only if you share them below."
-          value={draft.coachNotes}
-          onChange={(e) => set("coachNotes", e.currentTarget.value)}
-          error={errors.coachNotes}
+          label="Notes"
+          description="Followers see these only if you share them below."
+          value={draft.notes}
+          onChange={(e) => set("notes", e.currentTarget.value)}
+          error={errors.notes}
           autosize
           minRows={3}
         />
@@ -130,8 +131,8 @@ export function EventForm({ event, onSaved }: Props) {
           Sharing with followers
         </Title>
         <Switch
-          label="Share coach notes"
-          description="Followers see the coach notes above."
+          label="Share notes"
+          description="Followers see the notes above."
           checked={draft.shareNotes}
           onChange={(e) => set("shareNotes", e.currentTarget.checked)}
         />
@@ -164,7 +165,7 @@ export function EventForm({ event, onSaved }: Props) {
             </Text>
           ) : null}
           <Button type="submit" loading={saving}>
-            {event ? "Save changes" : "Create race"}
+            {race ? "Save changes" : "Create race"}
           </Button>
         </Group>
       </Stack>

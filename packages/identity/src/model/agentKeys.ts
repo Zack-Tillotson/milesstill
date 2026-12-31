@@ -18,8 +18,8 @@ export const AGENT_SCOPE_INFO = {
   "notes:write": { label: "Write your check-in notes", write: true },
   "injuries:read": { label: "Read your injuries", write: false },
   "injuries:write": { label: "Report, update and mark injuries healed", write: true },
-  "race:read": { label: "Read your race events", write: false },
-  "race:write": { label: "Create and change race events, and post race check-ins", write: true },
+  "race:read": { label: "Read your race", write: false },
+  "race:write": { label: "Save your race, and post race check-ins", write: true },
 } as const satisfies Record<string, AgentScopeInfo>;
 
 export type AgentScope = keyof typeof AGENT_SCOPE_INFO;

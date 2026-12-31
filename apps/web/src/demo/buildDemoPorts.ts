@@ -4,9 +4,9 @@ import { createMemoryGarminPorts, demoGarmin, type GarminMemorySeed } from "@mil
 import { createMemoryIdentityPorts, demoIdentity, type IdentitySeed } from "@milesstill/identity";
 import { createMemoryMediaPorts } from "@milesstill/media";
 import { buildDemoMessaging, createMemoryMessagingPorts, type MessagingSeed } from "@milesstill/messaging";
-import { createMemoryRaceDayPorts, demoRaceDay, type RaceDayPublicPorts, type RaceDaySeed } from "@milesstill/race-day";
+import { createMemoryRaceDayPorts, demoRaceDay, raceDeactivationAt, type RaceDayPublicPorts, type RaceDaySeed } from "@milesstill/race-day";
 import { createMemoryTrainingPorts, demoTrainingSeed, type DemoSeed as TrainingDemoSeed } from "@milesstill/training";
-import { dateKeyOf } from "@milesstill/shared";
+import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { buildDemoWellbeing, createMemoryWellbeingPorts, type WellbeingSeed } from "@milesstill/wellbeing";
 import { DEMO_IDS, demoAccountFor, type DemoRole } from "./accounts";
 import type { AppPorts } from "./ports";
@@ -20,6 +20,16 @@ export type DemoSeeds = {
   wellbeing: Required<WellbeingSeed>;
 };
 
+/**
+ * The demo race ends the demo plan: its date is the plan's last day (ADR-027), so the countdown, the plan's race day, and
+ * the follower page all show the same race.
+ */
+function demoRaceDayFor(planEnd: DateKey | undefined): RaceDaySeed {
+  const race = demoRaceDay.race;
+  if (!race || !planEnd) return demoRaceDay;
+  return { ...demoRaceDay, race: { ...race, date: planEnd, deactivatesAt: raceDeactivationAt(planEnd) } };
+}
+
 /** The seed data for one demo role. Pure data, no ports, so the consistency tests can read it. */
 export function demoSeeds(role: DemoRole, now: Date = new Date()): DemoSeeds {
   const account = demoAccountFor(role);
@@ -32,7 +42,7 @@ export function demoSeeds(role: DemoRole, now: Date = new Date()): DemoSeeds {
     training,
     messaging: { ...messaging, currentUserId: account.user.uid },
     garmin: { ...demoGarmin, athleteId: DEMO_IDS.athlete },
-    raceDay: demoRaceDay,
+    raceDay: demoRaceDayFor(training.plan?.endDate),
     wellbeing: buildDemoWellbeing(now),
   };
 }
@@ -51,7 +61,7 @@ export function buildDemoPorts(role: DemoRole, now: Date = new Date()): AppPorts
   };
 }
 
-/** The race follower's port for the public race page in demo mode. */
+/** The race follower's port for the public race page in demo mode. It shows the same race the owner sees. */
 export function buildDemoRaceDayPublicPorts(): RaceDayPublicPorts {
-  return { follower: createMemoryRaceDayPorts(demoRaceDay).follower };
+  return { follower: createMemoryRaceDayPorts(demoSeeds("owner").raceDay).follower };
 }

@@ -1,25 +1,24 @@
 // Turns what the database holds into the records the race-day package uses. Pure, so it is tested without Firebase.
 // A value that does not have the right shape is dropped, not shown: the rules decide what can be written, and this
-// keeps one bad record from breaking a whole list.
+// keeps one bad record from breaking the page.
 import { isDateKey } from "@milesstill/shared";
 import {
   RACE_COMMENT_STATUSES,
   ownerComments,
   sortCheckIns,
-  sortRaceEvents,
   type CheckIn,
+  type Race,
   type RaceComment,
   type RaceCommentStatus,
-  type RaceEvent,
 } from "@milesstill/race-day";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** One event from `raceEvents/{athleteId}/{eventId}`. Its check-ins sit under it, so they are left out here. */
-export function eventFromValue(athleteId: string, eventId: string, raw: unknown): RaceEvent | null {
+/** The owner's race from `race/{uid}`. Its check-ins sit under it, so they are left out here. Null when there is none. */
+export function raceFromValue(raw: unknown): Race | null {
   if (!isRecord(raw)) return null;
-  const { name, date, linkId, coachNotes, units, goalDistanceMetres, goalPaceSecondsPerKm, shareFields, commentsEnabled, active, deactivatesAt, createdAt } = raw;
+  const { name, date, linkId, notes, units, goalDistanceMetres, goalPaceSecondsPerKm, shareFields, commentsEnabled, active, deactivatesAt, createdAt, updatedAt } = raw;
   if (
     typeof name !== "string" ||
     !isDateKey(date) ||
@@ -33,12 +32,10 @@ export function eventFromValue(athleteId: string, eventId: string, raw: unknown)
     return null;
   }
   return {
-    id: eventId,
-    athleteId,
     name,
     date,
     linkId,
-    ...(typeof coachNotes === "string" && coachNotes.length > 0 ? { coachNotes } : {}),
+    ...(typeof notes === "string" && notes.length > 0 ? { notes } : {}),
     // A unit that is not miles or kilometers is dropped, so the race follows the viewer's own setting.
     ...(units === "mi" || units === "km" ? { units } : {}),
     ...(typeof goalDistanceMetres === "number" && goalDistanceMetres > 0 ? { goalDistanceMetres } : {}),
@@ -48,17 +45,8 @@ export function eventFromValue(athleteId: string, eventId: string, raw: unknown)
     active,
     deactivatesAt,
     createdAt,
+    updatedAt: typeof updatedAt === "number" ? updatedAt : createdAt,
   };
-}
-
-/** Every event under `raceEvents/{athleteId}`, newest race first. */
-export function eventsFromValue(athleteId: string, value: unknown): RaceEvent[] {
-  if (!isRecord(value)) return [];
-  const events = Object.entries(value).flatMap(([id, raw]) => {
-    const event = eventFromValue(athleteId, id, raw);
-    return event ? [event] : [];
-  });
-  return sortRaceEvents(events);
 }
 
 function checkInFromValue(id: string, raw: unknown): CheckIn | null {
@@ -76,7 +64,7 @@ function checkInFromValue(id: string, raw: unknown): CheckIn | null {
   };
 }
 
-/** The check-ins under one event, in time order. */
+/** The owner's check-ins, in time order. */
 export function checkInsFromValue(value: unknown): CheckIn[] {
   if (!isRecord(value)) return [];
   const checkIns = Object.entries(value).flatMap(([id, raw]) => {
@@ -86,7 +74,7 @@ export function checkInsFromValue(value: unknown): CheckIn[] {
   return sortCheckIns(checkIns);
 }
 
-function commentFromValue(eventId: string, id: string, raw: unknown): RaceComment | null {
+function commentFromValue(id: string, raw: unknown): RaceComment | null {
   if (!isRecord(raw)) return null;
   const { authorName, text, status, createdAt } = raw;
   if (
@@ -98,14 +86,14 @@ function commentFromValue(eventId: string, id: string, raw: unknown): RaceCommen
   ) {
     return null;
   }
-  return { id, eventId, authorName, text, status: status as RaceCommentStatus, createdAt };
+  return { id, authorName, text, status: status as RaceCommentStatus, createdAt };
 }
 
-/** The comments on one event, as the athlete sees them: visible and hidden, deleted ones left out, oldest first. */
-export function commentsFromValue(eventId: string, value: unknown): RaceComment[] {
+/** The owner's comments, as the owner sees them: visible and hidden, deleted ones left out, oldest first. */
+export function commentsFromValue(value: unknown): RaceComment[] {
   if (!isRecord(value)) return [];
   const comments = Object.entries(value).flatMap(([id, raw]) => {
-    const comment = commentFromValue(eventId, id, raw);
+    const comment = commentFromValue(id, raw);
     return comment ? [comment] : [];
   });
   return ownerComments(comments);

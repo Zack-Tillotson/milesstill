@@ -6,11 +6,11 @@ import { ErrorState } from "@milesstill/core";
 import { newCheckInDraft, validateCheckInDraft, type CheckInDraft, type CheckInErrors } from "../../../model/checkInForm";
 import { useRaceDayPorts } from "../../../RaceDayProvider";
 
-type Props = { athleteId: string; eventId: string };
+type Props = { athleteId: string };
 
 // A manual check-in: the time (now unless changed), what is happening, and optional position text.
-export function CheckInForm({ athleteId, eventId }: Props) {
-  const { events } = useRaceDayPorts();
+export function CheckInForm({ athleteId }: Props) {
+  const { race: port } = useRaceDayPorts();
   const [draft, setDraft] = useState<CheckInDraft>(() => newCheckInDraft(Date.now()));
   const [errors, setErrors] = useState<CheckInErrors>({});
   const [saving, setSaving] = useState(false);
@@ -29,7 +29,7 @@ export function CheckInForm({ athleteId, eventId }: Props) {
     setSaving(true);
     setFailed(false);
     try {
-      await events.addCheckIn(athleteId, eventId, check.value);
+      await port.addCheckIn(athleteId, check.value);
       setDraft(newCheckInDraft(Date.now()));
     } catch {
       setFailed(true);

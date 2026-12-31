@@ -90,6 +90,11 @@ export const NoPlan = {
   args: { ports: createMemoryTrainingPorts(emptySeed) },
 };
 
+/** The owner has a race three weeks out: the countdown shows above the progress. */
+export const WithRaceCountdown = {
+  args: { race: { name: "Coastal Marathon", date: addDays(today, 21) } },
+};
+
 export const Loading = {
   args: { ports: never },
 };

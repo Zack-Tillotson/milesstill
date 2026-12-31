@@ -16,7 +16,7 @@ export { DayNotesView, type DayNotesViewProps } from "./views/DayNotes/DayNotesV
 export { DayCheckInView, type DayCheckInViewProps } from "./views/DayCheckIn/DayCheckInView";
 export { RecentNotesView, type RecentNotesViewProps } from "./views/RecentNotes/RecentNotesView";
 export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
-export { PlanEditorView } from "./views/PlanEditor/PlanEditorView";
+export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
 
 // Pure rules.
 export {
@@ -96,6 +96,7 @@ export {
 export { LOG_SOURCE_LABELS, WORKOUT_TYPE_LABELS, zoneLabel } from "./model/labels";
 export { WORKOUT_TYPE_ICONS, WorkoutTypeIcon } from "./components/WorkoutTypeIcon/WorkoutTypeIcon";
 export { PlanProgressPreview } from "./components/PlanProgressPreview/PlanProgressPreview";
+export { RaceCountdown, type RaceCountdownProps, type RaceSummary } from "./components/RaceCountdown/RaceCountdown";
 export { FlippableRunFigures } from "./components/WorkoutUnitToggle/FlippableRunFigures";
 export { WorkoutUnitToggle } from "./components/WorkoutUnitToggle/WorkoutUnitToggle";
 export { useWorkoutUnit } from "./components/WorkoutUnitToggle/useWorkoutUnit";

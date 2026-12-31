@@ -4,21 +4,21 @@ import { useState } from "react";
 import { Button, Group, Paper, Stack, Switch, Text, Title } from "@mantine/core";
 import { ConfirmButton, EmptyState, ErrorState, LoadingState, StatusBadge } from "@milesstill/core";
 import { formatLocalDateTime } from "../../../model/dates";
-import { ownerComments } from "../../../model/eventList";
+import { ownerComments } from "../../../model/ordering";
 import type { RaceComment } from "../../../model/records";
 import { useRaceDayPorts } from "../../../RaceDayProvider";
 import { useLive } from "../hooks/useLive";
 
 type Props = {
-  eventId: string;
+  athleteId: string;
   commentsEnabled: boolean;
   onCommentsChanged: (commentsEnabled: boolean) => void;
 };
 
 // Follower comments, live, with hide and show (OQ-23). Hidden comments are kept here, and are not shown to followers.
-export function CommentModeration({ eventId, commentsEnabled, onCommentsChanged }: Props) {
-  const { events } = useRaceDayPorts();
-  const comments = useLive<RaceComment[]>((onValue, onError) => events.subscribeComments(eventId, onValue, onError), eventId);
+export function CommentModeration({ athleteId, commentsEnabled, onCommentsChanged }: Props) {
+  const { race: port } = useRaceDayPorts();
+  const comments = useLive<RaceComment[]>((onValue, onError) => port.subscribeComments(athleteId, onValue, onError), athleteId);
   const [switching, setSwitching] = useState(false);
   const [changing, setChanging] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export function CommentModeration({ eventId, commentsEnabled, onCommentsChanged 
     setSwitching(true);
     setProblem(null);
     try {
-      const result = await events.setCommenting(eventId, enabled);
+      const result = await port.setCommenting(enabled);
       onCommentsChanged(result.commentsEnabled);
     } catch {
       setProblem("Commenting could not be changed. Try again.");
@@ -40,7 +40,7 @@ export function CommentModeration({ eventId, commentsEnabled, onCommentsChanged 
     setChanging(comment.id);
     setProblem(null);
     try {
-      await events.hideComment(eventId, comment.id, status);
+      await port.hideComment(comment.id, status);
     } catch {
       setProblem("That comment could not be changed. Try again.");
     } finally {

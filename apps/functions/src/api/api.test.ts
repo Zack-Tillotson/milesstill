@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentKeyIndexPath, agentKeyPath, logPath, planPath, raceCheckInPath, raceEventPath, workoutPath } from "@milesstill/firebase/paths";
+import { agentKeyIndexPath, agentKeyPath, logPath, planPath, raceCheckInPath, racePath, workoutPath } from "@milesstill/firebase/paths";
 import { seedAccount, testEnv, T0, uuidFor, type TestEnv } from "../lib/testing";
 import type { AgentScope } from "@milesstill/identity/model/agentKeys";
 import { newAgentKey } from "./keyCrypto";
@@ -218,37 +218,78 @@ describe("injuries and notes", () => {
   });
 });
 
-describe("race check-ins: the same limits the app and the database enforce", () => {
-  const seedEvent = (env: TestEnv, athleteId: string) => env.db.seed(raceEventPath(athleteId, "race-1"), { id: "race-1", athleteId, name: "City 10K", date: "2027-03-14", active: true });
+describe("the owner's race: one race, read and saved through the API", () => {
+  const RACE = { name: "City 10K", date: "2027-03-14", shareFields: { notes: false, checkIns: false }, commentsEnabled: true };
+
+  it("reads the race, and null when there is none yet", async () => {
+    const env = testEnv();
+    athlete(env);
+    const token = makeKey(env, "ath", ["race:read"]);
+    expect(await call(env, "GET", "/v1/me/race", { token })).toMatchObject({ status: 200, body: { race: null } });
+    env.db.seed(racePath("ath"), { name: "City 10K", date: "2027-03-14", linkId: "l", shareFields: RACE.shareFields, commentsEnabled: true, active: true, deactivatesAt: 1, createdAt: 1, updatedAt: 1 });
+    const reply = await call(env, "GET", "/v1/me/race", { token });
+    expect(reply.body).toMatchObject({ race: { name: "City 10K", date: "2027-03-14", checkIns: [] } });
+  });
+
+  it("saves the race with race:write, creates its link, and sets the plan's end to the race date", async () => {
+    const env = testEnv();
+    athlete(env);
+    env.db.seed(planPath("ath"), { startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 });
+    const token = makeKey(env, "ath", ["race:write"]);
+    const reply = await call(env, "PUT", "/v1/me/race", { token, body: RACE });
+    expect(reply.status).toBe(200);
+    expect(env.db.value(racePath("ath"))).toMatchObject({ name: "City 10K", date: "2027-03-14", active: true });
+    expect(env.db.value(planPath("ath"))).toMatchObject({ startDate: "2027-02-01", endDate: "2027-03-14" });
+  });
+
+  it("refuses a race save without race:write, and a race with no name", async () => {
+    const env = testEnv();
+    athlete(env);
+    const reading = makeKey(env, "ath", ["race:read"]);
+    const refused = await call(env, "PUT", "/v1/me/race", { token: reading, body: RACE });
+    expect(refused.status).toBe(403);
+    expect(JSON.stringify(refused.body)).toContain("race:write");
+    const writing = makeKey(env, "ath", ["race:write"]);
+    expect((await call(env, "PUT", "/v1/me/race", { token: writing, body: { ...RACE, name: "" } })).status).toBe(400);
+    expect(env.db.value(racePath("ath"))).toBeNull();
+  });
 
   it("adds a check-in with a place, and stores the place beside the note", async () => {
     const env = testEnv();
     athlete(env);
-    seedEvent(env, "ath");
+    env.db.seed(racePath("ath"), { name: "City 10K", date: "2027-03-14", active: true });
     const token = makeKey(env, "ath", ["race:write"]);
-    const reply = await call(env, "POST", "/v1/me/races/race-1/check-ins", { token, body: { note: "Feeling good", place: "Mile 18" } });
+    const reply = await call(env, "POST", "/v1/me/race/check-ins", { token, body: { note: "Feeling good", place: "Mile 18" } });
     expect(reply.status).toBe(201);
     const id = (reply.body as { id: string }).id;
-    expect(env.db.value(raceCheckInPath("ath", "race-1", id))).toMatchObject({ note: "Feeling good", place: "Mile 18", source: "manual" });
+    expect(env.db.value(raceCheckInPath("ath", id))).toMatchObject({ note: "Feeling good", place: "Mile 18", source: "manual" });
+  });
+
+  it("refuses a check-in before the race is saved", async () => {
+    const env = testEnv();
+    athlete(env);
+    const token = makeKey(env, "ath", ["race:write"]);
+    expect((await call(env, "POST", "/v1/me/race/check-ins", { token, body: { note: "Too early" } })).status).toBe(404);
   });
 
   it("refuses a place over 80 characters, a note over 280, and a place that is not text", async () => {
     const env = testEnv();
     athlete(env);
-    seedEvent(env, "ath");
+    env.db.seed(racePath("ath"), { name: "City 10K", date: "2027-03-14", active: true });
     const token = makeKey(env, "ath", ["race:write"]);
-    expect((await call(env, "POST", "/v1/me/races/race-1/check-ins", { token, body: { note: "x", place: "p".repeat(81) } })).status).toBe(422);
-    expect((await call(env, "POST", "/v1/me/races/race-1/check-ins", { token, body: { note: "n".repeat(281) } })).status).toBe(422);
-    expect((await call(env, "POST", "/v1/me/races/race-1/check-ins", { token, body: { note: "x", place: 18 } })).status).toBe(422);
+    expect((await call(env, "POST", "/v1/me/race/check-ins", { token, body: { note: "x", place: "p".repeat(81) } })).status).toBe(422);
+    expect((await call(env, "POST", "/v1/me/race/check-ins", { token, body: { note: "n".repeat(281) } })).status).toBe(422);
+    expect((await call(env, "POST", "/v1/me/race/check-ins", { token, body: { note: "x", place: 18 } })).status).toBe(422);
   });
 
-  it("refuses a check-in on an event that belongs to someone else", async () => {
+  it("refuses a check-in on another owner's race", async () => {
     const env = testEnv();
     athlete(env, "ath");
     athlete(env, "other");
-    seedEvent(env, "other");
+    env.db.seed(racePath("other"), { name: "City 10K", date: "2027-03-14", active: true });
     const token = makeKey(env, "ath", ["race:write"]);
-    expect((await call(env, "POST", "/v1/me/races/race-1/check-ins", { token, body: { note: "Sneaky" } })).status).toBe(404);
+    expect((await call(env, "POST", "/v1/me/race/check-ins", { token, body: { note: "Sneaky" } })).status).toBe(404);
+    expect(env.db.value(racePath("other") + "/checkIns")).toBeNull();
   });
 });
 

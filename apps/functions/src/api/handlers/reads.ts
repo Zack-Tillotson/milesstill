@@ -6,7 +6,7 @@ import {
   injuryUpdatesPath,
   logsPath,
   planPath,
-  raceEventsPath,
+  racePath,
   reflectionsPath,
   strengthSessionsPath,
   workoutsPath,
@@ -69,13 +69,11 @@ export async function readInjuries(deps: Deps, athleteId: string) {
   return injuries.sort((a, b) => Number(b.status === "open") - Number(a.status === "open") || (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
 }
 
-export async function readRaces(deps: Deps, athleteId: string) {
-  const stored = ((await deps.db.ref(raceEventsPath(athleteId)).get()).val() ?? {}) as Record<string, { date?: string; checkIns?: Record<string, object> }>;
-  return Object.entries(stored)
-    .map(([id, event]) => {
-      const { checkIns, ...rest } = event;
-      return { ...rest, id, athleteId, checkIns: Object.entries(checkIns ?? {}).map(([checkInId, checkIn]) => ({ ...checkIn, id: checkInId })) };
-    })
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+/** The owner's one race with its check-ins, or null when none is saved yet (ADR-027). */
+export async function readRace(deps: Deps, athleteId: string): Promise<{ race: object | null }> {
+  const stored = (await deps.db.ref(racePath(athleteId)).get()).val() as (Record<string, unknown> & { checkIns?: Record<string, object> }) | null;
+  if (!stored) return { race: null };
+  const { checkIns, ...race } = stored;
+  return { race: { ...race, checkIns: Object.entries(checkIns ?? {}).map(([checkInId, checkIn]) => ({ ...checkIn, id: checkInId })) } };
 }
 

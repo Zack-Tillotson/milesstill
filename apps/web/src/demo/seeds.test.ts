@@ -66,9 +66,13 @@ describe("demo seeds agree across packages", () => {
     expect(demoSeeds("owner").messaging.currentUserId).toBe(DEMO_IDS.athlete);
   });
 
-  it("Garmin and Race Day seeds belong to Alex", () => {
+  it("Garmin and Race Day seeds belong to Alex, and Alex has one race", () => {
     expect(seeds.garmin.athleteId).toBe(DEMO_IDS.athlete);
     expect(demoRaceDay.athleteId).toBe(DEMO_IDS.athlete);
-    for (const event of demoRaceDay.events ?? []) expect(event.athleteId).toBe(DEMO_IDS.athlete);
+    expect(demoRaceDay.race?.name).toBeTruthy();
+  });
+
+  it("the demo race is the day the demo plan ends (ADR-027)", () => {
+    expect(seeds.raceDay.race?.date).toBe(seeds.training.plan?.endDate);
   });
 });
