@@ -5,13 +5,13 @@ import { SplitSection } from "./SplitSection";
 // to quote yet, and the page does not pretend otherwise.
 const facts = [
   "Runs come from Garmin, or are added by hand.",
-  "Only the runner's account can read the diary, the injuries and the photos.",
-  "Photos are resized in your browser, which also removes where they were taken.",
+  "Only the runner's account can read the diary, injuries and photos.",
+  "Photos are resized in your browser before upload, which removes where they were taken.",
 ];
 
 export function FactsStrip() {
   return (
-    <SplitSection titleId="facts-title" eyebrow="Plain facts" title="What you can check for yourself.">
+    <SplitSection titleId="facts-title" eyebrow="Facts" title="What you can check yourself.">
       <ul className={classes.facts} role="list">
         {facts.map((fact) => (
           <li key={fact} className={classes.fact}>

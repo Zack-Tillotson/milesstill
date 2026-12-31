@@ -3,16 +3,16 @@ import classes from "../Landing.module.css";
 import { SplitSection } from "./SplitSection";
 
 const items: { icon: IconName; title: string; body: string }[] = [
-  { icon: "log", title: "One entry a day", body: "The diary has one entry for each day. It holds what happened and how it felt, not a summary written to look good." },
-  { icon: "race", title: "One race, one plan", body: "The plan ends on race day. Change the race date, and the end of the plan moves with it." },
-  { icon: "garmin", title: "Garmin is the record", body: "Runs import from Garmin. Adding one by hand is the fallback, not the first step." },
-  { icon: "key", title: "Private by default", body: "Only the runner's account reads the diary, the injuries and the photos. Followers see the race page, and only what the runner shares on it." },
+  { icon: "log", title: "One entry a day", body: "Each day has one entry that records what happened and how it felt." },
+  { icon: "race", title: "One plan, one race", body: "The plan ends on race day. Move the race date, and the end of the plan moves with it." },
+  { icon: "garmin", title: "Garmin is the source", body: "Runs come from Garmin. Adding a run by hand is for the runs Garmin missed." },
+  { icon: "key", title: "Private by default", body: "Only the runner's account can read the diary, the injuries and the photos. Followers see the race page and nothing else." },
 ];
 
 // What sets the product apart, in four plain lines (D-121). No numbers and no comparisons: each line is something the app does.
 export function Differentiators() {
   return (
-    <SplitSection titleId="different-title" eyebrow="What is different" title="One race, one diary, kept honestly.">
+    <SplitSection titleId="different-title" eyebrow="Why it is built this way" title="One race, one diary, kept accurately.">
       <ul className={classes.differ} role="list">
         {items.map((item) => {
           const Icon = icons[item.icon];

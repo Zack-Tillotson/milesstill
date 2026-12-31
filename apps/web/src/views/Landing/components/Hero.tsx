@@ -42,16 +42,13 @@ export function Hero({ action }: { action: ReactNode }) {
       <PageContainer>
         <div className={classes.heroGrid}>
           <div className={classes.heroContent}>
-            <Eyebrow tone="lilac">A record of the ordinary miles</Eyebrow>
+            <Eyebrow tone="lilac">A training journal for one race</Eyebrow>
             <Title id="hero-title" order={1} className={classes.heroTitle}>
               We keep track.
               <br />
               You keep going.
             </Title>
-            <p className={classes.heroLead}>
-              Miles Still is a training journal and plan for one runner's race. It keeps an honest record of the weeks before
-              race day and how each run felt, and the people who follow can see the race page.
-            </p>
+            <p className={classes.heroLead}>Miles Still is a training journal and plan for one runner and one race. It records each run and how it felt, along with the weeks before race day. The people following the race can read the race page.</p>
             <div className={classes.heroActions}>
               {action}
             </div>
