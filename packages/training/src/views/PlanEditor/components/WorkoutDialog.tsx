@@ -120,7 +120,7 @@ export function WorkoutDialog({ heading, initial, range, repeatable = false, onC
           ) : null}
         </Stack>
         <Textarea
-          label="Notes for the athlete"
+          label="Notes"
           description="Optional. Shown under the workout."
           autosize
           minRows={2}
@@ -186,7 +186,7 @@ export function WorkoutDialog({ heading, initial, range, repeatable = false, onC
   );
 }
 
-/** The fields of a new workout on a day. The title starts empty, so the coach names it. */
+/** The fields of a new workout on a day. The title starts empty, so the athlete names it. */
 export function newWorkoutInput(date: string): WorkoutInput {
   return { date, title: "", type: "easy", distanceMetres: null, durationSeconds: null, zone: null, notes: "" };
 }

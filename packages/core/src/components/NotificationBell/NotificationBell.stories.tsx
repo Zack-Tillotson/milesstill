@@ -66,8 +66,8 @@ function sampleItems() {
   const items = [
     {
       id: "1",
-      title: "Your coach left a note",
-      body: "Keep Thursday's tempo run easy if your legs are heavy.",
+      title: "Your plan changed",
+      body: "Thursday's tempo run moved to Friday.",
       unread: true,
       href: "#",
     },

@@ -3,9 +3,7 @@ import type { PlanFormValues, EditorWorkout } from "./planForm";
 import { initialPlanEditor, isDirty, planEditorReducer, type PlanEditorState, type WorkoutInput } from "./planEditor";
 
 const base: PlanFormValues = {
-  athleteId: "athlete-jo",
-  name: "Autumn 10 K",
-  description: "",
+  description: "Autumn 10 K",
   startDate: "2027-03-01",
   endDate: "2027-04-11",
   workouts: [
@@ -13,8 +11,8 @@ const base: PlanFormValues = {
   ],
 };
 
-function start(values: PlanFormValues = base, planId?: string): PlanEditorState {
-  return initialPlanEditor(values, planId);
+function start(values: PlanFormValues = base): PlanEditorState {
+  return initialPlanEditor(values);
 }
 
 function input(overrides: Partial<WorkoutInput> = {}): WorkoutInput {
@@ -23,14 +21,14 @@ function input(overrides: Partial<WorkoutInput> = {}): WorkoutInput {
 
 describe("planEditorReducer: fields", () => {
   it("changes a field and makes the form dirty", () => {
-    const state = planEditorReducer(start(), { type: "field", field: "name", value: "Spring 10 K" });
-    expect(state.values.name).toBe("Spring 10 K");
+    const state = planEditorReducer(start(), { type: "field", field: "description", value: "Spring 10 K" });
+    expect(state.values.description).toBe("Spring 10 K");
     expect(isDirty(state)).toBe(true);
   });
 
   it("is clean again when a change is undone by hand", () => {
-    const edited = planEditorReducer(start(), { type: "field", field: "name", value: "X" });
-    expect(isDirty(planEditorReducer(edited, { type: "field", field: "name", value: "Autumn 10 K" }))).toBe(false);
+    const edited = planEditorReducer(start(), { type: "field", field: "description", value: "X" });
+    expect(isDirty(planEditorReducer(edited, { type: "field", field: "description", value: "Autumn 10 K" }))).toBe(false);
   });
 
   it("a freshly opened form is not dirty", () => {
@@ -78,43 +76,38 @@ describe("planEditorReducer: workouts", () => {
 
 describe("planEditorReducer: saving", () => {
   it("marks the submit, then the save, then clears the dirty check on success", () => {
-    let state = planEditorReducer(start(), { type: "field", field: "name", value: "Renamed" });
+    let state = planEditorReducer(start(), { type: "field", field: "description", value: "Renamed" });
     state = planEditorReducer(state, { type: "submitted" });
     expect(state.submitted).toBe(true);
 
     state = planEditorReducer(state, { type: "saveStarted" });
     expect(state.saveStatus).toBe("saving");
-    state = planEditorReducer(state, { type: "saveSucceeded", planId: "plan-9" });
-    expect(state).toMatchObject({ saveStatus: "saved", planId: "plan-9" });
+    state = planEditorReducer(state, { type: "saveSucceeded" });
+    expect(state).toMatchObject({ saveStatus: "saved" });
     expect(isDirty(state)).toBe(false);
   });
 
   it("keeps the form dirty when the user edits while a save is running", () => {
-    let state = planEditorReducer(start(), { type: "field", field: "name", value: "First" });
+    let state = planEditorReducer(start(), { type: "field", field: "description", value: "First" });
     state = planEditorReducer(state, { type: "saveStarted" });
-    state = planEditorReducer(state, { type: "field", field: "name", value: "Second" });
-    state = planEditorReducer(state, { type: "saveSucceeded", planId: "plan-1" });
-    expect(state.values.name).toBe("Second");
+    state = planEditorReducer(state, { type: "field", field: "description", value: "Second" });
+    state = planEditorReducer(state, { type: "saveSucceeded" });
+    expect(state.values.description).toBe("Second");
     expect(isDirty(state)).toBe(true);
   });
 
   it("keeps the values and shows the error when a save fails, so the user can retry", () => {
-    let state = planEditorReducer(start(), { type: "field", field: "name", value: "Renamed" });
+    let state = planEditorReducer(start(), { type: "field", field: "description", value: "Renamed" });
     state = planEditorReducer(state, { type: "saveStarted" });
     state = planEditorReducer(state, { type: "saveFailed", message: "Not saved." });
     expect(state).toMatchObject({ saveStatus: "error", saveError: "Not saved." });
-    expect(state.values.name).toBe("Renamed");
+    expect(state.values.description).toBe("Renamed");
     expect(isDirty(state)).toBe(true);
   });
 
   it("goes back to idle when the user edits after a save", () => {
     let state = planEditorReducer(start(), { type: "saveStarted" });
-    state = planEditorReducer(state, { type: "saveSucceeded", planId: "p" });
-    expect(planEditorReducer(state, { type: "field", field: "name", value: "x" }).saveStatus).toBe("idle");
-  });
-
-  it("opens with the id of a stored plan", () => {
-    expect(start(base, "plan-3").planId).toBe("plan-3");
-    expect(start().planId).toBeUndefined();
+    state = planEditorReducer(state, { type: "saveSucceeded" });
+    expect(planEditorReducer(state, { type: "field", field: "description", value: "x" }).saveStatus).toBe("idle");
   });
 });

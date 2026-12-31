@@ -1,5 +1,7 @@
 # Notes: data model, callables, and functions skeleton
 
+> This document describes the build before the single-owner refactor (commits 37ebaf2 onwards). The current design is `docs/detailed-design.md` and `docs/high-level-design.md` (ADR-026, ADR-027). The coach, admin, role, status, invitation, relationship, messaging and plan-draft paths and callables below no longer hold, and the race and plan paths are now `race/{uid}` and `plan/{uid}`.
+
 Working notes from the API work package (branch `wp/api`). The lead folds these into `docs/high-level-design.md` (section 9 and 8) and `docs/detailed-design.md`. This file is not a design document. Where it disagrees with the HLD, this file records what the code does and the HLD needs the change.
 
 ## What exists

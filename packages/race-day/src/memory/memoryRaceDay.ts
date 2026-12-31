@@ -1,21 +1,20 @@
 // In-memory Race Day ports. Reads and writes behave like the database and functions: the same rules,
 // the same errors, and subscriptions that call back on every change. Used by stories and tests.
 import { isDateKey } from "@milesstill/shared";
-import type { RaceDayPorts, RaceEventPort, RaceFollowerPort, SaveRaceEventInput } from "../ports";
+import type { RaceDayPorts, RaceFollowerPort, RacePort, SaveRaceEventInput } from "../ports";
 import { RaceFollowerError } from "../model/errors";
-import { ownerComments, sortCheckIns, sortRaceEvents } from "../model/eventList";
-import { isRaceLinkLive, mergeEventSettings, projectPublicRace, raceDeactivationAt, type CheckIn, type CheckInInput, type RaceComment, type RaceEvent } from "../model/records";
+import { ownerComments, sortCheckIns } from "../model/ordering";
+import { isRaceLinkLive, mergeRaceSettings, projectPublicRace, raceDeactivationAt, type CheckIn, type CheckInInput, type Race, type RaceComment } from "../model/records";
 import { validateCommentDraft } from "../model/followerForm";
 
 export type RaceDaySeed = {
-  /** The signed-in athlete. Events created in memory belong to this id. */
+  /** The signed-in owner. The race in memory belongs to this id. */
   athleteId?: string;
-  events?: RaceEvent[];
-  /** Check-ins keyed by event id. */
-  checkIns?: Record<string, CheckIn[]>;
-  /** Comments keyed by event id. */
-  comments?: Record<string, RaceComment[]>;
-  /** Stories: athlete reads wait forever, or fail. */
+  /** The owner's one race. Null or missing: no race is saved yet. */
+  race?: Race | null;
+  checkIns?: CheckIn[];
+  comments?: RaceComment[];
+  /** Stories: owner reads wait forever, or fail. */
   athleteReads?: "ok" | "pending" | "error";
   /** Stories: follower reads wait forever. */
   followerReads?: "ok" | "pending";
@@ -34,13 +33,13 @@ function randomId(): string {
   return "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/[x]/g, () => Math.floor(Math.random() * 16).toString(16));
 }
 
-/** Memory ports for the athlete's Race Day pages and the public follower page. */
+/** Memory ports for the owner's Race Day page and the public follower page. */
 export function createMemoryRaceDayPorts(seed: RaceDaySeed = {}): RaceDayPorts {
-  const athleteId = seed.athleteId ?? "athlete-memory";
+  const owner = seed.athleteId ?? "athlete-memory";
   const now = seed.now ?? (() => Date.now());
-  const events = new Map((seed.events ?? []).map((e) => [e.id, { ...e }]));
-  const checkIns = new Map(Object.entries(seed.checkIns ?? {}).map(([id, list]) => [id, [...list]]));
-  const comments = new Map(Object.entries(seed.comments ?? {}).map(([id, list]) => [id, list.map((c) => ({ ...c }))]));
+  let race: Race | null = seed.race ? { ...seed.race } : null;
+  let checkIns: CheckIn[] = [...(seed.checkIns ?? [])];
+  let comments: RaceComment[] = (seed.comments ?? []).map((c) => ({ ...c }));
   const listeners = new Set<() => void>();
 
   // Every write tells every subscription to read its query again. Memory is small, so this is simpler than tracking topics.
@@ -63,109 +62,89 @@ export function createMemoryRaceDayPorts(seed: RaceDaySeed = {}): RaceDayPorts {
   const athleteFails = seed.athleteReads === "error";
   const athletePending = seed.athleteReads === "pending";
 
-  function requireEvent(eventId: string): RaceEvent {
-    const event = events.get(eventId);
-    if (!event) throw new Error("That race is not in your list.");
-    return event;
+  function requireRace(): Race {
+    if (!race) throw new Error("There is no race yet.");
+    return race;
   }
 
-  function findComment(eventId: string, commentId: string): RaceComment {
-    const found = (comments.get(eventId) ?? []).find((c) => c.id === commentId);
-    if (!found) throw new Error("That comment does not exist.");
-    return found;
-  }
-
-  const events_: RaceEventPort = {
-    subscribeEvents(id, onChange, onError) {
-      return subscribe(
-        () => sortRaceEvents([...events.values()].filter((e) => e.athleteId === id)),
-        onChange,
-        onError,
-        athletePending,
-      );
-    },
-
-    async getEvent(id, eventId) {
+  const raceApi: RacePort = {
+    async get(id) {
       if (athletePending) return NEVER;
       if (athleteFails) throw new Error("The race data could not be read.");
-      const event = events.get(eventId);
-      return event && event.athleteId === id ? { ...event } : null;
+      return id === owner && race ? { ...race } : null;
     },
 
     async save(input: SaveRaceEventInput) {
       if (!isDateKey(input.date)) throw new Error("The race date is not a real date.");
-      const coachNotes = input.coachNotes?.trim() ?? "";
-      if (input.eventId === undefined) {
-        const settings = mergeEventSettings(undefined, input);
-        const created: RaceEvent = {
-          id: randomId(),
-          athleteId,
+      const notes = input.notes?.trim() ?? "";
+      if (race === null) {
+        const settings = mergeRaceSettings(undefined, input);
+        const created: Race = {
           name: input.name,
           date: input.date,
-          ...(coachNotes ? { coachNotes } : {}),
+          ...(notes ? { notes } : {}),
           ...withoutUndefined(settings),
           linkId: randomId(),
-          shareFields: input.shareFields,
+          shareFields: { notes: input.shareFields?.notes ?? false, checkIns: input.shareFields?.checkIns ?? false },
           commentsEnabled: input.commentsEnabled ?? true,
           active: input.active ?? true,
           deactivatesAt: raceDeactivationAt(input.date),
           createdAt: now(),
+          updatedAt: now(),
         };
-        events.set(created.id, created);
+        race = created;
         changed();
         return { ...created };
       }
       // Omitted notes keep the existing ones. Blank notes clear them.
-      const existing = requireEvent(input.eventId);
-      const notes = input.coachNotes === undefined ? existing.coachNotes : coachNotes;
-      const { coachNotes: _previous, units: _units, goalDistanceMetres: _distance, goalPaceSecondsPerKm: _pace, ...rest } = existing;
-      const updated: RaceEvent = {
+      const existing = race;
+      const kept = input.notes === undefined ? existing.notes : notes;
+      const { notes: _previous, units: _units, goalDistanceMetres: _distance, goalPaceSecondsPerKm: _pace, ...rest } = existing;
+      const updated: Race = {
         ...rest,
         name: input.name,
         date: input.date,
-        ...(notes ? { coachNotes: notes } : {}),
-        ...withoutUndefined(mergeEventSettings(existing, input)),
-        shareFields: input.shareFields,
+        ...(kept ? { notes: kept } : {}),
+        ...withoutUndefined(mergeRaceSettings(existing, input)),
+        shareFields: {
+          notes: input.shareFields?.notes ?? existing.shareFields.notes,
+          checkIns: input.shareFields?.checkIns ?? existing.shareFields.checkIns,
+        },
         commentsEnabled: input.commentsEnabled ?? existing.commentsEnabled,
         active: input.active ?? existing.active,
         deactivatesAt: raceDeactivationAt(input.date),
+        updatedAt: now(),
       };
-      events.set(updated.id, updated);
+      race = updated;
       changed();
       return { ...updated };
     },
 
-    async setCommenting(eventId, commentsEnabled) {
-      const event = requireEvent(eventId);
-      events.set(eventId, { ...event, commentsEnabled });
+    async setCommenting(commentsEnabled) {
+      race = { ...requireRace(), commentsEnabled };
       changed();
       return { commentsEnabled };
     },
 
-    subscribeCheckIns(_athleteId, eventId, onChange, onError) {
-      return subscribe(
-        () => sortCheckIns(checkIns.get(eventId) ?? []),
-        onChange,
-        onError,
-        athletePending,
-      );
+    subscribeCheckIns(id, onChange, onError) {
+      return subscribe(() => sortCheckIns(id === owner ? checkIns : []), onChange, onError, athletePending);
     },
 
-    async addCheckIn(_athleteId, eventId, input: CheckInInput) {
-      requireEvent(eventId);
+    async addCheckIn(_athleteId, input: CheckInInput) {
+      requireRace();
       const created: CheckIn = { id: randomId(), time: input.time, note: input.note, source: "manual", ...(input.place ? { place: input.place } : {}) };
-      checkIns.set(eventId, [...(checkIns.get(eventId) ?? []), created]);
+      checkIns = [...checkIns, created];
       changed();
       return { ...created };
     },
 
-    subscribeComments(eventId, onChange, onError) {
-      return subscribe(() => ownerComments(comments.get(eventId) ?? []), onChange, onError, athletePending);
+    subscribeComments(id, onChange, onError) {
+      return subscribe(() => ownerComments(id === owner ? comments : []), onChange, onError, athletePending);
     },
 
-    async hideComment(eventId, commentId, status) {
-      const comment = findComment(eventId, commentId);
-      comment.status = status;
+    async hideComment(commentId, status) {
+      if (!comments.some((c) => c.id === commentId)) throw new Error("That comment does not exist.");
+      comments = comments.map((c) => (c.id === commentId ? { ...c, status } : c));
       changed();
       return { status };
     },
@@ -174,34 +153,31 @@ export function createMemoryRaceDayPorts(seed: RaceDaySeed = {}): RaceDayPorts {
   const follower: RaceFollowerPort = {
     async getPublic(linkId) {
       if (seed.followerReads === "pending") return NEVER;
-      const event = [...events.values()].find((e) => e.linkId === linkId);
-      if (!event || !isRaceLinkLive(event, now())) throw new RaceFollowerError("not-found");
-      return projectPublicRace(event, checkIns.get(event.id) ?? [], comments.get(event.id) ?? []);
+      if (!race || race.linkId !== linkId || !isRaceLinkLive(race, now())) throw new RaceFollowerError("not-found");
+      return projectPublicRace(race, checkIns, comments);
     },
 
     async postComment({ linkId, authorName, text }) {
       if (seed.followerPosts === "pending") return NEVER;
-      const event = [...events.values()].find((e) => e.linkId === linkId);
-      if (!event || !isRaceLinkLive(event, now())) throw new RaceFollowerError("not-found");
-      if (!event.commentsEnabled) throw new RaceFollowerError("comments-off");
+      if (!race || race.linkId !== linkId || !isRaceLinkLive(race, now())) throw new RaceFollowerError("not-found");
+      if (!race.commentsEnabled) throw new RaceFollowerError("comments-off");
       const check = validateCommentDraft({ authorName, text });
       if (!check.ok) throw new RaceFollowerError("invalid");
       if (seed.followerPosts === "rate-limited") throw new RaceFollowerError("rate-limited");
       const created: RaceComment = {
         id: randomId(),
-        eventId: event.id,
         authorName: check.value.authorName,
         text: check.value.text,
         status: "visible",
         createdAt: now(),
       };
-      comments.set(event.id, [...(comments.get(event.id) ?? []), created]);
+      comments = [...comments, created];
       changed();
       return { commentId: created.id, createdAt: created.createdAt };
     },
   };
 
-  return { events: events_, follower };
+  return { race: raceApi, follower };
 }
 
 /** Only the fields that have a value, so a cleared setting is left off the record rather than set to undefined. */

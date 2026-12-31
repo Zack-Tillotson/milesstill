@@ -1,8 +1,8 @@
 // Defines one callable: its access rule, its input check, and its work. Every callable in src/callables
-// is built here, so the auth, role, and validation order is the same for all of them.
+// is built here, so the auth and validation order is the same for all of them.
 import { onCall } from "firebase-functions/v2/https";
 import type { CallableContract } from "@milesstill/shared";
-import { authorize, readAccountFrom, type AuthRequest, type Access, type Caller } from "./auth";
+import { authorize, type AuthRequest, type Access, type Caller } from "./auth";
 import { productionDeps, type Deps } from "./deps";
 
 /** A request as a test or the deployed function sees it. */
@@ -22,7 +22,7 @@ export async function invoke<C extends CallableContract, N extends keyof C & str
   request: CallRequest,
   deps: Deps,
 ): Promise<C[N]["output"]> {
-  const caller = await authorize(request, options.access, readAccountFrom(deps.db));
+  const caller = authorize(request, options.access);
   const input = options.parse(request.data);
   return options.run(input, caller, deps);
 }

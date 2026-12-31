@@ -16,8 +16,6 @@ export type InjuryDetailViewProps = {
   injuryId: string;
   /** The athlete. Defaults to the signed-in user. */
   athleteId?: string;
-  /** A coach's view: the history, and no way to update or heal. */
-  readOnly?: boolean;
   /** Goes back to the list. */
   onBack?: () => void;
 };
@@ -25,8 +23,8 @@ export type InjuryDetailViewProps = {
 const KIND_LABELS: Record<UpdateKind, string> = { reported: "Reported", update: "Update", healed: "Healed" };
 
 // One injury and its history (FR-021): how it started, each update with its photos and whether it got better or worse, and the
-// day it healed. The athlete adds updates and marks it healed. A coach reads the same history.
-export function InjuryDetailView({ injuryId, athleteId: athleteIdProp, readOnly = false, onBack }: InjuryDetailViewProps) {
+// day it healed. The athlete adds updates and marks it healed.
+export function InjuryDetailView({ injuryId, athleteId: athleteIdProp, onBack }: InjuryDetailViewProps) {
   const ports = useWellbeingPorts();
   const session = useSession();
   const athleteId = athleteIdProp ?? session.uid;
@@ -100,17 +98,13 @@ export function InjuryDetailView({ injuryId, athleteId: athleteIdProp, readOnly 
         <div style={{ flexShrink: 0 }}>{isOpen ? <SeverityBadge severity={injury.severity} /> : <StatusBadge status="success">Healed</StatusBadge>}</div>
       </Group>
 
-      {isOpen && !readOnly ? (
+      {isOpen ? (
         <Paper withBorder p="md" radius="md">
           <Stack gap="md">
             <Title order={3} size="h4">
               Update this injury
             </Title>
-            {saved ? (
-              <Alert role="status" variant="light" color="success" title="Update added">
-                Your coach can see it.
-              </Alert>
-            ) : null}
+            {saved ? <Alert role="status" variant="light" color="success" title="Update added" /> : null}
             <UpdateInjuryForm athleteId={athleteId} injury={injury} injuries={ports.injuries} onSaved={() => setSaved(true)} />
           </Stack>
         </Paper>
@@ -152,10 +146,10 @@ export function InjuryDetailView({ injuryId, athleteId: athleteIdProp, readOnly 
         </Stack>
       </Stack>
 
-      {isOpen && !readOnly ? (
+      {isOpen ? (
         <Stack gap="xs" align="flex-start">
           <Text size="sm" c="dimmed">
-            Healed? It moves to your past injuries, and your coach can still read its history.
+            Healed? It moves to your past injuries, and its history stays here.
           </Text>
           {healError ? (
             <Alert color="error" variant="light" role="alert">

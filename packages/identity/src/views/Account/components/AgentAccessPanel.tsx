@@ -3,15 +3,9 @@
 import { useState } from "react";
 import { Badge, Button, Checkbox, Group, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
 import { CopyLinkField, ErrorState, LoadingState, icons } from "@milesstill/core";
-import { AGENT_KEYS_PER_ACCOUNT, AGENT_KEY_LIFETIMES_DAYS, AGENT_KEY_NAME_MAX, AGENT_SCOPE_INFO, DEFAULT_AGENT_KEY_LIFETIME_DAYS, agentKeyStatus, scopesAllowedFor, type AgentKeySummary, type AgentScope } from "../../../model/agentKeys";
-import type { Role } from "../../../roles";
+import { AGENT_KEYS_PER_ACCOUNT, AGENT_KEY_LIFETIMES_DAYS, AGENT_KEY_NAME_MAX, AGENT_SCOPES, AGENT_SCOPE_INFO, DEFAULT_AGENT_KEY_LIFETIME_DAYS, agentKeyStatus, type AgentKeySummary, type AgentScope } from "../../../model/agentKeys";
 import { useLoad } from "../../../hooks/useLoad";
 import { useIdentityPorts } from "../../../IdentityProvider";
-
-export type AgentAccessPanelProps = {
-  /** The account's roles. They decide which scopes a key may hold. */
-  roles: Role[];
-};
 
 type CreatedKey = { key: string; name: string; expiresAt: number };
 
@@ -25,7 +19,7 @@ function messageOf(error: unknown, fallback: string): string {
 }
 
 // Lets an AI agent act for the signed-in person (D-124). The key is shown once, when it is made, and can be revoked at any time.
-export function AgentAccessPanel({ roles }: AgentAccessPanelProps) {
+export function AgentAccessPanel() {
   const ports = useIdentityPorts();
   const keys = useLoad(() => ports.agentKeys.list(), [ports]);
   const [name, setName] = useState("");
@@ -40,7 +34,7 @@ export function AgentAccessPanel({ roles }: AgentAccessPanelProps) {
   const list: AgentKeySummary[] = keys.data ?? [];
   const activeCount = list.filter((key) => agentKeyStatus(key, now) === "active").length;
   const atLimit = activeCount >= AGENT_KEYS_PER_ACCOUNT;
-  const allowed = scopesAllowedFor(roles);
+  const allowed = AGENT_SCOPES;
   const groups = [
     { label: "Reading", scopes: allowed.filter((scope) => !AGENT_SCOPE_INFO[scope].write) },
     { label: "Changing data", scopes: allowed.filter((scope) => AGENT_SCOPE_INFO[scope].write) },
@@ -165,7 +159,8 @@ export function AgentAccessPanel({ roles }: AgentAccessPanelProps) {
                     <Badge variant="light" color={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</Badge>
                   </Group>
                   <Text size="sm" c="dimmed">
-                    {key.scopes.map((scope) => AGENT_SCOPE_INFO[scope].label).join(". ")}.
+                    {/* A key may hold no scope, or an old scope name the migration did not map. Those are left out, not shown as a crash. */}
+                    {(key.scopes ?? []).filter((scope) => scope in AGENT_SCOPE_INFO).map((scope) => AGENT_SCOPE_INFO[scope as AgentScope].label).join(". ")}.
                   </Text>
                   <Text size="sm" c="dimmed">
                     Created {dateOf(key.createdAt)}. {status === "revoked" && key.revokedAt !== undefined

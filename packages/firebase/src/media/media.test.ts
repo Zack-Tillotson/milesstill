@@ -51,7 +51,7 @@ describe("mediaPortsOver", () => {
 
   it("asks for links by path for one athlete, and returns them by attachment id", async () => {
     const { backend, asked } = fakeBackend();
-    const urls = await mediaPortsOver(backend, "coach1").urls("ath1", [photo("a"), photo("b")]);
+    const urls = await mediaPortsOver(backend, "visitor1").urls("ath1", [photo("a"), photo("b")]);
     expect(asked).toEqual([{ athleteId: "ath1", paths: ["photos/ath1/a", "photos/ath1/b"] }]);
     expect(Object.keys(urls)).toEqual(["a", "b"]);
     expect(urls.a).toEqual({ url: "https://signed.test/photos/ath1/a", expiresAt: 1000 });

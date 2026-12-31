@@ -1,13 +1,13 @@
 {
   "phase": "design",
   "epic_name": "miles still",
-  "summary": "A platform for endurance coaches to create, manage, and sell their training services to athletes. Athletes can follow training plans, log activities, import completed activities from Garmin, and communicate with their coach.",
+  "summary": "A training site for one runner, the owner, who trains for one race, with the people who follow that race. The owner keeps one training plan that ends on race day, logs runs and strength sessions, keeps a diary, imports completed runs from Garmin, and shares the race with followers, who can read it and comment. An AI agent can act for the owner through a personal key with scopes the owner chooses.",
   "features": [
     {
       "id": "FEAT-001",
       "jira_key": "",
       "title": "Platform Administration",
-      "description": "Provides administrative tools for managing the platform, its users, and content templates. These features are accessible only to Admin users.",
+      "description": "Removed in the single-owner refactor (ADR-026, D-127). The site has one owner, so there are no admin users, roles, or coach approvals. FR-001 stays deferred (D-075).",
       "priority": "high",
       "functional_requirements": [
         {
@@ -36,24 +36,26 @@
             "An admin can deactivate or suspend user accounts."
           ],
           "source": "inferred",
-          "status": "built"
+          "status": "removed",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). There are no roles, no account status, and no coach applications. Access is the owner claim, set by grant-owner."
         }
       ],
       "non_functional_requirements": [],
       "dependencies": [],
       "assumptions": [],
       "constraints": [
-        "Admin functionality is not accessible to Coach or Athlete roles."
+        "There are no admin users. Access is the owner claim alone (ADR-026)."
       ],
       "out_of_scope": [],
       "risks": [],
-      "user_stories": []
+      "user_stories": [],
+      "status": "removed"
     },
     {
       "id": "FEAT-002",
       "jira_key": "",
-      "title": "Coach Portal",
-      "description": "Provides coaches with the tools to manage their business, including client management, service offerings, and training plan delivery.",
+      "title": "Training Plan",
+      "description": "The owner's one training plan, edited in place, which ends on race day (ADR-027). The coach portal this feature used to describe is removed (ADR-026, D-127).",
       "priority": "high",
       "functional_requirements": [
         {
@@ -67,7 +69,8 @@
             "A coach can define their service offerings and pricing. Pricing is displayed only; no payments are processed."
           ],
           "source": "inferred",
-          "status": "built"
+          "status": "removed",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). Coach profiles, service offerings and pricing are gone."
         },
         {
           "id": "FR-004",
@@ -84,25 +87,23 @@
             "The invitation link is valid for one day and can be used once. The coach can revoke it before it is accepted (OQ-20)."
           ],
           "source": "inferred",
-          "status": "built"
+          "status": "removed",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). No invitations, no athlete relationships, and no athlete list. Followers use the race link (FR-011)."
         },
         {
           "id": "FR-005",
-          "title": "Create and Assign Training Plans",
-          "description": "Coaches can create, customize, and assign training plans to their athletes.",
+          "title": "Create and Edit the Training Plan",
+          "description": "The owner builds one training plan, from scratch, and edits it in place. The plan ends on race day (ADR-027).",
           "priority": "high",
           "acceptance_criteria": [
-            "A coach can create a new training plan from scratch.",
-            "A coach can use a system-provided template (created by an Admin) to start a new plan.",
-            "The plan can be customized for an individual athlete.",
-            "The assigned plan becomes the athlete's active training plan.",
+            "The owner can create the training plan from scratch.",
             "Workouts are distance-running workouts. Intensity targets use heart-rate zones.",
-            "A coach can remove an assigned plan from an athlete. Its workouts leave the athlete's week, and a run matched to one of them keeps the run and loses the match.",
-            "A coach can delete a draft they wrote, and no athlete sees it."
+            "The plan has a start date. Its end date is the race date, and the server sets it (ADR-027).",
+            "The owner can edit the plan in place, and saving it replaces the planned workouts in its dates."
           ],
           "source": "inferred",
           "status": "partial",
-          "status_note": "Plans from scratch, per-athlete drafts, editing and assignment are built. Starting a plan from an admin template is not built, because FR-001 is deferred (D-075)."
+          "status_note": "The one plan is built, edited in place (ADR-027). Starting a plan from a template is not built, because FR-001 is deferred (D-075). Assigning a plan to an athlete, drafts and removing a plan are removed (ADR-026, D-127)."
         },
         {
           "id": "FR-006",
@@ -115,7 +116,8 @@
             "The system highlights missed or incomplete workouts."
           ],
           "source": "inferred",
-          "status": "built"
+          "status": "removed",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). There is no coach view of athletes. The owner's own progress is FR-010."
         },
         {
           "id": "FR-007",
@@ -129,7 +131,8 @@
             "A comment on a run, from the athlete or the coach, can carry photos (FR-022)."
           ],
           "source": "inferred",
-          "status": "built"
+          "status": "removed",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). Messages and run comments are removed (commit 37ebaf2)."
         },
         {
           "id": "FR-026",
@@ -141,108 +144,95 @@
             "The roster shows the strength sessions in the last seven days, and strength never raises the needs-attention flag."
           ],
           "source": "user_input",
-          "status": "built"
+          "status": "removed",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). The coach roster is gone. The owner records strength sessions (FR-025)."
         }
       ],
       "non_functional_requirements": [],
       "dependencies": [],
       "assumptions": [
-        "A Coach is a business owner who coaches their athletes directly.",
-        "Coaches are responsible for their own athlete acquisition. There is no public directory; coach profiles are reached by direct link (OQ-08).",
-        "Athletes join only through a coach's invitation link, and each athlete has exactly one coach (OQ-03)."
+        "The owner is the only person who edits the plan. Followers see the race, not the plan (ADR-026, ADR-027)."
       ],
       "constraints": [],
       "out_of_scope": [
-        "Payment processing and invoicing. These are handled separately, outside this product.",
+        "Coach profiles, service offerings, and pricing display (removed, ADR-026).",
         "Marketing tools for coaches.",
         "A public coach directory."
       ],
-      "risks": [
-        {
-          "id": "RISK-001",
-          "description": "Disputes between coaches and athletes over services could create liability for the platform.",
-          "severity": "medium",
-          "mitigation": "Accepted for the personal MVP. Ratings, reviews, and a dispute process are out of scope (OQ-05). Revisit, with Terms of Service, before other users."
-        },
-        {
-          "id": "RISK-009",
-          "description": "An invitation link is forwarded to someone other than the intended athlete.",
-          "severity": "medium",
-          "mitigation": "The coach can revoke an invitation. Links are valid for one day and single-use (OQ-20)."
-        }
-      ],
+      "risks": [],
       "user_stories": []
     },
     {
       "id": "FEAT-003",
       "jira_key": "",
-      "title": "Athlete Training Hub",
-      "description": "Provides the core experience for athletes to follow their coach's plan, log their activities, and track their progress.",
+      "title": "Training Hub",
+      "description": "The owner's training: follow the plan, log runs and strength sessions, keep the diary, and track progress. Who may use it is set by the owner claim (ADR-026).",
       "priority": "high",
       "functional_requirements": [
         {
           "id": "FR-008",
-          "title": "View Assigned Plan and Communicate",
-          "description": "An athlete can view their training plan assigned by their coach and communicate with them.",
+          "title": "View the Plan",
+          "description": "The owner can see the plan and the week, with the days left to the race.",
           "priority": "high",
           "acceptance_criteria": [
-            "An athlete can view their daily and weekly scheduled workouts.",
-            "An athlete can send messages to their coach.",
-            "An athlete can receive messages and feedback from their coach."
+            "The owner can view their daily and weekly scheduled workouts.",
+            "The owner can see how many days are left to the race."
           ],
           "source": "user_input",
-          "status": "built"
+          "status": "partial",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). Viewing the plan and the week is built. Messages with the coach are removed (commit 37ebaf2)."
         },
         {
           "id": "FR-009",
           "title": "Log Training Events",
-          "description": "Athletes can add a run by hand when Garmin did not record it, and say how it felt. Garmin is the record, so adding by hand is the secondary way.",
+          "description": "The owner adds a run that Garmin did not record, and says how it felt. Garmin is the record, so adding by hand is the secondary way.",
           "priority": "high",
           "acceptance_criteria": [
-            "An athlete can select a planned workout and mark it as complete.",
-            "When logging, the athlete can record actual metrics: distance (kilometers or miles, the athlete chooses; OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).",
-            "The athlete can optionally add a comment and a feeling score from 1 to 10: 1 \"I'm quitting\", 3 \"I want to quit\", 5 \"doing OK\", 7 \"this is fun\", 10 \"best day of my life\". Whole numbers between the anchors are assumed to be valid.",
-            "Adding a run by hand is a link from the workout, not a main destination. When Garmin later imports the same run, it takes over the manual log instead of adding a second run, and keeps the athlete's own figures, comment and workout (D-118)."
+            "The owner can select a planned workout and mark it as complete.",
+            "When logging, the owner can record actual metrics: distance (kilometers or miles, the owner chooses; OQ-21), time, and heart-rate zone using Garmin's zones (intensity, OQ-06, OQ-21).",
+            "The owner can optionally add a comment and a feeling score from 1 to 10: 1 \"I'm quitting\", 3 \"I want to quit\", 5 \"doing OK\", 7 \"this is fun\", 10 \"best day of my life\". Whole numbers between the anchors are assumed to be valid.",
+            "Adding a run by hand is a link from the workout, not a main destination. When Garmin later imports the same run, it takes over the manual log instead of adding a second run, and keeps the owner's own figures, comment and workout (D-118)."
           ],
           "source": "user_input",
           "status": "built"
         },
         {
           "id": "FR-020",
-          "title": "Check-in notes",
-          "description": "Athletes can say how they feel, on any day, with or without a run, and the coach can read it.",
+          "title": "Diary: How Each Day Felt",
+          "description": "The owner keeps a training journal with one entry a day: how the day felt, what was written, and photos. An entry can be made on any day, with or without a run.",
           "priority": "high",
           "acceptance_criteria": [
-            "An athlete can write a note for a day: a feeling from 1 to 10, a comment of up to 2,000 characters, and up to four photos. A note can be photos alone.",
-            "The note does not depend on a run being logged or imported. A run's figures never overwrite it.",
-            "The athlete's coach can read every note, with its photos, on the athlete's Health tab and on the run, and is notified when a note is added (generic text, not the content)."
+            "The owner can write an entry for a day: a feeling from 1 to 10, a comment of up to 2,000 characters, and up to four photos.",
+            "An entry can be photos alone. It does not depend on a run, and a run's figures never overwrite it.",
+            "The diary lists the days, newest first. Opening a day shows its entry and its injuries."
           ],
           "source": "user_input",
-          "status": "built"
+          "status": "built",
+          "status_note": "The diary replaces the check-in notes (ADR-027). The coach's reading and the coach's notifications are removed (ADR-026, D-127)."
         },
         {
           "id": "FR-021",
           "title": "Report and track injuries",
-          "description": "Athletes can report an injury, update it as it gets better or worse, and close it when it has healed. The coach can see them.",
+          "description": "The owner can report an injury, update it as it gets better or worse, and close it when it has healed.",
           "priority": "high",
           "acceptance_criteria": [
-            "An athlete can report an injury with a title, the day it started, a severity (noticed, managing, needs attention), a note and up to four photos.",
-            "An athlete can add updates to an open injury, each with a severity, a note and photos. The history shows whether each update was better, the same or worse.",
-            "An athlete can mark an injury healed. A healed injury and its history stay readable and cannot be changed.",
-            "The coach reads the injuries and their history (read only), sees an injury that needs attention flagged on the athlete list, and is notified when an injury is reported, updated or healed."
+            "The owner can report an injury with a title, the day it started, a severity (noticed, managing, needs attention), a note and up to four photos.",
+            "The owner can add updates to an open injury, each with a severity, a note and photos. The history shows whether each update was better, the same or worse.",
+            "The owner can mark an injury healed. A healed injury and its history stay readable and cannot be changed."
           ],
           "source": "user_input",
-          "status": "built"
+          "status": "built",
+          "status_note": "The coach reads the injuries, sees the flag on the athlete list, and is notified. All three are removed (ADR-026, D-127)."
         },
         {
           "id": "FR-022",
-          "title": "Photos on notes, comments and injuries",
-          "description": "Athletes and coaches can attach photos to notes, run comments and injury updates, with reasonable limits.",
+          "title": "Photos on Diary Entries and Injuries",
+          "description": "The owner can attach photos to diary entries and to injury updates, within reasonable limits.",
           "priority": "medium",
           "acceptance_criteria": [
-            "A note, a comment or an injury update can carry up to four photos (JPEG, PNG or WebP). Each is resized in the browser to 2048 px, so no photo is larger than 5 MB and its location is removed.",
-            "A comment can be photos alone.",
-            "Photos are private. The athlete and their active coach can open them, through a link that works for 15 minutes. A coach cannot open a photo after coaching ends (D-117)."
+            "A diary entry or an injury update can carry up to four photos (JPEG, PNG or WebP). Each is resized in the browser to 2048 px, and the camera's location is removed.",
+            "A diary entry can be photos alone.",
+            "Photos are private. Only the owner can open them, through a link that works for 15 minutes."
           ],
           "source": "user_input",
           "status": "built"
@@ -250,28 +240,28 @@
         {
           "id": "FR-010",
           "title": "View Training Progress and Volume",
-          "description": "Athletes can view their progress and training volume over time.",
+          "description": "The owner can view training progress and training volume over time.",
           "priority": "medium",
           "acceptance_criteria": [
             "The system displays progress against the plan as a percentage.",
-            "The system displays a graph showing planned vs. actual training volume over time.",
-            "The athlete can share their progress view with their coach."
+            "The system displays a graph showing planned vs. actual training volume over time."
           ],
           "source": "user_input",
-          "status": "built"
+          "status": "built",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). The sharing of the progress view with a coach is removed."
         },
         {
           "id": "FR-011",
           "title": "Race Day Experience",
-          "description": "Allows athletes to share race information and progress during an event, as a feature provided through their coaching service.",
+          "description": "The owner has one race, and shares it with friends and family, who can follow it and comment.",
           "priority": "medium",
           "acceptance_criteria": [
-            "An athlete can create a Race Day event page with details provided by their coach.",
-            "The athlete creates a short-lived unique link (a UUID) and shares it offline, for example by text message.",
-            "The athlete chooses when the page is active, and can deactivate it at any time.",
-            "The link deactivates automatically one month after the event. Deactivation and revocation are the same event.",
-            "Followers can comment without an account. Followers enter a name; comments are not anonymous. The athlete can hide any comment, or turn commenting off (OQ-23).",
-            "The athlete can post manual check-ins for followers and their coach to see. Garmin's contract has no live endpoint, so check-ins are manual (OQ-10)."
+            "The owner has one race, with its name, date and notes. The owner can also set its unit and a goal distance and pace (D-120).",
+            "The owner creates a short-lived unique link (a UUID) and shares it offline, for example by text message.",
+            "The owner chooses when the page is active, and can deactivate it at any time.",
+            "The link deactivates automatically one month after the event. Deactivation and revocation are the same event: the link stops working.",
+            "Followers can comment without an account. Followers enter a name, and comments are not anonymous. The owner can hide any comment, or turn commenting off (OQ-23).",
+            "The owner can post manual check-ins for followers to see. Garmin's contract has no live endpoint, so check-ins are manual (OQ-10)."
           ],
           "source": "user_input",
           "status": "built"
@@ -281,8 +271,8 @@
         {
           "id": "NFR-001",
           "category": "usability",
-          "description": "The athlete's interface for logging workouts must be quick and simple to encourage daily use.",
-          "acceptance_criteria": "An athlete can log a standard workout in under 60 seconds."
+          "description": "The owner's interface for logging workouts must be quick and simple to encourage daily use.",
+          "acceptance_criteria": "The owner can log a standard workout in under 60 seconds."
         },
         {
           "id": "NFR-002",
@@ -293,12 +283,11 @@
       ],
       "dependencies": [],
       "assumptions": [
-        "Athletes are clients of exactly one coach on the platform.",
-        "Sport scope is distance running only: marathon and ultramarathon (OQ-06)."
+        "The site has one owner, who is the runner (ADR-026)."
       ],
       "constraints": [],
       "out_of_scope": [
-        "Athletes cannot create their own training plans from scratch; they must be assigned a plan by a coach.",
+        "Anyone other than the owner editing the plan. Followers see the race, not the plan (ADR-026, ADR-027).",
         "Sports other than distance running."
       ],
       "risks": [
@@ -306,7 +295,7 @@
           "id": "RISK-008",
           "description": "Race Day followers comment without an account, which invites spam and abusive content.",
           "severity": "medium",
-          "mitigation": "Rate limit comments. Followers are named. The athlete can hide comments or turn commenting off. Spam is handled manually, comment by comment (OQ-23)."
+          "mitigation": "Rate limit comments. Followers are named. The owner can hide comments or turn commenting off. Spam is handled manually, comment by comment (OQ-23)."
         }
       ],
       "user_stories": []
@@ -314,8 +303,8 @@
     {
       "id": "FEAT-004",
       "jira_key": "",
-      "title": "User Account Management",
-      "description": "Provides core functionality for user sign-in and profile management across different roles. All sign-in uses Google.",
+      "title": "Sign-In and the Private Site",
+      "description": "Sign-in with Google, and the owner's access. Only the owner can use the training site (ADR-026).",
       "priority": "high",
       "functional_requirements": [
         {
@@ -330,32 +319,32 @@
             "The first Admin account is set up manually (proposed)."
           ],
           "source": "inferred",
-          "status": "built"
+          "status": "removed",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). Invitations and coach applications are removed. The owner's account is set by grant-owner, which needs the account to have signed in once."
         },
         {
           "id": "FR-013",
           "title": "User Sign-In and Sign-Out",
-          "description": "Users must be able to sign in to access their role-specific dashboard and sign out.",
+          "description": "The owner signs in to the training site with their Google account, and signs out. Any other signed-in account sees the private-site page.",
           "priority": "high",
           "acceptance_criteria": [
-            "A registered user can sign in with their Google account.",
+            "The owner can sign in with their Google account.",
             "A signed-in user can sign out of the application.",
-            "A suspended account is refused at sign-in, and the user sees a clear message."
+            "A signed-in account that does not hold the owner claim sees the private-site page in place of the app, and cannot read any data."
           ],
           "source": "inferred",
           "status": "built",
-          "status_note": "A suspended account can still complete Google sign-in. The shell then shows the suspended message, and every role callable and role rule refuses it. Refresh tokens are revoked on suspension."
+          "status_note": "Built. Account status and suspension are removed, because the owner claim is the only access (ADR-026, D-127). The claim is read from the sign-in token."
         },
         {
           "id": "FR-023",
           "title": "Distance units",
-          "description": "Athletes choose miles or kilometers. Miles by default. A race and a single workout can differ, as D-120 describes.",
+          "description": "The owner chooses miles or kilometers in the account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.",
           "priority": "medium",
           "acceptance_criteria": [
-            "The athlete chooses miles or kilometers in the account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.",
-            "Every distance and pace follows the chosen unit. A coach sees an athlete's runs in the coach's own unit.",
-            "A race event can set its own unit for everyone who views it, with an optional distance and goal pace. Followers see the race's unit and distance, not the goal pace.",
-            "A single workout can be flipped to the other unit for the current visit, without changing the account setting."
+            "The owner chooses miles or kilometers in the account. Miles is the default, for an account with no choice, for a signed-out visitor and for the front page.",
+            "Every distance and pace follows the chosen unit.",
+            "A race can set its own unit for followers, and a single workout can be flipped for one visit (D-120)."
           ],
           "source": "user_input",
           "status": "built"
@@ -366,7 +355,7 @@
           "id": "NFR-003",
           "category": "security",
           "description": "User data and connected-service credentials must be stored and transmitted securely.",
-          "acceptance_criteria": "All endpoints use HTTPS. The product stores no passwords, because sign-in is by Google only. Garmin Personal API keys are encrypted at rest and readable only by server code. Role-based access control is enforced by server and database rules."
+          "acceptance_criteria": "All endpoints use HTTPS. The product stores no passwords, because sign-in is by Google only. Garmin Personal API keys are encrypted at rest and readable only by server code. Access to the owner's data is limited to the owner claim, enforced by server and database rules."
         }
       ],
       "dependencies": [],
@@ -380,7 +369,7 @@
       "risks": [
         {
           "id": "RISK-002",
-          "description": "A security breach could expose sensitive athlete data and coach business information.",
+          "description": "A security breach could expose the owner's training and health data.",
           "severity": "high",
           "mitigation": "Follow security best practices (OWASP Top 10), conduct regular security audits, and implement rate limiting on sign-in and API endpoints."
         }
@@ -391,19 +380,19 @@
       "id": "FEAT-005",
       "jira_key": "",
       "title": "Garmin Activity Import",
-      "description": "Imports completed runs from an athlete's Garmin account so they do not have to log them by hand. Only the athlete role connects Garmin. Uses Garmin's Personal API, which Garmin's FAQ limits to personal, non-commercial use. The MVP is the owner's personal app. Other users need a Garmin business license first.",
+      "description": "Imports completed runs from the owner's Garmin account so they do not have to be logged by hand. Only the owner connects Garmin. Uses Garmin's Personal API, which Garmin's FAQ limits to personal, non-commercial use. The site is the owner's personal app. Other users need a Garmin business license first.",
       "priority": "medium",
       "functional_requirements": [
         {
           "id": "FR-014",
           "title": "Connect Garmin Account",
-          "description": "An athlete can link their Garmin account to receive imported activities.",
+          "description": "The owner can link their Garmin account to receive imported activities.",
           "priority": "medium",
           "acceptance_criteria": [
-            "An athlete can connect Garmin by entering a Personal API key created in Garmin Connect. The product does not use a Garmin sign-in screen.",
+            "The owner can connect Garmin by entering a Personal API key created in Garmin Connect. The product does not use a Garmin sign-in screen.",
             "The key is stored encrypted and is never shown again after it is entered.",
-            "An athlete can disconnect Garmin at any time. Disconnecting deletes the stored key and stops imports. The athlete is told to also delete the key in Garmin Connect.",
-            "The athlete sees the connection status and the date of the last successful import."
+            "The owner can disconnect Garmin at any time. Disconnecting deletes the stored key and stops imports. The owner is told to also delete the key in Garmin Connect.",
+            "The owner sees the connection status and the date of the last successful import."
           ],
           "source": "user_input",
           "status": "built",
@@ -412,10 +401,10 @@
         {
           "id": "FR-015",
           "title": "Automatic Activity Import",
-          "description": "Completed Garmin activities appear in the athlete's calendar without manual entry.",
+          "description": "Completed Garmin activities appear in the owner's calendar without manual entry.",
           "priority": "medium",
           "acceptance_criteria": [
-            "Completed Garmin runs appear on the athlete's calendar within one hour (OQ-16).",
+            "Completed Garmin runs appear on the owner's calendar within one hour (OQ-16).",
             "Imported records include distance, duration, and heart-rate zone time, which gives intensity, using Garmin's zones (OQ-06, OQ-21).",
             "Re-running an import, or importing the same activity twice, does not create duplicates."
           ],
@@ -426,11 +415,11 @@
         {
           "id": "FR-016",
           "title": "Match Imports to the Plan",
-          "description": "Imported activities are matched to the athlete's planned workouts.",
+          "description": "Imported activities are matched to the owner's planned workouts.",
           "priority": "medium",
           "acceptance_criteria": [
             "An imported run is matched to the planned workout for that day.",
-            "The athlete can confirm, change, or remove the match.",
+            "The owner can confirm, change, or remove the match.",
             "An unmatched run appears as unplanned."
           ],
           "source": "user_input",
@@ -439,10 +428,10 @@
         {
           "id": "FR-017",
           "title": "Edit Imported Activities",
-          "description": "Athletes can correct and annotate imported activities.",
+          "description": "The owner can correct and annotate imported activities.",
           "priority": "medium",
           "acceptance_criteria": [
-            "The athlete can correct imported values and add a comment or feeling score (FR-009).",
+            "The owner can correct imported values and add a comment or feeling score (FR-009).",
             "The originally imported values are kept, so a correction can be undone."
           ],
           "source": "inferred",
@@ -458,17 +447,18 @@
             "Imported runs count toward adherence and volume (FR-006, FR-010)."
           ],
           "source": "inferred",
-          "status": "built"
+          "status": "removed",
+          "status_note": "Removed in the single-owner refactor (ADR-026, D-127). No coach sees the owner's imports. The owner sees them in the Training page."
         },
         {
           "id": "FR-019",
           "title": "Import Status and Failures",
-          "description": "Athletes are told when the import is not working, and can still log manually.",
+          "description": "The owner is told when the import is not working, and can still log manually.",
           "priority": "medium",
           "acceptance_criteria": [
-            "When the import fails, the athlete sees a clear message and the action to take.",
+            "When the import fails, the owner sees a clear message and the action to take.",
             "Manual logging always works when the import is unavailable.",
-            "An expired or revoked key stops the import, and the athlete is asked to reconnect."
+            "An expired or revoked key stops the import, and the owner is asked to reconnect."
           ],
           "source": "inferred",
           "status": "built"
@@ -476,11 +466,11 @@
         {
           "id": "FR-025",
           "title": "Strength sessions",
-          "description": "Garmin strength activities and sessions the athlete logs by hand are recorded beside runs, with no distance (D-123).",
+          "description": "Garmin strength activities, and the strength sessions the owner logs by hand, are recorded beside runs, with no distance (D-123).",
           "priority": "medium",
           "acceptance_criteria": [
             "Garmin's strength activities are imported as strength sessions, and a repeat import updates the same session.",
-            "The athlete can log a session by hand, change one they logged, or remove it. A Garmin session is changed in Garmin.",
+            "The owner can log a session by hand, change one they logged, or remove it. A Garmin session is changed in Garmin.",
             "A strength session never completes a run, is never matched to one, and does not count toward run volume or adherence."
           ],
           "source": "user_input",
@@ -492,7 +482,7 @@
           "id": "NFR-004",
           "category": "privacy",
           "description": "Garmin data is personal and may be health-related. Collection and sharing need consent.",
-          "acceptance_criteria": "Athletes can see what is shared and with whom, can disconnect Garmin, and can request export or deletion of their data. Applicable jurisdictions are to be confirmed."
+          "acceptance_criteria": "The owner can see what is shared and with whom, can disconnect Garmin, and can request export or deletion of their data. Applicable jurisdictions are to be confirmed."
         }
       ],
       "dependencies": [
@@ -504,11 +494,8 @@
         }
       ],
       "assumptions": [
-        "The MVP is the owner's personal, non-commercial app. The owner is both coach and athlete.",
-        "Proposed for the MVP: only the owner's athlete account connects Garmin.",
-        "Garmin's Personal API is pull-only. Imports poll for activities on a schedule.",
-        "A Personal API token is valid for 24 hours or until the key expires (30, 90, 180 days or one year). There are no refresh tokens.",
-        "A typed client can be generated from Garmin's Swagger spec (docs/garmin/personal-api.openapi.json). The Python client is not needed."
+        "The site is the owner's personal, non-commercial app, and the owner is the only user.",
+        "Only the owner's account connects Garmin (GARMIN_ALLOWED_UIDS)."
       ],
       "constraints": [],
       "out_of_scope": [
@@ -519,11 +506,11 @@
           "id": "RISK-003",
           "description": "Garmin's FAQ says the Personal API is not for commercial applications serving multiple end users, and its Terms of Use prohibit commercial use. This feature is permitted only for personal use. Rate limits are unpublished.",
           "severity": "medium",
-          "mitigation": "Keep the import behind an ActivitySource interface. Restrict Garmin to the owner's athlete account in the MVP (proposed). Obtain a Garmin business license before other users connect (PRD section 11, Phase 4). Keep manual logging as the fallback."
+          "mitigation": "Keep the import behind an ActivitySource interface. Restrict Garmin to the owner's account (GARMIN_ALLOWED_UIDS). Obtain a Garmin business license before other users connect (PRD section 11, Phase 4). Keep manual logging as the fallback."
         },
         {
           "id": "RISK-007",
-          "description": "Garmin keys are personal credentials. A leak would let someone read an athlete's Garmin data.",
+          "description": "Garmin keys are personal credentials. A leak would let someone read the owner's Garmin data.",
           "severity": "high",
           "mitigation": "Encrypt at rest, keep keys out of client-readable data, never log key values, and delete keys on disconnect."
         }
@@ -534,16 +521,16 @@
       "id": "FEAT-006",
       "jira_key": "",
       "title": "Public Site",
-      "description": "The public pages anyone can open without signing in: the front page that sells the product, and the page that explains why the app exists.",
+      "description": "The front page and the story page, for anyone deciding whether the site is for them. The race page for followers is FR-011.",
       "priority": "medium",
       "functional_requirements": [
         {
           "id": "FR-024",
           "title": "A public page explains Miles Still",
-          "description": "The front page sells the product to athletes, with a route for coaches. The story lives on a public page with no sign-in.",
+          "description": "The front page says what the site is for: one runner's race, the plan and diary behind it, and the race page for followers. The story lives on a public page with no sign-in.",
           "priority": "medium",
           "acceptance_criteria": [
-            "The front page shows who the app is for, how it works, the screens that do it, what is different, and one action that is repeated.",
+            "The front page says who the site is for, what it holds, and gives one action, which is repeated and opens the app.",
             "The story is on /why-miles-still/, which needs no sign-in.",
             "Proof is plain, checkable facts. No ratings, counts or quotes appear."
           ],
@@ -567,19 +554,19 @@
       "id": "FEAT-007",
       "jira_key": "",
       "title": "Agent Access",
-      "description": "Lets an AI agent read and change a person's training data for them, through a personal key the person makes on the Account view, with scopes they choose and can revoke. The agent reaches the same data and checks as the app.",
+      "description": "A personal key lets an AI agent read and change the owner's training data, within scopes the owner chooses.",
       "priority": "medium",
       "functional_requirements": [
         {
           "id": "FR-027",
-          "title": "An AI agent acts for the person, with a key they control",
-          "description": "An athlete or coach makes a scoped, expiring key that an AI agent uses to read and change only their own data, through an HTTP API.",
+          "title": "An AI Agent Acts for the Owner, With a Key the Owner Controls",
+          "description": "The owner makes a scoped, expiring key that an AI agent uses to read and change only the owner's data, through an HTTP API.",
           "priority": "medium",
           "acceptance_criteria": [
-            "An athlete or coach makes a key on the Account view, with a name, scopes, and a lifetime of 30, 90 or 365 days. The key is shown once.",
-            "A key reaches only the data of the person who made it, within its scopes. A coach's key reads an athlete only while the coaching relationship is active.",
-            "A key cannot change roles or status, decide applications, connect or disconnect Garmin, or make, list or revoke keys. Photos are not part of the first version.",
-            "The person can revoke a key at any time, and it stops working on the next request.",
+            "The owner makes a key on the Account view, with a name, scopes, and a lifetime of 30, 90 or 365 days. The key is shown once.",
+            "A key reaches only the owner's data, within its scopes.",
+            "A key cannot change the owner claim, connect or disconnect Garmin, or make, list or revoke keys. Photos are not part of the first version.",
+            "The owner can revoke a key at any time, and it stops working on the next request.",
             "A write can be retried without making a second record."
           ],
           "source": "user_input",
@@ -592,7 +579,7 @@
           "id": "NFR-009",
           "category": "security",
           "description": "An agent key is a credential that can act for one person.",
-          "acceptance_criteria": "Keys are stored only as hashes and shown once. Each request is checked for expiry, revocation, the owner's status and roles, and scope, and is recorded in an audit log without bodies or keys. Tests cover each refusal."
+          "acceptance_criteria": "Keys are stored only as hashes and shown once. Each request is checked for expiry, revocation, the owner claim, and scope, and is recorded in an audit log without bodies or keys. Tests cover each refusal."
         }
       ],
       "dependencies": [
@@ -614,7 +601,7 @@
       "risks": [
         {
           "id": "RISK-011",
-          "description": "An agent key leaks, or an agent acts beyond what the person intended. The key can read injury notes and messages.",
+          "description": "An agent key leaks, or an agent acts beyond what the owner intended. The key can read injury notes and diary entries.",
           "severity": "high",
           "mitigation": "Keys are hashed and shown once, scoped, expire in 90 days by default, and are revoked at once. Each key is limited per minute and per day. The skill asks for the smallest scope and asks before any deletion or message. The audit log records routes and outcomes, never bodies or keys."
         }

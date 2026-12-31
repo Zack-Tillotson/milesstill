@@ -1,5 +1,7 @@
 # Notes: training (athlete side)
 
+> This document describes the build before the single-owner refactor (commits 37ebaf2 onwards). The current design is `docs/detailed-design.md` and `docs/high-level-design.md` (ADR-026, ADR-027). The coach-side reads, plan drafts and assigned plans below no longer hold, because the owner has one plan (`plan/{uid}`) edited in place (ADR-027).
+
 Working notes from the training work package (branch `wp/training-athlete`). The lead folds these into `docs/high-level-design.md` and `docs/detailed-design.md`. This file is not a design document. It records what the code does, and where the design needs a change.
 
 ## What was built

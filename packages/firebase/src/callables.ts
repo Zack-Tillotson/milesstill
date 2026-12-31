@@ -2,7 +2,6 @@
 // names every callable, its input, and its output. These wrappers only add the types.
 import type { FirebaseApp } from "firebase/app";
 import type { CallableContract } from "@milesstill/shared";
-import type { CoachingCallables } from "@milesstill/coaching";
 import type { GarminCallables } from "@milesstill/garmin";
 import type { RaceDayCallables } from "@milesstill/race-day";
 import type { TrainingCallables } from "@milesstill/training";
@@ -25,14 +24,6 @@ export function callIdentity<N extends keyof IdentityCallables & string>(
   input: IdentityCallables[N]["input"],
 ): Promise<IdentityCallables[N]["output"]> {
   return callContract<IdentityCallables, N>(app, name, input);
-}
-
-export function callCoaching<N extends keyof CoachingCallables & string>(
-  app: FirebaseApp,
-  name: N,
-  input: CoachingCallables[N]["input"],
-): Promise<CoachingCallables[N]["output"]> {
-  return callContract<CoachingCallables, N>(app, name, input);
 }
 
 export function callTraining<N extends keyof TrainingCallables & string>(

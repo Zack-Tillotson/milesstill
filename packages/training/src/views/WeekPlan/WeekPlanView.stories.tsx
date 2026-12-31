@@ -4,7 +4,7 @@ import { addDays, dateKeyOf } from "@milesstill/shared";
 import { WeekPlanView, type WeekPlanViewProps } from "./WeekPlanView";
 import { TrainingStory } from "../../memory/StoryProviders";
 import { createMemoryTrainingPorts, type TrainingSeed } from "../../memory/memoryTraining";
-import { demoIds, demoTraining } from "../../memory/demo";
+import { demoTraining } from "../../memory/demo";
 import { weekStartOf } from "../../model/week";
 import type { TrainingPorts } from "../../ports";
 
@@ -83,17 +83,7 @@ export const Logged = {
   args: { initialDate: addDays(thisWeek, 1) },
 };
 
-/** A coach's read-only view of an athlete's week: no links to log or edit. */
-export const ReadOnlyForCoach = {
-  args: { athleteId: demoIds.athlete, readOnly: true, initialDate: addDays(thisWeek, 1) },
-  render: ({ ports, ...args }: Args) => (
-    <TrainingStory ports={ports} uid={demoIds.coach} roles={["coach"]}>
-      <WeekPlanView {...args} />
-    </TrainingStory>
-  ),
-};
-
-/** No plan is assigned and nothing is logged this week. */
+/** No plan is saved and nothing is logged this week. */
 export const NoPlan = {
   args: { ports: createMemoryTrainingPorts(emptySeed) },
 };

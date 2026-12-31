@@ -1,5 +1,7 @@
 # Notes: Cloud Functions implementation
 
+> This document describes the build before the single-owner refactor (commits 37ebaf2 onwards). The current design is `docs/detailed-design.md` and `docs/high-level-design.md` (ADR-026, ADR-027). The role and status handlers, and the invitation, relationship, application, admin, plan-draft and message parts below no longer hold; the owner-only policy in `apps/functions/src/policy.ts` replaces them.
+
 Working notes from the functions work package (branch `wp/fnimpl`). Every callable in the contracts now has a handler. The package is `apps/functions`; the README there is the entry point. Where this file and `api.md` disagree, the deviations below were taken on purpose. The lead folds them into the HLD and DLD.
 
 ## What exists

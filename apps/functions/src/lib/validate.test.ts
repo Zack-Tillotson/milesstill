@@ -108,8 +108,8 @@ describe("requireDateKey", () => {
 
 describe("requireEnum", () => {
   it("accepts a listed value only", () => {
-    expect(requireEnum({ s: "coach" }, "s", ["coach", "athlete"] as const)).toBe("coach");
-    expect(() => requireEnum({ s: "admin" }, "s", ["coach", "athlete"] as const)).toThrow(/coach, athlete/);
+    expect(requireEnum({ s: "owner" }, "s", ["owner", "visitor"] as const)).toBe("owner");
+    expect(() => requireEnum({ s: "guest" }, "s", ["owner", "visitor"] as const)).toThrow(/owner, visitor/);
   });
 });
 

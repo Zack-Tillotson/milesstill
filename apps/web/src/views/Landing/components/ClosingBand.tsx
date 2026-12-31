@@ -15,7 +15,7 @@ export function ClosingBand({ action, showWhy = true }: { action: ReactNode; sho
           <Title id="closing-title" order={2} className={classes.closingTitle}>
             There are miles still to go.
           </Title>
-          <p className={classes.closingLead}>We keep track. You keep going.</p>
+          <p className={classes.closingLead}>The plan and the diary are waiting in the app.</p>
           <div className={classes.heroActions}>
             {action}
             {showWhy ? (

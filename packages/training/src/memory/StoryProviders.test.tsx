@@ -7,7 +7,7 @@ import { useTrainingPorts } from "../TrainingProvider";
 
 function Probe() {
   const ports = useTrainingPorts();
-  return createElement("span", null, typeof ports.plans.getActivePlan === "function" ? "ports" : "none");
+  return createElement("span", null, typeof ports.plans.getPlan === "function" ? "ports" : "none");
 }
 
 describe("TrainingStory", () => {

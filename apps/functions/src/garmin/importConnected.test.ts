@@ -22,7 +22,7 @@ describe("importConnectedAthletes", () => {
       ["off-ath", "off-key", "disconnected"],
     ];
     for (const [athleteId, key, state] of athletes) {
-      seedAccount(env, athleteId, { roles: ["athlete"], status: "active" });
+      seedAccount(env, athleteId, { owner: true });
       const sealed = sealGarminKey(key, athleteId, env.deps.garminDataKey());
       env.db.seed(privateGarminPath(athleteId), { athleteId, version: 1, ...sealed, createdAt: NOW, updatedAt: NOW });
       env.db.seed(garminStatusPath(athleteId), { athleteId, state });

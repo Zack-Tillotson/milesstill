@@ -1,8 +1,8 @@
 # Miles Still
 
-A personal web app for distance-running coaches and their athletes: marathon and ultramarathon. A coach writes a plan, the athlete follows it and logs runs, and the two talk about them. The internal name is `milesstill`. The product name is **Miles Still**.
+Miles Still is one owner's race-training site, with followers. It is a personal web app for marathon and ultramarathon training. The owner keeps one plan, logs runs, keeps a diary and saves one race. People who follow the race open its link, see the check-ins and leave comments. The internal name is `milesstill`. The product name is **Miles Still**.
 
-The MVP is the owner's personal, non-commercial app. The owner holds the coach and athlete roles, and every role is available to test. Payments are handled outside the product.
+The site has one owner: the account that holds the `owner` custom claim. Any other signed-in account sees a private-site page and nothing else. The MVP is the owner's personal, non-commercial app. Payments are handled outside the product.
 
 ## Where to read more
 
@@ -22,21 +22,20 @@ The docs are the source of truth for design. This README only says where things 
 
 ```text
 apps/
-  web/           The Next.js app (static export). Routes, the signed-in shell, page composition.
+  web/           The Next.js app (static export). Routes, the signed-in shell, page composition, demo mode.
   storybook/     Storybook. Runs and builds the stories in packages. Served at /brand/ when hosted.
-  functions/     Cloud Functions: the callables (contracts wired, bodies not built yet), triggers, schedules. See its README.
+  functions/     Cloud Functions: the callables, the agent API, the scheduled Garmin import, the owner scripts. See its README.
 packages/
   core/          Mantine theme, brand tokens, shared UI components, icons, formatters.
-  firebase/      Firebase config, SDK start, auth, and the adapters that implement domain ports.
+  firebase/      Firebase config, SDK start, sign-in, the owner claim, the database paths, and the adapters that implement domain ports.
   shared/        Identifiers and calendar-date keys used by every domain.
-  identity/      Who a person is and what roles they hold. Roles, approval, suspension.
-  coaching/      Coaches, athletes, invitations, the coach-athlete relationship.
-  training/      Plans, templates, planned workouts, run logs, matching, progress.
-  messaging/     Conversations between coach and athlete, comments (with photos), notifications.
-  media/         Photos on notes, comments and injuries: the rules, the picker and gallery, the upload port.
+  identity/      The signed-in session, the owner's preferences, agent keys, the sign-in and private-site pages.
+  training/      The one plan, planned workouts, run logs, strength sessions, the diary and the race countdown.
+  garmin/        Garmin Personal API client, the owner's Garmin connection, the import source.
+  race-day/      The one race, its check-ins, the follower page and its comments.
+  messaging/     Notifications for the bell. The only kind is an import notice.
+  media/         Photos on diary notes and injuries: the rules, the picker and gallery, the upload port.
   wellbeing/     Injuries: reported, updated over time, and healed.
-  garmin/        Garmin Personal API client, connection, scheduled import.
-  race-day/      Race events, check-ins, the follower page and its comments.
 scripts/         Build, deploy, test, and boundary checks. See scripts/README.md.
 docs/            Design documents and brand. The source of truth. See docs/README.md.
 firebase.json    Firebase Hosting and emulator configuration.
@@ -60,6 +59,16 @@ The default npm registry on the corporate network is a mirror that refuses some 
 
 **Functions configuration.** The Cloud Functions read two environment variables (see `apps/functions/README.md`). `GARMIN_KEY_ENCRYPTION_KEY` is the 32-byte base64 key that encrypts Garmin keys. `GARMIN_ALLOWED_UIDS` lists the Firebase uids allowed to connect Garmin, comma separated. Unset, production refuses every account, and the emulator allows all. Set it to the owner's uid before deploying Garmin. Never commit either value.
 
+**The owner.** The app cannot grant the owner claim, so a script sets it. After the owner has signed in to the app once with Google, run the grant script with that email:
+
+```bash
+pnpm --filter @milesstill/functions grant-owner -- <email>
+```
+
+The script sets the `owner` claim and revokes the account's sessions, so the owner signs in again to get a token that carries it. Against the emulators, set `FIREBASE_DATABASE_EMULATOR_HOST` and `FIREBASE_AUTH_EMULATOR_HOST` first. See `apps/functions/README.md`. A database written under the earlier model needs the one-off migration first. Its runbook, with the order of the steps, is `docs/development/deployment.md`.
+
+Start the app and Storybook:
+
 ```bash
 pnpm dev              # the app on http://localhost:3100 and Storybook on http://localhost:6006
 pnpm dev:web          # the app only
@@ -68,23 +77,15 @@ pnpm storybook        # Storybook only
 
 ## Trying the app
 
-`pnpm dev` starts the app on http://localhost:3100 and Storybook on http://localhost:6006. Open the app as a role with the demo mode, which needs no backend:
+`pnpm dev` starts the app on http://localhost:3100 and Storybook on http://localhost:6006. Open the app in demo mode, which needs no backend and signs in as the owner, Alex Chen:
 
 | Address | Who | What to look at |
 | --- | --- | --- |
-| `http://localhost:3100/app/?demo=athlete` | Alex Chen, an athlete | The week, logging a run, messages, progress, Garmin, Race Day. |
-| `http://localhost:3100/app/coach/?demo=coach` | Sam Rivera, a coach | The athlete list, one athlete at `/app/coach/athlete/?a=athlete-alex`, invitations, profile. |
-| `http://localhost:3100/app/admin/users/?demo=admin` | Sam Rivera, as coach and admin | Users, coach applications. |
+| `http://localhost:3100/app/?demo=owner` | Alex Chen, the owner | Training, the plan, the diary, Garmin, Race, Account. |
 
-Demo mode uses in-memory data and never touches Firebase. It is for development only: a production build ignores it. The role is remembered for the browser tab. The "Demo" badge in the header switches role, and `?demo=off` leaves demo mode. To start in demo mode without the address, set `NEXT_PUBLIC_DEMO=athlete` (or `coach`, or `admin`) in `apps/web/.env.local`. See `apps/web/README.md`.
+Demo mode uses in-memory data and never touches Firebase. It is for development only: a production build ignores it. The demo is remembered for the browser tab, and `?demo=off` leaves it. To start in demo mode without the address, set `NEXT_PUBLIC_DEMO=owner` in `apps/web/.env.local`. See `apps/web/README.md`.
 
-A real sign-in uses Google at `/sign-in/`. A new account has no roles and no status yet. It sees its account page and "Become a coach", and nothing else. The owner gives roles to an account that has signed in once with the grant script, then the app shows the new roles as soon as they are written:
-
-```bash
-pnpm --filter @milesstill/functions grant-role -- <email> admin,coach,athlete
-```
-
-See `apps/functions/README.md`. A coach application is reviewed by an admin on `/app/admin/applications/`.
+A real sign-in uses Google at `/sign-in/`. An account that is not the owner sees the private-site page and nothing else. In development, `?visitor=1` shows that page to the owner's own sign-in, and `?visitor=0` clears it.
 
 ## Commands
 
@@ -95,12 +96,12 @@ See `apps/functions/README.md`. A coach application is reviewed by an admin on `
 | `pnpm typecheck` | TypeScript in every package. |
 | `pnpm check:boundaries` | Fails if a package depends on something it may not (`scripts/check-boundaries.mjs`). |
 | `pnpm build:hosting` | Builds Storybook and the app and combines them into `dist/hosting`. |
-| `pnpm deploy` | Builds the hosting bundle, then deploys hosting, database rules and functions. Only when asked. Setup: `docs/development/deployment.md`. |
+| `pnpm deploy` | Builds the hosting bundle, then deploys hosting, the database and storage rules, and functions. Only when asked. Setup: `docs/development/deployment.md`. |
 
 ## Working on the code
 
 - Business rules live in domain packages. The app only routes and composes. A domain package never imports Firebase or Next.js.
 - Views follow `src/views/<Name>/<Name>View.tsx` in every package and in the app.
-- Routes are listed in `apps/web/src/navigation/routes.ts`. Access follows the roles in that list.
+- Routes are listed in `apps/web/src/navigation/routes.ts`. Every page under `/app/` is for the owner only. The signed-in shell enforces that, so a route entry carries no access rule.
 - Keep the design documents in step with the code, as `.claude/rules/keep-hld-and-dld-current.md` requires.
 - Commit and push only when asked. Deploying is a separate step.

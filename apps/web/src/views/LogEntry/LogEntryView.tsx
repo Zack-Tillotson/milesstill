@@ -4,8 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { EmptyState, icons, PageHeader } from "@milesstill/core";
-import { useSession } from "@milesstill/identity";
-import { CommentThreadView } from "@milesstill/messaging";
 import { ImportedRunView, LogRunView, formatLongDate, parseLogRef, type RunLog } from "@milesstill/training";
 
 export type LogEntryViewProps = {
@@ -13,19 +11,16 @@ export type LogEntryViewProps = {
   workoutId?: string;
   /** The raw `?l=` value, `<date>_<logId>`, for an existing or imported run. Undefined when the link has none. */
   logRef?: string;
-  /** The athlete's name, for the comments they write on an imported run. */
-  viewerName: string;
 };
 
 // C-02. The athlete's log page (PRD FR-009, FR-016, FR-017). `?w=` logs a planned run (or a run from nothing),
-// `?l=` opens a run that exists, with its comments. The forms are the training domain's; the comments are messaging's.
-export function LogEntryView({ workoutId, logRef, viewerName }: LogEntryViewProps) {
-  if (logRef !== undefined) return <ExistingRun logRef={logRef} viewerName={viewerName} />;
+// `?l=` opens a run that exists. The forms are the training domain's.
+export function LogEntryView({ workoutId, logRef }: LogEntryViewProps) {
+  if (logRef !== undefined) return <ExistingRun logRef={logRef} />;
   return <NewRun key={workoutId ?? "new"} workoutId={workoutId} />;
 }
 
-function ExistingRun({ logRef, viewerName }: { logRef: string; viewerName: string }) {
-  const { uid } = useSession();
+function ExistingRun({ logRef }: { logRef: string }) {
   const ref = parseLogRef(logRef);
   if (!ref) {
     return (
@@ -36,15 +31,7 @@ function ExistingRun({ logRef, viewerName }: { logRef: string; viewerName: strin
       />
     );
   }
-  return (
-    <Stack gap="xl">
-      <ImportedRunView logId={ref.logId} date={ref.date} />
-      <Stack gap="xs" maw={560}>
-        <Title order={2} size="h4">Comments</Title>
-        <CommentThreadView athleteId={uid} logId={ref.logId} viewerName={viewerName} />
-      </Stack>
-    </Stack>
-  );
+  return <ImportedRunView logId={ref.logId} date={ref.date} />;
 }
 
 // Keyed by the planned run, so moving to another run or to a new one starts a fresh form.

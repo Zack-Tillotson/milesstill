@@ -1,23 +1,19 @@
-// Demo data for Storybook and the app's demo mode. Alex Chen (the athlete) follows a 12-week marathon plan
-// that runs from two weeks ago, so the week around today has a plan, runs done, and a run still to do.
-// Sam Rivera (the coach) has a draft for Jo Park. Dates are built from "today", so the demo is never stale.
+// Demo data for Storybook and the app's demo mode. Alex Chen, the owner, follows a 12-week marathon plan that runs from
+// two weeks ago, so the week around today has a plan, runs done, and a run still to do. Dates are built from "today",
+// so the demo is never stale.
 import { addDays, dateKeyOf, type DateKey } from "@milesstill/shared";
 import { sampleAttachments } from "@milesstill/media";
 import { weekStartOf } from "../model/week";
-import { isRunWorkout, type PlanDraft, type PlannedWorkout, type Plan, type RunLog, type StrengthSession, type WorkoutType, type HeartRateZone } from "../model/records";
+import { isRunWorkout, type PlannedWorkout, type Plan, type RunLog, type StrengthSession, type WorkoutType, type HeartRateZone } from "../model/records";
 import type { TrainingSeed } from "./memoryTraining";
 
 /** A seed with every list filled in. */
 export type DemoSeed = Required<TrainingSeed>;
 
 export const demoIds = {
-  coach: "coach-sam",
   athlete: "athlete-alex",
-  secondAthlete: "athlete-jo",
 } as const;
 
-const PLAN_ID = "plan-marathon-spring";
-const DRAFT_ID = "draft-autumn-10k";
 const LONG_RUN_KM = [14, 16, 17, 19, 20, 22, 24, 26, 28, 30, 22, 16];
 /** The week (0 = first week of the plan) whose Thursday tempo run is left unlogged, so there is one missed run. */
 const MISSED_WEEK = 1;
@@ -64,10 +60,6 @@ function templateFor(dayIndex: number, week: number): Template | null {
 
 function demoPlan(start: DateKey, end: DateKey, now: number): Plan {
   return {
-    id: PLAN_ID,
-    athleteId: demoIds.athlete,
-    coachId: demoIds.coach,
-    name: "Marathon build, 12 weeks",
     description: "Three runs a week, a long run each weekend, and a taper in the last week.",
     startDate: start,
     endDate: end,
@@ -89,7 +81,6 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
       const id = `${date}-${template.type}`;
       const workout: PlannedWorkout = {
         id,
-        planId: PLAN_ID,
         athleteId: demoIds.athlete,
         date,
         title: template.title,
@@ -106,13 +97,13 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
   for (let week = 0; week < 12; week++) {
     for (const day of [0, 4]) {
       const date = addDays(start, week * 7 + day);
-      workouts.push({ id: `${date}-rest`, planId: PLAN_ID, athleteId: demoIds.athlete, date, title: "Rest", type: "rest" });
+      workouts.push({ id: `${date}-rest`, athleteId: demoIds.athlete, date, title: "Rest", type: "rest" });
     }
   }
   // A strength session on Wednesday each week (D-123): a planned workout with no distance, done by a session, not a run.
   for (let week = 0; week < 12; week++) {
     const date = addDays(start, week * 7 + 2);
-    workouts.push({ id: `${date}-strength`, planId: PLAN_ID, athleteId: demoIds.athlete, date, title: "Strength", type: "strength", durationSeconds: 2700 });
+    workouts.push({ id: `${date}-strength`, athleteId: demoIds.athlete, date, title: "Strength", type: "strength", durationSeconds: 2700 });
   }
   workouts.sort((a, b) => a.date.localeCompare(b.date));
 
@@ -191,64 +182,23 @@ export function demoTrainingSeed(today: DateKey, now: number = Date.now()): Demo
     logs.push(log);
   });
 
-  const drafts: PlanDraft[] = [
-    {
-      plan: {
-        id: DRAFT_ID,
-        athleteId: demoIds.secondAthlete,
-        coachId: demoIds.coach,
-        name: "Autumn 10 K",
-        description: "Six weeks to a 10 K: two easy runs, one session of intervals.",
-        startDate: addDays(weekStartOf(today), 7),
-        endDate: addDays(weekStartOf(today), 7 + 6 * 7 - 1),
-        createdAt: now,
-        updatedAt: now,
-      },
-      workouts: {
-        "draft-1": {
-          id: "draft-1",
-          planId: DRAFT_ID,
-          athleteId: demoIds.secondAthlete,
-          date: addDays(weekStartOf(today), 8),
-          title: "Easy run",
-          type: "easy",
-          distanceMetres: 5000,
-          durationSeconds: 1800,
-          zone: 2,
-        },
-        "draft-2": {
-          id: "draft-2",
-          planId: DRAFT_ID,
-          athleteId: demoIds.secondAthlete,
-          date: addDays(weekStartOf(today), 10),
-          title: "Intervals: 4 × 400 m",
-          type: "intervals",
-          distanceMetres: 8000,
-          durationSeconds: 2640,
-          zone: 4,
-        },
-      },
-    },
-  ];
-
   return {
-    coachId: demoIds.coach,
-    plans: [demoPlan(start, end, now)],
+    owner: demoIds.athlete,
+    plan: demoPlan(start, end, now),
     workouts,
     logs,
     strength,
-    drafts,
-    notes: [
-      // Today's run has no log yet (the import is still to come), so its notes stand alone.
-      { athleteId: demoIds.athlete, date: today, notes: { feeling: 6, comment: "Legs felt heavy for the first 3 km, then loosened up." } },
-      // A note with photos, on a day with a run.
+    diary: [
+      // Today's run has no log yet (the import is still to come), so its entry stands alone.
+      { athleteId: demoIds.athlete, date: today, entry: { feeling: 6, comment: "Legs felt heavy for the first 3 km, then loosened up." } },
+      // An entry with photos, on a day with a run.
       {
         athleteId: demoIds.athlete,
         date: addDays(today, -2),
-        notes: { feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km.", attachments: sampleAttachments(2, demoIds.athlete) },
+        entry: { feeling: 4, comment: "Left calf tight from the first kilometer. Eased off at 6 km.", attachments: sampleAttachments(2, demoIds.athlete) },
       },
-      // A check-in on a day with no run: how the athlete feels, said to the coach.
-      { athleteId: demoIds.athlete, date: addDays(today, -4), notes: { feeling: 5, comment: "Sleeping badly this week, and work is heavy. Not sure the long run will go well." } },
+      // An entry on a day with no run: how the athlete feels, in the training journal.
+      { athleteId: demoIds.athlete, date: addDays(today, -4), entry: { feeling: 5, comment: "Sleeping badly this week, and work is heavy. Not sure the long run will go well." } },
     ],
   };
 }

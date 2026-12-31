@@ -14,15 +14,13 @@ import { ReportInjuryForm } from "./components/ReportInjuryForm";
 export type InjuriesViewProps = {
   /** The athlete. Defaults to the signed-in user. */
   athleteId?: string;
-  /** A coach's view: the injuries, and no way to report or change them. */
-  readOnly?: boolean;
   /** Opens one injury. The page decides what opening means: a section of its own, or a panel. */
   onSelect?: (injuryId: string) => void;
 };
 
 // The athlete's injuries (FR-021): the open ones, worst first, and a way to report a new one; and the ones that healed.
-// A coach reads the same list, read only. An injury opens to its history, where it is updated and healed.
-export function InjuriesView({ athleteId: athleteIdProp, readOnly = false, onSelect }: InjuriesViewProps) {
+// An injury opens to its history, where it is updated and healed.
+export function InjuriesView({ athleteId: athleteIdProp, onSelect }: InjuriesViewProps) {
   const ports = useWellbeingPorts();
   const session = useSession();
   const athleteId = athleteIdProp ?? session.uid;
@@ -46,10 +44,10 @@ export function InjuriesView({ athleteId: athleteIdProp, readOnly = false, onSel
             Injuries
           </Title>
           <Text c="dimmed" size="sm">
-            {readOnly ? "What the athlete has reported, and how it has changed." : "Report an injury, and update it as it changes. Your coach can see injuries and photos."}
+            Report an injury, and update it as it changes.
           </Text>
         </Stack>
-        {!readOnly && !reporting ? (
+        {!reporting ? (
           <Button variant="default" style={{ flexShrink: 0 }} leftSection={<icons.add size={18} aria-hidden="true" />} onClick={() => { setReporting(true); setReported(null); }}>
             Report an injury
           </Button>
@@ -58,11 +56,11 @@ export function InjuriesView({ athleteId: athleteIdProp, readOnly = false, onSel
 
       {reported ? (
         <Alert role="status" variant="light" color="success" title="Injury reported">
-          {reported.title} is on your list, and your coach can see it.
+          {reported.title} is on your list.
         </Alert>
       ) : null}
 
-      {reporting && !readOnly ? (
+      {reporting ? (
         <Paper withBorder p="md" radius="md">
           <ReportInjuryForm
             athleteId={athleteId}
@@ -80,18 +78,14 @@ export function InjuriesView({ athleteId: athleteIdProp, readOnly = false, onSel
       {injuries.error ? <ErrorState message="Injuries could not be loaded. Check your connection and try again." onRetry={injuries.retry} /> : null}
 
       {!injuries.loading && !injuries.error && list.length === 0 && !reporting ? (
-        <EmptyState
-          icon={<icons.heartRate size={40} weight="duotone" />}
-          title="No injuries"
-          description={readOnly ? "The athlete has not reported any." : "Nothing to report. If something starts to hurt, add it here."}
-        />
+        <EmptyState icon={<icons.heartRate size={40} weight="duotone" />} title="No injuries" description="Nothing to report. If something starts to hurt, add it here." />
       ) : null}
 
       {open.length > 0 ? (
         <Stack gap="sm" component="ul" aria-label="Open injuries" style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {open.map((injury) => (
             <li key={injury.id}>
-              <InjuryCard injury={injury} readOnly={readOnly} onSelect={onSelect} />
+              <InjuryCard injury={injury} onSelect={onSelect} />
             </li>
           ))}
         </Stack>
@@ -105,7 +99,7 @@ export function InjuriesView({ athleteId: athleteIdProp, readOnly = false, onSel
           <Stack gap="xs" component="ul" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {healed.map((injury) => (
               <li key={injury.id}>
-                <InjuryCard injury={injury} readOnly={readOnly} onSelect={onSelect} />
+                <InjuryCard injury={injury} onSelect={onSelect} />
               </li>
             ))}
           </Stack>
@@ -115,7 +109,7 @@ export function InjuriesView({ athleteId: athleteIdProp, readOnly = false, onSel
   );
 }
 
-function InjuryCard({ injury, readOnly, onSelect }: { injury: Injury; readOnly: boolean; onSelect?: (injuryId: string) => void }) {
+function InjuryCard({ injury, onSelect }: { injury: Injury; onSelect?: (injuryId: string) => void }) {
   const isOpen = injury.status === "open";
   return (
     <Paper component="article" withBorder p="md" radius="md" aria-label={`${injury.title}, ${isOpen ? "open" : "healed"}`}>
@@ -137,7 +131,7 @@ function InjuryCard({ injury, readOnly, onSelect }: { injury: Injury; readOnly: 
       {onSelect ? (
         <Group mt="sm">
           <Button variant="subtle" size="compact-sm" onClick={() => onSelect(injury.id)} aria-label={`Open ${injury.title}`}>
-            {isOpen && !readOnly ? "Open and update" : "Open"}
+            {isOpen ? "Open and update" : "Open"}
           </Button>
         </Group>
       ) : null}

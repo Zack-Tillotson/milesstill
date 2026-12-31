@@ -54,13 +54,17 @@ export function parseDuration(text) {
   return parts.reduce((total, part) => total * 60 + part, 0);
 }
 
-/** Exactly one of --km, --mi and --meters, as meters. The API stores meters. */
-export function distanceMetres(flags) {
-  const given = ["km", "mi", "meters"].filter((name) => flags[name] !== undefined);
-  need(given.length === 1, "Give the distance with exactly one of --km, --mi or --meters.");
-  const value = Number(flags[given[0]]);
-  need(Number.isFinite(value) && value > 0, `--${given[0]} must be a number above zero.`);
-  const meters = given[0] === "km" ? value * 1000 : given[0] === "mi" ? value * METRES_PER_MILE : value;
+/**
+ * Exactly one of --km, --mi and --meters, as meters. A prefix names the flags for a second distance, such as "goal-" for
+ * --goal-km. The API stores meters.
+ */
+export function distanceMetres(flags, prefix = "") {
+  const units = ["km", "mi", "meters"].filter((unit) => flags[`${prefix}${unit}`] !== undefined);
+  need(units.length === 1, `Give the distance with exactly one of --${prefix}km, --${prefix}mi or --${prefix}meters.`);
+  const [unit] = units;
+  const value = Number(flags[`${prefix}${unit}`]);
+  need(Number.isFinite(value) && value > 0, `--${prefix}${unit} must be a number above zero.`);
+  const meters = unit === "km" ? value * 1000 : unit === "mi" ? value * METRES_PER_MILE : value;
   return Math.round(meters);
 }
 
@@ -91,6 +95,18 @@ function fields(flags, spec) {
   return body;
 }
 
+/** "yes" or "no", as true or false. */
+function yesNo(value, name) {
+  need(value === "yes" || value === "no", `--${name} must be yes or no.`);
+  return value === "yes";
+}
+
+/** "on" or "off", as true or false. */
+function onOff(value, name) {
+  need(value === "on" || value === "off", `--${name} must be on or off.`);
+  return value === "on";
+}
+
 function confirmed(flags, what) {
   need(flags.yes === true, `${what} Ask the person first, then run it again with --yes.`);
 }
@@ -108,11 +124,18 @@ function bodyFrom(flags) {
 
 const RUN_FIELDS = [["zone", "zone", "number"], ["feeling", "feeling", "number"], ["comment", "comment", "text"]];
 const STRENGTH_FIELDS = [["name", "name", "text"], ["zone", "zone", "number"], ["sets", "totalSets", "number"], ["reps", "totalReps", "number"]];
-const COACH_READS = ["plan", "week", "logs", "strength", "notes", "injuries"];
+const DIARY_FIELDS = [["feeling", "feeling", "number"], ["comment", "comment", "text"]];
+const CHECK_IN_FIELDS = [["note", "note", "text"], ["place", "place", "text"]];
+/** The race fields `set-race --clear` can remove, and the body field each one is. */
+const RACE_CLEARS = { "goal-distance": "goalDistanceMetres", "goal-pace": "goalPaceSecondsPerKm", units: "units" };
 
 /** command name to a function from { positional, flags } to { method, path, query?, body? }, and a one-line help. */
 export const COMMANDS = {
-  plan: ["plan", ({}) => ({ method: "GET", path: "/v1/me/plan" })],
+  plan: ["plan", () => ({ method: "GET", path: "/v1/me/plan" })],
+  "set-plan": [
+    "set-plan (--file plan.json | --json '{...}')   replaces the whole plan and its workouts",
+    ({ flags }) => ({ method: "PUT", path: "/v1/me/plan", body: bodyFrom(flags) }),
+  ],
   week: ["week FROM TO", ({ positional }) => ({ method: "GET", path: "/v1/me/week", query: range(positional) })],
   runs: ["runs FROM TO", ({ positional }) => ({ method: "GET", path: "/v1/me/logs", query: range(positional) })],
   "log-run": [
@@ -164,18 +187,18 @@ export const COMMANDS = {
     "delete-strength DATE ID --yes",
     ({ positional, flags }) => (confirmed(flags, "Deleting a session cannot be undone."), { method: "DELETE", path: `/v1/me/strength/${date(positional[0], "date")}/${positional[1]}` }),
   ],
-  notes: ["notes FROM TO", ({ positional }) => ({ method: "GET", path: "/v1/me/notes", query: range(positional) })],
-  "set-notes": [
-    "set-notes DATE [--feeling 1-10] [--comment TEXT]",
+  diary: ["diary FROM TO", ({ positional }) => ({ method: "GET", path: "/v1/me/diary", query: range(positional) })],
+  "set-diary": [
+    "set-diary DATE [--feeling 1-10] [--comment TEXT]   replaces the day's entry: a field left out is cleared",
     ({ positional, flags }) => {
-      const body = fields(flags, [["feeling", "feeling", "number"], ["comment", "comment", "text"]]);
-      need(Object.keys(body).length > 0, "Give --feeling, --comment, or both. To remove a day's notes use clear-notes.");
-      return { method: "PUT", path: `/v1/me/notes/${date(positional[0], "date")}`, body };
+      const body = fields(flags, DIARY_FIELDS);
+      need(Object.keys(body).length > 0, "Give --feeling, --comment, or both. To remove a day's entry use clear-diary.");
+      return { method: "PUT", path: `/v1/me/diary/${date(positional[0], "date")}`, body };
     },
   ],
-  "clear-notes": [
-    "clear-notes DATE --yes",
-    ({ positional, flags }) => (confirmed(flags, "This removes the day's notes."), { method: "PUT", path: `/v1/me/notes/${date(positional[0], "date")}`, body: {} }),
+  "clear-diary": [
+    "clear-diary DATE --yes",
+    ({ positional, flags }) => (confirmed(flags, "This removes the day's diary entry."), { method: "PUT", path: `/v1/me/diary/${date(positional[0], "date")}`, body: {} }),
   ],
   injuries: ["injuries", () => ({ method: "GET", path: "/v1/me/injuries" })],
   "report-injury": [
@@ -194,43 +217,38 @@ export const COMMANDS = {
     "heal-injury ID [--note TEXT]",
     ({ positional, flags }) => ({ method: "POST", path: `/v1/me/injuries/${positional[0]}/heal`, body: fields(flags, [["note", "note", "text"]]) }),
   ],
-  messages: ["messages [--limit N]", ({ flags }) => ({ method: "GET", path: "/v1/me/messages", query: flags.limit !== undefined ? { limit: flags.limit } : {} })],
-  "send-message": ["send-message --text TEXT", ({ flags }) => ({ method: "POST", path: "/v1/me/messages", body: { text: String(flags.text ?? "") } })],
-  comments: ["comments LOG_ID", ({ positional }) => ({ method: "GET", path: `/v1/me/logs/${positional[0]}/comments` })],
-  comment: ["comment LOG_ID --text TEXT", ({ positional, flags }) => ({ method: "POST", path: `/v1/me/logs/${positional[0]}/comments`, body: { text: String(flags.text ?? "") } })],
-  races: ["races", () => ({ method: "GET", path: "/v1/me/races" })],
-  "check-in": [
-    "check-in EVENT_ID --note TEXT [--place TEXT]",
-    ({ positional, flags }) => ({ method: "POST", path: `/v1/me/races/${positional[0]}/check-ins`, body: fields(flags, [["note", "note", "text"], ["place", "place", "text"]]) }),
-  ],
-
-  // Coach
-  roster: ["roster", () => ({ method: "GET", path: "/v1/coach/roster" })],
-  athlete: [
-    `athlete ATHLETE_ID ${COACH_READS.join("|")} [FROM TO]  (plan and injuries take no dates)`,
-    ({ positional }) => {
-      const [athleteId, resource] = positional;
-      need(COACH_READS.includes(resource), `Choose one of: ${COACH_READS.join(", ")}.`);
-      const dated = resource !== "plan" && resource !== "injuries";
-      return { method: "GET", path: `/v1/coach/athletes/${athleteId}/${resource}`, query: dated ? range(positional.slice(2)) : {} };
+  race: ["race", () => ({ method: "GET", path: "/v1/me/race" })],
+  "set-race": [
+    "set-race --name TEXT --date DATE [--notes TEXT] [--goal-km N | --goal-mi N | --goal-meters N] [--goal-pace M:SS] [--units km|mi] [--share-notes yes|no] [--share-check-ins yes|no] [--comments on|off] [--clear goal-distance,goal-pace,units]",
+    ({ flags }) => {
+      need(
+        flags.name !== undefined && flags.date !== undefined,
+        "set-race needs --name and --date each time, because a save sends both. To change other things, run race first and send its name and date back.",
+      );
+      const body = { name: String(flags.name), date: date(flags.date, "--date") };
+      if (flags.notes !== undefined) body.notes = String(flags.notes);
+      if (["goal-km", "goal-mi", "goal-meters"].some((name) => flags[name] !== undefined)) body.goalDistanceMetres = distanceMetres(flags, "goal-");
+      if (flags["goal-pace"] !== undefined) body.goalPaceSecondsPerKm = parseDuration(flags["goal-pace"]);
+      if (flags.units !== undefined) {
+        need(flags.units === "km" || flags.units === "mi", "--units must be km or mi.");
+        body.units = flags.units;
+      }
+      const shareFields = {};
+      if (flags["share-notes"] !== undefined) shareFields.notes = yesNo(flags["share-notes"], "share-notes");
+      if (flags["share-check-ins"] !== undefined) shareFields.checkIns = yesNo(flags["share-check-ins"], "share-check-ins");
+      if (Object.keys(shareFields).length > 0) body.shareFields = shareFields;
+      if (flags.comments !== undefined) body.commentsEnabled = onOff(flags.comments, "comments");
+      for (const name of String(flags.clear ?? "").split(",").filter(Boolean)) {
+        need(Object.hasOwn(RACE_CLEARS, name), `--clear cannot clear "${name}". Choose goal-distance, goal-pace or units.`);
+        need(!Object.hasOwn(body, RACE_CLEARS[name]), `--clear and a flag both name "${name}".`);
+        body[RACE_CLEARS[name]] = null;
+      }
+      return { method: "PUT", path: "/v1/me/race", body };
     },
   ],
-  "athlete-messages": ["athlete-messages ATHLETE_ID [--limit N]", ({ positional, flags }) => ({ method: "GET", path: `/v1/coach/athletes/${positional[0]}/messages`, query: flags.limit !== undefined ? { limit: flags.limit } : {} })],
-  "athlete-send-message": ["athlete-send-message ATHLETE_ID --text TEXT", ({ positional, flags }) => ({ method: "POST", path: `/v1/coach/athletes/${positional[0]}/messages`, body: { text: String(flags.text ?? "") } })],
-  "athlete-comments": ["athlete-comments ATHLETE_ID LOG_ID", ({ positional }) => ({ method: "GET", path: `/v1/coach/athletes/${positional[0]}/logs/${positional[1]}/comments` })],
-  "athlete-comment": ["athlete-comment ATHLETE_ID LOG_ID --text TEXT", ({ positional, flags }) => ({ method: "POST", path: `/v1/coach/athletes/${positional[0]}/logs/${positional[1]}/comments`, body: { text: String(flags.text ?? "") } })],
-  "save-plan": ["save-plan ATHLETE_ID (--file plan.json | --json '{...}')", ({ positional, flags }) => ({ method: "POST", path: `/v1/coach/athletes/${positional[0]}/plans`, body: bodyFrom(flags) })],
-  "remove-plan": [
-    "remove-plan ATHLETE_ID PLAN_ID --yes",
-    ({ positional, flags }) => (confirmed(flags, "Removing a plan deletes its workouts from the athlete's week."), { method: "DELETE", path: `/v1/coach/athletes/${positional[0]}/plans/${positional[1]}` }),
-  ],
-  "delete-draft": [
-    "delete-draft PLAN_ID --yes",
-    ({ positional, flags }) => (confirmed(flags, "Deleting a draft cannot be undone."), { method: "DELETE", path: `/v1/coach/plans/${positional[0]}` }),
-  ],
-  "assign-plan": [
-    "assign-plan ATHLETE_ID PLAN_ID --yes",
-    ({ positional, flags }) => (confirmed(flags, "Assigning a plan puts it in front of the athlete."), { method: "POST", path: `/v1/coach/athletes/${positional[0]}/plans/${positional[1]}/assign` }),
+  "check-in": [
+    "check-in --note TEXT [--place TEXT]",
+    ({ flags }) => ({ method: "POST", path: "/v1/me/race/check-ins", body: fields(flags, CHECK_IN_FIELDS) }),
   ],
 
   // Any route, for what the commands above do not cover.
@@ -312,7 +330,7 @@ export async function run(argv, env = process.env, fetchImpl = fetch) {
   }
   const retryAfter = response.headers?.get?.("retry-after");
   if (body?.error?.code === "missing-scope") {
-    body.error.hint = "An athlete's key runs plan, week, runs and the other athlete commands. A coach's key runs roster, athlete, save-plan and assign-plan, and never holds athlete scopes. Choose a command your key's scopes allow, or make a key with the scope in Account, Agent access.";
+    body.error.hint = "This key does not hold the scope this command needs. Make a new key in Miles Still under Account, then Agent access, with that scope. SKILL.md lists the scope each command needs.";
   }
   return { status: response.status, body, ...(retryAfter ? { retryAfter } : {}) };
 }

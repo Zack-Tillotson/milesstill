@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, Stack, Text, Title } from "@mantine/core";
-import { CoachNote, Num } from "@milesstill/core";
+import { Num, TrainingNote } from "@milesstill/core";
 import { useUnits } from "@milesstill/identity";
 import { formatLocalDateTime, formatWeekdayDateKey } from "../../../model/dates";
 import { raceFigures } from "../../../model/goals";
@@ -33,7 +33,7 @@ export function RaceBody({ race, linkId, onPosted, onGone }: Props) {
         ))}
       </Stack>
 
-      {race.coachNotes ? <CoachNote>{race.coachNotes}</CoachNote> : null}
+      {race.notes ? <TrainingNote>{race.notes}</TrainingNote> : null}
 
       <Stack component="section" gap="sm" aria-labelledby="race-check-ins">
         <Title order={2} size="h3" id="race-check-ins">

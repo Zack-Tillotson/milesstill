@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import { Button } from "@mantine/core";
-import { useAuth } from "../../auth/AuthProvider";
 import { SiteHeader } from "../Shared/SiteHeader";
 import classes from "./Landing.module.css";
 import { SkipLink } from "../Shared/SkipLink";
 import { ClosingBand } from "./components/ClosingBand";
-import { CoachBand } from "./components/CoachBand";
 import { Differentiators } from "./components/Differentiators";
 import { FactsStrip } from "./components/FactsStrip";
 import { Hero } from "./components/Hero";
@@ -16,16 +14,13 @@ import { InlineCta } from "./components/InlineCta";
 import { ProductShowcase } from "./components/ProductShowcase";
 import { SiteFooter } from "./components/SiteFooter";
 
-// The public front page (D-121): who the app is for, how it works, the screens that do it, what is different, and one
-// action, repeated. The story lives on /why-miles-still/. It is static content; the only thing that changes is the
-// sign-in button, which follows the auth state. The button is never disabled: a visitor who is already signed in is sent
-// on from the sign-in page.
+// The public front page (D-121): a light advert for one runner's race. It says what the app is, what the people who follow
+// will see, and gives one action, repeated: open the app. A signed-out visitor goes through sign-in from there. The story
+// lives on /why-miles-still/. The header follows the auth state (Log in, or Open app). The button is never disabled.
 export function LandingView() {
-  const { status } = useAuth();
-  const signedIn = status === "signed-in";
   const action = (
-    <Button component={Link} href={signedIn ? "/app/" : "/sign-in/"} size="lg" className={classes.cta}>
-      {signedIn ? "Open app" : "Log in"}
+    <Button component={Link} href="/app/" size="lg" className={classes.cta}>
+      Open the app
     </Button>
   );
 
@@ -40,7 +35,6 @@ export function LandingView() {
         <InlineCta action={action} />
         <Differentiators />
         <FactsStrip />
-        <CoachBand />
         <ClosingBand action={action} />
       </main>
       <SiteFooter />

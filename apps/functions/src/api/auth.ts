@@ -1,15 +1,14 @@
 // Who is calling the API (D-124). A key is looked up by its id, compared by the hash of its secret, and checked for
-// revocation and expiry. The account's status and roles are read fresh on every request, so a suspension or a lost role
-// applies at once, and a key never holds a scope its person no longer may hold.
-import { parseRoles, type Role } from "@milesstill/identity/roles";
-import { AGENT_SCOPE_INFO, agentKeyStatus, isAgentScope, scopesAllowedFor, type AgentScope } from "@milesstill/identity/model/agentKeys";
-import { agentKeyIndexPath, agentKeyPath, userRolesPath, userStatusPath } from "@milesstill/firebase/paths";
+// revocation and expiry. The owner claim is read fresh on every request, so a key stops working once the owner is no longer
+// the owner.
+import { AGENT_SCOPE_INFO, agentKeyStatus, isAgentScope, type AgentScope } from "@milesstill/identity/model/agentKeys";
+import { agentKeyIndexPath, agentKeyPath } from "@milesstill/firebase/paths";
 import type { Deps } from "../lib/deps";
 import type { StoredAgentKey } from "../callables/agentKeys";
 import { ApiError } from "./errors";
 import { parseAgentKey, secretMatches } from "./keyCrypto";
 
-export type Principal = { uid: string; keyId: string; roles: Role[]; scopes: AgentScope[] };
+export type Principal = { uid: string; keyId: string; scopes: AgentScope[] };
 
 /** How often `lastUsedAt` is written. Each request would otherwise write to the database. */
 const LAST_USED_EVERY_MS = 10 * 60 * 1000;
@@ -34,17 +33,14 @@ export async function authenticate(header: string | undefined, deps: Deps): Prom
   const now = deps.now();
   if (agentKeyStatus(record, now) !== "active") throw invalid();
 
-  const [roleValue, status] = await Promise.all([deps.db.ref(userRolesPath(uid)).get(), deps.db.ref(userStatusPath(uid)).get()]);
-  if (status.val() !== "active") throw new ApiError(403, "account-not-active", "This account cannot use the API.");
-  const roles = parseRoles(roleValue.val());
-  // Only the scopes the person's roles still allow.
-  const allowed = new Set(scopesAllowedFor(roles));
-  const scopes = (Array.isArray(record.scopes) ? record.scopes : []).filter((scope): scope is AgentScope => isAgentScope(scope) && allowed.has(scope));
+  const owner = await deps.auth.getUser(uid).then((user) => user.customClaims?.owner === true, () => false);
+  if (!owner) throw new ApiError(403, "not-owner", "Only the owner of this site can use the API.");
+  const scopes = (Array.isArray(record.scopes) ? record.scopes : []).filter((scope): scope is AgentScope => isAgentScope(scope));
 
   if (record.lastUsedAt === undefined || now - record.lastUsedAt > LAST_USED_EVERY_MS) {
     await deps.db.ref(agentKeyPath(uid, parsed.keyId)).update({ lastUsedAt: now });
   }
-  return { uid, keyId: parsed.keyId, roles, scopes };
+  return { uid, keyId: parsed.keyId, scopes };
 }
 
 /** Throws when the key lacks the scope. */

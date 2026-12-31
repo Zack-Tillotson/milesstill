@@ -18,20 +18,24 @@ function render(authStatus: AuthStatus): string {
 const links = (html: string) => [...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1].replace(/(.)\/$/, "$1"));
 
 describe("LandingView", () => {
-  it("never disables the sign-in buttons, even before the sign-in state is known", () => {
+  it("never disables the links, even before the sign-in state is known", () => {
     for (const authStatus of ["loading", "signed-out"] as const) {
       const html = render(authStatus);
       // The stylesheet mentions :disabled, so look at the links themselves.
       expect(html).not.toMatch(/<a [^>]*(disabled|data-disabled)/);
       expect(html).toContain(">Log in<");
-      expect(html).not.toContain("Log in with Google");
     }
   });
 
-  it("offers the app to a signed-in visitor: in the header, the hero, between sections and at the close", () => {
-    const html = render("signed-in");
-    expect(html.match(/Open app/g)).toHaveLength(4);
-    expect(html).not.toContain("Log in with Google");
+  it("keeps Log in in the header until the visitor is signed in, then offers Open app", () => {
+    expect(render("signed-out")).not.toContain("Open app");
+    expect(render("signed-in").match(/Open app/g)).toHaveLength(1);
+  });
+
+  it("offers one action, Open the app, in the hero, between sections and at the close, and it goes to the app", () => {
+    const html = render("signed-out");
+    expect(html.match(/>Open the app</g)).toHaveLength(3);
+    expect(links(html).filter((href) => href === "/app")).toHaveLength(3);
   });
 
   it("has a skip link, a main landmark it points to, and one h1", () => {
@@ -41,17 +45,16 @@ describe("LandingView", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
 
-  it("sells the product in order: hero, how it works, the plan, the check-in, the coach, what is different, facts, coaches, close", () => {
+  it("sells the product in order: hero, how it works, the plan, the diary, the race, what is different, facts, close", () => {
     const html = render("signed-out");
     const order = [
       "hero-title",
       "how-title",
       "plan-title",
-      "check-in-title",
-      "coach-title",
+      "diary-title",
+      "race-title",
       "different-title",
       "facts-title",
-      "coaches-title",
       "closing-title",
     ];
     const positions = order.map((id) => html.indexOf(`id="${id}"`));
@@ -74,16 +77,10 @@ describe("LandingView", () => {
     expect(html).not.toContain("eight kilometers");
   });
 
-  it("offers the log-in action in the hero, between sections, and at the close", () => {
-    const html = render("signed-out");
-    expect(html.match(/>Log in</g)?.length ?? 0).toBeGreaterThanOrEqual(4);
-    expect(html).not.toContain("Log in with Google");
-  });
-
-  it("has a route for coaches, which goes to the sign-in page", () => {
-    const html = render("signed-out");
-    expect(html).toContain("Coaching athletes?");
-    expect(html.match(/>Apply to coach</g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  it("says what the app is for, one runner's race, and says nothing about coaches, applications or invitations", () => {
+    const text = render("signed-out").replace(/<[^>]+>/g, " ");
+    expect(text).toContain("one runner");
+    expect(text).not.toMatch(/coach|apply|application|invit/i);
   });
 
   it("claims only what can be checked: no ratings, counts or quotes", () => {

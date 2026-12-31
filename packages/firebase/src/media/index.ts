@@ -1,6 +1,6 @@
 // The media port over Cloud Storage and the getAttachmentUrls callable (D-117). Uploads go straight to Storage under the
 // signed-in user's name, and the storage rules decide whether they are allowed. Reads never touch Storage directly: a function
-// checks the coaching relationship and returns a link that works for 15 minutes.
+// checks that the caller is the owner and returns a link that works for 15 minutes.
 import { deleteObject, getStorage, ref, uploadBytesResumable } from "firebase/storage";
 import { MAX_URLS_PER_CALL, attachmentPath, type AttachmentUrl, type MediaPort } from "@milesstill/media";
 import type { DataDeps } from "../data";

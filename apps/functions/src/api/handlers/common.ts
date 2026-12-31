@@ -1,8 +1,7 @@
-// Helpers every handler shares: dates and ranges from the query, the active-relationship check, and reading a day-keyed list.
+// Helpers every handler shares: dates and ranges from the query, and reading a day-keyed list.
 import { addDays, isDateKey, type DateKey } from "@milesstill/shared";
-import { relationshipPath } from "@milesstill/firebase/paths";
 import type { Deps } from "../../lib/deps";
-import { utcDateKey } from "../../summary/clientSummary";
+import { utcDateKey } from "../../lib/dates";
 import { ApiError } from "../errors";
 
 /** The longest range one request may read. A wider read is several requests. */
@@ -28,12 +27,6 @@ export function rangeOf(query: Record<string, string | undefined>): { from: Date
  */
 export function latestAllowedDay(deps: Deps): DateKey {
   return addDays(utcDateKey(deps.now()), 1);
-}
-
-/** A coach may read and write for an athlete only while their relationship is active. */
-export async function requireActiveRelationship(deps: Deps, coachId: string, athleteId: string): Promise<void> {
-  const status = (await deps.db.ref(`${relationshipPath(coachId, athleteId)}/status`).get()).val();
-  if (status !== "active") throw new ApiError(403, "no-active-relationship", "You do not coach this athlete.");
 }
 
 type Dated<T> = Record<string, Record<string, T> | null> | null;

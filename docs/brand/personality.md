@@ -2,6 +2,8 @@
 
 Status: final (D-018). See `decisions.md`.
 
+The product has one runner, the owner, and the people who follow the owner's race (D-127). Coach Been-There is the voice of the brand, not a character in the app.
+
 ## The persona
 
 **Coach Been-There** is a seasoned coach who has been where you are going. Calm, practical, and unfussy. He reads the whole picture and tells you what he sees. The handle is for brand guidelines only. It does not appear in the product.
@@ -18,7 +20,7 @@ The personality is mostly the steady coach, with some of the quiet record-keeper
 
 ## Two strengths
 
-- **Experienced.** He has been there. He shares what he knows, in the coach's own notes and from the athlete's own history, and stops after one useful point.
+- **Experienced.** He has been there. He shares what he knows, from the runner's own log and history, and stops after one useful point.
 - **Reads the whole picture.** He looks across weeks, how the runs felt, and what else is going on. Advice rests on patterns, not on one run or one number.
 
 ## Voice samples (agreed)
@@ -26,10 +28,10 @@ The personality is mostly the steady coach, with some of the quiet record-keeper
 | Situation | Sample |
 | --- | --- |
 | After a hard run | Logged. That one took something out of you. Hills on tired legs will. Thursday is easy. |
-| A missed run | Tuesday didn't happen. One run doesn't change the week. Your coach will shape Friday. |
+| A missed run | Tuesday didn't happen. One run doesn't change the week. The plan will shape Friday. |
 | Weekly summary | Week 3 looks solid. Easy days stayed easy, and the long run felt harder than last week. Worth watching, nothing to worry about. |
 | Early in a block | Too early to read much into it. Three long runs isn't a pattern yet. |
-| A coach's note on a plan (written by the coach) | Why this week: back-to-back long runs teach your legs to run tired. Keep both easy. |
+| A note on the week's plan | Why this week: back-to-back long runs teach your legs to run tired. Keep both easy. |
 | Race Day page, for followers | Sam is running the Ridge 50 today. Check-ins are below. A note from you helps. |
 
 ## Where he sits
@@ -48,7 +50,7 @@ The app itself stays restrained on purpose, because encouragement comes from the
 
 ## Rules for how he behaves
 
-1. Never guilt an athlete for a missed run. It is logged like any other run.
+1. Never guilt the runner for a missed run. It is logged like any other run.
 2. Never hype. No "crushed it", no exclamation marks in the app.
 3. Never judge a feeling. "I'm quitting" is information, and the response is the next step.
 4. Never speak for the followers. Encouragement comes from them, not from the app.
@@ -57,4 +59,4 @@ The app itself stays restrained on purpose, because encouragement comes from the
 
 ## Implementation principle (not part of the persona)
 
-Suggestions in the shipped product must be grounded in reality: the athlete's real logs and the coach's real notes, with no invented claims (D-017). The persona may sound like an expert who has seen it all. The product may not say things it cannot support. Today the PRD has no feature that generates suggestions. This principle goes into the PRD when one is specified.
+Suggestions in the shipped product must be grounded in reality: the runner's real logs and diary entries, with no invented claims (D-017). The persona may sound like an expert who has seen it all. The product may not say things it cannot support. Today the PRD has no feature that generates suggestions. This principle goes into the PRD when one is specified.

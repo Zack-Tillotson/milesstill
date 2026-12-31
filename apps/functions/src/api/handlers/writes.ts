@@ -2,12 +2,6 @@
 // record to the same path. The database rules are not consulted (the Admin SDK), so each rule the rules leave out is checked
 // here: the manual-only rule, the day, the relationship, and the field limits the rules are looser than.
 import {
-  checkComment,
-  checkMessageText,
-  messageRecord,
-  metaAfterMessage,
-} from "@milesstill/messaging/model";
-import {
   type Feeling,
   type NotesForm,
   editRunLog,
@@ -26,11 +20,11 @@ import {
 import { MAX_CHECK_IN_NOTE_LENGTH, MAX_CHECK_IN_PLACE_LENGTH } from "@milesstill/race-day/model/checkInForm";
 import { healInjury, isSeverity, reportInjury, updateInjury, validateReport, validateUpdate, type Injury, type InjuryUpdate, type Severity } from "@milesstill/wellbeing/model";
 import type { DateKey } from "@milesstill/shared";
-import { conversationMetaPath, injuryPath, injuryUpdatePath, logCommentPath, logPath, messagePath, raceCheckInPath, raceEventPath, reflectionPath, strengthSessionPath, userProfilePath } from "@milesstill/firebase/paths";
+import { injuryPath, injuryUpdatePath, logPath, raceCheckInPath, racePath, reflectionPath, strengthSessionPath, userProfilePath } from "@milesstill/firebase/paths";
 import type { Deps } from "../../lib/deps";
 import { clean } from "../../lib/accounts";
 import { ApiError, underRules } from "../errors";
-import { latestAllowedDay, objectBody, requireActiveRelationship } from "./common";
+import { latestAllowedDay, objectBody } from "./common";
 
 const MAX_NAME = 80;
 
@@ -194,9 +188,9 @@ export async function removeStrength(deps: Deps, athleteId: string, date: DateKe
   await deps.db.ref(strengthSessionPath(athleteId, date, id)).remove();
 }
 
-// ---- Check-in notes -----------------------------------------------------------------------------------------------------
+// ---- Diary entries ------------------------------------------------------------------------------------------------------
 
-export async function writeNotes(deps: Deps, athleteId: string, date: DateKey, body: unknown): Promise<{ notes: object | null }> {
+export async function writeDiary(deps: Deps, athleteId: string, date: DateKey, body: unknown): Promise<{ notes: object | null }> {
   const input = objectBody(body);
   const feeling = (optionalNumber(input.feeling, "feeling") ?? null) as Feeling | null;
   const comment = optionalText(input.comment, "comment", 2000) ?? "";
@@ -296,60 +290,21 @@ export async function healInjuryFor(deps: Deps, athleteId: string, injuryId: str
   return update;
 }
 
-// ---- Messages and comments ----------------------------------------------------------------------------------------------
-
-/** Sends a message in the athlete's conversation with their coach. The sender is the athlete or the coach. */
-export async function sendMessage(deps: Deps, athleteId: string, senderId: string, body: unknown): Promise<{ id: string; sentAt: number }> {
-  const input = objectBody(body);
-  const check = checkMessageText(typeof input.text === "string" ? input.text : "");
-  if (!check.ok) throw new ApiError(422, "invalid", check.reason === "empty" ? "text: Write a message first." : "text: That message is too long.");
-  const coachId = (await deps.db.ref(`athleteCoach/${athleteId}`).get()).val();
-  if (typeof coachId !== "string") throw new ApiError(403, "no-coach", "This athlete has no coach yet.");
-  await requireActiveRelationship(deps, coachId, athleteId);
-  const id = deps.newId();
-  const sentAt = deps.now();
-  const message = messageRecord({ id, senderId, text: check.text, sentAt });
-  await deps.db.ref().update({
-    [messagePath(athleteId, id)]: clean(message),
-    [conversationMetaPath(athleteId)]: metaAfterMessage({ athleteId, coachId }, senderId, sentAt),
-  });
-  return { id, sentAt };
-}
-
-/** Comments on one of the athlete's runs. The author is the athlete or the coach, with an active relationship. */
-export async function commentOnRun(deps: Deps, athleteId: string, logId: string, authorId: string, body: unknown): Promise<{ id: string; createdAt: number }> {
-  const input = objectBody(body);
-  const check = checkComment(typeof input.text === "string" ? input.text : "", []);
-  if (!check.ok) throw new ApiError(422, "invalid", check.reason === "empty" ? "text: Write a comment first." : "text: That comment is too long.");
-  const coachId = (await deps.db.ref(`athleteCoach/${athleteId}`).get()).val();
-  if (typeof coachId !== "string") throw new ApiError(403, "no-coach", "This athlete has no coach yet.");
-  await requireActiveRelationship(deps, coachId, athleteId);
-  const profile = (await deps.db.ref(userProfilePath(authorId)).get()).val() as { displayName?: string } | null;
-  const id = deps.newId();
-  const createdAt = deps.now();
-  await deps.db.ref(logCommentPath(athleteId, logId, id)).set({
-    authorId,
-    authorDisplayName: (profile?.displayName ?? "Member").slice(0, 100),
-    text: check.text,
-    createdAt,
-  });
-  return { id, createdAt };
-}
-
 // ---- Race check-ins -----------------------------------------------------------------------------------------------------
 
-export async function addRaceCheckIn(deps: Deps, athleteId: string, eventId: string, body: unknown): Promise<{ id: string; time: number }> {
+export async function addRaceCheckIn(deps: Deps, athleteId: string, body: unknown): Promise<{ id: string; time: number }> {
   const input = objectBody(body);
   const note = typeof input.note === "string" ? input.note.trim() : "";
   if (note.length < 1 || note.length > MAX_CHECK_IN_NOTE_LENGTH) throw new ApiError(422, "invalid", `note: Write what is happening, up to ${MAX_CHECK_IN_NOTE_LENGTH} characters.`);
   if (input.place !== undefined && typeof input.place !== "string") throw new ApiError(422, "invalid", "place: Use text, such as Mile 18.");
   const place = typeof input.place === "string" ? input.place.trim() : "";
   if (place.length > MAX_CHECK_IN_PLACE_LENGTH) throw new ApiError(422, "invalid", `place: Use ${MAX_CHECK_IN_PLACE_LENGTH} characters or fewer.`);
-  const event = (await deps.db.ref(raceEventPath(athleteId, eventId)).get()).val();
-  if (!event) throw new ApiError(404, "not-found", "That race event was not found.");
+  // The owner's race is the one the check-in hangs on. Without a race there is nothing to check in to.
+  const race = (await deps.db.ref(racePath(athleteId)).get()).val();
+  if (!race) throw new ApiError(404, "not-found", "There is no race yet. Save the race first.");
   const id = deps.newId();
   const time = deps.now();
-  await deps.db.ref(raceCheckInPath(athleteId, eventId, id)).set({ id, time, note, ...(place ? { place } : {}), source: "manual" });
+  await deps.db.ref(raceCheckInPath(athleteId, id)).set({ id, time, note, ...(place ? { place } : {}), source: "manual" });
   return { id, time };
 }
 

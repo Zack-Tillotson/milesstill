@@ -14,15 +14,11 @@ import type { PlannedWorkout, RunLog } from "../../model/records";
 import { DayDetail } from "./components/DayDetail";
 
 export type WeekPlanViewProps = {
-  /** The athlete whose week this is. Defaults to the signed-in user. A coach passes the athlete's id. */
-  athleteId?: string;
-  /** A coach's read-only view: no links to log or edit. */
-  readOnly?: boolean;
-  /** The link to log the run for a planned workout (FR-009). Not shown when readOnly. */
+  /** The link to log the run for a planned workout (FR-009). */
   logHref?: (workoutId: string) => string;
   /** The link to edit an existing run, from its `logRef` (see model/logRef.ts). */
   editLogHref?: (logRef: string) => string;
-  /** The link to log or edit a strength session on a day (D-123). Not shown when readOnly. */
+  /** The link to log or edit a strength session on a day (D-123). */
   strengthHref?: (date: DateKey, sessionId?: string) => string;
   /** The day to open on. Defaults to today. */
   initialDate?: DateKey;
@@ -35,10 +31,10 @@ function useToday(): DateKey {
 
 // The athlete's week (FR-008): seven days with their status, the selected day's planned runs and logged runs,
 // and the week before and after. Live, so a run logged on another device appears here.
-export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHref, editLogHref, strengthHref, initialDate }: WeekPlanViewProps) {
+export function WeekPlanView({ logHref, editLogHref, strengthHref, initialDate }: WeekPlanViewProps) {
   const ports = useTrainingPorts();
   const session = useSession();
-  const athleteId = athleteIdProp ?? session.uid;
+  const athleteId = session.uid;
   const today = useToday();
 
   const [selected, setSelected] = useState<DateKey>(initialDate ?? today);
@@ -56,7 +52,7 @@ export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHr
   );
   // Strength is an extra: if it cannot be read, the week still shows the runs (see useStrengthSessions).
   const sessions = useStrengthSessions(athleteId, range, "weekplan");
-  const plan = useAsyncValue(() => ports.plans.getActivePlan(athleteId), `plan|${athleteId}`);
+  const plan = useAsyncValue(() => ports.plans.getPlan(athleteId), `plan|${athleteId}`);
 
   const loading = workouts.loading || logs.loading || sessions.loading || plan.loading;
   const failure = workouts.error ?? logs.error ?? plan.error;
@@ -72,8 +68,8 @@ export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHr
 
   const header = (
     <PageHeader
-      title={readOnly ? "Training week" : "This week"}
-      description={plan.data ? plan.data.name : "No plan is assigned yet."}
+      title="This week"
+      description={plan.data ? plan.data.description : "You have no plan yet."}
       actions={
         <Group gap="xs" wrap="nowrap">
           <ActionIcon variant="default" size="lg" aria-label="Previous week" onClick={() => moveWeek(-1)}>
@@ -123,8 +119,8 @@ export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHr
         {header}
         <EmptyState
           icon={<icons.plan size={40} weight="duotone" />}
-          title="No plan assigned yet"
-          description="Your coach has not assigned a plan. Runs you log still appear here."
+          title="No plan yet"
+          description="Make your plan on the Plan page. Runs you log still appear here."
         />
       </Stack>
     );
@@ -151,7 +147,6 @@ export function WeekPlanView({ athleteId: athleteIdProp, readOnly = false, logHr
         workouts={dayWorkouts}
         logs={dayLogs}
         sessions={weekSessions.filter((s) => s.date === selected)}
-        readOnly={readOnly}
         logHref={logHref}
         editLogHref={editLogHref}
         strengthHref={strengthHref}

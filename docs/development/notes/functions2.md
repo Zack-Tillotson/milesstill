@@ -1,5 +1,7 @@
 # Notes: background functions (summary, notifications, Garmin import)
 
+> Partly removed in the single-owner refactor (commits 37ebaf2, 1b2ee59 and 7546891, ADR-026). The coach summary (`coachDashboards`), the summary triggers for relationships, messages and comments, and the message, comment and plan notifications are gone. The Garmin import and the import notice still hold, and the Garmin connection is limited to the owner through `GARMIN_ALLOWED_UIDS`.
+
 Working notes from the functions second work package (branch `wp/fn2`). The package is `apps/functions`; its README has the rules. Where this file and `api.md` or the HLD disagree, the choices below were taken on purpose. The lead folds them into the HLD and DLD. Nothing was merged to main.
 
 ## What was built

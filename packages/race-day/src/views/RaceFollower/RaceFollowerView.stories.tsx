@@ -1,8 +1,14 @@
 // Untyped Storybook CSF: packages/race-day has no @storybook/react-vite dependency, and adding one is not in this package's brief.
 import type { ReactNode } from "react";
 import { RaceDayProvider } from "../../RaceDayProvider";
-import { DEMO_ENDED_LINK, DEMO_MARATHON_ID, DEMO_MARATHON_LINK, createMemoryRaceDayPorts, demoEvents, demoRaceDay, type RaceDaySeed } from "../../memory";
+import { DEMO_RACE_LINK, createMemoryRaceDayPorts, demoRace, demoRaceDay, type RaceDaySeed } from "../../memory";
+import { raceDeactivationAt } from "../../model/records";
+import { addDays, dateKeyOf } from "@milesstill/shared";
 import { RaceFollowerView } from "./RaceFollowerView";
+
+// A race whose day has passed, so its link has ended.
+const endedDate = addDays(dateKeyOf(new Date()), -60);
+const endedRace = { ...demoRace, date: endedDate, deactivatesAt: raceDeactivationAt(endedDate) };
 
 // The follower page is public, so its stories have no session, only the follower's port.
 function withFollower(seed: RaceDaySeed) {
@@ -43,7 +49,7 @@ async function postAComment({ canvasElement }: { canvasElement: HTMLElement }) {
 export default {
   title: "Race Day/Views/RaceFollower",
   component: RaceFollowerView,
-  args: { linkId: DEMO_MARATHON_LINK },
+  args: { linkId: DEMO_RACE_LINK },
 };
 
 export const Loading = {
@@ -59,10 +65,7 @@ export const LiveRace = {
 export const CommentsOff = {
   args: {},
   decorators: [
-    withFollower({
-      ...demoRaceDay,
-      events: demoEvents.map((e) => (e.id === DEMO_MARATHON_ID ? { ...e, commentsEnabled: false } : e)),
-    }),
+    withFollower({ ...demoRaceDay, race: { ...demoRace, commentsEnabled: false } }),
   ],
 };
 
@@ -73,8 +76,8 @@ export const NotFound = {
 
 // A race that has ended: its link is past its end, so the follower sees the same not-found page.
 export const Ended = {
-  args: { linkId: DEMO_ENDED_LINK },
-  decorators: [withFollower(demoRaceDay)],
+  args: { linkId: DEMO_RACE_LINK },
+  decorators: [withFollower({ ...demoRaceDay, race: endedRace })],
 };
 
 // Posting a comment: the form is filled in and posted, and the function says the follower has posted too often.
@@ -91,8 +94,8 @@ export const PostingComment = {
   play: postAComment,
 };
 
-// A race the athlete set to kilometers. Everyone sees kilometers, whatever their own setting.
+// A race the owner set to kilometers. Everyone sees kilometers, whatever their own setting.
 export const InKilometres = {
-  args: { linkId: DEMO_ENDED_LINK },
-  decorators: [withFollower(demoRaceDay)],
+  args: { linkId: DEMO_RACE_LINK },
+  decorators: [withFollower({ ...demoRaceDay, race: { ...demoRace, units: "km" } })],
 };

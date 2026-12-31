@@ -25,7 +25,6 @@ export {
   type LogSource,
   type MatchSource,
   type Plan,
-  type PlanDraft,
   type PlannedWorkout,
   type RunLog,
   type WorkoutType,
@@ -40,7 +39,7 @@ export { formatPace, paceSecondsPerUnit, type PaceUnit } from "./pace";
 export { SAME_RUN_DISTANCE_TOLERANCE, findManualMatch, matchActivityToWorkout, type MatchResult } from "./matching";
 export { applyImport, editRunLog, isEdited, linkManualLog, newRunLog, resetPatch, type CreateLogInput, type LogPatch } from "./runLog";
 export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./logValidation";
-export { MAX_WORKOUTS_PER_PLAN, activePlanFor, buildPlanDraft, type SavePlanInput } from "./plan";
+export { MAX_WORKOUTS_PER_PLAN, buildPlan, type SavePlanInput } from "./plan";
 export { logRef, parseLogRef } from "./logRef";
 export {
   formatDayMonth,

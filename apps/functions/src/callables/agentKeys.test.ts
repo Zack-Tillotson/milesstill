@@ -5,7 +5,7 @@ import { hashSecret, parseAgentKey } from "../api/keyCrypto";
 import { createAgentKey, listAgentKeys, revokeAgentKey } from "./agentKeys";
 
 const DAY = 24 * 60 * 60 * 1000;
-const asAthlete = (env: ReturnType<typeof testEnv>) => seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+const asAthlete = (env: ReturnType<typeof testEnv>) => seedAccount(env, "ath", { owner: true });
 
 describe("createAgentKey", () => {
   it("refuses a caller who is not signed in", async () => {
@@ -13,14 +13,7 @@ describe("createAgentKey", () => {
     await expectCode(createAgentKey.handle(asUser(null, { name: "A", scopes: ["plan:read"] }), env.deps), "unauthenticated");
   });
 
-  it("refuses a suspended account, which cannot make keys", async () => {
-    const env = testEnv();
-    seedAccount(env, "ath", { roles: ["athlete"], status: "suspended" });
-    await expectCode(createAgentKey.handle(asUser("ath", { name: "A", scopes: ["plan:read"] }), env.deps), "permission-denied");
-    expect(env.db.value(agentKeysPath("ath"))).toBeNull();
-  });
-
-  it("refuses a name that is blank or longer than 60 characters, and no scopes", async () => {
+    it("refuses a name that is blank or longer than 60 characters, and no scopes", async () => {
     const env = testEnv();
     asAthlete(env);
     await expectCode(createAgentKey.handle(asUser("ath", { name: "   ", scopes: ["plan:read"] }), env.deps), "invalid-argument");
@@ -34,13 +27,7 @@ describe("createAgentKey", () => {
     await expectCode(createAgentKey.handle(asUser("ath", { name: "A", scopes: ["admin:everything"] }), env.deps), "invalid-argument");
   });
 
-  it("refuses a scope the account's roles do not allow, so a key is never wider than the person", async () => {
-    const env = testEnv();
-    asAthlete(env);
-    await expectCode(createAgentKey.handle(asUser("ath", { name: "A", scopes: ["plan:read", "roster:read"] }), env.deps), "permission-denied");
-  });
-
-  it("refuses a lifetime that is not on the list, so a key cannot be made to last for ever", async () => {
+    it("refuses a lifetime that is not on the list, so a key cannot be made to last for ever", async () => {
     const env = testEnv();
     asAthlete(env);
     await expectCode(createAgentKey.handle(asUser("ath", { name: "A", scopes: ["plan:read"], lifetimeDays: 3650 }), env.deps), "invalid-argument");
@@ -99,7 +86,7 @@ describe("listAgentKeys", () => {
   it("never lists another person's keys", async () => {
     const env = testEnv();
     asAthlete(env);
-    seedAccount(env, "other", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "other", { owner: true });
     await createAgentKey.handle(asUser("other", { name: "Theirs", scopes: ["plan:read"] }), env.deps);
     const { keys } = await listAgentKeys.handle(asUser("ath", {}), env.deps);
     expect(keys).toEqual([]);
@@ -119,7 +106,7 @@ describe("revokeAgentKey", () => {
   it("refuses to revoke another person's key, as if it did not exist", async () => {
     const env = testEnv();
     asAthlete(env);
-    seedAccount(env, "other", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "other", { owner: true });
     const theirs = await createAgentKey.handle(asUser("other", { name: "Theirs", scopes: ["plan:read"] }), env.deps);
     await expectCode(revokeAgentKey.handle(asUser("ath", { keyId: theirs.keyId }), env.deps), "not-found");
     expect(env.db.value(agentKeyPath("other", theirs.keyId))).not.toHaveProperty("revokedAt");

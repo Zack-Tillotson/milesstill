@@ -4,7 +4,9 @@ import { readFirebaseConfig } from "@milesstill/firebase/config";
 
 // Fail the build before anything is compiled if the Firebase config is missing or blank.
 // Next.js loads .env.local before it reads this file, so the values are already set here.
-readFirebaseConfig({
+// With the emulator switch on (development only), the app uses the emulators' demo config, so the real settings are not needed.
+const emulators = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_FIREBASE_EMULATORS?.trim() === "1";
+if (!emulators) readFirebaseConfig({
   NEXT_PUBLIC_FIREBASE_API_KEY: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
   NEXT_PUBLIC_FIREBASE_DATABASE_URL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
@@ -24,7 +26,6 @@ const nextConfig: NextConfig = {
     "@milesstill/firebase",
     "@milesstill/shared",
     "@milesstill/identity",
-    "@milesstill/coaching",
     "@milesstill/training",
     "@milesstill/messaging",
     "@milesstill/media",

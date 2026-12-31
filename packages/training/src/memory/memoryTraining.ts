@@ -1,38 +1,36 @@
 // In-memory training ports for tests, Storybook and the demo mode. Same rules as the database adapter,
 // because both call the pure functions in model/. Calls resolve on the next tick, like a network call would.
-import { dateKeyOf } from "@milesstill/shared";
-import type { TrainingPorts, SaveDraftInput, SaveDraftResult, AssignResult, DeleteDraftResult, RemovePlanResult, Unsubscribe } from "../ports";
-import { activePlanFor, buildPlanDraft } from "../model/plan";
+import type { TrainingPorts, Unsubscribe } from "../ports";
+import { buildPlan } from "../model/plan";
 import type { DayNotes } from "../model/notes";
 import { editRunLog, newRunLog, type CreateLogInput, type LogPatch } from "../model/runLog";
 import { editStrengthSession, newStrengthSession, type StrengthCreateInput, type StrengthPatch } from "../model/strengthLog";
 import { inRange } from "../model/week";
-import { isValidPlanRange, type Plan, type PlanDraft, type PlannedWorkout, type RunLog, type StrengthSession } from "../model/records";
+import type { Plan, PlannedWorkout, RunLog, StrengthSession } from "../model/records";
 
 /** Starting data. Every list is optional. Missing lists are empty. */
 export type TrainingSeed = {
-  /** The coach whose drafts the authoring port reads and writes. */
-  coachId?: string;
-  plans?: Plan[];
+  /** The owner's uid. The plan and the owner's workouts are the owner's, and `save` replaces them. Defaults to "owner". */
+  owner?: string;
+  /** The owner's plan. Null or missing until one is saved. */
+  plan?: Plan | null;
   workouts?: PlannedWorkout[];
   logs?: RunLog[];
   /** Strength sessions (D-123). */
   strength?: StrengthSession[];
-  drafts?: PlanDraft[];
-  /** The athlete's notes, keyed by athlete and date. */
-  notes?: { athleteId: string; date: string; notes: DayNotes }[];
+  /** The athlete's diary entries, by athlete and date. */
+  diary?: { athleteId: string; date: string; entry: DayNotes }[];
 };
 
 type Listener = () => void;
 
 export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPorts {
-  const coachId = seed.coachId ?? "coach";
-  let plans: Plan[] = [...(seed.plans ?? [])];
+  const owner = seed.owner ?? "owner";
+  let plan: Plan | null = seed.plan ?? null;
   let workouts: PlannedWorkout[] = [...(seed.workouts ?? [])];
   let logs: RunLog[] = [...(seed.logs ?? [])];
   let strength: StrengthSession[] = [...(seed.strength ?? [])];
-  let drafts: PlanDraft[] = [...(seed.drafts ?? [])];
-  let notes: { athleteId: string; date: string; notes: DayNotes }[] = [...(seed.notes ?? [])];
+  let diary: { athleteId: string; date: string; entry: DayNotes }[] = [...(seed.diary ?? [])];
   const listeners = new Set<Listener>();
   let counter = 0;
 
@@ -57,9 +55,6 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
   const sortedWorkouts = (list: PlannedWorkout[]) => [...list].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const sortedLogs = (list: RunLog[]) => [...list].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 
-  const plansOf = (athleteId: string) =>
-    plans.filter((plan) => plan.athleteId === athleteId).sort((a, b) => b.updatedAt - a.updatedAt);
-
   const planPort: TrainingPorts["plans"] = {
     subscribeWorkouts(athleteId, from, to, onData) {
       return subscribe(
@@ -70,27 +65,51 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
     async getWorkout(athleteId, workoutId) {
       return workouts.find((w) => w.athleteId === athleteId && w.id === workoutId) ?? null;
     },
-    async getActivePlan(athleteId) {
-      return activePlanFor(plansOf(athleteId), dateKeyOf(new Date()));
-    },
-    async listPlans(athleteId) {
-      return plansOf(athleteId);
+    async getPlan(athleteId) {
+      return athleteId === owner ? plan : null;
     },
   };
 
-  const notesPort: TrainingPorts["notes"] = {
+  const planEdit: TrainingPorts["planEdit"] = {
+    async save(input) {
+      const now = Date.now();
+      const built = buildPlan(input, {
+        athleteId: owner,
+        createdAt: plan?.createdAt ?? now,
+        now,
+        newWorkoutId: () => nextId("workout"),
+      });
+      // A run matched to a workout that is removed keeps the run and loses the match (D-126).
+      const kept = new Set(Object.keys(built.workouts));
+      const removedIds = new Set(workouts.filter((w) => w.athleteId === owner && !kept.has(w.id)).map((w) => w.id));
+      let clearedRunCount = 0;
+      logs = logs.map((log) => {
+        if (log.athleteId !== owner || !log.plannedWorkoutId || !removedIds.has(log.plannedWorkoutId)) return log;
+        clearedRunCount += 1;
+        const { plannedWorkoutId: _id, matchedBy: _by, ...rest } = log;
+        return rest;
+      });
+      const written = Object.values(built.workouts);
+      workouts = [...workouts.filter((w) => w.athleteId !== owner), ...written];
+      plan = built.plan;
+      changed();
+      return { savedAt: now, workoutCount: written.length, clearedRunCount };
+    },
+  };
+
+  const diaryPort: TrainingPorts["diary"] = {
     subscribe(athleteId, from, to, onData) {
       return subscribe(() => {
         const byDate = new Map<string, DayNotes>();
-        for (const entry of notes) {
-          if (entry.athleteId === athleteId && inRange(entry.date, { from, to })) byDate.set(entry.date, entry.notes);
+        for (const item of diary) {
+          if (item.athleteId === athleteId && inRange(item.date, { from, to })) byDate.set(item.date, item.entry);
         }
         return byDate;
       }, onData);
     },
     async save(athleteId, date, value) {
-      notes = notes.filter((entry) => !(entry.athleteId === athleteId && entry.date === date));
-      if (value) notes.push({ athleteId, date, notes: value });
+      diary = diary.filter((item) => !(item.athleteId === athleteId && item.date === date));
+      if (value) diary.push({ athleteId, date, entry: value });
       changed();
     },
   };
@@ -153,70 +172,5 @@ export function createMemoryTrainingPorts(seed: TrainingSeed = {}): TrainingPort
     },
   };
 
-  const authoring: TrainingPorts["authoring"] = {
-    async listDrafts(coach) {
-      return drafts.filter((draft) => draft.plan.coachId === coach);
-    },
-    async getDraft(coach, planId) {
-      return drafts.find((draft) => draft.plan.coachId === coach && draft.plan.id === planId) ?? null;
-    },
-    async saveDraft(input: SaveDraftInput): Promise<SaveDraftResult> {
-      const planId = input.planId ?? nextId("plan");
-      const existing = drafts.find((draft) => draft.plan.coachId === coachId && draft.plan.id === planId);
-      const now = Date.now();
-      const draft = buildPlanDraft(input, {
-        coachId,
-        planId,
-        createdAt: existing?.plan.createdAt ?? now,
-        now,
-        newWorkoutId: () => nextId("workout"),
-      });
-      drafts = [...drafts.filter((d) => d !== existing), draft];
-      changed();
-      return { planId, updatedAt: now, workoutCount: Object.keys(draft.workouts).length };
-    },
-    async assign(planId, athleteId): Promise<AssignResult> {
-      const draft = drafts.find((d) => d.plan.coachId === coachId && d.plan.id === planId);
-      if (!draft) throw new Error("That plan is not a draft of this coach.");
-      if (!isValidPlanRange(draft.plan.startDate, draft.plan.endDate)) throw new Error("The plan dates are not valid.");
-      const now = Date.now();
-      const assigned: Plan = { ...draft.plan, athleteId, updatedAt: now };
-      const copies = Object.values(draft.workouts).map((w) => ({ ...w, athleteId }));
-      plans = [...plans.filter((p) => !(p.athleteId === athleteId && p.id === planId)), assigned];
-      workouts = [...workouts.filter((w) => !(w.athleteId === athleteId && w.planId === planId)), ...copies];
-      changed();
-      return { assignedAt: now, workoutCount: copies.length };
-    },
-    async listAssigned(athleteId) {
-      return plansOf(athleteId);
-    },
-    async removeAssigned(athleteId, planId): Promise<RemovePlanResult> {
-      const plan = plans.find((p) => p.athleteId === athleteId && p.id === planId);
-      if (!plan) throw new Error("That plan is not on this athlete's plans.");
-      if (plan.coachId !== coachId) throw new Error("Only the coach who assigned this plan can remove it.");
-      const removed = workouts.filter((w) => w.athleteId === athleteId && w.planId === planId);
-      const removedIds = new Set(removed.map((w) => w.id));
-      // A matched run keeps the run and loses the match (D-126).
-      let clearedRunCount = 0;
-      logs = logs.map((log) => {
-        if (log.athleteId !== athleteId || !log.plannedWorkoutId || !removedIds.has(log.plannedWorkoutId)) return log;
-        clearedRunCount += 1;
-        const { plannedWorkoutId: _id, matchedBy: _by, ...rest } = log;
-        return rest;
-      });
-      workouts = workouts.filter((w) => !(w.athleteId === athleteId && w.planId === planId));
-      plans = plans.filter((p) => !(p.athleteId === athleteId && p.id === planId));
-      changed();
-      return { removedAt: Date.now(), workoutCount: removed.length, clearedRunCount };
-    },
-    async deleteDraft(planId): Promise<DeleteDraftResult> {
-      const exists = drafts.some((d) => d.plan.coachId === coachId && d.plan.id === planId);
-      if (!exists) throw new Error("That draft was not found.");
-      drafts = drafts.filter((d) => !(d.plan.coachId === coachId && d.plan.id === planId));
-      changed();
-      return { deletedAt: Date.now() };
-    },
-  };
-
-  return { plans: planPort, logs: logPort, strength: strengthPort, notes: notesPort, authoring };
+  return { plans: planPort, planEdit, logs: logPort, strength: strengthPort, diary: diaryPort };
 }

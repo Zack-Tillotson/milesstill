@@ -1,7 +1,7 @@
 "use client";
 
 import { Anchor, Badge, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { CoachNote } from "@milesstill/core";
+import { TrainingNote } from "@milesstill/core";
 import type { DateKey } from "@milesstill/shared";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
 import { FlippableRunFigures } from "../../../components/WorkoutUnitToggle/FlippableRunFigures";
@@ -40,15 +40,14 @@ type Props = {
   logs: RunLog[];
   /** The strength sessions on the day (D-123). */
   sessions?: StrengthSession[];
-  readOnly: boolean;
   logHref?: (workoutId: string) => string;
   editLogHref?: (logRef: string) => string;
-  /** The link to log a strength session on this day, or to edit one (by its id). Not shown when readOnly. */
+  /** The link to log a strength session on this day, or to edit one (by its id). */
   strengthHref?: (date: DateKey, sessionId?: string) => string;
 };
 
-// The selected day: its planned workouts (with the coach's note), the runs logged on it, and its strength sessions (D-123).
-export function DayDetail({ athleteId, date, status, workouts, logs, sessions = [], readOnly, logHref, editLogHref, strengthHref }: Props) {
+// The selected day: its planned workouts (with their notes), the runs logged on it, and its strength sessions (D-123).
+export function DayDetail({ athleteId, date, status, workouts, logs, sessions = [], logHref, editLogHref, strengthHref }: Props) {
   const logged = logs.length > 0;
   const strengthOnly = !workouts.some(isRunWorkout) && workouts.some((workout) => workout.type === "strength");
   const statusText = (strengthOnly && STRENGTH_STATUS_TEXT[status]) || STATUS_TEXT[status];
@@ -64,8 +63,8 @@ export function DayDetail({ athleteId, date, status, workouts, logs, sessions = 
 
       {workouts.map((workout) => {
         const isRun = isRunWorkout(workout);
-        const showLogLink = !readOnly && isRun && !logged && logHref;
-        const showStrengthLink = !readOnly && workout.type === "strength" && sessions.length === 0 && strengthHref;
+        const showLogLink = isRun && !logged && logHref;
+        const showStrengthLink = workout.type === "strength" && sessions.length === 0 && strengthHref;
         return (
           <Paper key={workout.id} withBorder p="md" radius="md">
             <Stack gap="sm">
@@ -83,7 +82,7 @@ export function DayDetail({ athleteId, date, status, workouts, logs, sessions = 
               {isRun && workout.distanceMetres !== undefined && workout.durationSeconds !== undefined ? (
                 <FlippableRunFigures distanceMetres={workout.distanceMetres} durationSeconds={workout.durationSeconds} zone={workout.zone} />
               ) : null}
-              {workout.notes ? <CoachNote context={workout.title}>{workout.notes}</CoachNote> : null}
+              {workout.notes ? <TrainingNote context={workout.title}>{workout.notes}</TrainingNote> : null}
               {showLogLink ? (
                 <Group>
                   <Button component="a" href={logHref(workout.id)} size="md">
@@ -113,7 +112,7 @@ export function DayDetail({ athleteId, date, status, workouts, logs, sessions = 
               <LogSourceBadge source={log.source} edited={isEdited(log)} />
             </Group>
             <FlippableRunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} />
-            {editLogHref && !readOnly ? (
+            {editLogHref ? (
               <Anchor href={editLogHref(logRef(log.date, log.id))} size="sm">
                 Edit this run
               </Anchor>
@@ -132,7 +131,7 @@ export function DayDetail({ athleteId, date, status, workouts, logs, sessions = 
               <LogSourceBadge source={session.source} edited={false} />
             </Group>
             <StrengthSessionFigures session={session} />
-            {strengthHref && !readOnly && session.source === "manual" ? (
+            {strengthHref && session.source === "manual" ? (
               <Anchor href={strengthHref(date, session.id)} size="sm">
                 Edit this session
               </Anchor>
@@ -141,13 +140,13 @@ export function DayDetail({ athleteId, date, status, workouts, logs, sessions = 
         </Paper>
       ))}
 
-      {strengthHref && !readOnly ? (
+      {strengthHref ? (
         <Anchor href={strengthHref(date)} size="sm">
           Add a strength session
         </Anchor>
       ) : null}
 
-      {/* How the day felt, in the athlete's words, with any photos. Read through the notes, so a coach sees what the athlete wrote. */}
+      {/* How the day felt, in the athlete's words, with any photos. The diary entry is edited here as it is in the diary. */}
       <DayNotesView athleteId={athleteId} date={date} logs={logs} />
 
       {workouts.length === 0 && logs.length === 0 && sessions.length === 0 ? (

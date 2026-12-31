@@ -8,7 +8,7 @@ import { formatDayMonth, formatWeekRange } from "../../model/week";
 
 type Props = {
   rows: readonly PlanWeekRow[];
-  /** Show completed workouts and the feelings summary. A coach's view of a plan shows what is planned only. */
+  /** Show completed workouts and the feelings summary. Without it, the calendar shows what is planned only. */
   showActual: boolean;
   /** The details of an expanded week: the workouts in it. */
   renderWeek: (row: PlanWeekRow) => ReactNode;

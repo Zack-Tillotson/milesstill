@@ -9,7 +9,7 @@ import { WORKOUT_TYPE_LABELS } from "../../../model/labels";
 import { hasErrors, validateRunLog, type LogErrors } from "../../../model/logValidation";
 import type { CreateLogInput } from "../../../model/runLog";
 import type { PlannedWorkout, RunLog } from "../../../model/records";
-import type { LogPort, NotesPort } from "../../../ports";
+import type { DiaryPort, LogPort } from "../../../ports";
 import { notesFromForm } from "../../../model/notes";
 import { formatLongDate } from "../../../model/week";
 import { useUnits } from "@milesstill/identity";
@@ -17,8 +17,8 @@ import { useUnits } from "@milesstill/identity";
 type Props = {
   athleteId: string;
   logs: LogPort;
-  /** Where the feeling and comment go: the day's notes, apart from the run. */
-  notes: NotesPort;
+  /** Where the feeling and comment go: the day's diary entry, apart from the run. */
+  diary: DiaryPort;
   /** Today, so the date field and validation agree with the page. */
   today: DateKey;
   workout: PlannedWorkout | null;
@@ -29,7 +29,7 @@ type Props = {
 };
 
 // The log form itself. It is mounted once per workout, so a new workout starts with fresh values.
-export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMissing, backHref, onSaved }: Props) {
+export function RunLogForm({ athleteId, logs, diary, today, workout, workoutMissing, backHref, onSaved }: Props) {
   const { units } = useUnits();
   const [date, setDate] = useState<DateKey>(workout?.date ?? today);
   const [values, setValues] = useState<Values>({
@@ -83,7 +83,7 @@ export function RunLogForm({ athleteId, logs, notes, today, workout, workoutMiss
     const dayNotes = notesFromForm({ feeling: values.feeling, comment: values.comment, attachments: [] });
     if (dayNotes) {
       try {
-        await notes.save(athleteId, date, dayNotes);
+        await diary.save(athleteId, date, dayNotes);
       } catch {
         setNotesError("Your run is saved, but how it felt was not. Add it from the run on your Training page.");
       }

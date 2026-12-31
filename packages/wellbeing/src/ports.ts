@@ -7,7 +7,7 @@ import type { Injury, InjuryUpdate } from "./model/records";
 export type Unsubscribe = () => void;
 
 export interface InjuryPort {
-  /** An athlete's injuries, open and healed, updated live. The athlete reads their own, and their coach reads them. */
+  /** An athlete's injuries, open and healed, updated live. */
   subscribe(athleteId: string, onInjuries: (injuries: Injury[]) => void, onError?: (error: Error) => void): Unsubscribe;
   /** One injury's history, oldest first, updated live. */
   subscribeUpdates(athleteId: string, injuryId: string, onUpdates: (updates: InjuryUpdate[]) => void, onError?: (error: Error) => void): Unsubscribe;

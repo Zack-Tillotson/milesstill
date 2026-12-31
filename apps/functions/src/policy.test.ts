@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { coachingCallableNames } from "@milesstill/coaching";
 import { garminCallableNames } from "@milesstill/garmin";
 import { identityCallableNames } from "@milesstill/identity";
 import { mediaCallableNames } from "@milesstill/media";
@@ -10,7 +9,6 @@ import * as functions from "./index";
 
 const allNames = [
   ...identityCallableNames,
-  ...coachingCallableNames,
   ...trainingCallableNames,
   ...garminCallableNames,
   ...raceDayCallableNames,
@@ -20,17 +18,6 @@ const allNames = [
 /** Database triggers and the scheduled import. They run on events, not on a client's call, so they have no access rule. */
 const BACKGROUND = [
   "importGarminActivities",
-  "notifyOnComment",
-  "notifyOnInjuryUpdate",
-  "notifyOnMessage",
-  "notifyOnNote",
-  "refreshSummaryOnComment",
-  "refreshSummaryOnInjury",
-  "refreshSummaryOnLog",
-  "refreshSummaryOnMessage",
-  "refreshSummaryOnRelationship",
-  "refreshSummaryOnStrength",
-  "refreshSummaryOnWorkout",
 ];
 
 describe("callable access policy", () => {
@@ -38,12 +25,12 @@ describe("callable access policy", () => {
     expect(Object.keys(access).sort()).toEqual([...allNames].sort());
   });
 
-  it("makes exactly the three follower and invitee callables public", () => {
+  it("makes exactly the two race follower callables public", () => {
     const publicNames = Object.entries(access)
       .filter(([, rule]) => rule === "public")
       .map(([name]) => name)
       .sort();
-    expect(publicNames).toEqual(["getInvitationPreview", "getRacePublic", "postRaceComment"]);
+    expect(publicNames).toEqual(["getRacePublic", "postRaceComment"]);
   });
 });
 

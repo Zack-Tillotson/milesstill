@@ -5,7 +5,6 @@ import { isDateKey, type DateKey } from "@milesstill/shared";
 
 // The user's roles and profile live in their own files. They are re-exported here so every path is
 // available from one module, for functions that import only this subpath.
-export { userRolesPath } from "./roles";
 export { userProfilePath } from "./profile";
 
 // Characters Realtime Database forbids in a key, and the path separator.
@@ -25,43 +24,14 @@ function date(value: DateKey): string {
   return value;
 }
 
-// users and applications as whole lists, for the admin views only. The rules decide who may read them.
+// users as a whole list, for the admin views only. The rules decide who may read it.
 export const usersPath = "users";
-export const applicationsPath = "applications";
 
-// users/{uid}/status: written by functions only.
-export const userStatusPath = (uid: string) => `users/${id(uid, "uid")}/status`;
 /** The user's own choices, such as the unit for distances (D-120). */
 export const userPreferencesPath = (uid: string) => `users/${id(uid, "uid")}/preferences`;
 
-// applications/{uid}
-export const applicationPath = (uid: string) => `applications/${id(uid, "uid")}`;
-
-// coachProfiles/{coachId}
-export const coachProfilePath = (coachId: string) => `coachProfiles/${id(coachId, "coachId")}`;
-
-// invitations (the collection, for the coach's own list query) and invitations/{uuid}
-export const invitationsPath = "invitations";
-export const invitationPath = (invitationId: string) => `invitations/${id(invitationId, "invitationId")}`;
-
-// relationships/{coachId}/{athleteId}, and the reverse index athleteCoach/{athleteId} (a coach id string)
-export const relationshipsOfCoachPath = (coachId: string) => `relationships/${id(coachId, "coachId")}`;
-export const relationshipPath = (coachId: string, athleteId: string) =>
-  `${relationshipsOfCoachPath(coachId)}/${id(athleteId, "athleteId")}`;
-export const athleteCoachPath = (athleteId: string) => `athleteCoach/${id(athleteId, "athleteId")}`;
-
-// coachDashboards/{coachId}/{athleteId}: the ClientSummary a function writes
-export const coachDashboardPath = (coachId: string) => `coachDashboards/${id(coachId, "coachId")}`;
-export const clientSummaryPath = (coachId: string, athleteId: string) =>
-  `${coachDashboardPath(coachId)}/${id(athleteId, "athleteId")}`;
-
-// plans/{athleteId}/{planId}: assigned plans only
-export const plansPath = (athleteId: string) => `plans/${id(athleteId, "athleteId")}`;
-export const planPath = (athleteId: string, planId: string) => `${plansPath(athleteId)}/${id(planId, "planId")}`;
-
-// planDrafts/{coachId}/{planId}: a coach's unassigned plan, visible to that coach only
-export const planDraftsPath = (coachId: string) => `planDrafts/${id(coachId, "coachId")}`;
-export const planDraftPath = (coachId: string, planId: string) => `${planDraftsPath(coachId)}/${id(planId, "planId")}`;
+// plan/{uid}: the owner's one plan (ADR-027). Written by the savePlan callable only.
+export const planPath = (uid: string) => `plan/${id(uid, "uid")}`;
 
 // workouts/{athleteId}/{date}/{workoutId}: keyed by date so a range is one ordered read
 export const workoutsPath = (athleteId: string) => `workouts/${id(athleteId, "athleteId")}`;
@@ -79,8 +49,8 @@ export const strengthSessionsDayPath = (athleteId: string, day: DateKey) => `${s
 export const strengthSessionPath = (athleteId: string, day: DateKey, sessionId: string) =>
   `${strengthSessionsDayPath(athleteId, day)}/${id(sessionId, "sessionId")}`;
 
-// The athlete's notes on a day's run: how it felt, and a comment. One record per day, kept apart from the logs so it can
-// be written before the run is imported (D-111).
+// The athlete's diary entry for a day: how it felt, what they wrote, and photos. One record per day, kept apart from the logs so
+// it can be written before the run is imported (D-111). The path predates the diary, and is kept so no data moves.
 export const reflectionsPath = (athleteId: string) => `reflections/${id(athleteId, "athleteId")}`;
 export const reflectionPath = (athleteId: string, day: DateKey) => `${reflectionsPath(athleteId)}/${date(day)}`;
 
@@ -91,18 +61,6 @@ export const injuryUpdatesPath = (athleteId: string, injuryId: string) =>
   `injuryUpdates/${id(athleteId, "athleteId")}/${id(injuryId, "injuryId")}`;
 export const injuryUpdatePath = (athleteId: string, injuryId: string, updateId: string) =>
   `${injuryUpdatesPath(athleteId, injuryId)}/${id(updateId, "updateId")}`;
-
-// conversations/{athleteId}/meta and conversations/{athleteId}/messages/{messageId}
-export const conversationMetaPath = (athleteId: string) => `conversations/${id(athleteId, "athleteId")}/meta`;
-export const conversationMessagesPath = (athleteId: string) => `conversations/${id(athleteId, "athleteId")}/messages`;
-export const messagePath = (athleteId: string, messageId: string) =>
-  `${conversationMessagesPath(athleteId)}/${id(messageId, "messageId")}`;
-
-// comments/{athleteId}/{logId}/{commentId}
-export const logCommentsPath = (athleteId: string, logId: string) =>
-  `comments/${id(athleteId, "athleteId")}/${id(logId, "logId")}`;
-export const logCommentPath = (athleteId: string, logId: string, commentId: string) =>
-  `${logCommentsPath(athleteId, logId)}/${id(commentId, "commentId")}`;
 
 // notifications/{uid}/{notificationId}
 export const notificationsPath = (uid: string) => `notifications/${id(uid, "uid")}`;
@@ -117,29 +75,24 @@ export const agentRateLimitPath = (keyId: string, window: string) => `rateLimits
 export const notificationPath = (uid: string, notificationId: string) =>
   `${notificationsPath(uid)}/${id(notificationId, "notificationId")}`;
 
-// garminStatus/{athleteId} (readable by the athlete and their coach; no secrets)
+// garminStatus/{athleteId} (readable by the owner; no secrets)
 export const garminStatusPath = (athleteId: string) => `garminStatus/${id(athleteId, "athleteId")}`;
 
 // private/garmin/{athleteId}: the encrypted key. Functions only. No client rule may grant read access.
 export const privateGarminPath = (athleteId: string) => `private/garmin/${id(athleteId, "athleteId")}`;
 
-// raceEvents/{athleteId}/{eventId} and its checkIns/{checkInId} child path
-export const raceEventsPath = (athleteId: string) => `raceEvents/${id(athleteId, "athleteId")}`;
-export const raceEventPath = (athleteId: string, eventId: string) => `${raceEventsPath(athleteId)}/${id(eventId, "eventId")}`;
-export const raceCheckInsPath = (athleteId: string, eventId: string) => `${raceEventPath(athleteId, eventId)}/checkIns`;
-export const raceCheckInPath = (athleteId: string, eventId: string, checkInId: string) =>
-  `${raceCheckInsPath(athleteId, eventId)}/${id(checkInId, "checkInId")}`;
+// race/{uid}: the owner's one race (ADR-027). Written by the saveRaceEvent callable only. Its checkIns/{checkInId} child is
+// the owner's manual check-ins.
+export const racePath = (uid: string) => `race/${id(uid, "uid")}`;
+export const raceCheckInsPath = (uid: string) => `${racePath(uid)}/checkIns`;
+export const raceCheckInPath = (uid: string, checkInId: string) => `${raceCheckInsPath(uid)}/${id(checkInId, "checkInId")}`;
 
-// raceEventOwner/{eventId}: the athlete id, so the rules can find an event's athlete. Functions write it on create.
-export const raceEventOwnerPath = (eventId: string) => `raceEventOwner/${id(eventId, "eventId")}`;
-
-// raceLinks/{uuid}: functions only
+// raceLinks/{uuid} = { athleteId }: functions only. It maps a follower's link to the owner's race.
 export const raceLinkPath = (linkId: string) => `raceLinks/${id(linkId, "linkId")}`;
 
-// raceComments/{eventId}/{commentId}
-export const raceCommentsPath = (eventId: string) => `raceComments/${id(eventId, "eventId")}`;
-export const raceCommentPath = (eventId: string, commentId: string) =>
-  `${raceCommentsPath(eventId)}/${id(commentId, "commentId")}`;
+// raceComments/{uid}/{commentId}: follower comments on the owner's race. Functions write them; the owner reads them.
+export const raceCommentsPath = (uid: string) => `raceComments/${id(uid, "uid")}`;
+export const raceCommentPath = (uid: string, commentId: string) => `${raceCommentsPath(uid)}/${id(commentId, "commentId")}`;
 
 // raceCommentLimits/{linkId}: the rate-limit window for follower comments. Functions only (RISK-008).
 export const raceCommentLimitPath = (linkId: string) => `raceCommentLimits/${id(linkId, "linkId")}`;

@@ -2,12 +2,11 @@
 import type { DateKey } from "@milesstill/shared";
 import type { PlannedWorkout, WorkoutType } from "./model/records";
 
-/** The plan fields a coach edits. Templates are deferred (D-075), so a plan starts from scratch. */
+/** The plan's own fields. The owner sets the end until the race sets it (ADR-027), so `endDate` is needed only before a race is saved. */
 export type PlanInput = {
-  name: string;
-  description?: string;
   startDate: DateKey;
-  endDate: DateKey;
+  endDate?: DateKey;
+  description?: string;
 };
 
 /** One workout in a plan being saved. `id` is set when editing an existing workout. */
@@ -23,26 +22,14 @@ export type PlannedWorkoutInput = {
 };
 
 export type TrainingCallables = {
-  /** Coach. Writes the plan and its workouts as a draft, visible only to the coach. Does not reach the athlete. */
+  /**
+   * Owner. Writes the plan, and makes the owner's workouts exactly the ones given. A run matched to a workout that is
+   * removed keeps the run and loses the match (D-126). `clearedRunCount` says how many runs lost theirs.
+   */
   savePlan: {
-    input: { athleteId: string; planId?: string; plan: PlanInput; workouts: PlannedWorkoutInput[] };
-    output: { planId: string; updatedAt: number; workoutCount: number };
-  };
-  /** Coach. Publishes a saved draft to the athlete: the plan and its workouts become the athlete's own. */
-  assignPlan: {
-    input: { planId: string; athleteId: string };
-    output: { assignedAt: number; workoutCount: number };
-  };
-  /** Coach, active relationship. Removes an assigned plan from the athlete: the plan, its workouts, and the run matches to them (D-126). */
-  removePlan: {
-    input: { planId: string; athleteId: string };
-    output: { removedAt: number; workoutCount: number; clearedRunCount: number };
-  };
-  /** Coach. Deletes a draft that was never assigned, or that the coach no longer needs (D-126). Does not touch the athlete. */
-  deleteDraft: {
-    input: { planId: string };
-    output: { deletedAt: number };
+    input: PlanInput & { workouts: PlannedWorkoutInput[] };
+    output: { savedAt: number; workoutCount: number; clearedRunCount: number };
   };
 };
 
-export const trainingCallableNames = ["savePlan", "assignPlan", "removePlan", "deleteDraft"] as const satisfies readonly (keyof TrainingCallables)[];
+export const trainingCallableNames = ["savePlan"] as const satisfies readonly (keyof TrainingCallables)[];

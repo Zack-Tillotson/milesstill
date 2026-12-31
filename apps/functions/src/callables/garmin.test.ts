@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { garminStatusPath, privateGarminPath } from "@milesstill/firebase/paths";
 import { openGarminKey, parseDataKey, sealGarminKey } from "../lib/garminCrypto";
-import { asUser, expectCode, seedAccount, testEnv, type TestEnv } from "../lib/testing";
+import { asUser, asVisitor, expectCode, seedAccount, testEnv, type TestEnv } from "../lib/testing";
 import { GARMIN_OWNER_ONLY_MESSAGE } from "../lib/garminAccess";
 import { connectGarmin, disconnectGarmin } from "./garmin";
 import { randomBytes } from "node:crypto";
@@ -20,7 +20,7 @@ afterEach(() => {
 
 function athleteEnv(): TestEnv {
   const env = testEnv();
-  seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+  seedAccount(env, "ath", { owner: true });
   return env;
 }
 
@@ -30,20 +30,14 @@ describe("connectGarmin", () => {
     await expectCode(connectGarmin.handle(asUser(null, { apiKey: PERSONAL_KEY }), env.deps), "unauthenticated");
   });
 
-  it("refuses a coach, who cannot connect Garmin", async () => {
+  it("refuses a non-owner, who cannot connect Garmin", async () => {
     const env = athleteEnv();
-    seedAccount(env, "coach", { roles: ["coach"], status: "active" });
-    await expectCode(connectGarmin.handle(asUser("coach", { apiKey: PERSONAL_KEY }), env.deps), "permission-denied");
-    expect(env.db.value(privateGarminPath("coach"))).toBeNull();
+    seedAccount(env, "visitor", {});
+    await expectCode(connectGarmin.handle(asVisitor("visitor", { apiKey: PERSONAL_KEY }), env.deps), "permission-denied");
+    expect(env.db.value(privateGarminPath("visitor"))).toBeNull();
   });
 
-  it("refuses an athlete whose account is pending", async () => {
-    const env = testEnv();
-    seedAccount(env, "ath", { roles: ["athlete"], status: "pending" });
-    await expectCode(connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps), "permission-denied");
-  });
-
-  it("refuses a key longer than 500 characters, and does not echo it", async () => {
+    it("refuses a key longer than 500 characters, and does not echo it", async () => {
     const env = athleteEnv();
     const longKey = "k".repeat(501);
     const error = await connectGarmin.handle(asUser("ath", { apiKey: longKey }), env.deps).catch((e) => e);
@@ -95,8 +89,8 @@ describe("connectGarmin", () => {
 describe("disconnectGarmin", () => {
   it("refuses a caller who is not an athlete", async () => {
     const env = athleteEnv();
-    seedAccount(env, "coach", { roles: ["coach"], status: "active" });
-    await expectCode(disconnectGarmin.handle(asUser("coach", {}), env.deps), "permission-denied");
+    seedAccount(env, "visitor", {});
+    await expectCode(disconnectGarmin.handle(asVisitor("visitor", {}), env.deps), "permission-denied");
   });
 
   it("refuses input", async () => {
@@ -157,7 +151,7 @@ describe("garminCrypto", () => {
 describe("connectGarmin: the key is checked with Garmin first (FR-014)", () => {
   function envWithGarmin(response: () => Response): TestEnv {
     const env = testEnv(undefined, { garminFetch: async () => response() });
-    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "ath", { owner: true });
     return env;
   }
 
@@ -182,7 +176,7 @@ describe("connectGarmin: the key is checked with Garmin first (FR-014)", () => {
         throw new TypeError(`fetch failed for ${PERSONAL_KEY}`);
       },
     });
-    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "ath", { owner: true });
     const error = await connectGarmin.handle(asUser("ath", { apiKey: PERSONAL_KEY }), env.deps).catch((e) => e);
     expect(error.code).toBe("unavailable");
     expect(error.message).not.toContain("garmin-personal-key");

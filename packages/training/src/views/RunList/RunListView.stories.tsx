@@ -39,7 +39,7 @@ const meta = {
     ),
   ],
   render: ({ ports, ...args }: Args) => (
-    <TrainingStory ports={ports} uid={demoIds.coach} roles={["coach"]}>
+    <TrainingStory ports={ports} uid={demoIds.athlete}>
       <RunListView {...args} />
     </TrainingStory>
   ),
@@ -47,7 +47,7 @@ const meta = {
 
 export default meta;
 
-/** The coach's read-only list of an athlete's runs: manual logs and the Garmin import, with match status. */
+/** A read-only list of the runner's runs: manual logs and the Garmin import, with match status. */
 export const Default = {};
 
 /** Each run is a button, so a page can open it. */

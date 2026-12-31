@@ -1,4 +1,4 @@
-// Repeating a workout: the same workout on several weekdays, for several weeks. A coach who adds a Monday run can also
+// Repeating a workout: the same workout on several weekdays, for several weeks. A runner who adds a Monday run can also
 // put it on Wednesday and Friday for three weeks, without adding each copy by hand.
 import { addDays, isDateKey, type DateKey } from "@milesstill/shared";
 import type { DateRange } from "./records";

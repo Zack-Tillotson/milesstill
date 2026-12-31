@@ -10,7 +10,7 @@ export type GarminConnectionPort = {
   disconnect(): Promise<GarminStatus>;
 };
 
-/** Reads `garminStatus/{athleteId}`. Holds no secrets. The athlete and their coach may read it (D-076). */
+/** Reads `garminStatus/{athleteId}`. Holds no secrets. The owner may read it (D-076). */
 export type GarminStatusPort = {
   /** Calls back with the status, or null when there is no record. Returns the unsubscribe function. */
   subscribeStatus(

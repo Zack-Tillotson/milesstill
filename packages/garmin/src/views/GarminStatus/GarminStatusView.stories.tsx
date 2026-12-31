@@ -1,4 +1,4 @@
-// Stories for V-27, the coach's read-only card. Memory ports only.
+// Stories for V-27, the read-only status card. Memory ports only.
 import type { ComponentType } from "react";
 import { SessionProvider } from "@milesstill/identity";
 import { GarminProvider } from "../../GarminProvider";
@@ -7,11 +7,11 @@ import type { GarminPorts } from "../../ports";
 import { GarminStatusCard, GarminStatusView } from "./GarminStatusView";
 
 const DAY = 24 * 60 * 60 * 1000;
-const COACH_UID = "sam-rivera";
+const VIEWER_UID = "visitor-sam";
 
 function withGarmin(ports: GarminPorts) {
   return (Story: ComponentType) => (
-    <SessionProvider session={{ uid: COACH_UID, roles: ["coach"] }}>
+    <SessionProvider session={{ uid: VIEWER_UID }}>
       <GarminProvider ports={ports}>
         <Story />
       </GarminProvider>
@@ -32,7 +32,7 @@ const meta = {
 
 export default meta;
 
-/** The athlete is connected and imports are current. The coach sees it at a glance. */
+/** The athlete is connected and imports are current. The status reads at a glance. */
 export const Connected = storyWith({
   athleteId: DEMO_ATHLETE_ID,
   status: {
@@ -43,7 +43,7 @@ export const Connected = storyWith({
   },
 });
 
-/** Garmin refused the athlete's key. The coach sees the reason, but no way to act on it. */
+/** Garmin refused the athlete's key. The reason shows, but there is no way to act on it here. */
 export const NeedsReconnect = storyWith({
   athleteId: DEMO_ATHLETE_ID,
   status: {
@@ -69,7 +69,7 @@ export const Loading = {
   args: { athleteId: DEMO_ATHLETE_ID },
 };
 
-/** The status could not be read by this coach. */
+/** The status could not be read. */
 export const LoadError = storyWith({ athleteId: DEMO_ATHLETE_ID, statusError: "permission-denied" });
 
 /** The card on its own, for a list of athletes. */

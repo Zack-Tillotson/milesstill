@@ -7,7 +7,7 @@ const today = "2026-12-21";
 describe("the long plan seed", () => {
   for (const [name, position] of Object.entries(LONG_PLAN_POSITIONS)) {
     it(`covers ${LONG_PLAN_WEEKS} weeks, with today ${name} in it`, () => {
-      const [plan] = longPlanSeed(position, today, 0).plans ?? [];
+      const plan = longPlanSeed(position, today, 0).plan!;
       expect(plan.startDate).toBe(addDays(today, -(position.weeksIn * 7 + position.daysIn)));
       expect(plan.endDate).toBe(addDays(plan.startDate, LONG_PLAN_WEEKS * 7 - 1));
       expect(plan.startDate <= today && today <= plan.endDate).toBe(true);

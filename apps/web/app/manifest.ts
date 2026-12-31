@@ -30,11 +30,12 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    // The athlete's three main places. A coach or admin who opens one sees the "not available" page for their role.
+    // The owner's four bottom-bar places, in the same order as the tabs.
     shortcuts: [
       { name: "Training", short_name: "Training", description: "This week's workouts and your progress", url: "/app/" },
-      { name: "Check-in", short_name: "Check-in", description: "How you feel, and a note for your coach", url: "/app/check-in/" },
-      { name: "Messages", short_name: "Messages", description: "Your conversation with your coach", url: "/app/messages/" },
+      { name: "Plan", short_name: "Plan", description: "The one plan, edited in place", url: "/app/plan/" },
+      { name: "Diary", short_name: "Diary", description: "Your training journal: how each day felt", url: "/app/diary/" },
+      { name: "Race", short_name: "Race", description: "Your race, and who is following it", url: "/app/race-day/" },
     ],
   };
 }

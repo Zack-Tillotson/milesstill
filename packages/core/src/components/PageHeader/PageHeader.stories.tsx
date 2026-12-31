@@ -8,7 +8,7 @@ const meta = {
   component: PageHeader,
   args: {
     title: "This week",
-    description: "Week 3 of 12. Your coach set these runs on Sunday.",
+    description: "Week 3 of 12. The plan set these runs on Sunday.",
   },
 } satisfies Meta<typeof PageHeader>;
 

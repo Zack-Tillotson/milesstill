@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Anchor, Breadcrumbs, NavLink, Pagination, Stack, Stepper, Tabs, Text } from "@mantine/core";
 import { brandIcon } from "../../icons/brandIcon";
-import { Calendar as PhCalendar, ChatCircle as PhChatCircle, Flag as PhFlag, Timer as PhTimer } from "@phosphor-icons/react";
+import { Calendar as PhCalendar, Flag as PhFlag, NotePencil as PhNotePencil, Timer as PhTimer } from "@phosphor-icons/react";
 const Calendar = brandIcon(PhCalendar);
-const ChatCircle = brandIcon(PhChatCircle);
+const NotePencil = brandIcon(PhNotePencil);
 const Flag = brandIcon(PhFlag);
 const Timer = brandIcon(PhTimer);
 import { Example, Section } from "../Section";
@@ -23,11 +23,11 @@ export function Navigation() {
             <Tabs.List>
               <Tabs.Tab value="week" leftSection={<Calendar size={16} />}>Week</Tabs.Tab>
               <Tabs.Tab value="log" leftSection={<Timer size={16} />}>Log</Tabs.Tab>
-              <Tabs.Tab value="messages" leftSection={<ChatCircle size={16} />}>Messages</Tabs.Tab>
+              <Tabs.Tab value="diary" leftSection={<NotePencil size={16} />}>Diary</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="week" pt="md"><Text size="sm">This week's planned runs.</Text></Tabs.Panel>
             <Tabs.Panel value="log" pt="md"><Text size="sm">Log a run.</Text></Tabs.Panel>
-            <Tabs.Panel value="messages" pt="md"><Text size="sm">Talk to your coach.</Text></Tabs.Panel>
+            <Tabs.Panel value="diary" pt="md"><Text size="sm">Write today's entry.</Text></Tabs.Panel>
           </Tabs>
           <Tabs defaultValue="a" variant="pills">
             <Tabs.List>
@@ -55,7 +55,7 @@ export function Navigation() {
       <Example label="NavLink: label, description, leftSection, active, children for a nested menu">
         <Stack gap={2} maw={280}>
           <NavLink label="This week" leftSection={<Calendar size={18} />} active />
-          <NavLink label="Messages" description="2 new" leftSection={<ChatCircle size={18} />} />
+          <NavLink label="Diary" description="Today" leftSection={<NotePencil size={18} />} />
           <NavLink label="Races" leftSection={<Flag size={18} />} defaultOpened>
             <NavLink label="Ridge 50" />
             <NavLink label="Autumn 100" />
@@ -69,7 +69,7 @@ export function Navigation() {
 
       <Example label="Stepper: active is the current step. Click a step to move.">
         <Stepper active={step} onStepClick={setStep} maw={560}>
-          <Stepper.Step label="Plan" description="Coach sets the week" />
+          <Stepper.Step label="Plan" description="The plan sets the week" />
           <Stepper.Step label="Log" description="You record the run" />
           <Stepper.Step label="Adjust" description="The plan listens" />
         </Stepper>

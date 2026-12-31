@@ -16,7 +16,6 @@
     "test:rules:run": "vitest run --config vitest.rules.config.ts"
   },
   "dependencies": {
-    "@milesstill/coaching": "workspace:*",
     "@milesstill/garmin": "workspace:*",
     "@milesstill/identity": "workspace:*",
     "@milesstill/media": "workspace:*",

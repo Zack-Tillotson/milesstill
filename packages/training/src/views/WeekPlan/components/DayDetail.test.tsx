@@ -5,14 +5,14 @@ import { DayDetail } from "./DayDetail";
 import type { PlannedWorkout, RunLog, StrengthSession } from "../../../model/records";
 
 const DATE = "2027-01-05";
-const lift: PlannedWorkout = { id: "w-lift", planId: "p", athleteId: "ath", date: DATE, title: "Strength", type: "strength", durationSeconds: 2700 };
-const easy: PlannedWorkout = { id: "w-easy", planId: "p", athleteId: "ath", date: DATE, title: "Easy run", type: "easy", distanceMetres: 8000, durationSeconds: 2700 };
+const lift: PlannedWorkout = { id: "w-lift", athleteId: "ath", date: DATE, title: "Strength", type: "strength", durationSeconds: 2700 };
+const easy: PlannedWorkout = { id: "w-easy", athleteId: "ath", date: DATE, title: "Easy run", type: "easy", distanceMetres: 8000, durationSeconds: 2700 };
 const run: RunLog = { id: "r1", athleteId: "ath", date: DATE, source: "manual", distanceMetres: 8000, durationSeconds: 2700, createdAt: 1, updatedAt: 1 };
 const session: StrengthSession = { id: "s1", athleteId: "ath", date: DATE, source: "manual", durationSeconds: 2640, totalSets: 24, totalReps: 240, name: "Full body", createdAt: 1, updatedAt: 1 };
 const strengthHref = (date: string, id?: string) => `/app/strength/?d=${date}${id ? `&s=${id}` : ""}`;
 
 const day = (props: Partial<React.ComponentProps<typeof DayDetail>>) =>
-  renderForTest(createElement(DayDetail, { athleteId: "ath", date: DATE, status: "planned", workouts: [], logs: [], readOnly: false, strengthHref, ...props }));
+  renderForTest(createElement(DayDetail, { athleteId: "ath", date: DATE, status: "planned", workouts: [], logs: [], strengthHref, ...props }));
 
 describe("DayDetail with strength (D-123)", () => {
   it("describes a strength-only day as strength, and offers to log the session, not a run", () => {
@@ -38,13 +38,8 @@ describe("DayDetail with strength (D-123)", () => {
     expect(html).toContain("Full body");
   });
 
-  it("offers adding a strength session on any day, and shows a coach no links", () => {
+  it("offers adding a strength session on any day", () => {
     expect(day({ workouts: [easy] })).toContain("Add a strength session");
-    const coach = day({ workouts: [lift], sessions: [session], readOnly: true, status: "done" });
-    expect(coach).toContain("Full body");
-    expect(coach).not.toContain("Edit this session");
-    expect(coach).not.toContain("Add a strength session");
-    expect(coach).not.toContain("Log this session");
   });
 
   it("does not edit a Garmin session here", () => {

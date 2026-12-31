@@ -28,6 +28,9 @@
     "database": {
       "port": 9100
     },
+    "auth": {
+      "port": 9099
+    },
     "singleProjectMode": true,
     "functions": {
       "port": 5101

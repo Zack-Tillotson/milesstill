@@ -4,7 +4,6 @@ import type { PlannedWorkout } from "./records";
 
 const workout = (id: string, date: string, type: PlannedWorkout["type"], km?: number): PlannedWorkout => ({
   id,
-  planId: "p",
   athleteId: "a",
   date,
   title: id,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { trainingCallableNames } from "./contracts";
 
 describe("trainingCallableNames", () => {
-  it("lists the plan callables: save, assign, remove, and delete a draft", () => {
-    expect([...trainingCallableNames]).toEqual(["savePlan", "assignPlan", "removePlan", "deleteDraft"]);
+  it("lists the one plan callable: savePlan", () => {
+    expect([...trainingCallableNames]).toEqual(["savePlan"]);
   });
 });

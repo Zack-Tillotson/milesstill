@@ -16,7 +16,7 @@ async function setup(options: { wrap?: (fetch: FetchLike) => FetchLike; activiti
   const activities = options.activities ?? (await loadActivityFixture());
   const fake = fakeGarminFetch({ activities, token: options.token, search: options.search });
   const env = testEnv(NOW, { garminFetch: options.wrap ? options.wrap(fake.fetch) : fake.fetch });
-  seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+  seedAccount(env, "ath", { owner: true });
   if (options.storeKey !== false) {
     const sealed = sealGarminKey(KEY, "ath", env.deps.garminDataKey());
     env.db.seed(privateGarminPath("ath"), { athleteId: "ath", version: 1, ...sealed, createdAt: NOW, updatedAt: NOW });
@@ -147,7 +147,7 @@ describe("importAthleteRuns", () => {
 describe("importAthleteRuns and a run logged by hand", () => {
   it("takes over the run the athlete logged for the same workout, keeping their figures and comment, and does not notify for it", async () => {
     const { env, deps } = await setup();
-    env.db.seed("workouts/ath/2026-12-18/w-easy", { id: "w-easy", planId: "p", athleteId: "ath", date: "2026-12-18", title: "Easy", type: "easy", distanceMetres: 10000 });
+    env.db.seed("workouts/ath/2026-12-18/w-easy", { id: "w-easy", athleteId: "ath", date: "2026-12-18", title: "Easy", type: "easy", distanceMetres: 10000 });
     env.db.seed("logs/ath/2026-12-18/manual-1", {
       id: "manual-1", athleteId: "ath", date: "2026-12-18", source: "manual", plannedWorkoutId: "w-easy", matchedBy: "athlete",
       distanceMetres: 9500, durationSeconds: 3100, comment: "Felt good.", createdAt: 1, updatedAt: 1,

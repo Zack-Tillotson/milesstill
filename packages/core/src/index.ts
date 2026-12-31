@@ -1,6 +1,6 @@
 export { theme } from "./theme";
 export { MilesStillProvider } from "./Provider";
-export { CoachNote } from "./components/CoachNote/CoachNote";
+export { TrainingNote } from "./components/TrainingNote/TrainingNote";
 export { Num } from "./components/Num/Num";
 export { PageHeader } from "./components/PageHeader/PageHeader";
 export { EmptyState } from "./components/EmptyState/EmptyState";

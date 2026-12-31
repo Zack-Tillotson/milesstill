@@ -124,7 +124,7 @@ describe("resetPatch and isEdited", () => {
 });
 
 describe("applyImport", () => {
-  const sat: PlannedWorkout = { id: "sat", planId: "p", athleteId: "a", date: "2026-12-19", title: "Long", type: "long", distanceMetres: 18000 };
+  const sat: PlannedWorkout = { id: "sat", athleteId: "a", date: "2026-12-19", title: "Long", type: "long", distanceMetres: 18000 };
   const activity: ImportedActivity = {
     externalId: "ext-9",
     startTime: 1,
@@ -174,7 +174,7 @@ describe("applyImport", () => {
 });
 
 describe("linkManualLog", () => {
-  const sat: PlannedWorkout = { id: "sat", planId: "p", athleteId: "a", date: "2026-12-19", title: "Long", type: "long", distanceMetres: 18000 };
+  const sat: PlannedWorkout = { id: "sat", athleteId: "a", date: "2026-12-19", title: "Long", type: "long", distanceMetres: 18000 };
   const activity: ImportedActivity = { externalId: "ext-9", startTime: 7, date: "2026-12-19", distanceMetres: 18100, durationSeconds: 6100, zoneSeconds: [0, 0, 100, 5000, 0] };
   const manual: RunLog = {
     id: "m1",

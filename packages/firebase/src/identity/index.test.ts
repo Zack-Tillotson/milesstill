@@ -36,25 +36,19 @@ const ports = createIdentityPorts({ app, db: {} as never, uid: "sam" });
 function reset() {
   for (const key of Object.keys(fake.data)) delete fake.data[key];
   fake.data.users = {
-    sam: { profile: { displayName: "Sam Rivera", email: "sam@example.com" }, roles: ["coach", "admin"], status: "active" },
-    alex: { profile: { displayName: "Alex Chen", email: "alex@example.com" }, roles: ["athlete"], status: "active" },
-    ghost: { roles: ["athlete"], status: "active" },
-  };
-  fake.data.applications = {
-    jo: { displayName: "Jo Park", email: "jo@example.com", reason: "I coach a club.", status: "pending", createdAt: 5 },
+    alex: { profile: { displayName: "Alex Chen", email: "alex@example.com" } },
+    ghost: { preferences: { units: "mi" } },
   };
   callFunction.mockClear();
 }
 
 describe("createIdentityPorts reads", () => {
-  it("reads a user's profile, roles and status together", async () => {
+  it("reads a user's name and email from the profile", async () => {
     reset();
     expect(await ports.profiles.get("alex")).toEqual({
       uid: "alex",
       displayName: "Alex Chen",
       email: "alex@example.com",
-      roles: ["athlete"],
-      status: "active",
     });
   });
 
@@ -63,52 +57,4 @@ describe("createIdentityPorts reads", () => {
     expect(await ports.profiles.get("nobody")).toBeNull();
   });
 
-  it("reads one application, or null", async () => {
-    reset();
-    expect(await ports.applications.get("jo")).toMatchObject({ uid: "jo", status: "pending", reason: "I coach a club." });
-    expect(await ports.applications.get("alex")).toBeNull();
-  });
-
-  it("lists every user for an admin, with a missing profile shown empty", async () => {
-    reset();
-    const users = await ports.admin.listUsers();
-    expect(users.map((u) => u.uid)).toEqual(["sam", "alex", "ghost"]);
-    expect(users.find((u) => u.uid === "ghost")).toMatchObject({ displayName: "", email: "", status: "active" });
-  });
-
-  it("lists every application", async () => {
-    reset();
-    expect((await ports.applications.list()).map((a) => a.uid)).toEqual(["jo"]);
-  });
-
-  it("calls back now and on each change, and stops when unsubscribed", () => {
-    reset();
-    const seen: string[][] = [];
-    const stop = ports.applications.subscribe((apps) => seen.push(apps.map((a) => a.uid)));
-    expect(seen).toEqual([]);
-    fake.listeners.get("applications")?.forEach((listener) => listener({ val: () => fake.data.applications }));
-    expect(seen).toEqual([["jo"]]);
-    stop();
-    expect(fake.listeners.get("applications")?.size).toBe(0);
-  });
-});
-
-describe("createIdentityPorts writes", () => {
-  it("submits an application through the submitApplication callable", async () => {
-    reset();
-    await ports.applications.submit({ reason: "I coach a club." });
-    expect(callFunction).toHaveBeenLastCalledWith(app, "submitApplication", { reason: "I coach a club." });
-  });
-
-  it("decides, sets roles and sets status through their callables", async () => {
-    reset();
-    await ports.admin.decideApplication({ uid: "jo", decision: "approved", note: "Checked." });
-    expect(callFunction).toHaveBeenLastCalledWith(app, "decideApplication", { uid: "jo", decision: "approved", note: "Checked." });
-
-    await ports.admin.setRoles({ uid: "alex", roles: ["athlete", "coach"] });
-    expect(callFunction).toHaveBeenLastCalledWith(app, "setRoles", { uid: "alex", roles: ["athlete", "coach"] });
-
-    await ports.admin.setStatus({ uid: "alex", status: "suspended" });
-    expect(callFunction).toHaveBeenLastCalledWith(app, "setStatus", { uid: "alex", status: "suspended" });
-  });
 });

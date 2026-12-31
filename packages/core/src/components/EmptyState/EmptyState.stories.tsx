@@ -9,7 +9,7 @@ const meta = {
   args: {
     icon: <icons.plannedRun size={48} weight="duotone" />,
     title: "No runs planned yet",
-    description: "Your coach has not set this week. You will see the runs here as soon as they are added.",
+    description: "The plan has no runs for this week yet. You will see them here as soon as they are added.",
   },
 } satisfies Meta<typeof EmptyState>;
 

@@ -4,7 +4,7 @@ Getting runs from Garmin: the Personal API client, the connection, and the sched
 
 ## Owns
 
-The Garmin client, generated from `docs/garmin/personal-api.openapi.json`. Token handling (24-hour tokens, no refresh). The `KeyVault` port for the encrypted key. The import pipeline, and the connection status. It implements `training`'s `ActivitySource`.
+The owner's Garmin connection, and only that. The Garmin client, written against `docs/garmin/personal-api.openapi.json`: it posts the key and gets a 24-hour access token, and it has no refresh step. The connection port (connect and disconnect), the status port, the connection status and its rules, and the activity source the import uses. It implements `training`'s `ActivitySource`. This package never keeps the key. The browser sends it once, to `connectGarmin`, and functions encrypt it.
 
 ## Requirements
 
@@ -23,25 +23,27 @@ The Garmin key is never logged, returned, or kept in state after it is sent. Err
 ## Records and contracts
 
 - `src/model/records.ts`: the connection status record, the state transitions (`nextGarminState`), and the failure-reason helper. Tested in `src/model/records.test.ts`. The encrypted key is not here; its type is in `apps/functions/src/model/garmin.ts`.
-- `src/contracts.ts`: `connectGarmin` and `disconnectGarmin` (athlete only).
+- `src/model/connection.ts`: the display helpers for the status, including the key's expiry (a warning 14 days before it).
+- `src/contracts.ts`: `connectGarmin` and `disconnectGarmin` (owner only).
 
 ## Status
 
-Built: the Garmin client, the activity source and the import planner, the connection status, and the two views (V-23 `GarminView` on `/app/garmin/`, V-27 `GarminStatusView` for coaches). The Firebase adapter is in `packages/firebase/src/garmin/`. The scheduled import function is not here; it is built on `createGarminActivitySource` and `planImport`. See `docs/development/notes/garmin.md`.
+Built: the Garmin client, the activity source and the import planner, the connection status, and the views. `GarminView` is on `/app/garmin/`. `GarminStatusView` is a read-only status panel, and no page in the app mounts it. The Firebase adapter is in `packages/firebase/src/garmin/`. The scheduled import runs in `apps/functions` (`garmin/`), and it is built on `createGarminActivitySource` and `planImport`. See `docs/development/notes/garmin.md`.
 
 ## Structure
 
 ```text
 src/
   index.ts                      The public API.
-  client/                       The typed Personal API client (4 endpoints and the token endpoint), typed errors, retry with backoff.
+  client/                       The typed Personal API client, its typed errors, and retry with backoff. It retries rate limits, network errors and 5xx responses, and never a refused key.
   source/                       ActivitySource for training (createGarminActivitySource), unit conversion, planImport (pure).
-  model/                        Records, state rules, status display helpers. Pure.
+  model/                        Records, state rules, and the status display helpers. Pure.
   ports.ts                      GarminPorts: connection (connect, disconnect) and status (subscribeStatus).
   GarminProvider.tsx            GarminProvider and useGarminPorts.
+  contracts.ts                  The callables connectGarmin and disconnectGarmin.
   memory/                       createMemoryGarminPorts, demoGarmin.
-  views/Garmin/                 GarminView (V-23) and its components/.
-  views/GarminStatus/           GarminStatusView (V-27), read-only.
+  views/Garmin/                 GarminView and its components/.
+  views/GarminStatus/           GarminStatusView, read-only.
 fixtures/                       Garmin responses that follow the OpenAPI schema, for tests.
 ```
 

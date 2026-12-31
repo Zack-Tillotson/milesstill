@@ -7,7 +7,7 @@ const DAYS = weekDays("2027-01-04"); // Monday to Sunday
 const TODAY = "2027-01-06"; // Wednesday
 
 function workout(id: string, date: string, type: PlannedWorkout["type"] = "easy"): PlannedWorkout {
-  return { id, planId: "p", athleteId: "a", date, title: id, type };
+  return { id, athleteId: "a", date, title: id, type };
 }
 function log(id: string, date: string): RunLog {
   return { id, athleteId: "a", date, source: "manual", distanceMetres: 5000, durationSeconds: 1500, createdAt: 1, updatedAt: 1 };

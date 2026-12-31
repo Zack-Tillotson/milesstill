@@ -1,5 +1,5 @@
 // The plan's progress, from its planned workouts and the runs logged against it. Pure: no clock reads, so the caller
-// passes today. Used by the athlete's progress graph and calendar, and by the coach's view of a plan (planned only).
+// passes today. Used by the runner's progress graph and calendar, and by the planned-only view of a plan.
 import type { DateKey } from "@milesstill/shared";
 import { isRunWorkout, type DateRange, type WorkoutType } from "./records";
 import { inclusiveDays, planWeeks } from "./planGrid";
@@ -100,7 +100,7 @@ export function progressSeries(range: DateRange, workouts: readonly PlanWorkoutL
 }
 
 export type WeekRowsOptions = {
-  /** Include the weeks after today. A coach planning ahead wants them; an athlete's calendar stops at this week. */
+  /** Include the weeks after today, for planning ahead. The runner's calendar stops at this week. */
   includeFuture?: boolean;
   /**
    * The feeling for each day, from the athlete's notes and the logs (see notes.ts). Given, it replaces the logs'

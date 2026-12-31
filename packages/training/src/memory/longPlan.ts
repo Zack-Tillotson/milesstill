@@ -7,7 +7,6 @@ import type { TrainingSeed } from "./memoryTraining";
 import { demoIds } from "./demo";
 
 export const LONG_PLAN_WEEKS = 26;
-const PLAN_ID = "plan-long-marathon";
 const KM = 1000;
 const SECONDS_PER_KM = 330;
 /** Every ninth run is left unlogged, so the progress has missed runs in it. */
@@ -75,7 +74,6 @@ export function longPlanSeed(position: PlanPosition, today: DateKey = dateKeyOf(
     const template = templateFor(index % 7, week);
     const workout: PlannedWorkout = {
       id: `${date}-${template.type}`,
-      planId: PLAN_ID,
       athleteId: demoIds.athlete,
       date,
       title: template.title,
@@ -143,10 +141,6 @@ export function longPlanSeed(position: PlanPosition, today: DateKey = dateKeyOf(
   });
 
   const plan: Plan = {
-    id: PLAN_ID,
-    athleteId: demoIds.athlete,
-    coachId: demoIds.coach,
-    name: "Marathon build, 26 weeks",
     description: "Three runs and a cross-training session in most weeks, a long run each weekend, and a taper at the end.",
     startDate: start,
     endDate: end,
@@ -154,5 +148,5 @@ export function longPlanSeed(position: PlanPosition, today: DateKey = dateKeyOf(
     updatedAt: now,
   };
 
-  return { coachId: demoIds.coach, plans: [plan], workouts: workouts.sort((a, b) => a.date.localeCompare(b.date)), logs };
+  return { owner: demoIds.athlete, plan, workouts: workouts.sort((a, b) => a.date.localeCompare(b.date)), logs };
 }

@@ -1,5 +1,7 @@
 # Notes: coaching domain (WP-2)
 
+> Removed in the single-owner refactor (commit 7546891, ADR-026). The coaching package, invitations, relationships and applications are gone. What replaced it: the owner's one plan (`plan/{uid}`), the diary, and the race link for followers (`/race/?t=`).
+
 Working notes from the coaching work package (branch `wp/coaching`). The lead folds these into `docs/high-level-design.md`, `docs/detailed-design.md`, and `docs/features.json`. This file is not a design document.
 
 ## What was built

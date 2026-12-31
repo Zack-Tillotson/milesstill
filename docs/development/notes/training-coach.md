@@ -1,5 +1,7 @@
 # Notes: training (coach side)
 
+> Removed in the single-owner refactor (commits 1b2ee59 and 7546891, ADR-026): coach plans, drafts, assignment and templates are gone. What replaced it: the owner's one plan (`plan/{uid}`), edited in place at `/app/plan/`, and the diary at `/app/diary/`.
+
 Working notes from the training work package, coach side (branch `wp/training-coach`). The lead folds these into `docs/high-level-design.md` and `docs/detailed-design.md`. This file is not a design document. It records what the code does and where the design needs a change. The athlete side is in `training.md`.
 
 ## What was built

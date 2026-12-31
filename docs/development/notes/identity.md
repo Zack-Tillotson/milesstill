@@ -1,5 +1,7 @@
 # Notes: identity package (WP-1)
 
+> This document describes the build before the single-owner refactor (commits 37ebaf2 onwards). The current design is `docs/detailed-design.md` and `docs/high-level-design.md` (ADR-026, ADR-027). The roles, status, application, admin and invitation parts below no longer hold, and the owner check in the shell (`PrivateSiteView`) replaces the account status gate.
+
 Working notes from the identity build (branch `wp/identity`). The lead folds these into the HLD and DLD. This file is not a design document. The views are V-01 to V-06 in `views-plan.md`.
 
 ## What was built

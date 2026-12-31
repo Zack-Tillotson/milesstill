@@ -19,7 +19,7 @@ function running(fixture: FakeActivity[]): GarminImportedActivity[] {
     .filter((activity): activity is GarminImportedActivity => activity !== null);
 }
 
-const easy = (date: string): PlannedWorkout => ({ id: "w-easy", planId: "p", athleteId: ATHLETE, date: date as PlannedWorkout["date"], title: "Easy", type: "easy", distanceMetres: 10000 });
+const easy = (date: string): PlannedWorkout => ({ id: "w-easy", athleteId: ATHLETE, date: date as PlannedWorkout["date"], title: "Easy", type: "easy", distanceMetres: 10000 });
 
 function knownFrom(activity: GarminImportedActivity, id: string, now = NOW): KnownLog {
   const log = applyImport(undefined, { athleteId: ATHLETE, id, activity, workouts: [], now });

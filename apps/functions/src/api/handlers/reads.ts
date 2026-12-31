@@ -1,23 +1,19 @@
-// What the API reads for an athlete (D-124): the week, the plan, runs, strength, notes, injuries, races and messages. The same
-// functions serve an athlete reading their own data and a coach reading an athlete's, once the relationship is checked.
+// What the API reads for an athlete (D-124): the week, the plan, runs, strength, the diary, injuries and the race. The
+// functions act for the key's own person, who is the owner (api/auth.ts).
 // Values are as stored: distances in meters, durations in seconds, times in epoch milliseconds, days as YYYY-MM-DD.
 import {
-  athleteCoachPath,
-  conversationMessagesPath,
   injuriesPath,
   injuryUpdatesPath,
-  logCommentsPath,
   logsPath,
-  plansPath,
-  raceEventsPath,
+  planPath,
+  racePath,
   reflectionsPath,
   strengthSessionsPath,
   workoutsPath,
 } from "@milesstill/firebase/paths";
-import { activePlanFor, type Plan } from "@milesstill/training/model";
+import type { Plan } from "@milesstill/training/model";
 import type { DateKey } from "@milesstill/shared";
 import type { Deps } from "../../lib/deps";
-import { utcDateKey } from "../../summary/clientSummary";
 import { readDated } from "./common";
 
 type Range = { from: DateKey; to: DateKey };
@@ -40,21 +36,18 @@ export async function readWeek(deps: Deps, athleteId: string, range: Range) {
   return { workouts, logs, strength };
 }
 
-/** Day notes (the check-in) by day. A day with no note is absent. */
-export async function readNotes(deps: Deps, athleteId: string, range: Range) {
+/** The diary entries by day, in the range. A day with no entry is absent. */
+export async function readDiary(deps: Deps, athleteId: string, range: Range) {
   const byDate = ((await deps.db.ref(reflectionsPath(athleteId)).orderByKey().startAt(range.from).endAt(range.to).get()).val() ?? {}) as Record<string, object>;
   return Object.keys(byDate)
     .sort()
     .map((date) => ({ date, ...byDate[date] }));
 }
 
-/** Every plan assigned to the athlete, and the one that covers today. */
-export async function readPlans(deps: Deps, athleteId: string) {
-  const stored = ((await deps.db.ref(plansPath(athleteId)).get()).val() ?? {}) as Record<string, Omit<Plan, "id" | "athleteId">>;
-  const plans = Object.entries(stored)
-    .map(([id, plan]) => ({ ...plan, id, athleteId }) as Plan)
-    .sort((a, b) => b.updatedAt - a.updatedAt);
-  return { plans, active: activePlanFor(plans, utcDateKey(deps.now())) };
+/** The owner's plan, or null when there is none yet. */
+export async function readPlan(deps: Deps, athleteId: string): Promise<{ plan: Plan | null }> {
+  const stored = (await deps.db.ref(planPath(athleteId)).get()).val() as Plan | null;
+  return { plan: stored ?? null };
 }
 
 /** The athlete's injuries with their history, open ones first. */
@@ -76,29 +69,11 @@ export async function readInjuries(deps: Deps, athleteId: string) {
   return injuries.sort((a, b) => Number(b.status === "open") - Number(a.status === "open") || (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
 }
 
-export async function readRaces(deps: Deps, athleteId: string) {
-  const stored = ((await deps.db.ref(raceEventsPath(athleteId)).get()).val() ?? {}) as Record<string, { date?: string; checkIns?: Record<string, object> }>;
-  return Object.entries(stored)
-    .map(([id, event]) => {
-      const { checkIns, ...rest } = event;
-      return { ...rest, id, athleteId, checkIns: Object.entries(checkIns ?? {}).map(([checkInId, checkIn]) => ({ ...checkIn, id: checkInId })) };
-    })
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+/** The owner's one race with its check-ins, or null when none is saved yet (ADR-027). */
+export async function readRace(deps: Deps, athleteId: string): Promise<{ race: object | null }> {
+  const stored = (await deps.db.ref(racePath(athleteId)).get()).val() as (Record<string, unknown> & { checkIns?: Record<string, object> }) | null;
+  if (!stored) return { race: null };
+  const { checkIns, ...race } = stored;
+  return { race: { ...race, checkIns: Object.entries(checkIns ?? {}).map(([checkInId, checkIn]) => ({ ...checkIn, id: checkInId })) } };
 }
 
-/** The newest messages of the athlete's conversation with their coach, oldest first. */
-export async function readMessages(deps: Deps, athleteId: string, limit: number) {
-  const stored = ((await deps.db.ref(conversationMessagesPath(athleteId)).orderByKey().limitToLast(limit).get()).val() ?? {}) as Record<string, { sentAt?: number }>;
-  const coachId = (await deps.db.ref(athleteCoachPath(athleteId)).get()).val();
-  const messages = Object.entries(stored)
-    .map(([id, message]) => ({ ...message, id }))
-    .sort((a, b) => (a.sentAt ?? 0) - (b.sentAt ?? 0));
-  return { coachId: typeof coachId === "string" ? coachId : null, messages };
-}
-
-export async function readComments(deps: Deps, athleteId: string, logId: string) {
-  const stored = ((await deps.db.ref(logCommentsPath(athleteId, logId)).get()).val() ?? {}) as Record<string, { createdAt?: number }>;
-  return Object.entries(stored)
-    .map(([id, comment]) => ({ ...comment, id }))
-    .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
-}

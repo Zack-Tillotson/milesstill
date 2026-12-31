@@ -1,7 +1,7 @@
 import { describe, it } from "vitest";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { get, ref, remove, set } from "firebase/database";
-import { ATHLETE, claims, COACH, OTHER_ATHLETE, OTHER_COACH, relationship, useRulesEnv } from "./helpers";
+import { ATHLETE, claims, VISITOR, OTHER_ATHLETE, OTHER_VISITOR, useRulesEnv } from "./helpers";
 
 const t = useRulesEnv();
 const DAY = "2026-12-20";
@@ -21,18 +21,12 @@ const garmin = (overrides: Record<string, unknown> = {}) =>
 const sessionPath = (day = DAY, id = "s-1", athlete = ATHLETE) => `strengthSessions/${athlete}/${day}/${id}`;
 
 // Strength sessions sit beside runs, never inside them (D-123).
-describe("strength sessions are read by the athlete and their active coach", () => {
-  it("lets the athlete and their active coach read a session", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [sessionPath()]: session() });
-    await assertSucceeds(get(ref(t.as(ATHLETE, claims.athlete), sessionPath())));
-    await assertSucceeds(get(ref(t.as(COACH, claims.coach), sessionPath())));
-  });
-
-  it("refuses a different coach, a different athlete, a suspended coach, and a signed-out visitor", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [sessionPath()]: session() });
-    await assertFails(get(ref(t.as(OTHER_COACH, claims.coach), sessionPath())));
+describe("strength sessions are read by the owner", () => {
+    it("refuses another non-owner, another athlete, and a signed-out visitor", async () => {
+    await t.seed({ ...{}, [sessionPath()]: session() });
+    await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), sessionPath())));
     await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), sessionPath())));
-    await assertFails(get(ref(t.as(COACH, claims.suspendedCoach), sessionPath())));
+    await assertFails(get(ref(t.as(VISITOR, claims.visitor), sessionPath())));
     await assertFails(get(ref(t.anon(), sessionPath())));
   });
 });
@@ -45,9 +39,9 @@ describe("the athlete logs, edits and deletes their own manual sessions", () => 
     await assertSucceeds(remove(ref(db, sessionPath())));
   });
 
-  it("refuses a coach, another athlete and a signed-out visitor writing a session", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE) });
-    await assertFails(set(ref(t.as(COACH, claims.coach), sessionPath()), session()));
+  it("refuses a non-owner, another athlete and a signed-out visitor writing a session", async () => {
+    await t.seed({ ...{} });
+    await assertFails(set(ref(t.as(VISITOR, claims.visitor), sessionPath()), session()));
     await assertFails(set(ref(t.as(OTHER_ATHLETE, claims.athlete), sessionPath()), session()));
     await assertFails(set(ref(t.anon(), sessionPath()), session()));
   });
@@ -92,6 +86,6 @@ describe("the athlete logs, edits and deletes their own manual sessions", () => 
   });
 
   it("refuses a suspended athlete", async () => {
-    await assertFails(set(ref(t.as(ATHLETE, claims.suspendedAthlete), sessionPath()), session()));
+    await assertFails(set(ref(t.as(ATHLETE, claims.visitor), sessionPath()), session()));
   });
 });

@@ -22,7 +22,7 @@ const editLogHref = (ref: string) => `/app/log/?l=${encodeURIComponent(ref)}`;
 /** The ports and the plan for a 26-week plan, with today at a given point in it. */
 function atPosition(position: PlanPosition): Pick<Args, "ports" | "plan"> {
   const seed = longPlanSeed(position);
-  return { ports: createMemoryTrainingPorts(seed), plan: seed.plans?.[0] ?? null };
+  return { ports: createMemoryTrainingPorts(seed), plan: seed.plan ?? null };
 }
 
 const meta = {

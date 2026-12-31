@@ -6,13 +6,13 @@ export type AttachmentUrl = { url: string; expiresAt: number };
 
 /** The most photos one call asks about. */
 export const MAX_URLS_PER_CALL = 8;
-/** How long a link works. Long enough to read a note, short enough that a revoked coach cannot keep it. */
+/** How long a link works. Long enough to read a note, short enough that a link cannot be kept for long. */
 export const SIGNED_URL_LIFETIME_MS = 15 * 60 * 1000;
 
 export type MediaCallables = {
   /**
-   * The athlete, or their active coach. Returns a short-lived link for each photo, by path. The photos must belong to the
-   * athlete or to the athlete's coach (a coach's own comment photos). A path the caller may not read is an error.
+   * The owner, who is the athlete. Returns a short-lived link for each photo, by path. The photos must belong to the
+   * athlete. A path the caller may not read is an error.
    */
   getAttachmentUrls: {
     input: { athleteId: string; paths: string[] };

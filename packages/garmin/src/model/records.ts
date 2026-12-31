@@ -1,5 +1,5 @@
-// Garmin records (HLD sections 9.1, 10.2, 10.3). The connection status is readable by the athlete and
-// their coach, so it holds no secrets. The encrypted key lives at `private/garmin/{athleteId}`, which
+// Garmin records (HLD sections 9.1, 10.2, 10.3). The connection status is readable by the owner, so it holds no
+// secrets. The encrypted key lives at `private/garmin/{athleteId}`, which
 // only functions can read, and its type belongs to apps/functions, not to this package.
 
 /** `garminStatus/{athleteId}`. Written by functions only (D-076). */

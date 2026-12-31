@@ -4,7 +4,7 @@ import { addDays, dateKeyOf } from "@milesstill/shared";
 import { TrainingView, type TrainingViewProps } from "./TrainingView";
 import { TrainingStory } from "../../memory/StoryProviders";
 import { createMemoryTrainingPorts, type TrainingSeed } from "../../memory/memoryTraining";
-import { demoIds, demoTraining } from "../../memory/demo";
+import { demoTraining } from "../../memory/demo";
 import { weekStartOf } from "../../model/week";
 import type { TrainingPorts } from "../../ports";
 
@@ -85,19 +85,14 @@ export const MissedRun = {
   args: { initialDate: addDays(thisWeek, -4) },
 };
 
-/** A coach's read-only view of an athlete's training: no links to log or edit. */
-export const ReadOnlyForCoach = {
-  args: { athleteId: demoIds.athlete, readOnly: true },
-  render: ({ ports, ...args }: Args) => (
-    <TrainingStory ports={ports} uid={demoIds.coach} roles={["coach"]}>
-      <TrainingView {...args} />
-    </TrainingStory>
-  ),
-};
-
-/** No plan is assigned and nothing is logged. */
+/** No plan is saved and nothing is logged. */
 export const NoPlan = {
   args: { ports: createMemoryTrainingPorts(emptySeed) },
+};
+
+/** The owner has a race three weeks out: the countdown shows above the progress. */
+export const WithRaceCountdown = {
+  args: { race: { name: "Coastal Marathon", date: addDays(today, 21) } },
 };
 
 export const Loading = {

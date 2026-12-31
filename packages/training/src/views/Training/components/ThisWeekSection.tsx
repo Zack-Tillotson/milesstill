@@ -16,11 +16,9 @@ import { weekEntries } from "../../../model/weekList";
 import { WeekEntryCard } from "./WeekEntryCard";
 
 export type ThisWeekSectionProps = {
-  athleteId?: string;
-  readOnly?: boolean;
   logHref?: (workoutId: string) => string;
   editLogHref?: (logRef: string) => string;
-  /** The link to log or edit a strength session on a day (D-123). Not shown when readOnly. */
+  /** The link to log or edit a strength session on a day (D-123). */
   strengthHref?: (date: DateKey, sessionId?: string) => string;
   /** The day to open on. Defaults to today. */
   initialDate?: DateKey;
@@ -30,10 +28,10 @@ export type ThisWeekSectionProps = {
 
 // The week's workouts as a list, in date order, with the week before and after (FR-008). Live, so a run logged on
 // another device appears here. Days with nothing planned are not listed.
-export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, logHref, editLogHref, strengthHref, initialDate, hasPlan }: ThisWeekSectionProps) {
+export function ThisWeekSection({ logHref, editLogHref, strengthHref, initialDate, hasPlan }: ThisWeekSectionProps) {
   const ports = useTrainingPorts();
   const session = useSession();
-  const athleteId = athleteIdProp ?? session.uid;
+  const athleteId = session.uid;
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
   const [anchor, setAnchor] = useState<DateKey>(initialDate ?? today);
   const weekStart = weekStartOf(anchor);
@@ -51,8 +49,8 @@ export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, lo
   // Strength is an extra: if it cannot be read, the week still shows the runs (see useStrengthSessions).
   const sessions = useStrengthSessions(athleteId, range, "week");
   const notes = useLiveValue<Map<DateKey, DayNotes>>(
-    (onData, onError) => ports.notes.subscribe(athleteId, range.from, range.to, onData, onError),
-    `notes|${athleteId}|${range.from}`,
+    (onData, onError) => ports.diary.subscribe(athleteId, range.from, range.to, onData, onError),
+    `diary|${athleteId}|${range.from}`,
   );
 
   const heading = (
@@ -103,8 +101,8 @@ export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, lo
       ) : (
         <EmptyState
           icon={<icons.plan size={40} weight="duotone" />}
-          title="No plan assigned yet"
-          description="Your coach has not assigned a plan. Runs you log still appear here."
+          title="No plan yet"
+          description="Make your plan on the Plan page. Runs you log still appear here."
         />
       );
     } else {
@@ -113,14 +111,13 @@ export function ThisWeekSection({ athleteId: athleteIdProp, readOnly = false, lo
           {entries.map((entry) => (
             <li key={entry.key}>
               <WeekEntryCard
-              athleteId={athleteId}
+                athleteId={athleteId}
                 entry={entry}
-                readOnly={readOnly}
                 logHref={logHref}
                 editLogHref={editLogHref}
                 strengthHref={strengthHref}
                 notes={dayNotesFor(entry.date, dayNotes, dayLogs)}
-                onSaveNotes={readOnly ? undefined : (value) => ports.notes.save(athleteId, entry.date, value)}
+                onSaveNotes={(value) => ports.diary.save(athleteId, entry.date, value)}
               />
             </li>
           ))}

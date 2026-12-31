@@ -3,15 +3,15 @@ import classes from "../Landing.module.css";
 import { SplitSection } from "./SplitSection";
 
 const steps: { icon: IconName; title: string; body: string }[] = [
-  { icon: "plan", title: "Your coach writes the plan", body: "The week is set by someone who knows you. Easy days are marked easy." },
-  { icon: "garmin", title: "Runs arrive, or go in by hand", body: "Runs come from Garmin. A run Garmin missed takes a minute to add. Say how it felt, from 1 to 10." },
-  { icon: "sync", title: "Your coach reads it and replies", body: "The honest answer shapes the next week. A short note back, not a report." },
+  { icon: "plan", title: "Set the plan", body: "The plan runs from its first week to race day. Easy days are marked as easy, and the race date sets the end." },
+  { icon: "garmin", title: "Log the runs", body: "Garmin brings in each run. A run Garmin did not record takes about a minute to add by hand, with how it felt on a scale of 1 to 10." },
+  { icon: "log", title: "Write the diary", body: "Each day has one entry: how it felt, a few notes, and a photo if it helps. Injuries go in the same diary, with the day they started." },
 ];
 
-// How it works, as the product does it (D-007, D-121). White, with violet icons: one color per context (identity.md, section 4).
+// How it works, for one runner's week (D-007, D-121). White, with violet icons: one color per context (identity.md, section 4).
 export function HowItWorks() {
   return (
-    <SplitSection titleId="how-title" eyebrow="How it works" title="Three steps, one plan." divided={false}>
+    <SplitSection titleId="how-title" eyebrow="How it works" title="How a week is recorded." divided={false}>
       <ol className={classes.steps} role="list">
         {steps.map((step, index) => {
           const Icon = icons[step.icon];

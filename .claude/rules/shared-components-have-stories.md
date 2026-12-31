@@ -19,13 +19,14 @@ Every important or frequently shared UI component (a "dumb" component: it takes 
    | --- | --- |
    | `@milesstill/core` | `Core` |
    | `@milesstill/identity` | `Identity` |
-   | `@milesstill/coaching` | `Coaching` |
    | `@milesstill/training` | `Training` |
    | `@milesstill/messaging` | `Messaging` |
+   | `@milesstill/media` | `Media` |
+   | `@milesstill/wellbeing` | `Wellbeing` |
    | `@milesstill/garmin` | `Garmin` |
    | `@milesstill/race-day` | `Race Day` |
 
-   Examples: `Core/Components/CoachNote`, `Core/Foundation` (story `Overview`), `Training/Components/WeekStrip`.
+   Examples: `Core/Components/TrainingNote`, `Core/Foundation` (story `Overview`), `Training/Components/RaceCountdown`.
 
 4. **What a story shows.** At least a default state. A component with states (empty, loading, error, status colors, light and dark) shows each state as its own named story.
 5. **Accessibility.** Stories run the accessibility addon with `a11y: { test: "error" }` (see `apps/storybook/.storybook/preview.tsx`). A story that fails an accessibility check is a bug in the component.

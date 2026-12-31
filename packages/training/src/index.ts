@@ -2,7 +2,7 @@
 
 // Ports, the provider, and the in-memory implementation and demo data.
 export { TrainingProvider, useTrainingPorts } from "./TrainingProvider";
-export type { AssignResult, DeleteDraftResult, LogPort, PlanAuthoringPort, PlanReadPort, RemovePlanResult, SaveDraftInput, SaveDraftResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
+export type { DiaryPort, LogPort, PlanEditPort, PlanReadPort, SavePlanResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
 export { createMemoryTrainingPorts, type TrainingSeed } from "./memory/memoryTraining";
 export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory/demo";
 
@@ -13,10 +13,9 @@ export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/
 export { ProgressView, type ProgressViewProps } from "./views/Progress/ProgressView";
 export { TrainingView, type TrainingViewProps } from "./views/Training/TrainingView";
 export { DayNotesView, type DayNotesViewProps } from "./views/DayNotes/DayNotesView";
-export { DayCheckInView, type DayCheckInViewProps } from "./views/DayCheckIn/DayCheckInView";
-export { RecentNotesView, type RecentNotesViewProps } from "./views/RecentNotes/RecentNotesView";
+export { DiaryDayView, type DiaryDayViewProps } from "./views/DiaryDay/DiaryDayView";
+export { DiaryView, type DiaryViewProps } from "./views/Diary/DiaryView";
 export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
-export { CoachPlansView, type CoachPlansViewProps } from "./views/CoachPlans/CoachPlansView";
 export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
 
 // Pure rules.
@@ -43,7 +42,6 @@ export {
   type LogSource,
   type MatchSource,
   type Plan,
-  type PlanDraft,
   type PlannedWorkout,
   type RunLog,
   type WorkoutType,
@@ -80,8 +78,7 @@ export {
   type NotesForm,
 } from "./model/notes";
 export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./model/logValidation";
-export { MAX_WORKOUTS_PER_PLAN, activePlanFor, buildPlanDraft, type SavePlanInput } from "./model/plan";
-export { deleteDraftConfirmation, removeConfirmation, type RosterAthlete } from "./model/planList";
+export { MAX_WORKOUTS_PER_PLAN, buildPlan, type SavePlanInput } from "./model/plan";
 export { logRef, parseLogRef } from "./model/logRef";
 export {
   formatDayMonth,
@@ -99,6 +96,7 @@ export {
 export { LOG_SOURCE_LABELS, WORKOUT_TYPE_LABELS, zoneLabel } from "./model/labels";
 export { WORKOUT_TYPE_ICONS, WorkoutTypeIcon } from "./components/WorkoutTypeIcon/WorkoutTypeIcon";
 export { PlanProgressPreview } from "./components/PlanProgressPreview/PlanProgressPreview";
+export { RaceCountdown, type RaceCountdownProps, type RaceSummary } from "./components/RaceCountdown/RaceCountdown";
 export { FlippableRunFigures } from "./components/WorkoutUnitToggle/FlippableRunFigures";
 export { WorkoutUnitToggle } from "./components/WorkoutUnitToggle/WorkoutUnitToggle";
 export { useWorkoutUnit } from "./components/WorkoutUnitToggle/useWorkoutUnit";

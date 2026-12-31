@@ -15,14 +15,14 @@ Each feature area is a domain package. Its business rules, ports, and view compo
 | Views (the screens) | `packages/<domain>/src/views/<Name>/<Name>View.tsx` | `training/src/views/WeekPlan/WeekPlanView.tsx` |
 | Components and hooks inside one view | `views/<Name>/components/`, `views/<Name>/hooks/` | |
 | Route file (one line that renders the view) | `apps/web/app/<path>/page.tsx` | `apps/web/app/app/log/page.tsx` |
-| Route registry entry (label, roles, nav) | `apps/web/src/navigation/routes.ts` | |
+| Route registry entry (label, section, nav) | `apps/web/src/navigation/routes.ts` | |
 | Shared UI (buttons, cards, icons, theme) | `packages/core` | |
 | Shared date and id types | `packages/shared` | |
 | Database rules | `database.rules.json`, tested in `packages/firebase/rules/` | |
 
 **Views follow the repo rule** (`use-the-react-view-component-pattern`). The view file is `<Name>View.tsx` at the top of `views/<Name>/`. The package boundary check (`pnpm check:boundaries`) fails if it is not.
 
-**Dependencies between domains** follow `high-level-design.md` section 5. For example, `training` may use `coaching` (for "may this coach see this athlete?"), but `coaching` may not use `training`. The check enforces this.
+**Dependencies between domains** follow `high-level-design.md` section 5. For example, `training` may use `identity` (for the owner's session) and `media` (for photos), but `identity` may not use `training`. The check enforces this.
 
 ## 2. Ports, not Firebase
 
@@ -85,19 +85,23 @@ Several features touch these. Do not change them inside a feature branch without
 - `apps/web/src/navigation/routes.ts` (the route registry). Add your routes, but in your own pull request, and say so.
 - `apps/web/src/views/Shell/ShellView.tsx`, `apps/web/src/auth/AuthProvider.tsx`, `apps/web/app/app/layout.tsx`.
 - `packages/core` (theme, brand tokens, shared components).
-- `packages/shared`, `packages/identity` (the role type and policy).
+- `packages/shared`, `packages/identity` (the session and the owner check).
 - `database.rules.json`, `packages/firebase/src/index.ts`.
 - `pnpm-lock.yaml`. Add a dependency only in your own package, with `pnpm add --filter`, and resolve a lockfile conflict by re-running `pnpm install`, never by hand.
 
-## 5. Developing a role's area without a server role
+## 5. Developing without a second account
 
-No server writes roles until the invitation and admin flows exist. To act as another role in the browser, add a query parameter in development:
+Only the owner's account uses the app, so a second account is not needed to see the other side. Two development switches exist, and both last for the tab:
+
+- `?demo=owner` runs demo mode as Alex Chen, the owner, with the demo data. `?demo=off` leaves it.
+- `?visitor=1` shows a signed-in account that is not the owner the private-site page, in place of every `/app/` page. The shell shows a "Dev: not the owner" badge while it is on. `?visitor=0` clears it.
 
 ```text
-http://localhost:3100/app/?roles=coach,athlete
+http://localhost:3100/app/?demo=owner
+http://localhost:3100/app/?visitor=1
 ```
 
-The choice lasts for the tab. `?roles=` (empty) clears it. A production build never reads it, and the shell shows a "Dev roles" badge whenever it is active, so an override is never mistaken for a real role.
+A production build never reads either switch.
 
 ## 6. Definition of done
 
@@ -105,7 +109,7 @@ A feature is done when all of these are true:
 
 1. **Rules have tests** in the domain package (`src/**/*.test.ts`). Pure logic runs without a database.
 2. **The view has a story** in Storybook, beside the view, with sample data from the in-memory port. Any shared component it adds to `packages/core` or a domain package has a story too (`.claude/rules/shared-components-have-stories.md`).
-3. **Access is tested.** A route the feature adds has the right `roles` in the registry, and `routes.test.ts` passes. A feature that touches data the rules protect adds rules tests in `packages/firebase`.
+3. **Access is tested.** A route the feature adds is in the registry, and `routes.test.ts` passes. The owner check is in the rules, in the callables (`apps/functions/src/policy.ts`) and in the shell. A feature that touches data the rules protect adds rules tests in `packages/firebase`.
 4. **Boundaries hold.** `pnpm check:boundaries` passes.
 5. **Typecheck and tests pass:** `pnpm typecheck`, `pnpm test`, and `pnpm test:rules` when rules changed.
 6. **The design documents are current**, as `.claude/rules/keep-hld-and-dld-current.md` requires. A new route, a view, a dependency, an environment variable, or a decision changes `docs/high-level-design.md` and `docs/detailed-design.md` in the same change. Say which sections changed in the pull request.
@@ -116,4 +120,4 @@ The lead runs `pnpm build:hosting` before a merge. It is the check that the stat
 
 ## 7. Adding a package
 
-The six domain packages and `shared` exist already. A new domain needs a decision first (a row in `docs/brand/decisions.md`, and a change to `high-level-design.md` section 5). Then add it to the allowed-dependency table in `scripts/check-boundaries.mjs`, which fails until you do.
+The ten packages in `packages/` exist already: `shared`, `core`, `firebase` (the adapter), and seven domain packages: `identity`, `media`, `wellbeing`, `training`, `messaging`, `race-day` and `garmin`. `packages/coaching` was removed with the coach model (7546891). A new domain needs a decision first (a row in `docs/brand/decisions.md`, and a change to `high-level-design.md` section 5). Then add it to the allowed-dependency table in `scripts/check-boundaries.mjs`, which fails until you do.

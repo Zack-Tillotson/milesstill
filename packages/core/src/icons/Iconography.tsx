@@ -8,7 +8,7 @@ import { brand } from "../tokens";
 const groups: { title: string; note: string; names: IconName[] }[] = [
   { title: "Training", note: "What an athlete records about a run.", names: ["run", "distance", "time", "heartRate", "zone", "elevation", "feeling"] },
   { title: "Plans and schedule", note: "The week, the plan, and progress against it.", names: ["week", "plannedRun", "plan", "missedRun", "template", "log", "progress"] },
-  { title: "People and coaching", note: "Athletes, coaches, and the messages between them.", names: ["coach", "athlete", "athletes", "invite", "message", "comment", "notification", "encourage"] },
+  { title: "People", note: "Athletes, followers, and the comments between them.", names: ["athlete", "athletes", "invite", "message", "comment", "notification", "encourage"] },
   { title: "Race Day", note: "Race events and what followers see.", names: ["race", "raceFinish", "milestone", "location", "checkIn", "shareLink"] },
   { title: "Devices and sync", note: "The Garmin import.", names: ["garmin", "sync", "connect", "key"] },
   { title: "Actions", note: "What the user can do to something.", names: ["add", "edit", "remove", "done", "close", "search", "filter", "more", "back", "forward", "expand", "download", "settings", "signOut", "show", "hide", "undo"] },
