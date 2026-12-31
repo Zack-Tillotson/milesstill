@@ -59,7 +59,7 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe("notifications", () => {
   const notifications = {
-    "notifications/ath1/n1": { kind: "plan", title: "Your plan was updated", createdAt: 100 },
+    "notifications/ath1/n1": { kind: "import", title: "Imported", createdAt: 100 },
     "notifications/ath1/n2": { kind: "import", title: "Import", body: "Nice", link: "/app/log/?w=x", createdAt: 300, readAt: 301 },
     "notifications/ath1/n3": { kind: "email", title: "Unknown kind", createdAt: 200 },
   };

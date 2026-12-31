@@ -30,9 +30,9 @@ export function demoNotifications(now = new Date()): AppNotification[] {
   return [
     {
       id: "n03",
-      kind: "plan",
-      title: "Your plan was updated",
-      body: "Wednesday's intervals changed to the road.",
+      kind: "import",
+      title: "Two runs were imported from Garmin",
+      body: "Open your week view to check them.",
       createdAt: at(1, 7, 40, now),
       readAt: at(1, 8, 0, now),
     },

@@ -2,7 +2,7 @@
 // Notifications are written by a function. The owner only reads them and marks them read or dismissed.
 
 /** `notifications/{uid}/{notificationId}`. In-app only (OQ-07). */
-export const NOTIFICATION_KINDS = ["plan", "import", "injury", "note"] as const;
+export const NOTIFICATION_KINDS = ["import"] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 export type AppNotification = {

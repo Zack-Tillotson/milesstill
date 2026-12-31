@@ -3,7 +3,8 @@ import { isNotificationKind, isUnread } from "./records";
 
 describe("notifications", () => {
   it("recognizes the notification kinds", () => {
-    expect(["plan", "import", "injury", "note"].every(isNotificationKind)).toBe(true);
+    expect(isNotificationKind("import")).toBe(true);
+    expect(isNotificationKind("plan")).toBe(false);
     expect(isNotificationKind("message")).toBe(false);
     expect(isNotificationKind("email")).toBe(false);
   });

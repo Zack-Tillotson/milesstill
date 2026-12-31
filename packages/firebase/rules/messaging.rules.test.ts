@@ -6,7 +6,7 @@ import { ATHLETE, claims, VISITOR, OTHER_ATHLETE, useRulesEnv } from "./helpers"
 const t = useRulesEnv();
 
 describe("notifications: the owner reads them, marks them read, and dismisses them", () => {
-  const notification = { id: "n-1", kind: "plan", title: "Your plan was updated", body: "Wednesday moved", link: "/app/plan/", createdAt: 1 };
+  const notification = { id: "n-1", kind: "import", title: "One run was imported from Garmin", body: "Open it to check the figures.", link: "/app/", createdAt: 1 };
   const path = (uid = ATHLETE) => `notifications/${uid}/n-1`;
 
   it("lets the owner read their notifications", async () => {
@@ -61,7 +61,7 @@ describe("notifications: the owner reads them, marks them read, and dismisses th
     const owner = t.as(ATHLETE, claims.athlete);
     await assertFails(set(ref(owner, `${path()}/title`), "Changed"));
     await assertFails(set(ref(owner, `${path()}/body`), null));
-    await assertFails(set(ref(owner, path()), { ...notification, readAt: 1, kind: "import" }));
+    await assertFails(set(ref(owner, path()), { ...notification, readAt: 1, kind: "plan" }));
     await assertFails(set(ref(owner, path()), null));
     await assertFails(set(ref(owner, path("n-2")), { ...notification, id: "n-2", readAt: 1 }));
   });

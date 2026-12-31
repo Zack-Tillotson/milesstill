@@ -30,7 +30,7 @@ describe("notification port", () => {
     const ports = createMemoryMessagingPorts({
       notifications: {
         [athlete]: [
-          { id: "u1", kind: "plan", title: "Unread", createdAt: at(1, 8, 0) },
+          { id: "u1", kind: "import", title: "Unread", createdAt: at(1, 8, 0) },
           { id: "r1", kind: "import", title: "Read", createdAt: at(2, 8, 0), readAt: at(2, 9, 0) },
         ],
       },
@@ -60,7 +60,7 @@ describe("notification port", () => {
     const ports = createMemoryMessagingPorts({
       notifications: {
         [athlete]: [
-          { id: "u1", kind: "plan", title: "Unread", createdAt: at(1, 8, 0) },
+          { id: "u1", kind: "import", title: "Unread", createdAt: at(1, 8, 0) },
           { id: "r1", kind: "import", title: "Read", createdAt: at(2, 8, 0), readAt: at(2, 9, 0) },
         ],
       },
