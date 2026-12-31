@@ -27,7 +27,6 @@ function date(value: DateKey): string {
 // users as a whole list, for the admin views only. The rules decide who may read it.
 export const usersPath = "users";
 
-// users/{uid}/status: written by functions only.
 /** The user's own choices, such as the unit for distances (D-120). */
 export const userPreferencesPath = (uid: string) => `users/${id(uid, "uid")}/preferences`;
 
