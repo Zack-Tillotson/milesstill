@@ -159,7 +159,8 @@ export function AgentAccessPanel() {
                     <Badge variant="light" color={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</Badge>
                   </Group>
                   <Text size="sm" c="dimmed">
-                    {key.scopes.map((scope) => AGENT_SCOPE_INFO[scope].label).join(". ")}.
+                    {/* A key may hold no scope, or an old scope name the migration did not map. Those are left out, not shown as a crash. */}
+                    {(key.scopes ?? []).filter((scope) => scope in AGENT_SCOPE_INFO).map((scope) => AGENT_SCOPE_INFO[scope as AgentScope].label).join(". ")}.
                   </Text>
                   <Text size="sm" c="dimmed">
                     Created {dateOf(key.createdAt)}. {status === "revoked" && key.revokedAt !== undefined
