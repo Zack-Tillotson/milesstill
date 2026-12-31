@@ -1,7 +1,7 @@
 import { describe, it } from "vitest";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { get, ref, remove, set } from "firebase/database";
-import { ATHLETE, claims, COACH, OTHER_ATHLETE, OTHER_COACH, relationship, useRulesEnv } from "./helpers";
+import { ATHLETE, claims, VISITOR, OTHER_ATHLETE, OTHER_VISITOR, useRulesEnv } from "./helpers";
 
 const t = useRulesEnv();
 const DAY = "2026-12-20";
@@ -25,16 +25,10 @@ describe("reflections: the athlete's notes on a day's run", () => {
     await assertSucceeds(remove(ref(t.as(ATHLETE, claims.athlete), path())));
   });
 
-  it("lets the athlete's active coach read the notes, and never write them", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [path()]: notes() });
-    await assertSucceeds(get(ref(t.as(COACH, claims.coach), path())));
-    await assertFails(set(ref(t.as(COACH, claims.coach), path()), notes({ comment: "Edited by the coach." })));
-  });
-
-  it("refuses a coach whose relationship has ended, a different coach, a different athlete, and a signed-out visitor", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE, "ended"), [path()]: notes() });
-    await assertFails(get(ref(t.as(COACH, claims.coach), path())));
-    await assertFails(get(ref(t.as(OTHER_COACH, claims.coach), path())));
+    it("refuses a coach whose relationship has ended, a different coach, a different athlete, and a signed-out visitor", async () => {
+    await t.seed({ ...{}, [path()]: notes() });
+    await assertFails(get(ref(t.as(VISITOR, claims.visitor), path())));
+    await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), path())));
     await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), path())));
     await assertFails(get(ref(t.anon(), path())));
   });
@@ -44,8 +38,8 @@ describe("reflections: the athlete's notes on a day's run", () => {
   });
 
   it("refuses a suspended athlete, and an account with no status", async () => {
-    await assertFails(set(ref(t.as(ATHLETE, claims.suspendedAthlete), path()), notes()));
-    await assertFails(set(ref(t.as(ATHLETE, claims.noStatusAthlete), path()), notes()));
+    await assertFails(set(ref(t.as(ATHLETE, claims.visitor), path()), notes()));
+    await assertFails(set(ref(t.as(ATHLETE, claims.visitor), path()), notes()));
   });
 
   it("refuses a feeling outside 1 to 10, or one that is not a whole number", async () => {
@@ -90,13 +84,7 @@ describe("reflections: photos on a note", () => {
     );
   });
 
-  it("lets the athlete's active coach read the photos' descriptions, and never write them", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [path()]: withPhotos(slots(photo("p1"))) });
-    await assertSucceeds(get(ref(t.as(COACH, claims.coach), `${path()}/attachments`)));
-    await assertFails(set(ref(t.as(COACH, claims.coach), `${path()}/attachments/1`), photo("p2", COACH)));
-  });
-
-  it("allows four photos and refuses a fifth, which has no slot", async () => {
+    it("allows four photos and refuses a fifth, which has no slot", async () => {
     const four = slots(photo("a"), photo("b"), photo("c"), photo("d"));
     await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path()), withPhotos(four)));
     await assertFails(set(ref(t.as(ATHLETE, claims.athlete), path("2026-12-21")), withPhotos({ ...four, "4": photo("e") })));

@@ -31,7 +31,7 @@ const validProfile = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const alice = () => env.authenticatedContext("alice").database();
+const alice = () => env.authenticatedContext("alice", { owner: true }).database();
 const bob = () => env.authenticatedContext("bob").database();
 const signedOut = () => env.unauthenticatedContext().database();
 
@@ -46,12 +46,7 @@ describe("who can read and write a profile", () => {
     await assertFails(get(ref(signedOut(), "users/alice")));
   });
 
-  it("refuses a suspended owner writing their own profile", async () => {
-    const suspended = env.authenticatedContext("dana", { status: "suspended" }).database();
-    await assertFails(set(ref(suspended, "users/dana/profile"), validProfile()));
-  });
-
-  it("refuses writing another user's profile", async () => {
+    it("refuses writing another user's profile", async () => {
     await assertFails(set(ref(bob(), "users/alice/profile"), validProfile()));
   });
 
@@ -61,28 +56,6 @@ describe("who can read and write a profile", () => {
     });
     await assertFails(get(ref(bob(), "users/alice")));
     await assertFails(get(ref(bob(), "users/alice/profile")));
-  });
-});
-
-describe("roles and status belong to the server", () => {
-  it("refuses a user writing their own roles or status", async () => {
-    await assertFails(set(ref(alice(), "users/alice/roles"), ["admin"]));
-    await assertFails(set(ref(alice(), "users/alice/status"), "active"));
-  });
-
-  it("lets the owner read roles the server wrote, but not change them", async () => {
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await set(ref(ctx.database(), "users/alice"), { profile: validProfile(), roles: ["athlete"], status: "active" });
-    });
-    await assertSucceeds(get(ref(alice(), "users/alice/roles")));
-    await assertFails(set(ref(alice(), "users/alice/roles"), ["admin", "athlete"]));
-  });
-
-  it("refuses a multi-path update that hides a role change inside a legitimate edit", async () => {
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await set(ref(ctx.database(), "users/alice"), { profile: validProfile(), roles: ["athlete"] });
-    });
-    await assertFails(update(ref(alice(), "users/alice"), { "profile/displayName": "New Name", roles: ["admin"] }));
   });
 });
 

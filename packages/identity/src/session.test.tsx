@@ -4,16 +4,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SessionProvider, useSession } from "./session";
 
 function Show() {
-  const { uid, roles } = useSession();
-  return createElement("span", null, `${uid}:${roles.join(",")}`);
+  const { uid } = useSession();
+  return createElement("span", null, uid);
 }
 
 describe("session", () => {
   it("gives views the signed-in user", () => {
     const html = renderToStaticMarkup(
-      createElement(SessionProvider, { session: { uid: "u1", roles: ["coach", "athlete"] }, children: createElement(Show) }),
+      createElement(SessionProvider, { session: { uid: "u1" }, children: createElement(Show) }),
     );
-    expect(html).toContain("u1:coach,athlete");
+    expect(html).toContain("u1");
   });
 
   it("refuses to render outside a session", () => {

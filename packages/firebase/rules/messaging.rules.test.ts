@@ -1,7 +1,7 @@
 import { describe, it } from "vitest";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { get, ref, set, update } from "firebase/database";
-import { ATHLETE, claims, COACH, OTHER_ATHLETE, useRulesEnv } from "./helpers";
+import { ATHLETE, claims, VISITOR, OTHER_ATHLETE, useRulesEnv } from "./helpers";
 
 const t = useRulesEnv();
 
@@ -18,7 +18,7 @@ describe("notifications: the owner reads them, marks them read, and dismisses th
   it("refuses another user, the coach, and a signed-out visitor reading them", async () => {
     await t.seed({ [path()]: notification });
     await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), path())));
-    await assertFails(get(ref(t.as(COACH, claims.coach), path())));
+    await assertFails(get(ref(t.as(VISITOR, claims.visitor), path())));
     await assertFails(get(ref(t.anon(), path())));
   });
 
@@ -52,7 +52,7 @@ describe("notifications: the owner reads them, marks them read, and dismisses th
 
   it("refuses another user or the coach dismissing someone else's notification", async () => {
     await t.seed({ [path()]: { ...notification, readAt: 1 } });
-    await assertFails(set(ref(t.as(COACH, claims.coach), `${path()}/dismissedAt`), 2));
+    await assertFails(set(ref(t.as(VISITOR, claims.visitor), `${path()}/dismissedAt`), 2));
     await assertFails(set(ref(t.as(OTHER_ATHLETE, claims.athlete), `${path()}/dismissedAt`), 2));
   });
 
@@ -74,7 +74,7 @@ describe("notifications: the owner reads them, marks them read, and dismisses th
 
   it("refuses a coach or a function-less client writing notifications for someone else", async () => {
     await t.seed({ [path()]: notification });
-    await assertFails(set(ref(t.as(COACH, claims.coach), `${path()}/readAt`), 1));
+    await assertFails(set(ref(t.as(VISITOR, claims.visitor), `${path()}/readAt`), 1));
     await assertFails(set(ref(t.as(ATHLETE, claims.athlete), `notifications/${OTHER_ATHLETE}/n-9`), { ...notification, id: "n-9" }));
   });
 });

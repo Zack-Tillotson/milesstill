@@ -15,7 +15,7 @@ export class FakeAuth implements AuthLike {
   async getUser(uid: string): Promise<AuthUser> {
     const user = this.users.get(uid);
     if (!user) throw Object.assign(new Error("There is no user record corresponding to the provided identifier."), { code: "auth/user-not-found" });
-    return { ...user };
+    return { ...user, customClaims: this.claims.get(uid) as Record<string, unknown> | undefined };
   }
 
   async setCustomUserClaims(uid: string, claims: object): Promise<void> {

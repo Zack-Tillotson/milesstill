@@ -10,27 +10,22 @@ import { afterAll, beforeAll, beforeEach } from "vitest";
 export const rules = readFileSync(fileURLToPath(new URL("../../../database.rules.json", import.meta.url)), "utf-8");
 export const storageRules = readFileSync(fileURLToPath(new URL("../../../storage.rules", import.meta.url)), "utf-8");
 
-/** The custom claims the functions set: `roles` is a map of role to true, `status` is a string. */
-export type Claims = { roles?: { admin?: true; coach?: true; athlete?: true }; status?: "active" | "suspended" | "pending" };
+/** The custom claims: the owner holds `owner: true` (set by grant-owner). Any other signed-in account holds no claim. */
+export type Claims = { owner?: true };
 
 export const claims = {
-  athlete: { roles: { athlete: true }, status: "active" },
-  coach: { roles: { coach: true }, status: "active" },
-  admin: { roles: { admin: true }, status: "active" },
-  suspendedCoach: { roles: { coach: true }, status: "suspended" },
-  suspendedAthlete: { roles: { athlete: true }, status: "suspended" },
-  pendingCoach: { roles: { coach: true }, status: "pending" },
-  noStatusAthlete: { roles: { athlete: true } },
-  noRole: { status: "active" },
+  /** The owner. The athlete in the tests is the owner, and their data is keyed by their uid. */
+  athlete: { owner: true },
+  owner: { owner: true },
+  /** A signed-in account that is not the owner. */
+  visitor: {},
 } satisfies Record<string, Claims>;
 
-// Fixed ids for the roster every area uses:
-// the athlete (ATHLETE) and their coach (COACH), a different athlete and coach, and an admin.
+// Fixed ids: the owner (ATHLETE), and a signed-in account that is not the owner (VISITOR), plus a second of each.
 export const ATHLETE = "ath-a";
-export const COACH = "coach-a";
+export const VISITOR = "visitor-a";
 export const OTHER_ATHLETE = "ath-b";
-export const OTHER_COACH = "coach-b";
-export const ADMIN = "admin-a";
+export const OTHER_VISITOR = "visitor-b";
 
 /** Set several paths at once, past the rules. Use it to seed the data a test needs. */
 export async function seed(env: RulesTestEnvironment, writes: Record<string, unknown>): Promise<void> {

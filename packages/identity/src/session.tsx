@@ -1,13 +1,10 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { Role } from "./roles";
 
-// The signed-in user, for every view under /app/. Views use `uid` for the user's own data.
-// A coach's view of an athlete passes that athlete's id explicitly; the database rules decide access.
+// The signed-in owner, for every view under /app/. Views use `uid` for the owner's own data. The database rules decide access.
 export type Session = {
   uid: string;
-  roles: readonly Role[];
 };
 
 const SessionContext = createContext<Session | null>(null);

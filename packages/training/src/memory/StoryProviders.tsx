@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { SessionProvider, type Role } from "@milesstill/identity";
+import { SessionProvider } from "@milesstill/identity";
 import { MediaStory } from "@milesstill/media";
 import { TrainingProvider } from "../TrainingProvider";
 import type { TrainingPorts } from "../ports";
@@ -10,16 +10,14 @@ import type { TrainingPorts } from "../ports";
 export function TrainingStory({
   ports,
   uid = "athlete-alex",
-  roles = ["athlete"],
   children,
 }: {
   ports: TrainingPorts;
   uid?: string;
-  roles?: Role[];
   children: ReactNode;
 }) {
   return (
-    <SessionProvider session={{ uid, roles }}>
+    <SessionProvider session={{ uid }}>
       <MediaStory>
         <TrainingProvider ports={ports}>{children}</TrainingProvider>
       </MediaStory>

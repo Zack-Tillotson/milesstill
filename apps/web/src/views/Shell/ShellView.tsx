@@ -7,11 +7,10 @@ import { useEffect, type ReactNode } from "react";
 import { AppShell, Avatar, Badge, Box, Burger, Container, Group, Loader, Menu, NavLink, ScrollArea, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { icons, Wordmark } from "@milesstill/core";
-import { AccountStatusView } from "@milesstill/identity";
+import { PrivateSiteView } from "@milesstill/identity";
 import { NotificationsView } from "@milesstill/messaging";
 import { useAuth } from "../../auth/AuthProvider";
-import { activeRouteId, mobileTabsFor, navigationFor, routeForPath, canAccess } from "../../navigation/navigation";
-import { NotAvailableView } from "../NotAvailable/NotAvailableView";
+import { activeRouteId, mobileTabs, navigationFor } from "../../navigation/navigation";
 import classes from "./ShellView.module.css";
 
 // The demo badge is development only. In a production build the loader never imports it, so its code is not reached.
@@ -24,13 +23,12 @@ const DemoBadge = dynamic(
   { ssr: false },
 );
 
-// The signed-in frame for every page under /app/. It does four jobs:
+// The signed-in frame for every page under /app/. It does three jobs:
 // 1. Sends anyone who is not signed in to the sign-in page, and shows a loader until that is known.
-// 2. Shows the account's own state: a pending or suspended account sees only AccountStatusView (with sign out).
-// 3. Builds the navigation from the user's roles (the route registry is the only list of pages).
-// 4. Stops a page the user's roles do not allow. The page is never rendered, so it cannot leak data.
+// 2. Shows an account that is not the owner only PrivateSiteView (with sign out). The site serves one person.
+// 3. Builds the navigation from the route registry, the only list of pages.
 export function ShellView({ children }: { children: ReactNode }) {
-  const { status, user, roles, rolesReady, rolesOverridden, accountStatus, accountStatusReady, demoRole, signOut } = useAuth();
+  const { status, user, owner, ownerReady, ownerOverridden, demoRole, signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [opened, { toggle, close }] = useDisclosure(false);
@@ -39,7 +37,7 @@ export function ShellView({ children }: { children: ReactNode }) {
     if (status === "signed-out") router.replace("/sign-in/");
   }, [status, router]);
 
-  if (status !== "signed-in" || !rolesReady || !accountStatusReady) {
+  if (status !== "signed-in" || !ownerReady) {
     return (
       <Container size="sm" py={96}>
         <Group justify="center"><Loader /></Group>
@@ -48,27 +46,17 @@ export function ShellView({ children }: { children: ReactNode }) {
   }
 
   const initial = (user?.displayName ?? "?").charAt(0).toUpperCase();
-  const signOutItem = (
-    <Menu.Item
-      color="red"
-      leftSection={<icons.signOut size={16} />}
-      onClick={() => void signOut().then(() => router.replace("/"))}
-    >
-      Sign out
-    </Menu.Item>
-  );
+  const leave = () => void signOut().then(() => router.replace("/"));
 
   const header = (
     <Group gap="sm" wrap="nowrap">
-      {/* Navigation is only offered to an account that may use the app. */}
-      {accountStatus === "pending" || accountStatus === "suspended" ? null : (
-        <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Open navigation" />
-      )}
+      {/* Navigation is only offered to the owner. */}
+      {owner ? <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Open navigation" /> : null}
       <Link href="/app/" className={classes.wordmark}>
         <Wordmark variant="auto" height={28} />
       </Link>
       {demoRole !== null ? <DemoBadge role={demoRole} /> : null}
-      {rolesOverridden ? <Badge color="warning" variant="light" size="sm">Dev roles: {roles.join(", ") || "none"}</Badge> : null}
+      {ownerOverridden ? <Badge color="warning" variant="light" size="sm">Dev: not the owner</Badge> : null}
     </Group>
   );
 
@@ -81,17 +69,17 @@ export function ShellView({ children }: { children: ReactNode }) {
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Label>{user?.displayName ?? user?.email ?? "Signed in"}</Menu.Label>
-        {accountStatus === "pending" || accountStatus === "suspended" ? null : (
-          <Menu.Item component={Link} href="/app/account/" leftSection={<icons.account size={16} />}>Account</Menu.Item>
-        )}
+        {owner ? <Menu.Item component={Link} href="/app/account/" leftSection={<icons.account size={16} />}>Account</Menu.Item> : null}
         <Menu.Divider />
-        {signOutItem}
+        <Menu.Item color="red" leftSection={<icons.signOut size={16} />} onClick={leave}>
+          Sign out
+        </Menu.Item>
       </Menu.Dropdown>
     </Menu>
   );
 
-  // A pending applicant or a suspended user sees the reason, and nothing else of the app.
-  if (accountStatus === "pending" || accountStatus === "suspended") {
+  // Anyone who is signed in but is not the owner sees why, and nothing else of the app.
+  if (!owner) {
     return (
       <>
         <a href="#main" className={classes.skipLink}>Skip to content</a>
@@ -103,17 +91,15 @@ export function ShellView({ children }: { children: ReactNode }) {
             </Group>
           </AppShell.Header>
           <AppShell.Main id="main">
-            <AccountStatusView state={accountStatus} onSignOut={() => void signOut().then(() => router.replace("/"))} />
+            <PrivateSiteView onSignOut={leave} />
           </AppShell.Main>
         </AppShell>
       </>
     );
   }
 
-  const groups = navigationFor(roles);
-  const tabs = mobileTabsFor(roles);
-  const current = routeForPath(pathname);
-  const allowed = current ? canAccess(current, roles) : true;
+  const groups = navigationFor();
+  const tabs = mobileTabs();
   const activeId = activeRouteId(pathname);
 
   return (
@@ -164,7 +150,7 @@ export function ShellView({ children }: { children: ReactNode }) {
       </AppShell.Navbar>
 
       <AppShell.Main id="main" className={tabs.length > 0 ? classes.mainWithTabs : undefined}>
-        {allowed ? children : <NotAvailableView />}
+        {children}
       </AppShell.Main>
 
       {tabs.length > 0 ? (

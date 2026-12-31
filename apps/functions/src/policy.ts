@@ -16,24 +16,24 @@ export type CallableName =
 
 export const access = {
   // identity
-  // Agent keys (D-124): an active athlete or coach makes and revokes their own.
-  createAgentKey: ["athlete", "coach"],
-  listAgentKeys: ["athlete", "coach"],
-  revokeAgentKey: ["athlete", "coach"],
+  // Agent keys (D-124): the owner makes and revokes their own.
+  createAgentKey: "owner",
+  listAgentKeys: "owner",
+  revokeAgentKey: "owner",
   // training
-  savePlan: ["coach"],
-  assignPlan: ["coach"],
-  removePlan: ["coach"],
-  deleteDraft: ["coach"],
+  savePlan: "owner",
+  assignPlan: "owner",
+  removePlan: "owner",
+  deleteDraft: "owner",
   // garmin
-  connectGarmin: ["athlete"],
-  disconnectGarmin: ["athlete"],
+  connectGarmin: "owner",
+  disconnectGarmin: "owner",
   // media
-  getAttachmentUrls: ["athlete", "coach"],
+  getAttachmentUrls: "owner",
   // race-day
-  saveRaceEvent: ["athlete"],
-  setCommenting: ["athlete"],
-  hideComment: ["athlete"],
+  saveRaceEvent: "owner",
+  setCommenting: "owner",
+  hideComment: "owner",
   postRaceComment: "public",
   getRacePublic: "public",
 } as const satisfies Record<CallableName, Access>;

@@ -5,7 +5,7 @@ import { parsePreferences } from "@milesstill/identity/model/preferences";
 import type { AgentKeysPort, IdentityPorts, PreferencesPort, ProfilePort, Unsubscribe } from "@milesstill/identity";
 import { callIdentity } from "../callables";
 import type { DataDeps } from "../data";
-import { userPreferencesPath, userProfilePath, userRolesPath, userStatusPath } from "../paths";
+import { userPreferencesPath, userProfilePath } from "../paths";
 import { toUserSummary } from "./mapping";
 
 export function createIdentityPorts(deps: DataDeps): IdentityPorts {
@@ -25,14 +25,10 @@ export function createIdentityPorts(deps: DataDeps): IdentityPorts {
 
   const profiles: ProfilePort = {
     async get(uid) {
-      const [profile, roles, status] = await Promise.all([
-        readValue(userProfilePath(uid)),
-        readValue(userRolesPath(uid)),
-        readValue(userStatusPath(uid)),
-      ]);
+      const profile = await readValue(userProfilePath(uid));
       // Without a profile there is no name or email to show, so the account reads as not set up.
       if (profile === null || profile === undefined) return null;
-      return toUserSummary(uid, { profile, roles, status });
+      return toUserSummary(uid, profile);
     },
   };
 

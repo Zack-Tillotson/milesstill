@@ -1,11 +1,11 @@
-// The three demo accounts. Their ids are the ids every domain's demo data uses (coach-sam, athlete-alex, athlete-jo),
-// and seeds.test.ts checks that the packages' seeds agree with them.
+// The demo account: the owner, Alex Chen. The ids are the ones every domain's demo data uses (athlete-alex), and
+// seeds.test.ts checks that the packages' seeds agree with them. Demo mode signs in as the owner and nothing else.
 import type { AuthUserInfo } from "@milesstill/firebase";
-import type { Role } from "@milesstill/identity";
 
-export const DEMO_ROLES = ["athlete", "coach", "admin"] as const;
+export const DEMO_ROLES = ["owner"] as const;
 export type DemoRole = (typeof DEMO_ROLES)[number];
 
+// The coach and the second athlete are ids that the training demo data still uses until the plan is cut to one.
 export const DEMO_IDS = {
   coach: "coach-sam",
   athlete: "athlete-alex",
@@ -15,30 +15,14 @@ export const DEMO_IDS = {
 export type DemoAccount = {
   /** The user the signed-in page shows (name, email). */
   user: AuthUserInfo;
-  /** The roles the session holds for this demo role. */
-  roles: Role[];
 };
 
-/**
- * The signed-in user for a demo role. The coach and admin is Sam Rivera. The admin role adds `admin` to the coach's
- * roles, so the demo can show the admin pages without a second account.
- */
-export function demoAccountFor(role: DemoRole): DemoAccount {
-  if (role === "athlete") {
-    return {
-      user: { uid: DEMO_IDS.athlete, displayName: "Alex Chen", email: "alex.chen@example.com", photoURL: null },
-      roles: ["athlete"],
-    };
-  }
-  return {
-    user: { uid: DEMO_IDS.coach, displayName: "Sam Rivera", email: "sam.rivera@example.com", photoURL: null },
-    roles: role === "admin" ? ["coach", "admin"] : ["coach"],
-  };
+/** The signed-in user for the demo. Alex Chen is the owner. */
+export function demoAccountFor(_role: DemoRole): DemoAccount {
+  return { user: { uid: DEMO_IDS.athlete, displayName: "Alex Chen", email: "alex.chen@example.com", photoURL: null } };
 }
 
-/** The route a demo role opens first. Switching roles goes here, so the new role lands on a page it can open. */
+/** The route the demo opens first. */
 export const DEMO_HOME: Record<DemoRole, string> = {
-  athlete: "/app/",
-  coach: "/app/",
-  admin: "/app/",
+  owner: "/app/",
 };

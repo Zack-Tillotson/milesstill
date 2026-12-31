@@ -8,7 +8,7 @@ const seed = (overrides: Partial<IdentitySeed> = {}): IdentitySeed => structured
 describe("memory identity ports", () => {
   it("reads a user's account, or null when there is none", async () => {
     const ports = createMemoryIdentityPorts(seed());
-    expect(await ports.profiles.get("athlete-alex")).toMatchObject({ displayName: "Alex Chen", roles: ["athlete"], status: "active" });
+    expect(await ports.profiles.get("athlete-alex")).toMatchObject({ displayName: "Alex Chen" });
     expect(await ports.profiles.get("nobody")).toBeNull();
   });
 });

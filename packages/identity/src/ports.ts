@@ -4,26 +4,19 @@
 import type { IdentityCallables } from "./contracts";
 import type { UserPreferences } from "./model/preferences";
 import type { AgentKeySummary } from "./model/agentKeys";
-import type { UserStatus } from "./model/records";
-import type { Role } from "./roles";
 
 export type Unsubscribe = () => void;
 
-/**
- * A user as the identity views show them: the profile, the roles and the status, read together.
- * `status` is null for a new account (no status stored yet).
- */
+/** The owner as the identity views show them: the name and the email on the profile. */
 export type UserSummary = {
   uid: string;
   displayName: string;
   email: string;
-  roles: Role[];
-  status: UserStatus | null;
 };
 
 /** Reads the signed-in user's own account. */
 export type ProfilePort = {
-  /** The account for `uid`, or null when no profile exists. Reads users/{uid}/profile, roles and status. */
+  /** The account for `uid`, or null when no profile exists. Reads users/{uid}/profile. */
   get(uid: string): Promise<UserSummary | null>;
 };
 

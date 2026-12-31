@@ -5,7 +5,6 @@ import { isDateKey, type DateKey } from "@milesstill/shared";
 
 // The user's roles and profile live in their own files. They are re-exported here so every path is
 // available from one module, for functions that import only this subpath.
-export { userRolesPath } from "./roles";
 export { userProfilePath } from "./profile";
 
 // Characters Realtime Database forbids in a key, and the path separator.
@@ -29,7 +28,6 @@ function date(value: DateKey): string {
 export const usersPath = "users";
 
 // users/{uid}/status: written by functions only.
-export const userStatusPath = (uid: string) => `users/${id(uid, "uid")}/status`;
 /** The user's own choices, such as the unit for distances (D-120). */
 export const userPreferencesPath = (uid: string) => `users/${id(uid, "uid")}/preferences`;
 

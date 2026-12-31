@@ -1,21 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Anchor, Badge, Box, Button, Group, Paper, Radio, Stack, Text } from "@mantine/core";
-import { DISTANCE_UNITS, EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge, icons, isDistanceUnit, unitLabel } from "@milesstill/core";
+import { Box, Button, Group, Paper, Radio, Stack, Text } from "@mantine/core";
+import { DISTANCE_UNITS, EmptyState, ErrorState, LoadingState, PageHeader, icons, isDistanceUnit, unitLabel } from "@milesstill/core";
 import { useLoad } from "../../hooks/useLoad";
 import { useIdentityPorts } from "../../IdentityProvider";
-import { roleLabel, userStatusLabel, userStatusTone } from "../../model/labels";
 import { useSession } from "../../session";
 import { useUnits } from "../../UnitsProvider";
 import { AgentAccessPanel } from "./components/AgentAccessPanel";
 
 export type AccountViewProps = {
   onSignOut: () => void;
-  /** Where the "Become a coach" link goes. The app passes /app/apply/. */
 };
 
-// The signed-in user's own account: name, email, roles and status, with sign out.
+// The owner's own account: name, email, distances and agent keys, with sign out.
 export function AccountView({ onSignOut }: AccountViewProps) {
   const { uid } = useSession();
   const ports = useIdentityPorts();
@@ -40,7 +38,7 @@ export function AccountView({ onSignOut }: AccountViewProps) {
 
   return (
     <Stack gap="lg">
-      <PageHeader title="Account" description="Your name, email, roles and account status." />
+      <PageHeader title="Account" description="Your name, email, distances and agent keys." />
 
       <Paper withBorder p="lg" radius="md">
         <Box
@@ -54,23 +52,6 @@ export function AccountView({ onSignOut }: AccountViewProps) {
           <Text component="dt" c="dimmed">Email</Text>
           <Text component="dd" m={0} style={{ overflowWrap: "anywhere" }}>{user.email || "No email set"}</Text>
 
-          <Text component="dt" c="dimmed">Roles</Text>
-          <Box component="dd" m={0}>
-            {user.roles.length > 0 ? (
-              <Group gap="xs">
-                {user.roles.map((role) => (
-                  <Badge key={role} variant="light">{roleLabel(role)}</Badge>
-                ))}
-              </Group>
-            ) : (
-              <Text>No roles yet</Text>
-            )}
-          </Box>
-
-          <Text component="dt" c="dimmed">Status</Text>
-          <Box component="dd" m={0}>
-            <StatusBadge status={userStatusTone(user.status)}>{userStatusLabel(user.status)}</StatusBadge>
-          </Box>
         </Box>
       </Paper>
 
@@ -94,7 +75,7 @@ export function AccountView({ onSignOut }: AccountViewProps) {
         </Radio.Group>
       </Paper>
 
-      <AgentAccessPanel roles={user.roles} />
+      <AgentAccessPanel />
 
 
       <Group>

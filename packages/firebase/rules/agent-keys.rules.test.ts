@@ -1,7 +1,7 @@
 import { describe, it } from "vitest";
 import { assertFails } from "@firebase/rules-unit-testing";
 import { get, ref, set, update } from "firebase/database";
-import { ADMIN, ATHLETE, claims, COACH, OTHER_ATHLETE, useRulesEnv } from "./helpers";
+import { VISITOR, ATHLETE, claims, OTHER_ATHLETE, useRulesEnv } from "./helpers";
 
 // Agent keys (D-124, D-125) are written and read only by functions. The `private` tree and the bookkeeping
 // paths have no client rule, so every client is refused, including the owner, the admin and a coach.
@@ -17,8 +17,8 @@ const rateLimitPath = `rateLimits/${KEY_ID}/2027-01-09T10`;
 const keyRecord = { name: "Assistant", scopes: ["plan:read"], createdAt: 1, expiresAt: 2, secretHash: "a".repeat(64) };
 
 const owner = () => t.as(ATHLETE, claims.athlete);
-const coach = () => t.as(COACH, claims.coach);
-const admin = () => t.as(ADMIN, claims.admin);
+const coach = () => t.as(VISITOR, claims.visitor);
+const admin = () => t.as(VISITOR, claims.visitor);
 
 describe("agent key records: no client reads or writes them", () => {
   it("refuses the owner reading or writing their own key record, so the hash never leaves the server", async () => {

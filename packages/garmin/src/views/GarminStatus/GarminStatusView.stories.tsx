@@ -11,7 +11,7 @@ const COACH_UID = "sam-rivera";
 
 function withGarmin(ports: GarminPorts) {
   return (Story: ComponentType) => (
-    <SessionProvider session={{ uid: COACH_UID, roles: ["coach"] }}>
+    <SessionProvider session={{ uid: COACH_UID }}>
       <GarminProvider ports={ports}>
         <Story />
       </GarminProvider>

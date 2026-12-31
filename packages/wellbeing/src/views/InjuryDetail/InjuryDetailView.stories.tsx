@@ -35,7 +35,7 @@ export const Healed = { args: { injuryId: demoIds.knee } };
 export const ReadOnlyForCoach = {
   args: { readOnly: true, athleteId: demoIds.athlete },
   render: ({ ports, ...args }: Args) => (
-    <WellbeingStory ports={ports} uid="coach-sam" roles={["coach"]}>
+    <WellbeingStory ports={ports} uid="coach-sam">
       <InjuryDetailView {...args} />
     </WellbeingStory>
   ),

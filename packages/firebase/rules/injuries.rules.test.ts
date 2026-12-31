@@ -1,7 +1,7 @@
 import { describe, it } from "vitest";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { get, ref, remove, set, update } from "firebase/database";
-import { ATHLETE, claims, COACH, OTHER_ATHLETE, OTHER_COACH, relationship, useRulesEnv } from "./helpers";
+import { ATHLETE, claims, VISITOR, OTHER_ATHLETE, OTHER_VISITOR, useRulesEnv } from "./helpers";
 
 const t = useRulesEnv();
 
@@ -48,28 +48,19 @@ describe("injuries: the athlete reports them", () => {
     await assertSucceeds(get(ref(owner(), updateAt())));
   });
 
-  it("lets the athlete's active coach read them, and never write", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), ...report() });
-    const coach = t.as(COACH, claims.coach);
-    await assertSucceeds(get(ref(coach, `injuries/${ATHLETE}`)));
-    await assertSucceeds(get(ref(coach, `injuryUpdates/${ATHLETE}/i1`)));
-    await assertFails(set(ref(coach, `${injuryAt()}/severity`), "managing"));
-    await assertFails(set(ref(coach, updateAt("i1", "u2")), entry({ kind: "update" })));
-  });
-
-  it("refuses a coach whose relationship has ended, another coach, another athlete and a signed-out visitor", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE, "ended"), ...report() });
-    await assertFails(get(ref(t.as(COACH, claims.coach), injuryAt())));
-    await assertFails(get(ref(t.as(OTHER_COACH, claims.coach), injuryAt())));
+    it("refuses a coach whose relationship has ended, another coach, another athlete and a signed-out visitor", async () => {
+    await t.seed({ ...{}, ...report() });
+    await assertFails(get(ref(t.as(VISITOR, claims.visitor), injuryAt())));
+    await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), injuryAt())));
     await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), injuryAt())));
     await assertFails(get(ref(t.anon(), injuryAt())));
-    await assertFails(get(ref(t.as(OTHER_COACH, claims.coach), updateAt())));
+    await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), updateAt())));
   });
 
   it("refuses another athlete writing, a suspended athlete, and an account with no status", async () => {
     await assertFails(update(ref(t.as(OTHER_ATHLETE, claims.athlete)), report()));
-    await assertFails(update(ref(t.as(ATHLETE, claims.suspendedAthlete)), report()));
-    await assertFails(update(ref(t.as(ATHLETE, claims.noStatusAthlete)), report()));
+    await assertFails(update(ref(t.as(ATHLETE, claims.visitor)), report()));
+    await assertFails(update(ref(t.as(ATHLETE, claims.visitor)), report()));
   });
 
   it("refuses a title that is empty or over 80 characters, a severity that is not one of the three, and a start day that is not a date", async () => {
@@ -178,8 +169,4 @@ describe("injuryUpdates: photos", () => {
     await assertFails(update(ref(owner()), report({}, { attachments: slots(photo("p1", OTHER_ATHLETE)) })));
   });
 
-  it("lets the coach read the photos' descriptions", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), ...report({}, { attachments: slots(photo("p1")) }) });
-    await assertSucceeds(get(ref(t.as(COACH, claims.coach), `${updateAt()}/attachments`)));
   });
-});

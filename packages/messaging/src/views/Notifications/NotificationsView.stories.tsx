@@ -5,8 +5,6 @@ import { NotificationsView } from "./NotificationsView";
 import { StoryHarness } from "../../storybook/StoryHarness";
 import { demoIds } from "../../memory/demo";
 
-const athleteRoles = ["athlete"] as const;
-
 // The app's router link wraps each linked item. A plain anchor stands in for it here.
 const renderLink = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} style={{ display: "block", color: "inherit", textDecoration: "none" }}>
@@ -29,7 +27,7 @@ const meta = {
     ),
   ],
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles}>
+    <StoryHarness uid={demoIds.athlete}>
       <NotificationsView {...args} />
     </StoryHarness>
   ),
@@ -43,7 +41,7 @@ export const Unread: Story = {};
 
 export const Empty: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ notifications: {} }}>
+    <StoryHarness uid={demoIds.athlete} seed={{ notifications: {} }}>
       <NotificationsView {...args} />
     </StoryHarness>
   ),
@@ -51,7 +49,7 @@ export const Empty: Story = {
 
 export const Loading: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behavior: { reads: "pending", writes: "ok" } }}>
+    <StoryHarness uid={demoIds.athlete} seed={{ behavior: { reads: "pending", writes: "ok" } }}>
       <NotificationsView {...args} />
     </StoryHarness>
   ),
@@ -59,7 +57,7 @@ export const Loading: Story = {
 
 export const ReadError: Story = {
   render: (args) => (
-    <StoryHarness uid={demoIds.athlete} roles={athleteRoles} seed={{ behavior: { reads: "error", writes: "ok" } }}>
+    <StoryHarness uid={demoIds.athlete} seed={{ behavior: { reads: "error", writes: "ok" } }}>
       <NotificationsView {...args} />
     </StoryHarness>
   ),

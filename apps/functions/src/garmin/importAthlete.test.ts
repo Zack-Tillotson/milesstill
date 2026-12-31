@@ -16,7 +16,7 @@ async function setup(options: { wrap?: (fetch: FetchLike) => FetchLike; activiti
   const activities = options.activities ?? (await loadActivityFixture());
   const fake = fakeGarminFetch({ activities, token: options.token, search: options.search });
   const env = testEnv(NOW, { garminFetch: options.wrap ? options.wrap(fake.fetch) : fake.fetch });
-  seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+  seedAccount(env, "ath", { owner: true });
   if (options.storeKey !== false) {
     const sealed = sealGarminKey(KEY, "ath", env.deps.garminDataKey());
     env.db.seed(privateGarminPath("ath"), { athleteId: "ath", version: 1, ...sealed, createdAt: NOW, updatedAt: NOW });

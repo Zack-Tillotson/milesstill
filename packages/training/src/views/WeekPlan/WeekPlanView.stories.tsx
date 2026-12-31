@@ -87,7 +87,7 @@ export const Logged = {
 export const ReadOnlyForCoach = {
   args: { athleteId: demoIds.athlete, readOnly: true, initialDate: addDays(thisWeek, 1) },
   render: ({ ports, ...args }: Args) => (
-    <TrainingStory ports={ports} uid={demoIds.coach} roles={["coach"]}>
+    <TrainingStory ports={ports} uid={demoIds.coach}>
       <WeekPlanView {...args} />
     </TrainingStory>
   ),

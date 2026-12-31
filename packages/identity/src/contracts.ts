@@ -4,7 +4,7 @@ import type { AgentKeySummary, AgentScope } from "./model/agentKeys";
 
 export type IdentityCallables = {
   /**
-   * An active athlete or coach. Makes a personal agent key for the caller, limited to scopes their roles allow (D-124).
+   * The owner. Makes a personal agent key for the caller, with any of the scopes (D-124).
    * The key is in the output once and is never stored or shown again.
    */
   createAgentKey: {

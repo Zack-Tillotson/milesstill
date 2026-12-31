@@ -26,7 +26,6 @@ import {
   raceLinkPath,
   relationshipPath,
   relationshipsOfCoachPath,
-  userStatusPath,
   workoutPath,
   workoutsDayPath,
   workoutsPath,
@@ -44,7 +43,6 @@ const ids = {
 
 describe("paths", () => {
   it("builds the user, coaching, and application paths", () => {
-    expect(userStatusPath(ids.uid)).toBe("users/uid1/status");
     expect(relationshipsOfCoachPath(ids.coach)).toBe("relationships/coach1");
     expect(relationshipPath(ids.coach, ids.athlete)).toBe("relationships/coach1/ath1");
     expect(athleteCoachPath(ids.athlete)).toBe("athleteCoach/ath1");

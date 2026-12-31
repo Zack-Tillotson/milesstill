@@ -48,7 +48,7 @@ export interface DatabaseLike {
   ref(path?: string): RefLike;
 }
 
-export type AuthUser = { uid: string; displayName?: string; email?: string };
+export type AuthUser = { uid: string; displayName?: string; email?: string; customClaims?: Record<string, unknown> };
 
 export interface AuthLike {
   /** Throws an error with code `auth/user-not-found` when the account does not exist. */

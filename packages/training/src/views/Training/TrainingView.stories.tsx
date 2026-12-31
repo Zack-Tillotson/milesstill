@@ -89,7 +89,7 @@ export const MissedRun = {
 export const ReadOnlyForCoach = {
   args: { athleteId: demoIds.athlete, readOnly: true },
   render: ({ ports, ...args }: Args) => (
-    <TrainingStory ports={ports} uid={demoIds.coach} roles={["coach"]}>
+    <TrainingStory ports={ports} uid={demoIds.coach}>
       <TrainingView {...args} />
     </TrainingStory>
   ),

@@ -3,7 +3,7 @@
 import { createMemoryGarminPorts, demoGarmin, type GarminMemorySeed } from "@milesstill/garmin";
 import { createMemoryIdentityPorts, demoIdentity, type IdentitySeed } from "@milesstill/identity";
 import { createMemoryMediaPorts } from "@milesstill/media";
-import { buildDemoMessaging, createMemoryMessagingPorts, type AppNotification, type MessagingSeed } from "@milesstill/messaging";
+import { buildDemoMessaging, createMemoryMessagingPorts, type MessagingSeed } from "@milesstill/messaging";
 import { createMemoryRaceDayPorts, demoRaceDay, type RaceDayPublicPorts, type RaceDaySeed } from "@milesstill/race-day";
 import { createMemoryTrainingPorts, demoTrainingSeed, type DemoSeed as TrainingDemoSeed } from "@milesstill/training";
 import { dateKeyOf } from "@milesstill/shared";
@@ -20,22 +20,6 @@ export type DemoSeeds = {
   wellbeing: Required<WellbeingSeed>;
 };
 
-const HOUR = 60 * 60 * 1000;
-
-/** Sam's own notifications, for the coach's bell. Alex's are in the messaging demo. */
-function coachNotifications(now: number): AppNotification[] {
-  return [
-    {
-      id: "coach-n02",
-      kind: "import",
-      title: "Alex Chen logged a run from Garmin",
-      body: "The run is ready to look at.",
-      link: `/app/coach/athlete/?a=${DEMO_IDS.athlete}`,
-      createdAt: now - 3 * HOUR,
-    },
-  ];
-}
-
 /** The seed data for one demo role. Pure data, no ports, so the consistency tests can read it. */
 export function demoSeeds(role: DemoRole, now: Date = new Date()): DemoSeeds {
   const account = demoAccountFor(role);
@@ -43,21 +27,10 @@ export function demoSeeds(role: DemoRole, now: Date = new Date()): DemoSeeds {
   const training = demoTrainingSeed(today, now.getTime());
   const messaging = buildDemoMessaging(now);
 
-  // Sam's roles follow the demo: the admin role appears only in the admin demo.
-  const samRoles = demoAccountFor(role === "admin" ? "admin" : "coach").roles;
-
   return {
-    identity: {
-      ...demoIdentity,
-      currentUid: account.user.uid,
-      users: demoIdentity.users.map((user) => (user.uid === DEMO_IDS.coach ? { ...user, roles: samRoles } : user)),
-    },
+    identity: { ...demoIdentity, currentUid: account.user.uid },
     training,
-    messaging: {
-      ...messaging,
-      currentUserId: account.user.uid,
-      notifications: { ...messaging.notifications, [DEMO_IDS.coach]: coachNotifications(now.getTime()) },
-    },
+    messaging: { ...messaging, currentUserId: account.user.uid },
     garmin: { ...demoGarmin, athleteId: DEMO_IDS.athlete },
     raceDay: demoRaceDay,
     wellbeing: buildDemoWellbeing(now),

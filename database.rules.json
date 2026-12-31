@@ -3,11 +3,10 @@
     ".read": false,
     ".write": false,
     "users": {
-      ".read": "auth != null && auth.token.status === 'active' && auth.token.roles.admin === true",
       "$uid": {
-        ".read": "auth != null && (auth.uid === $uid || (auth != null && auth.token.status === 'active' && auth.token.roles.admin === true))",
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $uid",
         "profile": {
-          ".write": "auth != null && auth.uid === $uid && newData.exists() && auth.token.status !== 'suspended'",
+          ".write": "auth != null && auth.token.owner === true && auth.uid === $uid && newData.exists()",
           ".validate": "newData.hasChildren(['displayName', 'email', 'createdAt'])",
           "displayName": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
@@ -26,7 +25,7 @@
           }
         },
         "preferences": {
-          ".write": "auth != null && auth.uid === $uid && newData.exists() && auth.token.status !== 'suspended'",
+          ".write": "auth != null && auth.token.owner === true && auth.uid === $uid && newData.exists()",
           ".validate": "newData.hasChildren(['units'])",
           "units": {
             ".validate": "newData.val() === 'mi' || newData.val() === 'km'"
@@ -39,21 +38,21 @@
     },
     "plans": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'"
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId"
       }
     },
     "workouts": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'"
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId"
       }
     },
     "logs": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
         "$date": {
           ".validate": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/)",
           "$logId": {
-            ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId && (((!data.exists() || data.child('source').val() === 'manual') && (!newData.exists() || newData.child('source').val() === 'manual')) || (data.exists() && data.child('source').val() === 'garmin' && newData.exists() && newData.child('source').val() === 'garmin'))",
+            ".write": "auth != null && auth.token.owner === true && auth.uid === $athleteId && (((!data.exists() || data.child('source').val() === 'manual') && (!newData.exists() || newData.child('source').val() === 'manual')) || (data.exists() && data.child('source').val() === 'garmin' && newData.exists() && newData.child('source').val() === 'garmin'))",
             ".validate": "newData.hasChildren(['id', 'athleteId', 'date', 'source', 'distanceMetres', 'durationSeconds', 'createdAt', 'updatedAt']) && (newData.child('source').val() === 'manual' ? !newData.child('original').exists() && !newData.child('externalId').exists() : newData.child('original').exists() && newData.child('externalId').exists())",
             "id": {
               ".validate": "newData.isString() && newData.val() === $logId"
@@ -124,9 +123,9 @@
     },
     "reflections": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
         "$date": {
-          ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId",
+          ".write": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
           ".validate": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.hasChild('updatedAt') && (newData.hasChild('feeling') || newData.hasChild('comment') || newData.hasChild('attachments'))",
           "feeling": {
             ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10 && newData.val() % 1 === 0"
@@ -175,9 +174,9 @@
     },
     "injuries": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
         "$injuryId": {
-          ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId && newData.exists()",
+          ".write": "auth != null && auth.token.owner === true && auth.uid === $athleteId && newData.exists()",
           ".validate": "newData.hasChildren(['title', 'severity', 'status', 'startedOn', 'createdAt', 'updatedAt']) && (!data.exists() || data.child('status').val() === 'open') && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val()) && (!data.exists() || newData.child('startedOn').val() === data.child('startedOn').val()) && (newData.child('status').val() !== 'healed' || newData.hasChild('healedAt'))",
           "title": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
@@ -211,10 +210,10 @@
     },
     "injuryUpdates": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
         "$injuryId": {
           "$updateId": {
-            ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId && !data.exists() && newData.exists()",
+            ".write": "auth != null && auth.token.owner === true && auth.uid === $athleteId && !data.exists() && newData.exists()",
             ".validate": "newData.hasChildren(['kind', 'severity', 'createdAt']) && (newData.child('kind').val() === 'reported' ? !root.child('injuries/' + $athleteId + '/' + $injuryId).exists() : root.child('injuries/' + $athleteId + '/' + $injuryId + '/status').val() === 'open')",
             "kind": {
               ".validate": "newData.isString() && (newData.val() === 'reported' || newData.val() === 'update' || newData.val() === 'healed')"
@@ -267,9 +266,9 @@
     },
     "notifications": {
       "$uid": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $uid",
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $uid",
         "$notificationId": {
-          ".write": "auth != null && auth.token.status === 'active' && auth.uid === $uid && data.exists() && newData.exists()",
+          ".write": "auth != null && auth.token.owner === true && auth.uid === $uid && data.exists() && newData.exists()",
           ".validate": "newData.hasChildren(['id', 'kind', 'title', 'createdAt', 'readAt']) && newData.child('body').exists() === data.child('body').exists() && newData.child('link').exists() === data.child('link').exists()",
           "id": {
             ".validate": "data.exists() && newData.val() === data.val()"
@@ -303,7 +302,7 @@
     },
     "garminStatus": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'"
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId"
       },
       ".indexOn": [
         "state"
@@ -311,11 +310,11 @@
     },
     "raceEvents": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
         "$eventId": {
           "checkIns": {
             "$checkInId": {
-              ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId && root.child('raceEvents/' + $athleteId + '/' + $eventId + '/id').exists()",
+              ".write": "auth != null && auth.token.owner === true && auth.uid === $athleteId && root.child('raceEvents/' + $athleteId + '/' + $eventId + '/id').exists()",
               ".validate": "newData.hasChildren(['id', 'time', 'note', 'source'])",
               "id": {
                 ".validate": "newData.val() === $checkInId"
@@ -354,21 +353,21 @@
     },
     "raceEventOwner": {
       "$eventId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === data.val()"
+        ".read": "auth != null && auth.uid === data.val()"
       }
     },
     "raceComments": {
       "$eventId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === root.child('raceEventOwner/' + $eventId).val() || (auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + root.child('raceEventOwner/' + $eventId).val() + '/status').val() === 'active')"
+        ".read": "auth != null && auth.token.owner === true && auth.uid === root.child('raceEventOwner/' + $eventId).val()"
       }
     },
     "strengthSessions": {
       "$athleteId": {
-        ".read": "auth != null && auth.token.status === 'active' && auth.uid === $athleteId || auth != null && auth.token.status === 'active' && auth.token.roles.coach === true && root.child('relationships/' + auth.uid + '/' + $athleteId + '/status').val() === 'active'",
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
         "$date": {
           ".validate": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/)",
           "$sessionId": {
-            ".write": "auth != null && auth.token.status === 'active' && auth.token.roles.athlete === true && auth.uid === $athleteId && (((!data.exists() || data.child('source').val() === 'manual') && (!newData.exists() || newData.child('source').val() === 'manual')) || (data.exists() && data.child('source').val() === 'garmin' && newData.exists() && newData.child('source').val() === 'garmin'))",
+            ".write": "auth != null && auth.token.owner === true && auth.uid === $athleteId && (((!data.exists() || data.child('source').val() === 'manual') && (!newData.exists() || newData.child('source').val() === 'manual')) || (data.exists() && data.child('source').val() === 'garmin' && newData.exists() && newData.child('source').val() === 'garmin'))",
             ".validate": "newData.hasChildren(['id', 'athleteId', 'date', 'source', 'durationSeconds', 'createdAt', 'updatedAt']) && (newData.child('source').val() === 'manual' ? !newData.child('externalId').exists() && !newData.child('activityTypeKey').exists() : newData.child('externalId').exists() && newData.child('activityTypeKey').exists())",
             "id": {
               ".validate": "newData.isString() && newData.val() === $sessionId"

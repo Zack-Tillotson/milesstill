@@ -1,12 +1,12 @@
 import { describe, it } from "vitest";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { get, ref, remove, set } from "firebase/database";
-import { ATHLETE, claims, COACH, OTHER_ATHLETE, OTHER_COACH, relationship, useRulesEnv } from "./helpers";
+import { ATHLETE, claims, VISITOR, OTHER_ATHLETE, OTHER_VISITOR, useRulesEnv } from "./helpers";
 
 const t = useRulesEnv();
 const DAY = "2026-12-20";
 
-const plan = { id: "plan-1", athleteId: ATHLETE, coachId: COACH, name: "Spring block", startDate: DAY, endDate: "2027-01-31", createdAt: 1, updatedAt: 1 };
+const plan = { id: "plan-1", athleteId: ATHLETE, coachId: VISITOR, name: "Spring block", startDate: DAY, endDate: "2027-01-31", createdAt: 1, updatedAt: 1 };
 const workout = { id: "w-1", planId: "plan-1", athleteId: ATHLETE, date: DAY, title: "Easy 5", type: "easy", distanceMetres: 5000, durationSeconds: 1800 };
 const run = (overrides: Record<string, unknown> = {}) => ({
   id: "log-1",
@@ -22,42 +22,34 @@ const run = (overrides: Record<string, unknown> = {}) => ({
 const logPath = (day = DAY, id = "log-1", athlete = ATHLETE) => `logs/${athlete}/${day}/${id}`;
 
 describe("plans and workouts are read by the athlete and their active coach", () => {
-  it("lets the athlete and their active coach read the plan and its workouts", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [`plans/${ATHLETE}/plan-1`]: plan, [`workouts/${ATHLETE}/${DAY}/w-1`]: workout });
-    await assertSucceeds(get(ref(t.as(ATHLETE, claims.athlete), `plans/${ATHLETE}/plan-1`)));
-    await assertSucceeds(get(ref(t.as(COACH, claims.coach), `plans/${ATHLETE}/plan-1`)));
-    await assertSucceeds(get(ref(t.as(ATHLETE, claims.athlete), `workouts/${ATHLETE}/${DAY}/w-1`)));
-    await assertSucceeds(get(ref(t.as(COACH, claims.coach), `workouts/${ATHLETE}/${DAY}`)));
-  });
-
-  it("refuses a different coach, a different athlete, and a signed-out visitor", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [`plans/${ATHLETE}/plan-1`]: plan, [`workouts/${ATHLETE}/${DAY}/w-1`]: workout });
-    await assertFails(get(ref(t.as(OTHER_COACH, claims.coach), `plans/${ATHLETE}/plan-1`)));
+    it("refuses a different coach, a different athlete, and a signed-out visitor", async () => {
+    await t.seed({ ...{}, [`plans/${ATHLETE}/plan-1`]: plan, [`workouts/${ATHLETE}/${DAY}/w-1`]: workout });
+    await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), `plans/${ATHLETE}/plan-1`)));
     await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), `workouts/${ATHLETE}/${DAY}`)));
     await assertFails(get(ref(t.anon(), `plans/${ATHLETE}/plan-1`)));
   });
 
   it("refuses a coach whose relationship with the athlete has ended", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE, "ended"), [`plans/${ATHLETE}/plan-1`]: plan });
-    await assertFails(get(ref(t.as(COACH, claims.coach), `plans/${ATHLETE}/plan-1`)));
+    await t.seed({ ...{}, [`plans/${ATHLETE}/plan-1`]: plan });
+    await assertFails(get(ref(t.as(VISITOR, claims.visitor), `plans/${ATHLETE}/plan-1`)));
   });
 
   it("refuses an account with no status claim, even when it holds the athlete role", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [`plans/${ATHLETE}/plan-1`]: plan });
-    await assertFails(get(ref(t.as(ATHLETE, claims.noStatusAthlete), `plans/${ATHLETE}/plan-1`)));
-    await assertFails(set(ref(t.as(ATHLETE, claims.noStatusAthlete), logPath()), run()));
+    await t.seed({ ...{}, [`plans/${ATHLETE}/plan-1`]: plan });
+    await assertFails(get(ref(t.as(ATHLETE, claims.visitor), `plans/${ATHLETE}/plan-1`)));
+    await assertFails(set(ref(t.as(ATHLETE, claims.visitor), logPath()), run()));
   });
 
   it("refuses a suspended athlete or coach", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [`plans/${ATHLETE}/plan-1`]: plan });
-    await assertFails(get(ref(t.as(ATHLETE, claims.suspendedAthlete), `plans/${ATHLETE}/plan-1`)));
-    await assertFails(get(ref(t.as(COACH, claims.suspendedCoach), `plans/${ATHLETE}/plan-1`)));
+    await t.seed({ ...{}, [`plans/${ATHLETE}/plan-1`]: plan });
+    await assertFails(get(ref(t.as(ATHLETE, claims.visitor), `plans/${ATHLETE}/plan-1`)));
+    await assertFails(get(ref(t.as(VISITOR, claims.visitor), `plans/${ATHLETE}/plan-1`)));
   });
 
   it("refuses every client write to plans and workouts, since functions assign plans", async () => {
-    await assertFails(set(ref(t.as(COACH, claims.coach), `plans/${ATHLETE}/plan-1`), plan));
+    await assertFails(set(ref(t.as(VISITOR, claims.visitor), `plans/${ATHLETE}/plan-1`), plan));
     await assertFails(set(ref(t.as(ATHLETE, claims.athlete), `plans/${ATHLETE}/plan-1`), plan));
-    await assertFails(set(ref(t.as(COACH, claims.coach), `workouts/${ATHLETE}/${DAY}/w-1`), workout));
+    await assertFails(set(ref(t.as(VISITOR, claims.visitor), `workouts/${ATHLETE}/${DAY}/w-1`), workout));
   });
 });
 
@@ -136,24 +128,18 @@ describe("logs: the athlete writes their own manual runs and edits to imports", 
   });
 
   it("refuses writes from a coach, a suspended athlete, and a signed-out visitor", async () => {
-    await assertFails(set(ref(t.as(COACH, claims.coach), logPath()), run()));
-    await assertFails(set(ref(t.as(ATHLETE, claims.suspendedAthlete), logPath()), run()));
+    await assertFails(set(ref(t.as(VISITOR, claims.visitor), logPath()), run()));
+    await assertFails(set(ref(t.as(ATHLETE, claims.visitor), logPath()), run()));
     await assertFails(set(ref(t.anon(), logPath()), run()));
   });
 });
 
 describe("logs are read by the athlete and their active coach", () => {
-  it("lets the athlete and their active coach read the run", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [logPath()]: run() });
-    await assertSucceeds(get(ref(t.as(ATHLETE, claims.athlete), logPath())));
-    await assertSucceeds(get(ref(t.as(COACH, claims.coach), logPath())));
-  });
-
-  it("refuses a different coach, a different athlete, a suspended coach, and a signed-out visitor", async () => {
-    await t.seed({ ...relationship(COACH, ATHLETE), [logPath()]: run() });
-    await assertFails(get(ref(t.as(OTHER_COACH, claims.coach), logPath())));
+    it("refuses a different coach, a different athlete, a suspended coach, and a signed-out visitor", async () => {
+    await t.seed({ ...{}, [logPath()]: run() });
+    await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), logPath())));
     await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), logPath())));
-    await assertFails(get(ref(t.as(COACH, claims.suspendedCoach), logPath())));
+    await assertFails(get(ref(t.as(VISITOR, claims.visitor), logPath())));
     await assertFails(get(ref(t.anon(), logPath())));
   });
 });

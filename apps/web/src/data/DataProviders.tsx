@@ -58,7 +58,7 @@ function useDemoPorts(role: DemoRole | null): AppPorts | null {
 }
 
 export function DataProviders({ children }: { children: ReactNode }) {
-  const { user, roles, rolesReady, demoRole } = useAuth();
+  const { user, owner, ownerReady, demoRole } = useAuth();
   const deps = useMemo<DataDeps | null>(
     () => (user && demoRole === null ? dataDeps(firebaseApp(), user.uid) : null),
     [user, demoRole],
@@ -69,10 +69,11 @@ export function DataProviders({ children }: { children: ReactNode }) {
 
   if (!user) return <>{children}</>;
   if (!ports) return demoRole !== null ? <LoadingState /> : <>{children}</>;
-  if (!rolesReady) return <>{children}</>;
+  // Only the owner has data. Any other account gets the page that says so, and no ports.
+  if (!ownerReady || !owner) return <>{children}</>;
 
   return (
-    <SessionProvider session={{ uid: user.uid, roles }}>
+    <SessionProvider session={{ uid: user.uid }}>
       <IdentityProvider ports={ports.identity}>
         <UnitsProvider>
             <MediaProvider port={ports.media}>

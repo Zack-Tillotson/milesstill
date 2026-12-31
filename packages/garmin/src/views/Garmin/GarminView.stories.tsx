@@ -10,12 +10,12 @@ import { GarminView } from "./GarminView";
 import { GarminBody } from "./components/GarminBody";
 
 const DAY = 24 * 60 * 60 * 1000;
-const session = { uid: DEMO_ATHLETE_ID, roles: ["athlete"] as const };
+const session = { uid: DEMO_ATHLETE_ID };
 
 /** Wraps a story in the session and the Garmin ports, as the app does. */
 function withGarmin(ports: GarminPorts) {
   return (Story: ComponentType) => (
-    <SessionProvider session={{ uid: session.uid, roles: [...session.roles] }}>
+    <SessionProvider session={{ uid: session.uid }}>
       <GarminProvider ports={ports}>
         <Story />
       </GarminProvider>

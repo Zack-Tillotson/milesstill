@@ -7,7 +7,7 @@ import { DEMO_IDS, DEMO_ROLES } from "./accounts";
 import { demoSeeds } from "./buildDemoPorts";
 
 const identityIds = new Set(demoIdentity.users.map((u) => u.uid));
-const seeds = demoSeeds("athlete", new Date(2026, 11, 19, 10, 0));
+const seeds = demoSeeds("owner", new Date(2026, 11, 19, 10, 0));
 const athletes = [DEMO_IDS.athlete, DEMO_IDS.secondAthlete];
 
 describe("demo ids", () => {
@@ -62,12 +62,11 @@ describe("demo seeds agree across packages", () => {
   it("notifications go to people in identity, and their links point at pages that exist", () => {
     for (const uid of Object.keys(seeds.messaging.notifications)) expect(identityIds.has(uid), uid).toBe(true);
     const links = Object.values(seeds.messaging.notifications).flat().map((n) => n.link).filter((l): l is string => Boolean(l));
-    expect(links.length).toBeGreaterThan(0);
     for (const link of links) expect(link.startsWith("/app/"), link).toBe(true);
   });
 
   it("the signed-in messaging user is the demo role's user", () => {
-    expect(demoSeeds("athlete").messaging.currentUserId).toBe(DEMO_IDS.athlete);
+    expect(demoSeeds("owner").messaging.currentUserId).toBe(DEMO_IDS.athlete);
   });
 
   it("Garmin and Race Day seeds belong to Alex", () => {

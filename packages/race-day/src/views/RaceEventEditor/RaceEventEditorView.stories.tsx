@@ -7,7 +7,7 @@ import { DEMO_ATHLETE_ID, DEMO_ENDED_ID, DEMO_MARATHON_ID, createMemoryRaceDayPo
 import { NEW_RACE_EVENT } from "../../model/eventForm";
 import { RaceEventEditorView } from "./RaceEventEditorView";
 
-const athlete: Session = { uid: DEMO_ATHLETE_ID, roles: ["athlete"] };
+const athlete: Session = { uid: DEMO_ATHLETE_ID };
 const pageHref = (eventId?: string) => (eventId === undefined ? "/app/race-day/" : `/app/race-day/?e=${eventId}`);
 const raceUrlFor = (linkId: string) => `https://milesstill.example/race/?t=${linkId}`;
 

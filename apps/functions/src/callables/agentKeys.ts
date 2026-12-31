@@ -48,8 +48,7 @@ export const createAgentKey = define("createAgentKey", {
   },
   run: async ({ name, scopes, lifetimeDays }, caller, deps) => {
     const uid = uidOf(caller);
-    // A key can only hold what the account's roles allow, so a key can never be wider than the person.
-    if (!scopesAreAllowed(scopes, caller.roles)) throw permissionDenied("Your account cannot give a key one of those scopes.");
+    if (!scopesAreAllowed(scopes)) throw permissionDenied("That is not a scope a key can have.");
 
     const now = deps.now();
     const existing = ((await deps.db.ref(agentKeysPath(uid)).get()).val() ?? {}) as Record<string, StoredAgentKey>;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { raceCommentLimitPath, raceCommentPath, raceCommentsPath, raceEventOwnerPath, raceEventPath, raceLinkPath } from "@milesstill/firebase/paths";
 import { raceDeactivationAt } from "@milesstill/race-day";
-import { asUser, expectCode, seedAccount, testEnv, uuidFor, type TestEnv } from "../lib/testing";
+import { asUser, asVisitor, expectCode, seedAccount, testEnv, uuidFor, type TestEnv } from "../lib/testing";
 import { RACE_COMMENT_LIMITS, getRacePublic, hideComment, postRaceComment, saveRaceEvent, setCommenting } from "./raceDay";
 
 const LINK_UNKNOWN = "6f1c2a3e-1111-4444-8888-aaaaaaaaaaaa";
@@ -11,7 +11,7 @@ const DAY = 24 * 60 * MIN;
 /** An athlete with one race event on 2027-01-10 (the test clock's day). */
 async function eventEnv(options: { commentsEnabled?: boolean } = {}): Promise<{ env: TestEnv; eventId: string; linkId: string }> {
   const env = testEnv();
-  seedAccount(env, "ath", { roles: ["athlete"], status: "active", displayName: "Alex Chen" });
+  seedAccount(env, "ath", { owner: true, displayName: "Alex Chen" });
   const event = await saveRaceEvent.handle(
     asUser("ath", {
       name: "Harbor Marathon",
@@ -28,9 +28,9 @@ async function eventEnv(options: { commentsEnabled?: boolean } = {}): Promise<{ 
 describe("saveRaceEvent", () => {
   it("refuses a coach, who cannot save race events", async () => {
     const env = testEnv();
-    seedAccount(env, "coach", { roles: ["coach"], status: "active" });
+    seedAccount(env, "coach", {});
     await expectCode(
-      saveRaceEvent.handle(asUser("coach", { name: "x", date: "2027-01-10", shareFields: { notes: false, checkIns: false } }), env.deps),
+      saveRaceEvent.handle(asVisitor("coach", { name: "x", date: "2027-01-10", shareFields: { notes: false, checkIns: false } }), env.deps),
       "permission-denied",
     );
   });
@@ -83,7 +83,7 @@ describe("saveRaceEvent", () => {
 
   it("refuses a unit that is not miles or kilometers, and a goal pace out of range", async () => {
     const env = testEnv();
-    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "ath", { owner: true });
     const shareFields = { notes: false, checkIns: false };
     await expectCode(saveRaceEvent.handle(asUser("ath", { name: "5K", date: "2027-01-10", shareFields, units: "yards" }), env.deps), "invalid-argument");
     await expectCode(saveRaceEvent.handle(asUser("ath", { name: "5K", date: "2027-01-10", shareFields, goalPaceSecondsPerKm: 0 }), env.deps), "invalid-argument");
@@ -91,7 +91,7 @@ describe("saveRaceEvent", () => {
 
   it("starts with commenting off and the link active when not told otherwise", async () => {
     const env = testEnv();
-    seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "ath", { owner: true });
     const event = await saveRaceEvent.handle(asUser("ath", { name: "5K", date: "2027-01-10", shareFields: { notes: false, checkIns: false } }), env.deps);
     expect(event).toMatchObject({ commentsEnabled: false, active: true });
     expect("coachNotes" in event).toBe(false);
@@ -131,7 +131,7 @@ describe("saveRaceEvent", () => {
 
   it("returns not-found when updating another athlete's event", async () => {
     const { env, eventId } = await eventEnv();
-    seedAccount(env, "other", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "other", { owner: true });
     await expectCode(
       saveRaceEvent.handle(asUser("other", { eventId, name: "x", date: "2027-01-10", shareFields: { notes: false, checkIns: false } }), env.deps),
       "not-found",
@@ -148,7 +148,7 @@ describe("setCommenting and hideComment", () => {
 
   it("refuses setCommenting on an event the athlete does not have", async () => {
     const { env, eventId } = await eventEnv();
-    seedAccount(env, "other", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "other", { owner: true });
     await expectCode(setCommenting.handle(asUser("other", { eventId, commentsEnabled: false }), env.deps), "not-found");
   });
 
@@ -247,7 +247,7 @@ describe("postRaceComment", () => {
   it("keeps the limit per link: another event is not affected", async () => {
     const { env, linkId } = await eventEnv();
     for (let i = 0; i < 5; i++) await postRaceComment.handle(asUser(null, { linkId, authorName: "A", text: `c${i}` }), env.deps);
-    seedAccount(env, "ath2", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "ath2", { owner: true });
     const other = await saveRaceEvent.handle(asUser("ath2", { name: "Other", date: "2027-01-10", shareFields: { notes: false, checkIns: false }, commentsEnabled: true }), env.deps);
     await expect(postRaceComment.handle(asUser(null, { linkId: other.linkId, authorName: "B", text: "hi" }), env.deps)).resolves.toBeDefined();
     expect(env.db.value(raceCommentLimitPath(linkId)).times).toHaveLength(5);

@@ -36,22 +36,19 @@ const ports = createIdentityPorts({ app, db: {} as never, uid: "sam" });
 function reset() {
   for (const key of Object.keys(fake.data)) delete fake.data[key];
   fake.data.users = {
-    sam: { profile: { displayName: "Sam Rivera", email: "sam@example.com" }, roles: ["coach", "admin"], status: "active" },
-    alex: { profile: { displayName: "Alex Chen", email: "alex@example.com" }, roles: ["athlete"], status: "active" },
-    ghost: { roles: ["athlete"], status: "active" },
+    alex: { profile: { displayName: "Alex Chen", email: "alex@example.com" } },
+    ghost: { preferences: { units: "mi" } },
   };
   callFunction.mockClear();
 }
 
 describe("createIdentityPorts reads", () => {
-  it("reads a user's profile, roles and status together", async () => {
+  it("reads a user's name and email from the profile", async () => {
     reset();
     expect(await ports.profiles.get("alex")).toEqual({
       uid: "alex",
       displayName: "Alex Chen",
       email: "alex@example.com",
-      roles: ["athlete"],
-      status: "active",
     });
   });
 

@@ -23,11 +23,11 @@ function makeKey(env: TestEnv, uid: string, scopes: AgentScope[], options: { rev
 }
 
 function athlete(env: TestEnv, uid = "ath", status: "active" | "suspended" = "active") {
-  seedAccount(env, uid, { roles: ["athlete"], status });
+  seedAccount(env, uid, { owner: true });
 }
 
 function coachWith(env: TestEnv, coach: string, ath: string) {
-  seedAccount(env, coach, { roles: ["coach"], status: "active" });
+  seedAccount(env, coach, {});
   env.db.seed(relationshipPath(coach, ath), { coachId: coach, athleteId: ath, athleteDisplayName: "Alex", status: "active", startedAt: 1 });
   env.db.seed(athleteCoachPath(ath), coach);
 }
@@ -66,14 +66,7 @@ describe("the API's door: who may call it", () => {
     expect(new Set(answers.map((a) => JSON.stringify(a.body))).size).toBe(1);
   });
 
-  it("refuses a key whose account is suspended, and one whose account is pending", async () => {
-    const env = testEnv();
-    athlete(env, "ath", "suspended");
-    const token = makeKey(env, "ath", ["plan:read"]);
-    expect((await call(env, "GET", "/v1/me/plan", { token })).status).toBe(403);
-  });
-
-  it("answers an unknown route with 404, and does not authenticate it first", async () => {
+    it("answers an unknown route with 404, and does not authenticate it first", async () => {
     const env = testEnv();
     expect((await call(env, "GET", "/v1/nothing")).status).toBe(404);
   });

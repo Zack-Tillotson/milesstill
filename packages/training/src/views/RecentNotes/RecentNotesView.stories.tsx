@@ -25,7 +25,7 @@ export default {
   argTypes: { ports: { control: false, table: { disable: true } } },
   decorators: [(Story: () => ReactNode) => <Box maw={390}><Story /></Box>],
   render: ({ ports }: Args) => (
-    <TrainingStory ports={ports} uid={demoIds.coach} roles={["coach"]}>
+    <TrainingStory ports={ports} uid={demoIds.coach}>
       <RecentNotesView athleteId={demoIds.athlete} />
     </TrainingStory>
   ),

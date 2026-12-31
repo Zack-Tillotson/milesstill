@@ -1,5 +1,5 @@
 import type { FirebaseApp } from "firebase/app";
-import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut, type Auth } from "firebase/auth";
+import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut, type Auth, type User } from "firebase/auth";
 import { get, getDatabase, ref, serverTimestamp, set } from "firebase/database";
 import { ensureUserProfile, type AuthUserInfo, type ProfileStore } from "./profile";
 
@@ -22,6 +22,20 @@ export function signOutUser(auth: Auth): Promise<void> {
 }
 
 /** Call back with the signed-in user, or null. Returns the function that stops listening. */
+/** Whether the account is the owner: the `owner` claim on its ID token, which the grant-owner script sets. */
+export async function readOwnerClaim(user: User): Promise<boolean> {
+  const result = await user.getIdTokenResult();
+  return result.claims.owner === true;
+}
+
+/** Calls back with whether the signed-in account is the owner, now and after each sign-in change. A failure reads as not the owner. */
+export function subscribeToOwner(auth: Auth, callback: (owner: boolean) => void): () => void {
+  return onAuthStateChanged(auth, (user) => {
+    if (!user) return callback(false);
+    readOwnerClaim(user).then(callback, () => callback(false));
+  });
+}
+
 export function subscribeToAuth(auth: Auth, callback: (user: AuthUserInfo | null) => void): () => void {
   return onAuthStateChanged(auth, (user) =>
     callback(user ? { uid: user.uid, displayName: user.displayName, email: user.email, photoURL: user.photoURL } : null),

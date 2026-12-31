@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { logPath, planDraftPath, planPath, relationshipPath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
-import { asUser, expectCode, seedAccount, testEnv, uuidFor, type TestEnv } from "../lib/testing";
+import { asUser, asVisitor, expectCode, seedAccount, testEnv, uuidFor, type TestEnv } from "../lib/testing";
 import { assignPlan, deleteDraft, removePlan, savePlan } from "./training";
 
 /** A coach with an active relationship with an athlete. */
 function rosterEnv(): TestEnv {
   const env = testEnv();
-  seedAccount(env, "coach1", { roles: ["coach"], status: "active" });
-  seedAccount(env, "ath", { roles: ["athlete"], status: "active" });
+  seedAccount(env, "coach1", {});
+  seedAccount(env, "ath", { owner: true });
   env.db.seed(relationshipPath("coach1", "ath"), { coachId: "coach1", athleteId: "ath", status: "active", startedAt: 1, athleteDisplayName: "A" });
   return env;
 }
@@ -32,19 +32,19 @@ const plan = (overrides: Record<string, unknown> = {}) => ({
 describe("savePlan", () => {
   it("refuses an athlete, who cannot write plans", async () => {
     const env = rosterEnv();
-    await expectCode(savePlan.handle(asUser("ath", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps), "permission-denied");
+    await expectCode(savePlan.handle(asVisitor("ath", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps), "permission-denied");
   });
 
   it("refuses a coach with no relationship to the athlete", async () => {
     const env = rosterEnv();
-    seedAccount(env, "coach2", { roles: ["coach"], status: "active" });
+    seedAccount(env, "coach2", {});
     await expectCode(savePlan.handle(asUser("coach2", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps), "permission-denied");
   });
 
   it("refuses an athlete whose relationship has ended", async () => {
     const env = rosterEnv();
     env.db.seed(relationshipPath("coach1", "ath"), { coachId: "coach1", athleteId: "ath", status: "ended", startedAt: 1, endedAt: 2, athleteDisplayName: "A" });
-    await expectCode(savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps), "permission-denied");
+    await expectCode(savePlan.handle(asVisitor("coach1", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps), "permission-denied");
   });
 
   it("writes a draft with a new plan id, keyed workouts, and the coach as owner", async () => {
@@ -123,7 +123,7 @@ describe("assignPlan", () => {
   it("refuses an athlete who is not on the coach's roster", async () => {
     const env = rosterEnv();
     const saved = await savePlan.handle(asUser("coach1", { athleteId: "ath", plan: plan(), workouts: [] }), env.deps);
-    seedAccount(env, "other", { roles: ["athlete"], status: "active" });
+    seedAccount(env, "other", { owner: true });
     await expectCode(assignPlan.handle(asUser("coach1", { planId: saved.planId, athleteId: "other" }), env.deps), "permission-denied");
   });
 
@@ -222,10 +222,10 @@ async function assignedPlan(env: TestEnv) {
 describe("removePlan", () => {
   it("refuses an athlete, and a coach with no relationship to the athlete", async () => {
     const env = rosterEnv();
-    await expectCode(removePlan.handle(asUser("ath", { planId: "p1", athleteId: "ath" }), env.deps), "permission-denied");
-    seedAccount(env, "coach2", { roles: ["coach"], status: "active" });
+    await expectCode(removePlan.handle(asVisitor("ath", { planId: "p1", athleteId: "ath" }), env.deps), "permission-denied");
+    seedAccount(env, "coach2", {});
     const planId = await assignedPlan(env);
-    await expectCode(removePlan.handle(asUser("coach2", { planId, athleteId: "ath" }), env.deps), "permission-denied");
+    await expectCode(removePlan.handle(asVisitor("coach2", { planId, athleteId: "ath" }), env.deps), "permission-denied");
     expect(env.db.value(planPath("ath", planId))).not.toBeNull();
   });
 
@@ -282,12 +282,12 @@ describe("removePlan", () => {
 describe("deleteDraft", () => {
   it("refuses an athlete", async () => {
     const env = rosterEnv();
-    await expectCode(deleteDraft.handle(asUser("ath", { planId: "p1" }), env.deps), "permission-denied");
+    await expectCode(deleteDraft.handle(asVisitor("ath", { planId: "p1" }), env.deps), "permission-denied");
   });
 
   it("returns not-found for a draft the coach does not have, and does not reveal another coach's", async () => {
     const env = rosterEnv();
-    seedAccount(env, "coach2", { roles: ["coach"], status: "active" });
+    seedAccount(env, "coach2", {});
     env.db.seed(planDraftPath("coach2", "p-other"), { plan: { id: "p-other", coachId: "coach2", athleteId: "ath", name: "Theirs", startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 }, workouts: {} });
     await expectCode(deleteDraft.handle(asUser("coach1", { planId: "p-other" }), env.deps), "not-found");
     expect(env.db.value(planDraftPath("coach2", "p-other"))).not.toBeNull();
