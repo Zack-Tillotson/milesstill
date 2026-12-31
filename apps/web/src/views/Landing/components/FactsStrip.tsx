@@ -5,7 +5,7 @@ import { SplitSection } from "./SplitSection";
 // to quote yet, and the page does not pretend otherwise.
 const facts = [
   "Runs come from Garmin, or are added by hand.",
-  "Your coach can read your notes, injuries and photos. No one else can.",
+  "Only the runner's account can read the diary, the injuries and the photos.",
   "Photos are resized in your browser, which also removes where they were taken.",
 ];
 

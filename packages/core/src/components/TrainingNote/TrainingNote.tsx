@@ -10,14 +10,14 @@ type Props = {
   context?: string;
 };
 
-// The coach's words, set apart from the athlete's own log. A pale lilac panel with an ink rule (D-038).
-export function CoachNote({ children, context }: Props) {
+// A note on the training, set apart from the runner's own log. A pale lilac panel with an ink rule (D-038).
+export function TrainingNote({ children, context }: Props) {
   const scheme = useComputedColorScheme("light");
   const dark = scheme === "dark";
   return (
     <Box
       component="aside"
-      aria-label="Note from your coach"
+      aria-label="Note"
       style={{
         background: dark ? brand.noteDark : brand.note,
         borderLeft: `4px solid ${dark ? brand.lilac : brand.ink}`,
@@ -26,7 +26,7 @@ export function CoachNote({ children, context }: Props) {
       }}
     >
       <Text size="xs" fw={600} tt="uppercase" c="dimmed" style={{ letterSpacing: "0.06em" }}>
-        Note from your coach{context ? ` · ${context}` : ""}
+        Note{context ? ` · ${context}` : ""}
       </Text>
       <Text mt={6}>{children}</Text>
     </Box>

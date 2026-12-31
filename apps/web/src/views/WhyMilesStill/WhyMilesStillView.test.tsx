@@ -26,7 +26,7 @@ describe("WhyMilesStill", () => {
     expect(html).toContain("Why Miles Still");
   });
 
-  it("holds the story, in order: the story, what we hold to, the coach's voice, the people, the close", () => {
+  it("holds the story, in order: the story, what we hold to, the runner's voice, the people, the close", () => {
     const html = render("signed-out");
     const order = ["why-title", "story-title", "beliefs-title", "voice-title", "people-title", "closing-title"];
     const positions = order.map((id) => html.indexOf(`id="${id}"`));
@@ -35,9 +35,10 @@ describe("WhyMilesStill", () => {
     expect(html).toContain("Most of running is not the race");
   });
 
-  it("offers log in, and Open app to a signed-in visitor, and is never disabled", () => {
+  it("offers Log in in the header, Open app once signed in, and Open the app at the close, and is never disabled", () => {
     expect(render("loading")).toContain(">Log in<");
     expect(render("signed-in")).toContain(">Open app<");
+    expect(render("signed-out")).toContain(">Open the app<");
     expect(render("signed-out")).not.toMatch(/<a [^>]*(disabled|data-disabled)/);
   });
 
@@ -50,5 +51,10 @@ describe("WhyMilesStill", () => {
     const html = render("signed-out");
     const closing = html.slice(html.indexOf('id="closing-title"'));
     expect(closing.slice(0, closing.indexOf("</section>"))).not.toContain("Why Miles Still");
+  });
+
+  it("says nothing about coaches, applications or invitations", () => {
+    const text = render("signed-out").replace(/<[^>]+>/g, " ");
+    expect(text).not.toMatch(/coach|apply|application|invit/i);
   });
 });

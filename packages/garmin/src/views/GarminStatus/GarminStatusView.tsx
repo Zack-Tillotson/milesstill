@@ -8,7 +8,7 @@ import type { GarminStatus } from "../../model/records";
 import { formatWhen, reasonOf, stateOf } from "../../model/connection";
 
 type Props = {
-  /** The athlete whose status is shown (a coach's athlete, or the signed-in athlete). */
+  /** The athlete whose status is shown. */
   athleteId: string;
 };
 
@@ -18,7 +18,7 @@ const BADGE = {
   disconnected: { status: "neutral", text: "Not connected" },
 } as const;
 
-// V-27. A read-only card for a coach (FR-018, FR-019). It shows the connection state, the last import and the last
+// V-27. A read-only card (FR-018, FR-019). It shows the connection state, the last import and the last
 // failure. It has no key, no form and no controls. The athlete manages the connection.
 export function GarminStatusView({ athleteId }: Props) {
   const { status: statusPort } = useGarminPorts();

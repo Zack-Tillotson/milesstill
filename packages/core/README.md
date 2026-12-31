@@ -31,7 +31,7 @@ src/
 - `WeekStrip`: the days of a week with each day's status. Days can be selectable.
 - `StatusBadge`: a label in one of the four status colors, or neutral, with an icon.
 - `NotificationBell`: the bell with an unread count, opening a menu of notifications.
-- `CoachNote`, `Num`: see their stories.
+- `TrainingNote`, `Num`: see their stories.
 
 ## Rules for this package
 

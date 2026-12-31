@@ -29,7 +29,7 @@ describe("PlanWeekCalendar", () => {
     expect(html(true)).toContain("This week");
   });
 
-  it("shows only what is planned for a coach's view of a plan", () => {
+  it("shows only what is planned when completed workouts are not shown", () => {
     const out = html(false);
     expect(out).toContain("2 workouts planned, 20.0 km");
     expect(out).not.toContain("completed");

@@ -49,8 +49,8 @@ export function Hero({ action }: { action: ReactNode }) {
               You keep going.
             </Title>
             <p className={classes.heroLead}>
-              Miles Still is for the Tuesday five miles in the rain, the long run that went slower than planned, and the
-              week nobody sees. It keeps an honest record of what you did and how it felt.
+              Miles Still is a training journal and plan for one runner's race. It keeps an honest record of the weeks before
+              race day and how each run felt, and the people who follow can see the race page.
             </p>
             <div className={classes.heroActions}>
               {action}

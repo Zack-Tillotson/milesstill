@@ -35,7 +35,7 @@ export function useLive<T>(
   return { ...state, retry };
 }
 
-/** A one-off read, such as the athlete's coach. Same states as useLive. */
+/** A one-off read, such as one document. Same states as useLive. */
 export function useLoad<T>(load: () => Promise<T>, deps: DependencyList): Loading<T> {
   const [state, setState] = useState<Loaded<T>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);

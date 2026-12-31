@@ -48,7 +48,7 @@ describe("injuries: the athlete reports them", () => {
     await assertSucceeds(get(ref(owner(), updateAt())));
   });
 
-    it("refuses a coach whose relationship has ended, another coach, another athlete and a signed-out visitor", async () => {
+    it("refuses a non-owner, another athlete and a signed-out visitor", async () => {
     await t.seed({ ...{}, ...report() });
     await assertFails(get(ref(t.as(VISITOR, claims.visitor), injuryAt())));
     await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), injuryAt())));

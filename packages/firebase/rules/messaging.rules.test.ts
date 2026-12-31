@@ -15,7 +15,7 @@ describe("notifications: the owner reads them, marks them read, and dismisses th
     await assertSucceeds(get(ref(t.as(ATHLETE, claims.athlete), `notifications/${ATHLETE}`)));
   });
 
-  it("refuses another user, the coach, and a signed-out visitor reading them", async () => {
+  it("refuses another user, a non-owner, and a signed-out visitor reading them", async () => {
     await t.seed({ [path()]: notification });
     await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), path())));
     await assertFails(get(ref(t.as(VISITOR, claims.visitor), path())));
@@ -50,7 +50,7 @@ describe("notifications: the owner reads them, marks them read, and dismisses th
     await assertFails(set(ref(owner, `${path()}/dismissedAt`), "gone"));
   });
 
-  it("refuses another user or the coach dismissing someone else's notification", async () => {
+  it("refuses another user, or a non-owner, dismissing someone else's notification", async () => {
     await t.seed({ [path()]: { ...notification, readAt: 1 } });
     await assertFails(set(ref(t.as(VISITOR, claims.visitor), `${path()}/dismissedAt`), 2));
     await assertFails(set(ref(t.as(OTHER_ATHLETE, claims.athlete), `${path()}/dismissedAt`), 2));
@@ -72,7 +72,7 @@ describe("notifications: the owner reads them, marks them read, and dismisses th
     await assertFails(set(ref(t.as(ATHLETE, claims.athlete), `${path()}/readAt`), "yesterday"));
   });
 
-  it("refuses a coach or a function-less client writing notifications for someone else", async () => {
+  it("refuses a non-owner, or a client, writing notifications for someone else", async () => {
     await t.seed({ [path()]: notification });
     await assertFails(set(ref(t.as(VISITOR, claims.visitor), `${path()}/readAt`), 1));
     await assertFails(set(ref(t.as(ATHLETE, claims.athlete), `notifications/${OTHER_ATHLETE}/n-9`), { ...notification, id: "n-9" }));

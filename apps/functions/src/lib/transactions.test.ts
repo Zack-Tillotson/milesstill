@@ -61,8 +61,8 @@ describe("transactFrom", () => {
   });
 
   it("releases a claim it made, even though the first attempt sees null", async () => {
-    const { ref, value } = sdkRef("coach1");
-    await transactFrom(ref, "coach1", (current: string | null) => (current === "coach1" ? null : undefined));
+    const { ref, value } = sdkRef("other1");
+    await transactFrom(ref, "other1", (current: string | null) => (current === "other1" ? null : undefined));
     expect(value()).toBeNull();
   });
 });

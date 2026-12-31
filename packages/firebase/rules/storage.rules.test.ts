@@ -35,7 +35,7 @@ describe("photos: an author writes them, and nobody reads them directly", () => 
     await assertFails(uploadBytes(ref(t.storageAs(VISITOR, claims.visitor), path(ATHLETE)), bytes(), jpeg));
   });
 
-  it("refuses a signed-out visitor, a suspended or pending account, an account with no role or no status, and an admin who is not an athlete or coach", async () => {
+  it("refuses a signed-out visitor, and a signed-in account without the owner claim", async () => {
     await assertFails(uploadBytes(ref(t.storageAnon(), path()), bytes(), jpeg));
     for (const c of [claims.visitor, claims.visitor, claims.visitor, claims.visitor, claims.visitor]) {
       await assertFails(uploadBytes(ref(t.storageAs(ATHLETE, c), path()), bytes(), jpeg));

@@ -14,7 +14,7 @@ const BOTTOM = 40;
 
 type Props = {
   series: ProgressSeries;
-  /** Show the completed distance, as a filled line. A coach's view of a plan shows the planned line only. */
+  /** Show the completed distance, as a filled line. Without it, the chart shows the planned line only. */
   showActual: boolean;
   /** What the graph is, for screen readers, for example "Planned and completed distance over the plan". */
   label: string;

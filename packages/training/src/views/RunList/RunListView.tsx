@@ -13,7 +13,7 @@ import { useTrainingPorts } from "../../TrainingProvider";
 import { useUnits } from "@milesstill/identity";
 
 export type RunListViewProps = {
-  /** Whose runs. A coach passes an athlete's id to see their logs (FR-018). */
+  /** Whose runs: the runner's id. */
   athleteId: string;
   /** The first and last day, both inclusive. */
   from: DateKey;

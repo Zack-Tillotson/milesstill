@@ -3,15 +3,15 @@ import classes from "../Landing.module.css";
 import { SplitSection } from "./SplitSection";
 
 const steps: { icon: IconName; title: string; body: string }[] = [
-  { icon: "plan", title: "Your coach writes the plan", body: "The week is set by someone who knows you. Easy days are marked easy." },
+  { icon: "plan", title: "One plan, to race day", body: "The plan runs from the first week to the race. Easy days are marked easy, and the race date closes it." },
   { icon: "garmin", title: "Runs arrive, or go in by hand", body: "Runs come from Garmin. A run Garmin missed takes a minute to add. Say how it felt, from 1 to 10." },
-  { icon: "sync", title: "Your coach reads it and replies", body: "The honest answer shapes the next week. A short note back, not a report." },
+  { icon: "log", title: "The diary keeps the day", body: "One entry a day: how it felt, a few words, and a photo if it helps. Injuries are noted in the diary, with the day they started." },
 ];
 
-// How it works, as the product does it (D-007, D-121). White, with violet icons: one color per context (identity.md, section 4).
+// How it works, for one runner's week (D-007, D-121). White, with violet icons: one color per context (identity.md, section 4).
 export function HowItWorks() {
   return (
-    <SplitSection titleId="how-title" eyebrow="How it works" title="Three steps, one plan." divided={false}>
+    <SplitSection titleId="how-title" eyebrow="How it works" title="Three steps, one race." divided={false}>
       <ol className={classes.steps} role="list">
         {steps.map((step, index) => {
           const Icon = icons[step.icon];

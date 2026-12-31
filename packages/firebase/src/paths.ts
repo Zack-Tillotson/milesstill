@@ -76,7 +76,7 @@ export const agentRateLimitPath = (keyId: string, window: string) => `rateLimits
 export const notificationPath = (uid: string, notificationId: string) =>
   `${notificationsPath(uid)}/${id(notificationId, "notificationId")}`;
 
-// garminStatus/{athleteId} (readable by the athlete and their coach; no secrets)
+// garminStatus/{athleteId} (readable by the owner; no secrets)
 export const garminStatusPath = (athleteId: string) => `garminStatus/${id(athleteId, "athleteId")}`;
 
 // private/garmin/{athleteId}: the encrypted key. Functions only. No client rule may grant read access.

@@ -73,7 +73,7 @@ describe("planWeekRows", () => {
     expect(row.completed).toBe(1);
   });
 
-  it("lists the weeks ahead as well when asked, for a coach planning ahead", () => {
+  it("lists the weeks ahead as well when asked, for planning ahead", () => {
     const rows = planWeekRows(RANGE, [], [], "2027-01-05", { includeFuture: true });
     expect(rows.map((r) => r.weekStart)).toEqual(["2027-01-18", "2027-01-11", "2027-01-04"]);
     expect(rows[0].current).toBe(false);

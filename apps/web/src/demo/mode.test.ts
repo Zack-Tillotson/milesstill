@@ -6,7 +6,7 @@ describe("demo mode from the URL", () => {
   it("reads the demo parameter: the owner, off, or nothing for anything else", () => {
     expect(demoParamFrom("?demo=owner")).toBe("owner");
     expect(demoParamFrom("?demo=off")).toBe("off");
-    expect(demoParamFrom("?demo=coach")).toBeNull();
+    expect(demoParamFrom("?demo=guest")).toBeNull();
     expect(demoParamFrom("")).toBeNull();
   });
 

@@ -3,7 +3,7 @@
 // tint comes from the library. See docs/brand/identity.md section 4.
 import {
   ArrowLeft, ArrowRight, ArrowUUpLeft, ArrowsClockwise, CalendarBlank, CalendarCheck, CalendarDots,
-  CalendarX, Camera, CaretDown, ChalkboardTeacher, ChartLine, Check, CheckCircle, ChatCircle, ChatCircleText,
+  CalendarX, Camera, CaretDown, ChartLine, Check, CheckCircle, ChatCircle, ChatCircleText,
   Bell, DotsThree, DownloadSimple, Eye, EyeSlash, Flag, FlagCheckered, Funnel, Gauge, Gear, GoogleLogo,
   Heartbeat, HandsClapping, Info, Key, Lightning, MagnifyingGlass, MapPin, Moon, Mountains, Notebook,
   NotePencil, Pause, PencilSimple, PersonSimpleRun, PlugsConnected, Play, Plus, ShareNetwork, SignOut, Smiley, Sun,
@@ -38,8 +38,7 @@ const rawIcons = {
   template: Notebook,
   log: NotePencil,
   progress: ChartLine,
-  // People and coaching
-  coach: ChalkboardTeacher,
+  // People
   athlete: User,
   athletes: Users,
   invite: UserPlus,

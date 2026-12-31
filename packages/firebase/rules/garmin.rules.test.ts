@@ -10,8 +10,8 @@ const statusPath = `garminStatus/${ATHLETE}`;
 const keyPath = `private/garmin/${ATHLETE}`;
 const keyRecord = { athleteId: ATHLETE, ciphertext: "not-a-real-key", keyVersion: 1 };
 
-describe("garmin status: the athlete and their active coach read it; functions write it", () => {
-    it("refuses a different coach, a different athlete, an admin, and a signed-out visitor", async () => {
+describe("garmin status: the owner reads it; functions write it", () => {
+    it("refuses another signed-in account, another athlete, and a signed-out visitor", async () => {
     await t.seed({ ...{}, [statusPath]: status });
     await assertFails(get(ref(t.as(OTHER_VISITOR, claims.visitor), statusPath)));
     await assertFails(get(ref(t.as(OTHER_ATHLETE, claims.athlete), statusPath)));
@@ -19,7 +19,7 @@ describe("garmin status: the athlete and their active coach read it; functions w
     await assertFails(get(ref(t.anon(), statusPath)));
   });
 
-  it("refuses a coach whose relationship has ended and a suspended athlete", async () => {
+  it("refuses a non-owner, and the owner's uid without the owner claim", async () => {
     await t.seed({ ...{}, [statusPath]: status });
     await assertFails(get(ref(t.as(VISITOR, claims.visitor), statusPath)));
     await assertFails(get(ref(t.as(ATHLETE, claims.visitor), statusPath)));
@@ -32,7 +32,7 @@ describe("garmin status: the athlete and their active coach read it; functions w
 });
 
 describe("the encrypted key is never read or written by a client", () => {
-  it("refuses the athlete, their coach, and an admin reading the key record", async () => {
+  it("refuses the owner, a non-owner and a signed-out visitor reading the key record", async () => {
     await t.seed({ ...{}, [keyPath]: keyRecord });
     await assertFails(get(ref(t.as(ATHLETE, claims.athlete), keyPath)));
     await assertFails(get(ref(t.as(VISITOR, claims.visitor), keyPath)));

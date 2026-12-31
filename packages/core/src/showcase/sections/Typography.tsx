@@ -78,8 +78,8 @@ export function Typography() {
 
       <Example label="Blockquote, List">
         <Group align="flex-start" gap="xl">
-          <Blockquote cite="Your coach" color="interactive" maw={420}>
-            Why this week: back-to-back long runs teach your legs to run tired.
+          <Blockquote cite="From the diary" color="interactive" maw={420}>
+            Five miles in the rain, slower than planned. It still counts.
           </Blockquote>
           <Stack gap="md">
             <List>

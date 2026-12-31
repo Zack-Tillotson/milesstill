@@ -47,7 +47,7 @@ describe("component library showcase", () => {
 describe("iconography", () => {
   const html = render(createElement(Iconography));
   it("renders every group and an icon for each entry", () => {
-    for (const title of ["Training", "Plans and schedule", "People and coaching", "Race Day", "Devices and sync", "Actions", "Status"]) {
+    for (const title of ["Training", "Plans and schedule", "People", "Race Day", "Devices and sync", "Actions", "Status"]) {
       expect(html).toContain(title);
     }
     expect((html.match(/<svg/g) ?? []).length).toBeGreaterThan(50);

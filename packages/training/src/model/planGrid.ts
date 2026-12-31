@@ -3,7 +3,7 @@ import { addDays, isDateKey, type DateKey } from "@milesstill/shared";
 import { inRange, weekDays, weekStartOf } from "./week";
 import type { DateRange } from "./records";
 
-/** A plan can run for at most 52 weeks (a coach's plan for one season). */
+/** A plan can run for at most 52 weeks (a plan for one season). */
 export const MAX_PLAN_DAYS = 364;
 
 export type GridDay = { date: DateKey; inPlan: boolean };

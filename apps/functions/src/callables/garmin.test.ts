@@ -30,11 +30,11 @@ describe("connectGarmin", () => {
     await expectCode(connectGarmin.handle(asUser(null, { apiKey: PERSONAL_KEY }), env.deps), "unauthenticated");
   });
 
-  it("refuses a coach, who cannot connect Garmin", async () => {
+  it("refuses a non-owner, who cannot connect Garmin", async () => {
     const env = athleteEnv();
-    seedAccount(env, "coach", {});
-    await expectCode(connectGarmin.handle(asVisitor("coach", { apiKey: PERSONAL_KEY }), env.deps), "permission-denied");
-    expect(env.db.value(privateGarminPath("coach"))).toBeNull();
+    seedAccount(env, "visitor", {});
+    await expectCode(connectGarmin.handle(asVisitor("visitor", { apiKey: PERSONAL_KEY }), env.deps), "permission-denied");
+    expect(env.db.value(privateGarminPath("visitor"))).toBeNull();
   });
 
     it("refuses a key longer than 500 characters, and does not echo it", async () => {
@@ -89,8 +89,8 @@ describe("connectGarmin", () => {
 describe("disconnectGarmin", () => {
   it("refuses a caller who is not an athlete", async () => {
     const env = athleteEnv();
-    seedAccount(env, "coach", {});
-    await expectCode(disconnectGarmin.handle(asVisitor("coach", {}), env.deps), "permission-denied");
+    seedAccount(env, "visitor", {});
+    await expectCode(disconnectGarmin.handle(asVisitor("visitor", {}), env.deps), "permission-denied");
   });
 
   it("refuses input", async () => {

@@ -20,7 +20,7 @@ export function Feedback() {
           <Alert color="success" title="Logged" icon={<CheckCircle size={20} />}>8.0 km saved to Tuesday.</Alert>
           <Alert color="warning" title="Key expires soon" icon={<Warning size={20} />}>Your Garmin key expires in 6 days.</Alert>
           <Alert color="error" title="Couldn't save" icon={<WarningCircle size={20} />}>Check your connection and try again.</Alert>
-          <Alert color="info" title="No plan yet" icon={<Info size={20} />}>Your coach will set the week.</Alert>
+          <Alert color="info" title="No plan yet" icon={<Info size={20} />}>Your plan will show here once it is set.</Alert>
         </Stack>
       </Example>
 

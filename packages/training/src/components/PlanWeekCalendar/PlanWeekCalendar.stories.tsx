@@ -22,7 +22,7 @@ export const Athlete = {
   args: { unit: "mi", rows: planWeekRows(RANGE, workouts, logs, "2027-02-10"), showActual: true, renderWeek },
 };
 
-export const CoachPlan = {
+export const PlannedOnly = {
   args: { unit: "mi", rows: planWeekRows(RANGE, workouts, [], "2027-02-10", { includeFuture: true }), showActual: false, renderWeek },
 };
 

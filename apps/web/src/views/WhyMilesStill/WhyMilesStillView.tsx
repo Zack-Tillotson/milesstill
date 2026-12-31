@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { Button, Title } from "@mantine/core";
-import { useAuth } from "../../auth/AuthProvider";
 import classes from "../Landing/Landing.module.css";
 import { Beliefs } from "../Landing/components/Beliefs";
 import { ClosingBand } from "../Landing/components/ClosingBand";
-import { CoachVoice } from "../Landing/components/CoachVoice";
 import { Eyebrow } from "../Landing/components/Eyebrow";
 import { PeopleBehind } from "../Landing/components/PeopleBehind";
+import { RunnerVoice } from "../Landing/components/RunnerVoice";
 import { SiteFooter } from "../Landing/components/SiteFooter";
 import { StorySection } from "../Landing/components/StorySection";
 import { PageContainer } from "../Shared/PageContainer";
@@ -16,14 +15,12 @@ import { SiteHeader } from "../Shared/SiteHeader";
 import { SkipLink } from "../Shared/SkipLink";
 
 // The story behind the app, for anyone deciding whether it is for them (D-121). It is public: no sign-in, and no data. The
-// front page sells the product; this page holds what the front page used to say about why it exists. The button is never
-// disabled, as on the front page.
+// front page sells the product; this page holds what the front page used to say about why it exists. Its action is the same
+// as the front page's: open the app. The button is never disabled.
 export function WhyMilesStillView() {
-  const { status } = useAuth();
-  const signedIn = status === "signed-in";
   const action = (
-    <Button component={Link} href={signedIn ? "/app/" : "/sign-in/"} size="lg" className={classes.cta}>
-      {signedIn ? "Open app" : "Log in"}
+    <Button component={Link} href="/app/" size="lg" className={classes.cta}>
+      Open the app
     </Button>
   );
 
@@ -45,7 +42,7 @@ export function WhyMilesStillView() {
         </section>
         <StorySection />
         <Beliefs />
-        <CoachVoice />
+        <RunnerVoice />
         <PeopleBehind />
         <ClosingBand action={action} showWhy={false} />
       </main>

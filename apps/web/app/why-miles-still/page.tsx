@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { WhyMilesStillView } from "../../src/views/WhyMilesStill/WhyMilesStillView";
 
-const description = "Why Miles Still exists: a record of the ordinary miles, a coach who reads it, and the things the app holds to.";
+const description = "Why Miles Still exists: a training journal for one runner's race, the people who follow it, and the things the app holds to.";
 
 // Its own metadata, like the front page: its canonical address, and how a shared link looks. The social image is not made
 // yet (docs/brand/logo.md), so the card is the plain summary.

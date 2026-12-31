@@ -1,7 +1,7 @@
 "use client";
 
 import { Anchor, Badge, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { CoachNote } from "@milesstill/core";
+import { TrainingNote } from "@milesstill/core";
 import type { DateKey } from "@milesstill/shared";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
 import { FlippableRunFigures } from "../../../components/WorkoutUnitToggle/FlippableRunFigures";
@@ -82,7 +82,7 @@ export function DayDetail({ athleteId, date, status, workouts, logs, sessions = 
               {isRun && workout.distanceMetres !== undefined && workout.durationSeconds !== undefined ? (
                 <FlippableRunFigures distanceMetres={workout.distanceMetres} durationSeconds={workout.durationSeconds} zone={workout.zone} />
               ) : null}
-              {workout.notes ? <CoachNote context={workout.title}>{workout.notes}</CoachNote> : null}
+              {workout.notes ? <TrainingNote context={workout.title}>{workout.notes}</TrainingNote> : null}
               {showLogLink ? (
                 <Group>
                   <Button component="a" href={logHref(workout.id)} size="md">

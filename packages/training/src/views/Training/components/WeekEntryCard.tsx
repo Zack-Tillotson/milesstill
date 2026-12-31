@@ -1,7 +1,7 @@
 "use client";
 
 import { Anchor, Box, Group, Paper, Stack, Text } from "@mantine/core";
-import { CoachNote, Num, StatusBadge, formatDistance, formatDuration, type DistanceUnit } from "@milesstill/core";
+import { Num, StatusBadge, TrainingNote, formatDistance, formatDuration, type DistanceUnit } from "@milesstill/core";
 import { LogSourceBadge } from "../../../components/LogSourceBadge/LogSourceBadge";
 import { RunNotes } from "../../../components/RunNotes/RunNotes";
 import { RunFigures } from "../../../components/RunFigures/RunFigures";
@@ -122,7 +122,7 @@ export function WeekEntryCard({ athleteId, entry, logHref, editLogHref, strength
           </Stack>
         ))}
 
-        {workout?.notes ? <CoachNote context={workout.title}>{workout.notes}</CoachNote> : null}
+        {workout?.notes ? <TrainingNote context={workout.title}>{workout.notes}</TrainingNote> : null}
 
         {logs.map((log) => (
           <Stack key={log.id} gap="xs" component="section" aria-label={log.source === "garmin" ? "From Garmin" : "Your run"} style={{ borderTop: "1px solid var(--milesstill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>

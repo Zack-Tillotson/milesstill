@@ -11,9 +11,9 @@ export type IdentityCallables = {
     input: { name: string; scopes: AgentScope[]; lifetimeDays?: number };
     output: { keyId: string; key: string; expiresAt: number };
   };
-  /** An active athlete or coach. The caller's keys, newest first, without their secrets. */
+  /** The owner. The caller's keys, newest first, without their secrets. */
   listAgentKeys: { input: Record<string, never>; output: { keys: AgentKeySummary[] } };
-  /** An active athlete or coach. Revokes one of the caller's keys. It stops working on the next request. */
+  /** The owner. Revokes one of the caller's keys. It stops working on the next request. */
   revokeAgentKey: { input: { keyId: string }; output: { revokedAt: number } };
 };
 

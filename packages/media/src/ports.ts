@@ -17,7 +17,7 @@ export type MediaPort = {
   upload(image: PreparedImage, options?: { alt?: string; onProgress?: (fraction: number) => void }): Promise<Attachment>;
   /**
    * Links to read photos. `athleteId` is the athlete whose notes, comments or injuries the photos are on: the function
-   * checks that the caller is that athlete or their coach. Returns a link by attachment id.
+   * checks that the caller is that athlete. Returns a link by attachment id.
    */
   urls(athleteId: string, attachments: readonly Attachment[]): Promise<Record<string, AttachmentUrl>>;
   /** Deletes a photo the signed-in user uploaded. Used when they take it off before saving. */
