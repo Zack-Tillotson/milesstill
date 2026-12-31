@@ -11,7 +11,8 @@
     "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --outfile=lib/index.js --external:firebase-admin --external:firebase-functions --sourcemap",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "grant-owner": "tsx scripts/grantOwner.ts"
+    "grant-owner": "tsx scripts/grantOwner.ts",
+    "migrate-single-owner": "tsx scripts/migrateSingleOwner.ts"
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",

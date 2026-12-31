@@ -18,6 +18,13 @@ export class FakeAuth implements AuthLike {
     return { ...user, customClaims: this.claims.get(uid) as Record<string, unknown> | undefined };
   }
 
+  /** Looks an account up by email, as the Admin SDK does. Fails with `auth/user-not-found` when no account has the email. */
+  async getUserByEmail(email: string): Promise<AuthUser> {
+    const user = [...this.users.values()].find((candidate) => candidate.email === email);
+    if (!user) throw Object.assign(new Error("There is no user record corresponding to the provided identifier."), { code: "auth/user-not-found" });
+    return this.getUser(user.uid);
+  }
+
   async setCustomUserClaims(uid: string, claims: object): Promise<void> {
     if (!this.users.has(uid)) throw Object.assign(new Error("no user"), { code: "auth/user-not-found" });
     const json = JSON.stringify(claims);
