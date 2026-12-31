@@ -1,6 +1,5 @@
-// Helpers every handler shares: dates and ranges from the query, the active-relationship check, and reading a day-keyed list.
+// Helpers every handler shares: dates and ranges from the query, and reading a day-keyed list.
 import { addDays, isDateKey, type DateKey } from "@milesstill/shared";
-import { relationshipPath } from "@milesstill/firebase/paths";
 import type { Deps } from "../../lib/deps";
 import { utcDateKey } from "../../lib/dates";
 import { ApiError } from "../errors";

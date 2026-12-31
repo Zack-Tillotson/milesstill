@@ -31,19 +31,8 @@ export const usersPath = "users";
 /** The user's own choices, such as the unit for distances (D-120). */
 export const userPreferencesPath = (uid: string) => `users/${id(uid, "uid")}/preferences`;
 
-// relationships/{coachId}/{athleteId}, and the reverse index athleteCoach/{athleteId} (a coach id string)
-export const relationshipsOfCoachPath = (coachId: string) => `relationships/${id(coachId, "coachId")}`;
-export const relationshipPath = (coachId: string, athleteId: string) =>
-  `${relationshipsOfCoachPath(coachId)}/${id(athleteId, "athleteId")}`;
-export const athleteCoachPath = (athleteId: string) => `athleteCoach/${id(athleteId, "athleteId")}`;
-
-// plans/{athleteId}/{planId}: assigned plans only
-export const plansPath = (athleteId: string) => `plans/${id(athleteId, "athleteId")}`;
-export const planPath = (athleteId: string, planId: string) => `${plansPath(athleteId)}/${id(planId, "planId")}`;
-
-// planDrafts/{coachId}/{planId}: a coach's unassigned plan, visible to that coach only
-export const planDraftsPath = (coachId: string) => `planDrafts/${id(coachId, "coachId")}`;
-export const planDraftPath = (coachId: string, planId: string) => `${planDraftsPath(coachId)}/${id(planId, "planId")}`;
+// plan/{uid}: the owner's one plan (ADR-027). Written by the savePlan callable only.
+export const planPath = (uid: string) => `plan/${id(uid, "uid")}`;
 
 // workouts/{athleteId}/{date}/{workoutId}: keyed by date so a range is one ordered read
 export const workoutsPath = (athleteId: string) => `workouts/${id(athleteId, "athleteId")}`;

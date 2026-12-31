@@ -147,7 +147,7 @@ describe("importAthleteRuns", () => {
 describe("importAthleteRuns and a run logged by hand", () => {
   it("takes over the run the athlete logged for the same workout, keeping their figures and comment, and does not notify for it", async () => {
     const { env, deps } = await setup();
-    env.db.seed("workouts/ath/2026-12-18/w-easy", { id: "w-easy", planId: "p", athleteId: "ath", date: "2026-12-18", title: "Easy", type: "easy", distanceMetres: 10000 });
+    env.db.seed("workouts/ath/2026-12-18/w-easy", { id: "w-easy", athleteId: "ath", date: "2026-12-18", title: "Easy", type: "easy", distanceMetres: 10000 });
     env.db.seed("logs/ath/2026-12-18/manual-1", {
       id: "manual-1", athleteId: "ath", date: "2026-12-18", source: "manual", plannedWorkoutId: "w-easy", matchedBy: "athlete",
       distanceMetres: 9500, durationSeconds: 3100, comment: "Felt good.", createdAt: 1, updatedAt: 1,

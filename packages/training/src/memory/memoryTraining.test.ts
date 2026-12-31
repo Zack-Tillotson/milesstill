@@ -19,17 +19,16 @@ function next<T>(subscribe: (onData: (value: T) => void) => () => void): Promise
 describe("demo data", () => {
   const seed = demoTrainingSeed(today, 0);
 
-  it("gives the athlete one 12-week plan that covers today", () => {
-    const [plan] = seed.plans;
-    expect(seed.plans).toHaveLength(1);
-    expect(plan.athleteId).toBe(demoIds.athlete);
+  it("gives the owner one 12-week plan that covers today", () => {
+    const plan = seed.plan!;
+    expect(seed.owner).toBe(demoIds.athlete);
     expect(plan.startDate <= today && today <= plan.endDate).toBe(true);
     const weeks = (Date.parse(`${plan.endDate}T00:00:00Z`) - Date.parse(`${plan.startDate}T00:00:00Z`) + 86_400_000) / (7 * 86_400_000);
     expect(weeks).toBe(12);
   });
 
   it("has workouts in the week of today, including rest days, and every workout is inside the plan", () => {
-    const plan = seed.plans[0];
+    const plan = seed.plan!;
     const thisWeek = seed.workouts.filter((w) => w.date >= weekStartOf(today) && w.date <= weekRange(weekStartOf(today)).to);
     expect(thisWeek.map((w) => w.type)).toContain("rest");
     expect(thisWeek.length).toBeGreaterThanOrEqual(6);
@@ -105,33 +104,55 @@ describe("createMemoryTrainingPorts", () => {
     expect(await ports.plans.getWorkout(demoIds.athlete, "nope")).toBeNull();
   });
 
-  it("gives the plan that covers today as the active plan", async () => {
-    const ports = createMemoryTrainingPorts(demoTrainingSeed(today, 0));
-    expect((await ports.plans.getActivePlan(demoIds.athlete))?.name).toBe("Marathon build, 12 weeks");
-    expect(await ports.plans.getActivePlan("someone-else")).toBeNull();
+  it("gives the owner's plan, and no plan to anyone else", async () => {
+    const seed = demoTrainingSeed(today, 0);
+    const ports = createMemoryTrainingPorts(seed);
+    expect(await ports.plans.getPlan(demoIds.athlete)).toEqual(seed.plan);
+    expect(await ports.plans.getPlan("someone-else")).toBeNull();
+    expect(await createMemoryTrainingPorts().plans.getPlan(demoIds.athlete)).toBeNull();
   });
 
-  it("saves a draft, lists it for its coach, and assigns it to an athlete with its workouts", async () => {
-    const ports = createMemoryTrainingPorts({ coachId: demoIds.coach });
-    const saved = await ports.authoring.saveDraft({
-      athleteId: demoIds.secondAthlete,
-      plan: { name: "Short plan", startDate: "2027-01-04", endDate: "2027-01-10" },
-      workouts: [{ date: "2027-01-05", title: "Easy", type: "easy", distanceMetres: 5000 }],
+  it("saves the plan in place, and makes the owner's workouts the ones saved", async () => {
+    const seed = demoTrainingSeed(today, 0);
+    const ports = createMemoryTrainingPorts(seed);
+    const plan = seed.plan!;
+    const workouts = seed.workouts.map(({ athleteId: _athlete, ...workout }) => workout);
+    const saved = await ports.planEdit.save({
+      startDate: plan.startDate,
+      endDate: plan.endDate,
+      description: "Shorter.",
+      workouts: workouts.slice(0, 3),
     });
-    expect(saved.workoutCount).toBe(1);
-    expect((await ports.authoring.listDrafts(demoIds.coach)).map((d) => d.plan.id)).toEqual([saved.planId]);
-    expect(await ports.authoring.listDrafts("another-coach")).toEqual([]);
-
-    const assigned = await ports.authoring.assign(saved.planId, demoIds.secondAthlete);
-    expect(assigned.workoutCount).toBe(1);
-    expect((await ports.authoring.listAssigned(demoIds.secondAthlete)).map((p) => p.id)).toEqual([saved.planId]);
-    const workouts = await next<PlannedWorkout[]>((onData) => ports.plans.subscribeWorkouts(demoIds.secondAthlete, "2027-01-04", "2027-01-10", onData));
-    expect(workouts.map((w) => w.title)).toEqual(["Easy"]);
+    // Every run matched to a workout that was left out loses its match.
+    const keptIds = new Set(workouts.slice(0, 3).map((w) => w.id));
+    const matchedToLeftOut = seed.logs.filter((log) => log.plannedWorkoutId !== undefined && !keptIds.has(log.plannedWorkoutId)).length;
+    expect(saved).toMatchObject({ workoutCount: 3, clearedRunCount: matchedToLeftOut });
+    expect(await ports.plans.getPlan(demoIds.athlete)).toMatchObject({ description: "Shorter.", createdAt: plan.createdAt, startDate: plan.startDate });
+    const week = await next<PlannedWorkout[]>((onData) => ports.plans.subscribeWorkouts(demoIds.athlete, plan.startDate, plan.endDate, onData));
+    expect(week.map((w) => w.id).sort()).toEqual(workouts.slice(0, 3).map((w) => w.id).sort());
   });
 
-  it("refuses to assign a plan that is not a draft of the coach", async () => {
-    const ports = createMemoryTrainingPorts({ coachId: demoIds.coach });
-    await expect(ports.authoring.assign("missing", demoIds.athlete)).rejects.toThrow("not a draft");
+  it("clears the match of a run whose planned workout is removed, and keeps the run", async () => {
+    const seed = demoTrainingSeed(today, 0);
+    const ports = createMemoryTrainingPorts(seed);
+    const matched = seed.logs.find((log) => log.plannedWorkoutId !== undefined && log.matchedBy !== undefined)!;
+    const plan = seed.plan!;
+    const kept = seed.workouts.filter((w) => w.id !== matched.plannedWorkoutId).map(({ athleteId: _athlete, ...workout }) => workout);
+    const result = await ports.planEdit.save({ startDate: plan.startDate, endDate: plan.endDate, workouts: kept });
+    expect(result.clearedRunCount).toBe(1);
+    const [run] = await next<RunLog[]>((onData) => ports.logs.subscribeLogs(demoIds.athlete, matched.date, matched.date, onData));
+    expect(run).toMatchObject({ id: matched.id, distanceMetres: matched.distanceMetres });
+    expect(run).not.toHaveProperty("plannedWorkoutId");
+    expect(run).not.toHaveProperty("matchedBy");
+  });
+
+  it("creates the plan when none is saved yet, and refuses a workout outside its dates", async () => {
+    const ports = createMemoryTrainingPorts();
+    await expect(
+      ports.planEdit.save({ startDate: "2027-01-04", endDate: "2027-01-10", workouts: [{ date: "2027-02-01", title: "Easy", type: "easy" }] }),
+    ).rejects.toThrow(RangeError);
+    await ports.planEdit.save({ startDate: "2027-01-04", endDate: "2027-01-10", workouts: [{ date: "2027-01-05", title: "Easy", type: "easy" }] });
+    expect(await ports.plans.getPlan("owner")).toMatchObject({ startDate: "2027-01-04", endDate: "2027-01-10" });
   });
 });
 

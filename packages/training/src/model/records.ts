@@ -3,24 +3,16 @@
 import type { DateKey } from "@milesstill/shared";
 import { isDateKey } from "@milesstill/shared";
 
-/** `plans/{athleteId}/{planId}`. Written when a plan is assigned. Templates are deferred (D-075). */
+/**
+ * `plan/{athleteId}`. The owner's one plan, edited in place (ADR-027). Its end is the race date once the race sets it.
+ * The workouts it puts in the owner's week are `workouts/{athleteId}/{date}/{id}`.
+ */
 export type Plan = {
-  id: string;
-  athleteId: string;
-  coachId: string;
-  name: string;
-  description?: string;
   startDate: DateKey;
   endDate: DateKey;
+  description?: string;
   createdAt: number;
   updatedAt: number;
-};
-
-/** `planDrafts/{coachId}/{planId}`. A coach's unassigned plan, visible to that coach only (the athlete never sees a draft). */
-export type PlanDraft = {
-  plan: Plan;
-  /** Keyed by workout id. Copied to `workouts/{athleteId}/{date}/{id}` when the plan is assigned. */
-  workouts: Record<string, PlannedWorkout>;
 };
 
 /**
@@ -57,7 +49,6 @@ export function isFeeling(value: unknown): value is Feeling {
 /** `workouts/{athleteId}/{date}/{workoutId}`. Keyed by date so a range is one ordered read. */
 export type PlannedWorkout = {
   id: string;
-  planId: string;
   athleteId: string;
   date: DateKey;
   title: string;

@@ -5,11 +5,8 @@ import type { AuthUserInfo } from "@milesstill/firebase";
 export const DEMO_ROLES = ["owner"] as const;
 export type DemoRole = (typeof DEMO_ROLES)[number];
 
-// The coach and the second athlete are ids that the training demo data still uses until the plan is cut to one.
 export const DEMO_IDS = {
-  coach: "coach-sam",
   athlete: "athlete-alex",
-  secondAthlete: "athlete-jo",
 } as const;
 
 export type DemoAccount = {

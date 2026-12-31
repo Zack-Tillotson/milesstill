@@ -1,35 +1,21 @@
 import type { ReactNode } from "react";
 import { Box } from "@mantine/core";
-import { PlanEditorView, type PlanEditorViewProps } from "./PlanEditorView";
+import { PlanEditorView } from "./PlanEditorView";
 import { TrainingStory } from "../../memory/StoryProviders";
 import { createMemoryTrainingPorts } from "../../memory/memoryTraining";
 import { demoIds, demoTraining } from "../../memory/demo";
 import { pressButton } from "../../memory/storyActions";
-import type { RosterAthlete } from "../../model/planList";
 import type { TrainingPorts } from "../../ports";
-import { invalidDraftFor } from "./storyDrafts";
 
-type Args = PlanEditorViewProps & { ports: TrainingPorts };
+type Args = { ports: TrainingPorts };
 
-/** The demo's autumn draft, for Jo Park. Its id is set in `memory/demo.ts`. */
-const DRAFT_ID = "draft-autumn-10k";
-const roster: RosterAthlete[] = [
-  { athleteId: demoIds.athlete, displayName: "Alex Chen" },
-  { athleteId: demoIds.secondAthlete, displayName: "Jo Park" },
-];
-const listHref = "/app/coach/plans/";
 const fresh = () => createMemoryTrainingPorts(demoTraining);
 const demo = fresh();
-
-const demoDraft = demoTraining.drafts[0];
-
-// A draft with a blank name and a workout outside its dates, to show the field messages.
-const invalidDraft = invalidDraftFor(demoDraft);
 
 const meta = {
   title: "Training/Views/PlanEditor",
   component: PlanEditorView,
-  args: { ports: demo, athletes: roster, listHref },
+  args: { ports: demo },
   argTypes: { ports: { control: false, table: { disable: true } } },
   decorators: [
     (Story: () => ReactNode) => (
@@ -38,57 +24,46 @@ const meta = {
       </Box>
     ),
   ],
-  render: ({ ports, ...args }: Args) => (
-    <TrainingStory ports={ports} uid={demoIds.coach}>
-      <PlanEditorView {...args} />
+  render: ({ ports }: Args) => (
+    <TrainingStory ports={ports} uid={demoIds.athlete}>
+      <PlanEditorView />
     </TrainingStory>
   ),
 };
 
 export default meta;
 
-/** A new plan: no workouts yet, the dates are the six weeks from next Monday. */
-export const NewPlan = {};
-
-/** A new plan with no athletes on the roster: the athlete field explains that one is needed. */
-export const NewPlanNoAthletes = {
-  args: { athletes: [] },
+/** No plan yet: the dates are the six weeks from next Monday, and there are no workouts. */
+export const NewPlan = {
+  args: { ports: createMemoryTrainingPorts({ owner: demoIds.athlete }) },
 };
 
 /** Adding a workout opens the workout form on the day chosen. */
 export const AddingWorkout = {
+  args: { ports: createMemoryTrainingPorts({ owner: demoIds.athlete }) },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await pressButton(canvasElement, "Add workout");
   },
 };
 
-/** An existing draft, with its workouts and the athlete preview. */
+/** The saved plan, with its workouts and the progress chart. */
 export const Editing = {
-  args: { planId: DRAFT_ID },
-};
-
-/** Saving with a blank name and a workout outside the plan shows the messages by the fields. */
-export const ValidationErrors = {
-  args: { planId: "draft-invalid", ports: createMemoryTrainingPorts({ coachId: demoIds.coach, drafts: [invalidDraft] }) },
-  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await pressButton(canvasElement, "Save plan");
-  },
+  args: { ports: demo },
 };
 
 /** The save is in progress. The button shows it, and the status line says so. */
 export const Saving = {
   args: {
-    planId: DRAFT_ID,
-    ports: { ...demo, authoring: { ...demo.authoring, saveDraft: () => new Promise(() => undefined) } },
+    ports: { ...demo, planEdit: { save: () => new Promise(() => undefined) } },
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await pressButton(canvasElement, "Save plan");
   },
 };
 
-/** The draft saved. The status line says so, and that assigning is on the plans list. */
+/** The plan saved. The status line says so. */
 export const Saved = {
-  args: { planId: DRAFT_ID, ports: fresh() },
+  args: { ports: fresh() },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await pressButton(canvasElement, "Save plan");
   },
@@ -97,30 +72,23 @@ export const Saved = {
 /** The save failed. The message says so, and "Try again" saves once more. */
 export const SaveError = {
   args: {
-    planId: DRAFT_ID,
-    ports: { ...demo, authoring: { ...demo.authoring, saveDraft: () => Promise.reject(new Error("Offline")) } },
+    ports: { ...demo, planEdit: { save: () => Promise.reject(new Error("Offline")) } },
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await pressButton(canvasElement, "Save plan");
   },
 };
 
-/** The plan could not be found, for example because it was deleted. */
-export const NotFound = {
-  args: { planId: "plan-that-does-not-exist" },
-};
-
-/** The draft is loading. */
+/** The plan is loading. */
 export const Loading = {
   args: {
-    planId: DRAFT_ID,
-    ports: { ...demo, authoring: { ...demo.authoring, getDraft: () => new Promise(() => undefined) } },
+    ports: { ...demo, plans: { ...demo.plans, getPlan: () => new Promise(() => undefined) } },
   },
 };
 
+/** The plan could not be read. */
 export const ErrorState = {
   args: {
-    planId: DRAFT_ID,
-    ports: { ...demo, authoring: { ...demo.authoring, getDraft: () => Promise.reject(new Error("Offline")) } },
+    ports: { ...demo, plans: { ...demo.plans, getPlan: () => Promise.reject(new Error("Offline")) } },
   },
 };

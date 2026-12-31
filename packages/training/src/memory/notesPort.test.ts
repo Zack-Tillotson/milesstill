@@ -3,7 +3,7 @@ import { createMemoryTrainingPorts } from "./memoryTraining";
 
 describe("notes port (in memory)", () => {
   it("saves a day's notes and sends them to the subscriber", async () => {
-    const ports = createMemoryTrainingPorts({ coachId: "c" });
+    const ports = createMemoryTrainingPorts();
     const seen: Map<string, unknown>[] = [];
     const stop = ports.notes.subscribe("ath", "2027-01-01", "2027-01-31", (value) => seen.push(new Map(value)));
     await ports.notes.save("ath", "2027-01-04", { feeling: 7, comment: "Good." });

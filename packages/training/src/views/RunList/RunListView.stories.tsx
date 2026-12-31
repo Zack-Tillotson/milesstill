@@ -39,7 +39,7 @@ const meta = {
     ),
   ],
   render: ({ ports, ...args }: Args) => (
-    <TrainingStory ports={ports} uid={demoIds.coach}>
+    <TrainingStory ports={ports} uid={demoIds.athlete}>
       <RunListView {...args} />
     </TrainingStory>
   ),

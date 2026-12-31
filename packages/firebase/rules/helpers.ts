@@ -34,14 +34,6 @@ export async function seed(env: RulesTestEnvironment, writes: Record<string, unk
   });
 }
 
-/** The coaching link the functions write: relationships/{coach}/{athlete} and athleteCoach/{athlete}. */
-export function relationship(coachId: string, athleteId: string, status: "active" | "ended" = "active") {
-  return {
-    [`relationships/${coachId}/${athleteId}`]: { coachId, athleteId, athleteDisplayName: "Sam", status, startedAt: 1_700_000_000_000 },
-    [`athleteCoach/${athleteId}`]: coachId,
-  };
-}
-
 /**
  * Sets up the emulator environment for one test file, and returns helpers for it. Call once at the top
  * of a test file. Each test starts with an empty database.

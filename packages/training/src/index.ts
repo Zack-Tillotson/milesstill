@@ -2,7 +2,7 @@
 
 // Ports, the provider, and the in-memory implementation and demo data.
 export { TrainingProvider, useTrainingPorts } from "./TrainingProvider";
-export type { AssignResult, DeleteDraftResult, LogPort, PlanAuthoringPort, PlanReadPort, RemovePlanResult, SaveDraftInput, SaveDraftResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
+export type { LogPort, PlanEditPort, PlanReadPort, SavePlanResult, StrengthPort, TrainingPorts, Unsubscribe } from "./ports";
 export { createMemoryTrainingPorts, type TrainingSeed } from "./memory/memoryTraining";
 export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory/demo";
 
@@ -16,8 +16,7 @@ export { DayNotesView, type DayNotesViewProps } from "./views/DayNotes/DayNotesV
 export { DayCheckInView, type DayCheckInViewProps } from "./views/DayCheckIn/DayCheckInView";
 export { RecentNotesView, type RecentNotesViewProps } from "./views/RecentNotes/RecentNotesView";
 export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
-export { CoachPlansView, type CoachPlansViewProps } from "./views/CoachPlans/CoachPlansView";
-export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
+export { PlanEditorView } from "./views/PlanEditor/PlanEditorView";
 
 // Pure rules.
 export {
@@ -43,7 +42,6 @@ export {
   type LogSource,
   type MatchSource,
   type Plan,
-  type PlanDraft,
   type PlannedWorkout,
   type RunLog,
   type WorkoutType,
@@ -80,8 +78,7 @@ export {
   type NotesForm,
 } from "./model/notes";
 export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./model/logValidation";
-export { MAX_WORKOUTS_PER_PLAN, activePlanFor, buildPlanDraft, type SavePlanInput } from "./model/plan";
-export { deleteDraftConfirmation, removeConfirmation, type RosterAthlete } from "./model/planList";
+export { MAX_WORKOUTS_PER_PLAN, buildPlan, type SavePlanInput } from "./model/plan";
 export { logRef, parseLogRef } from "./model/logRef";
 export {
   formatDayMonth,

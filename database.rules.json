@@ -36,9 +36,9 @@
         }
       }
     },
-    "plans": {
-      "$athleteId": {
-        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId"
+    "plan": {
+      "$uid": {
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $uid"
       }
     },
     "workouts": {

@@ -22,9 +22,6 @@ export const access = {
   revokeAgentKey: "owner",
   // training
   savePlan: "owner",
-  assignPlan: "owner",
-  removePlan: "owner",
-  deleteDraft: "owner",
   // garmin
   connectGarmin: "owner",
   disconnectGarmin: "owner",

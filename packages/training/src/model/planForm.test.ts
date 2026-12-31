@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PlanDraft, PlannedWorkout } from "./records";
+import type { Plan, PlannedWorkout } from "./records";
 import {
   PLAN_LIMITS,
   editorWorkoutsOf,
@@ -30,8 +30,6 @@ function workout(overrides: Partial<EditorWorkout> = {}): EditorWorkout {
 
 function values(overrides: Partial<PlanFormValues> = {}): PlanFormValues {
   return {
-    athleteId: "athlete-jo",
-    name: "Autumn 10 K",
     description: "",
     startDate: "2027-03-01",
     endDate: "2027-04-11",
@@ -45,10 +43,8 @@ describe("validatePlanDetails", () => {
     expect(validatePlanDetails(values())).toEqual({});
   });
 
-  it("needs an athlete, a name and both dates", () => {
-    const errors = validatePlanDetails(values({ athleteId: "", name: "  ", startDate: "", endDate: "" }));
-    expect(errors.athleteId).toBeDefined();
-    expect(errors.name).toBe("Give the plan a name.");
+  it("needs both dates", () => {
+    const errors = validatePlanDetails(values({ startDate: "", endDate: "" }));
     expect(errors.startDate).toBe("Choose a start date.");
     expect(errors.endDate).toBe("Choose an end date.");
   });
@@ -64,8 +60,7 @@ describe("validatePlanDetails", () => {
     expect(validatePlanDetails(values({ startDate: "2027-01-04", endDate: "2028-01-03" })).endDate).toBe("A plan can run for 52 weeks at most.");
   });
 
-  it("keeps the name and the description within their limits", () => {
-    expect(validatePlanDetails(values({ name: "x".repeat(PLAN_LIMITS.maxNameLength + 1) })).name).toMatch(/under 120/);
+  it("keeps the description within its limit", () => {
     expect(validatePlanDetails(values({ description: "x".repeat(PLAN_LIMITS.maxDescriptionLength + 1) })).description).toMatch(/under 1,000/);
   });
 
@@ -146,16 +141,14 @@ describe("toSavePlanInput", () => {
   it("trims text, keeps the workout ids, and leaves out empty optional fields", () => {
     const input = toSavePlanInput(
       values({
-        name: "  Autumn 10 K  ",
-        description: "   ",
+        description: "  Six weeks.  ",
         workouts: [workout({ id: "w-stored", title: " Easy ", notes: " Steady. " }), workout({ key: "new-1", id: undefined, notes: "", distanceMetres: null, zone: null })],
       }),
-      "plan-1",
     );
     expect(input).toEqual({
-      athleteId: "athlete-jo",
-      planId: "plan-1",
-      plan: { name: "Autumn 10 K", startDate: "2027-03-01", endDate: "2027-04-11" },
+      startDate: "2027-03-01",
+      endDate: "2027-04-11",
+      description: "Six weeks.",
       workouts: [
         { id: "w-stored", date: "2027-03-02", title: "Easy", type: "easy", distanceMetres: 8000, durationSeconds: 2700, zone: 2, notes: "Steady." },
         { date: "2027-03-02", title: "Easy run", type: "easy", durationSeconds: 2700 },
@@ -163,39 +156,32 @@ describe("toSavePlanInput", () => {
     });
   });
 
-  it("has no undefined values and no planId for a new plan", () => {
-    const input = toSavePlanInput(values({ workouts: [] }));
-    expect(input).not.toHaveProperty("planId");
+  it("has no undefined values, and no description when it is blank", () => {
+    const input = toSavePlanInput(values({ description: "   ", workouts: [] }));
+    expect(input).not.toHaveProperty("description");
     expect(JSON.stringify(input)).not.toContain("undefined");
-    expect(input.plan).not.toHaveProperty("description");
   });
 });
 
-describe("editing a stored draft", () => {
-  const draft: PlanDraft = {
-    plan: {
-      id: "plan-1",
-      athleteId: "athlete-jo",
-      coachId: "coach-sam",
-      name: "Autumn 10 K",
-      description: "Six weeks.",
-      startDate: "2027-03-01",
-      endDate: "2027-04-11",
-      createdAt: 1,
-      updatedAt: 1,
-    },
-    workouts: {
-      b: { id: "b", planId: "plan-1", athleteId: "athlete-jo", date: "2027-03-05", title: "Later", type: "tempo" },
-      a: { id: "a", planId: "plan-1", athleteId: "athlete-jo", date: "2027-03-02", title: "Earlier", type: "easy", zone: 2 } as PlannedWorkout,
-    },
+describe("editing the stored plan", () => {
+  const plan: Plan = {
+    startDate: "2027-03-01",
+    endDate: "2027-04-11",
+    description: "Six weeks.",
+    createdAt: 1,
+    updatedAt: 1,
   };
+  const workouts: PlannedWorkout[] = [
+    { id: "b", athleteId: "ath", date: "2027-03-05", title: "Later", type: "tempo" },
+    { id: "a", athleteId: "ath", date: "2027-03-02", title: "Earlier", type: "easy", zone: 2 },
+  ];
 
-  it("orders a draft's workouts by date", () => {
-    expect(editorWorkoutsOf(draft).map((w) => w.id)).toEqual(["a", "b"]);
+  it("orders the workouts by date", () => {
+    expect(editorWorkoutsOf(workouts).map((w) => w.id)).toEqual(["a", "b"]);
   });
 
-  it("builds the form values from a draft, with empty optional fields as null or empty", () => {
-    const form = formValuesOf(draft);
+  it("builds the form values from the plan, with empty optional fields as null or empty", () => {
+    const form = formValuesOf(plan, workouts);
     expect(form.description).toBe("Six weeks.");
     expect(form.workouts[1]).toEqual({
       key: "b",
@@ -212,10 +198,10 @@ describe("editing a stored draft", () => {
 });
 
 describe("newFormValues", () => {
-  it("starts six weeks from the Monday after today, with the first athlete", () => {
+  it("starts six weeks from the Monday after today", () => {
     // Wednesday 2027-03-03: the next Monday is 8 March. Six weeks run to Sunday 18 April.
-    const form = newFormValues("athlete-jo", "2027-03-03");
-    expect(form).toEqual({ athleteId: "athlete-jo", name: "", description: "", startDate: "2027-03-08", endDate: "2027-04-18", workouts: [] });
-    expect(validatePlanDetails({ ...form, name: "New" })).toEqual({});
+    const form = newFormValues("2027-03-03");
+    expect(form).toEqual({ description: "", startDate: "2027-03-08", endDate: "2027-04-18", workouts: [] });
+    expect(validatePlanDetails(form)).toEqual({});
   });
 });

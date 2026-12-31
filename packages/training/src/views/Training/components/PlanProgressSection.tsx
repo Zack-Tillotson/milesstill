@@ -32,19 +32,20 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
   const ports = useTrainingPorts();
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
   const range = plan ? { from: plan.startDate, to: plan.endDate } : null;
+  const planKey = range ? `${range.from}|${range.to}` : "none";
 
   const workouts = useLiveValue<PlannedWorkout[]>(
     (onData, onError) => (range ? ports.plans.subscribeWorkouts(athleteId, range.from, range.to, onData, onError) : () => undefined),
-    `plan-workouts|${athleteId}|${plan?.id ?? "none"}`,
+    `plan-workouts|${athleteId}|${planKey}`,
   );
   const logs = useLiveValue<RunLog[]>(
     (onData, onError) => (range ? ports.logs.subscribeLogs(athleteId, range.from, range.to, onData, onError) : () => undefined),
-    `plan-logs|${athleteId}|${plan?.id ?? "none"}`,
+    `plan-logs|${athleteId}|${planKey}`,
   );
 
   const notes = useLiveValue<Map<DateKey, DayNotes>>(
     (onData, onError) => (range ? ports.notes.subscribe(athleteId, range.from, range.to, onData, onError) : () => undefined),
-    `plan-notes|${athleteId}|${plan?.id ?? "none"}`,
+    `plan-notes|${athleteId}|${planKey}`,
   );
   // Strength is an extra: if it cannot be read, the progress still shows the runs (see useStrengthSessions).
   const sessions = useStrengthSessions(athleteId, range, "plan");
@@ -54,7 +55,7 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
       <EmptyState
         icon={<icons.progress size={40} weight="duotone" />}
         title="No plan yet"
-        description="Your progress against the plan appears once your coach assigns one."
+        description="Your progress against the plan appears once you save one."
       />
     );
   }
@@ -89,10 +90,9 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
       <Stack gap="md" pt="sm">
         {entries.map((entry) => (
           <WeekEntryCard
-              athleteId={athleteId}
+            athleteId={athleteId}
             key={entry.key}
             entry={entry}
-            readOnly={!logHref}
             logHref={logHref}
             editLogHref={editLogHref}
             strengthHref={strengthHref}
@@ -106,7 +106,7 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
 
   return (
     <Stack gap="lg">
-      <PlanProgressChart series={series} showActual unit={units} label={`Planned and completed distance over ${plan.name}`} />
+      <PlanProgressChart series={series} showActual unit={units} label="Planned and completed distance over the plan" />
       <Stack gap="sm">
         <Text component="h3" fw={700} m={0}>
           By week

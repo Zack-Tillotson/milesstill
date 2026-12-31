@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { agentKeyIndexPath, agentKeyPath, athleteCoachPath, logPath, planDraftPath, planPath, raceCheckInPath, raceEventPath, relationshipPath, workoutPath } from "@milesstill/firebase/paths";
-import { seedAccount, testEnv, T0, type TestEnv } from "../lib/testing";
+import { agentKeyIndexPath, agentKeyPath, logPath, planPath, raceCheckInPath, raceEventPath, workoutPath } from "@milesstill/firebase/paths";
+import { seedAccount, testEnv, T0, uuidFor, type TestEnv } from "../lib/testing";
 import type { AgentScope } from "@milesstill/identity/model/agentKeys";
 import { newAgentKey } from "./keyCrypto";
 import { handleApiRequest, toRequest } from "./http";
@@ -24,12 +24,6 @@ function makeKey(env: TestEnv, uid: string, scopes: AgentScope[], options: { rev
 
 function athlete(env: TestEnv, uid = "ath", status: "active" | "suspended" = "active") {
   seedAccount(env, uid, { owner: true });
-}
-
-function coachWith(env: TestEnv, coach: string, ath: string) {
-  seedAccount(env, coach, {});
-  env.db.seed(relationshipPath(coach, ath), { coachId: coach, athleteId: ath, athleteDisplayName: "Alex", status: "active", startedAt: 1 });
-  env.db.seed(athleteCoachPath(ath), coach);
 }
 
 const call = (env: TestEnv, method: string, path: string, options: { token?: string; body?: unknown; query?: Record<string, string>; headers?: Record<string, string> } = {}) =>
@@ -92,6 +86,49 @@ describe("scopes: a key does what its scopes allow, and no more", () => {
     expect(JSON.stringify(reply.body)).toContain("runs:write");
   });
 
+});
+
+describe("the owner's plan", () => {
+  it("reads the plan, and null when there is none yet", async () => {
+    const env = testEnv();
+    athlete(env);
+    const token = makeKey(env, "ath", ["plan:read"]);
+    expect(await call(env, "GET", "/v1/me/plan", { token })).toMatchObject({ status: 200, body: { plan: null } });
+    env.db.seed(planPath("ath"), { startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 });
+    const reply = await call(env, "GET", "/v1/me/plan", { token });
+    expect(reply.body).toEqual({ plan: { startDate: "2027-02-01", endDate: "2027-02-07", createdAt: 1, updatedAt: 1 } });
+  });
+
+  it("saves the plan and its workouts with plan:write, and clears the match of a run whose workout is removed", async () => {
+    const env = testEnv();
+    athlete(env);
+    env.db.seed(workoutPath("ath", "2027-02-02", "old"), { id: "old", athleteId: "ath", date: "2027-02-02", title: "Gone", type: "easy" });
+    env.db.seed(logPath("ath", "2027-02-02", "run-1"), { id: "run-1", athleteId: "ath", date: "2027-02-02", source: "manual", distanceMetres: 5000, durationSeconds: 1500, plannedWorkoutId: "old", matchedBy: "athlete", createdAt: 1, updatedAt: 1 });
+    const token = makeKey(env, "ath", ["plan:write"]);
+    const reply = await call(env, "PUT", "/v1/me/plan", {
+      token,
+      body: { startDate: "2027-02-01", endDate: "2027-02-07", description: "Base", workouts: [{ date: "2027-02-03", title: "Easy 8", type: "easy", distanceMetres: 8000 }] },
+    });
+    expect(reply.status).toBe(200);
+    expect(reply.body).toEqual({ savedAt: T0, workoutCount: 1, clearedRunCount: 1 });
+    expect(env.db.value(planPath("ath"))).toMatchObject({ startDate: "2027-02-01", endDate: "2027-02-07", description: "Base", createdAt: T0 });
+    expect(env.db.value(workoutPath("ath", "2027-02-02", "old"))).toBeNull();
+    expect(env.db.value(workoutPath("ath", "2027-02-03", uuidFor(1)))).toMatchObject({ title: "Easy 8", distanceMetres: 8000 });
+    expect(env.db.value(logPath("ath", "2027-02-02", "run-1"))).not.toHaveProperty("plannedWorkoutId");
+  });
+
+  it("refuses a key without plan:write, and a plan whose end is before its start", async () => {
+    const env = testEnv();
+    athlete(env);
+    const reading = makeKey(env, "ath", ["plan:read"]);
+    const reply = await call(env, "PUT", "/v1/me/plan", { token: reading, body: { startDate: "2027-02-01", endDate: "2027-02-07", workouts: [] } });
+    expect(reply.status).toBe(403);
+    expect(JSON.stringify(reply.body)).toContain("plan:write");
+
+    const writing = makeKey(env, "ath", ["plan:write"]);
+    expect((await call(env, "PUT", "/v1/me/plan", { token: writing, body: { startDate: "2027-02-09", endDate: "2027-02-07", workouts: [] } })).status).toBe(400);
+    expect(env.db.value(planPath("ath"))).toBeNull();
+  });
 });
 
 describe("reading the athlete's own data", () => {

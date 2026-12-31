@@ -1,14 +1,13 @@
-// The coach's plan form: the values as typed, the rules for them (FR-005, api.md A10), and the shape a save sends.
+// The owner's plan form: the values as typed, the rules for them (FR-005, api.md A10), and the shape a save sends.
 // Pure. The editor shows the messages next to the fields. The same rules run again on the server.
 import { addDays, isDateKey, type DateKey } from "@milesstill/shared";
-import type { PlanInput, PlannedWorkoutInput } from "../contracts";
+import type { PlannedWorkoutInput, PlanInput } from "../contracts";
 import { MAX_WORKOUTS_PER_PLAN, type SavePlanInput } from "./plan";
 import { planRangeFor } from "./planGrid";
 import { weekStartOf } from "./week";
-import { isHeartRateZone, isWorkoutType, type DateRange, type HeartRateZone, type PlanDraft, type PlannedWorkout, type WorkoutType } from "./records";
+import { isHeartRateZone, isWorkoutType, type DateRange, type HeartRateZone, type Plan, type PlannedWorkout, type WorkoutType } from "./records";
 
 export const PLAN_LIMITS = {
-  maxNameLength: 120,
   maxDescriptionLength: 1000,
   maxTitleLength: 120,
   maxNotesLength: 1000,
@@ -34,8 +33,6 @@ export type EditorWorkout = {
 
 /** The whole plan form. Dates are text as typed (or chosen), so they may not be valid yet. */
 export type PlanFormValues = {
-  athleteId: string;
-  name: string;
   description: string;
   startDate: string;
   endDate: string;
@@ -43,8 +40,6 @@ export type PlanFormValues = {
 };
 
 export type PlanDetailErrors = {
-  athleteId?: string;
-  name?: string;
   description?: string;
   startDate?: string;
   endDate?: string;
@@ -80,13 +75,8 @@ function hasWorkoutRequirement(workout: Pick<EditorWorkout, "type" | "distanceMe
 }
 
 /** The rules for the plan's own fields. The workouts are checked with `validateWorkout`. */
-export function validatePlanDetails(values: Pick<PlanFormValues, "athleteId" | "name" | "description" | "startDate" | "endDate" | "workouts">): PlanDetailErrors {
+export function validatePlanDetails(values: Pick<PlanFormValues, "description" | "startDate" | "endDate" | "workouts">): PlanDetailErrors {
   const errors: PlanDetailErrors = {};
-  if (!values.athleteId) errors.athleteId = "Choose the athlete this plan is for.";
-
-  const name = values.name.trim();
-  if (name.length === 0) errors.name = "Give the plan a name.";
-  else if (name.length > PLAN_LIMITS.maxNameLength) errors.name = `Keep the name under ${PLAN_LIMITS.maxNameLength} characters.`;
 
   if (values.description.trim().length > PLAN_LIMITS.maxDescriptionLength) {
     errors.description = `Keep the description under ${PLAN_LIMITS.maxDescriptionLength.toLocaleString("en-GB")} characters.`;
@@ -129,7 +119,7 @@ export function validateWorkout(workout: Omit<EditorWorkout, "key">, range: Date
     if (!Number.isFinite(workout.durationSeconds) || workout.durationSeconds <= 0) errors.durationSeconds = "The time must be more than zero.";
     else if (workout.durationSeconds > PLAN_LIMITS.maxDurationSeconds) errors.durationSeconds = "The time is too long.";
   }
-  if (!hasWorkoutRequirement(workout)) errors.distanceMetres = "Add a distance or a time, so the athlete knows what to do.";
+  if (!hasWorkoutRequirement(workout)) errors.distanceMetres = "Add a distance or a time, so you know what to do.";
 
   if (workout.zone !== null && !isHeartRateZone(workout.zone)) errors.zone = "Choose a zone from 1 to 5.";
 
@@ -159,9 +149,8 @@ export function hasFormErrors(errors: PlanFormErrors): boolean {
  * The shape `savePlan` takes. Call it only when `validatePlanForm` finds no errors. Text is trimmed, empty optional
  * fields are left out (the database refuses `undefined`), and a workout keeps its id when it has one.
  */
-export function toSavePlanInput(values: PlanFormValues, planId?: string): SavePlanInput {
+export function toSavePlanInput(values: PlanFormValues): SavePlanInput {
   const plan: PlanInput = {
-    name: values.name.trim(),
     startDate: values.startDate,
     endDate: values.endDate,
   };
@@ -183,9 +172,7 @@ export function toSavePlanInput(values: PlanFormValues, planId?: string): SavePl
     return input;
   });
 
-  const input: SavePlanInput = { athleteId: values.athleteId, plan, workouts };
-  if (planId) input.planId = planId;
-  return input;
+  return { ...plan, workouts };
 }
 
 /** A workout as the editor holds it, from a stored one. */
@@ -203,30 +190,28 @@ export function editorWorkoutFrom(workout: PlannedWorkout, key: string = workout
   };
 }
 
-/** The workouts of a stored draft, by date, then title. */
-export function editorWorkoutsOf(draft: PlanDraft): EditorWorkout[] {
-  return Object.values(draft.workouts)
+/** The workouts of the stored plan, by date, then title. */
+export function editorWorkoutsOf(workouts: readonly PlannedWorkout[]): EditorWorkout[] {
+  return [...workouts]
     .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id))
     .map((workout) => editorWorkoutFrom(workout));
 }
 
-/** The values of a form for a stored draft. */
-export function formValuesOf(draft: PlanDraft): PlanFormValues {
+/** The values of the form for the stored plan and its workouts. */
+export function formValuesOf(plan: Plan, workouts: readonly PlannedWorkout[]): PlanFormValues {
   return {
-    athleteId: draft.plan.athleteId,
-    name: draft.plan.name,
-    description: draft.plan.description ?? "",
-    startDate: draft.plan.startDate,
-    endDate: draft.plan.endDate,
-    workouts: editorWorkoutsOf(draft),
+    description: plan.description ?? "",
+    startDate: plan.startDate,
+    endDate: plan.endDate,
+    workouts: editorWorkoutsOf(workouts),
   };
 }
 
 /**
- * The values of a new plan: no workouts, the athlete is the first on the roster, and the dates are the six weeks
- * from the next Monday after `today`, so the form starts with a valid plan to fill in.
+ * The values of a plan that has not been saved: no workouts, and the dates are the six weeks from the next Monday after
+ * `today`, so the form starts with a valid plan to fill in.
  */
-export function newFormValues(athleteId: string, today: DateKey): PlanFormValues {
+export function newFormValues(today: DateKey): PlanFormValues {
   const startDate = addDays(weekStartOf(today), 7);
-  return { athleteId, name: "", description: "", startDate, endDate: addDays(startDate, 6 * 7 - 1), workouts: [] };
+  return { description: "", startDate, endDate: addDays(startDate, 6 * 7 - 1), workouts: [] };
 }

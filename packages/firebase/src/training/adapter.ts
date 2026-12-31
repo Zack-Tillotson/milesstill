@@ -1,21 +1,14 @@
 // The training ports over the database and the training callables. Every rule that decides what a stored record
 // means is in @milesstill/training (model/); this file only reads, writes and calls.
-import { dateKeyOf, type DateKey } from "@milesstill/shared";
-import type { DayNotes } from "@milesstill/training";
 import {
-  activePlanFor,
   editRunLog,
   editStrengthSession,
   newRunLog,
   newStrengthSession,
-  type AssignResult,
   type CreateLogInput,
-  type DeleteDraftResult,
-  type RemovePlanResult,
   type LogPatch,
-  type Plan,
-  type SaveDraftInput,
-  type SaveDraftResult,
+  type SavePlanInput,
+  type SavePlanResult,
   type StrengthCreateInput,
   type StrengthPatch,
   type TrainingPorts,
@@ -25,28 +18,21 @@ import {
   logPath,
   logsDayPath,
   logsPath,
+  planPath,
   reflectionPath,
   reflectionsPath,
-  planDraftPath,
-  planDraftsPath,
-  plansPath,
   strengthSessionPath,
   strengthSessionsDayPath,
   strengthSessionsPath,
   workoutsPath,
 } from "../paths";
 import type { TrainingStore } from "./store";
-import { notesRecord, toDrafts, toDraft, toLog, toLogs, toNotes, toPlans, toStrengthSession, toStrengthSessions, toWorkouts } from "./mapping";
+import { notesRecord, toLog, toLogs, toNotes, toPlan, toStrengthSession, toStrengthSessions, toWorkouts } from "./mapping";
 
-/** What the adapter needs: the store, the two callables, and the clock (injected so tests can fix it). */
+/** What the adapter needs: the store, the savePlan callable, and the clock (injected so tests can fix it). */
 export type TrainingBackend = {
   store: TrainingStore;
-  savePlan: (input: SaveDraftInput) => Promise<SaveDraftResult>;
-  assignPlan: (input: { planId: string; athleteId: string }) => Promise<AssignResult>;
-  removePlan: (input: { planId: string; athleteId: string }) => Promise<RemovePlanResult>;
-  deleteDraft: (input: { planId: string }) => Promise<DeleteDraftResult>;
-  /** The calendar day today, used to pick the active plan. */
-  today?: () => DateKey;
+  savePlan: (input: SavePlanInput) => Promise<SavePlanResult>;
   /** Epoch milliseconds, for createdAt and updatedAt. */
   now?: () => number;
 };
@@ -55,13 +41,7 @@ const noop = () => undefined;
 
 export function buildTrainingPorts(backend: TrainingBackend): TrainingPorts {
   const { store } = backend;
-  const today = backend.today ?? (() => dateKeyOf(new Date()));
   const now = backend.now ?? (() => Date.now());
-
-  async function plansOf(athleteId: string): Promise<Plan[]> {
-    const plans = toPlans(await store.read(plansPath(athleteId)), athleteId);
-    return plans.sort((a, b) => b.updatedAt - a.updatedAt);
-  }
 
   return {
     plans: {
@@ -72,11 +52,14 @@ export function buildTrainingPorts(backend: TrainingBackend): TrainingPorts {
         const workouts = toWorkouts(await store.read(workoutsPath(athleteId)), athleteId);
         return workouts.find((workout) => workout.id === workoutId) ?? null;
       },
-      async getActivePlan(athleteId) {
-        return activePlanFor(await plansOf(athleteId), today());
+      async getPlan(athleteId) {
+        return toPlan(await store.read(planPath(athleteId)));
       },
-      listPlans(athleteId) {
-        return plansOf(athleteId);
+    },
+
+    planEdit: {
+      save(input) {
+        return backend.savePlan(input);
       },
     },
 
@@ -145,30 +128,6 @@ export function buildTrainingPorts(backend: TrainingBackend): TrainingPorts {
       async save(athleteId, date, value) {
         const record = value ? notesRecord(value, now()) : null;
         await store.write(reflectionPath(athleteId, date), record);
-      },
-    },
-
-    authoring: {
-      async listDrafts(coachId) {
-        return toDrafts(await store.read(planDraftsPath(coachId)));
-      },
-      async getDraft(coachId, planId) {
-        return toDraft(await store.read(planDraftPath(coachId, planId)), planId);
-      },
-      saveDraft(input) {
-        return backend.savePlan(input);
-      },
-      assign(planId, athleteId) {
-        return backend.assignPlan({ planId, athleteId });
-      },
-      listAssigned(athleteId) {
-        return plansOf(athleteId);
-      },
-      removeAssigned(athleteId, planId) {
-        return backend.removePlan({ planId, athleteId });
-      },
-      deleteDraft(planId) {
-        return backend.deleteDraft({ planId });
       },
     },
   };

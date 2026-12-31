@@ -1,7 +1,8 @@
 // The API's routes (D-124). Each route names the scope a key needs. The handlers are the ones the app's writes use, so a rule is
 // not written twice. Athlete routes live under /v1/me and act for the key's own person.
 import { saveRaceEvent } from "../callables/raceDay";
-import { readInjuries, readLogs, readNotes, readPlans, readRaces, readStrength, readWeek } from "./handlers/reads";
+import { savePlan } from "../callables/training";
+import { readInjuries, readLogs, readNotes, readPlan, readRaces, readStrength, readWeek } from "./handlers/reads";
 import { addInjuryUpdate, addRaceCheckIn, changeRun, changeStrength, createRun, createStrength, healInjuryFor, removeRun, removeStrength, reportInjuryFor, writeNotes } from "./handlers/writes";
 import { dateOf, objectBody, rangeOf } from "./handlers/common";
 import type { Route } from "./router";
@@ -9,7 +10,10 @@ const me = (ctx: { principal: { uid: string } }) => ctx.principal.uid;
 
 export const routes: Route[] = [
   // ---- Athlete: plan and week --------------------------------------------------------------------------------------------
-  { method: "GET", pattern: "/v1/me/plan", scope: "plan:read", run: (ctx) => readPlans(ctx.deps, me(ctx)) },
+  { method: "GET", pattern: "/v1/me/plan", scope: "plan:read", run: (ctx) => readPlan(ctx.deps, me(ctx)) },
+  // The same callable the app's plan page saves with. The key's owner is checked on every request (api/auth.ts), so the
+  // owner claim the callable asks for is already met here.
+  { method: "PUT", pattern: "/v1/me/plan", scope: "plan:write", write: true, run: (ctx) => savePlan.handle({ auth: { uid: me(ctx), token: { owner: true } }, data: objectBody(ctx.body) }, ctx.deps) },
   { method: "GET", pattern: "/v1/me/week", scope: "plan:read", run: (ctx) => readWeek(ctx.deps, me(ctx), rangeOf(ctx.query)).then((r) => r.workouts) },
 
   // ---- Athlete: runs -----------------------------------------------------------------------------------------------------

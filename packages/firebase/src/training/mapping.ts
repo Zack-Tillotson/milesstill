@@ -12,7 +12,6 @@ import {
   type LogOriginal,
   type MatchSource,
   type Plan,
-  type PlanDraft,
   type DayNotes,
   type PlannedWorkout,
   type RunLog,
@@ -27,16 +26,13 @@ const finite = (value: unknown): number | undefined => (typeof value === "number
 const matchSource = (value: unknown): MatchSource | undefined =>
   (MATCH_SOURCES as readonly unknown[]).includes(value) ? (value as MatchSource) : undefined;
 
-/** A planned workout. The date and athlete come from the path it was read from, or from the record for a draft. */
-export function toWorkout(raw: unknown, id: string, where: { athleteId: string; date?: DateKey }): PlannedWorkout | null {
+/** A planned workout. The date and athlete come from the path it was read from. */
+export function toWorkout(raw: unknown, id: string, where: { athleteId: string; date: DateKey }): PlannedWorkout | null {
   if (!isObject(raw) || !isWorkoutType(raw.type) || typeof raw.title !== "string") return null;
-  const date = where.date ?? (isDateKey(raw.date) ? raw.date : undefined);
-  if (!date) return null;
   const workout: PlannedWorkout = {
     id,
-    planId: text(raw.planId) ?? "",
     athleteId: where.athleteId,
-    date,
+    date: where.date,
     title: raw.title,
     type: raw.type,
   };
@@ -169,14 +165,10 @@ export function toStrengthSessions(value: unknown, athleteId: string): StrengthS
   return sessions;
 }
 
-/** A plan under `plans/{athleteId}/{planId}` or in a draft. */
-export function toPlan(raw: unknown, id: string, athleteId: string): Plan | null {
-  if (!isObject(raw) || !isDateKey(raw.startDate) || !isDateKey(raw.endDate) || typeof raw.name !== "string") return null;
+/** `plan/{uid}`: the owner's plan. Null when there is none, or when the record is not a plan. */
+export function toPlan(raw: unknown): Plan | null {
+  if (!isObject(raw) || !isDateKey(raw.startDate) || !isDateKey(raw.endDate)) return null;
   const plan: Plan = {
-    id,
-    athleteId: text(raw.athleteId) ?? athleteId,
-    coachId: text(raw.coachId) ?? "",
-    name: raw.name,
     startDate: raw.startDate,
     endDate: raw.endDate,
     createdAt: finite(raw.createdAt) ?? 0,
@@ -185,37 +177,6 @@ export function toPlan(raw: unknown, id: string, athleteId: string): Plan | null
   const description = text(raw.description);
   if (description) plan.description = description;
   return plan;
-}
-
-/** `plans/{athleteId}`: the assigned plans, a map from plan id to plan. */
-export function toPlans(value: unknown, athleteId: string): Plan[] {
-  if (!isObject(value)) return [];
-  return Object.keys(value)
-    .map((id) => toPlan(value[id], id, athleteId))
-    .filter((plan): plan is Plan => plan !== null);
-}
-
-/** A draft: `{ plan, workouts }`, where the workouts are keyed by id. */
-export function toDraft(raw: unknown, planId: string): PlanDraft | null {
-  if (!isObject(raw) || !isObject(raw.plan)) return null;
-  const plan = toPlan(raw.plan, planId, text(raw.plan.athleteId) ?? "");
-  if (!plan) return null;
-  const workouts: Record<string, PlannedWorkout> = {};
-  if (isObject(raw.workouts)) {
-    for (const id of Object.keys(raw.workouts)) {
-      const workout = toWorkout(raw.workouts[id], id, { athleteId: plan.athleteId });
-      if (workout) workouts[id] = workout;
-    }
-  }
-  return { plan, workouts };
-}
-
-/** `planDrafts/{coachId}`: the coach's drafts, a map from plan id to draft. */
-export function toDrafts(value: unknown): PlanDraft[] {
-  if (!isObject(value)) return [];
-  return Object.keys(value)
-    .map((planId) => toDraft(value[planId], planId))
-    .filter((draft): draft is PlanDraft => draft !== null);
 }
 
 /** The notes on each day of a range. A day whose record holds no valid feeling, comment or photo is left out. */

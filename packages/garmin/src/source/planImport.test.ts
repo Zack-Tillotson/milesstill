@@ -12,7 +12,6 @@ const activity = (overrides: Partial<GarminImportedActivity> & { externalId: str
 });
 
 const workout = (overrides: Partial<PlannedWorkout> & { id: string }): PlannedWorkout => ({
-  planId: "plan-1",
   athleteId: "athlete-alex",
   date: "2026-12-18",
   title: "Easy run",

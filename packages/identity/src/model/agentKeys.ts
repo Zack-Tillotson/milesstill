@@ -9,6 +9,7 @@ export type AgentScopeInfo = {
 
 export const AGENT_SCOPE_INFO = {
   "plan:read": { label: "Read your plan and your week", write: false },
+  "plan:write": { label: "Write your plan and its workouts", write: true },
   "runs:read": { label: "Read your runs and progress", write: false },
   "runs:write": { label: "Log, change and delete runs you log by hand", write: true },
   "strength:read": { label: "Read your strength sessions", write: false },

@@ -5,8 +5,6 @@ import type { EditorWorkout, PlanFormValues } from "./planForm";
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 export type PlanEditorState = {
-  /** The plan's id once it has been saved (or when it was opened). Undefined for a plan never saved. */
-  planId?: string;
   values: PlanFormValues;
   /** Gives each new workout a key the editor has not used. */
   nextKey: number;
@@ -29,7 +27,7 @@ export type PlanEditorAction =
   | { type: "removeWorkout"; key: string }
   | { type: "submitted" }
   | { type: "saveStarted" }
-  | { type: "saveSucceeded"; planId: string }
+  | { type: "saveSucceeded" }
   | { type: "saveFailed"; message: string };
 
 /** A stable text form of the values, for the dirty check. Keys are included, so a removed workout counts. */
@@ -37,9 +35,8 @@ export function snapshotOf(values: PlanFormValues): string {
   return JSON.stringify(values);
 }
 
-export function initialPlanEditor(values: PlanFormValues, planId?: string): PlanEditorState {
+export function initialPlanEditor(values: PlanFormValues): PlanEditorState {
   return {
-    planId,
     values,
     nextKey: values.workouts.length + 1,
     baseline: snapshotOf(values),
@@ -87,7 +84,6 @@ export function planEditorReducer(state: PlanEditorState, action: PlanEditorActi
     case "saveSucceeded":
       return {
         ...state,
-        planId: action.planId,
         baseline: state.pending ?? snapshotOf(state.values),
         pending: undefined,
         saveStatus: "saved",

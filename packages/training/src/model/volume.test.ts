@@ -4,7 +4,6 @@ import type { PlannedWorkout, RunLog } from "./records";
 
 const run = (date: string, km: number, type: PlannedWorkout["type"] = "easy"): PlannedWorkout => ({
   id: `${date}-${type}`,
-  planId: "p",
   athleteId: "a",
   date,
   title: type,
@@ -12,7 +11,7 @@ const run = (date: string, km: number, type: PlannedWorkout["type"] = "easy"): P
   distanceMetres: km * 1000,
 });
 
-const rest = (date: string): PlannedWorkout => ({ id: `${date}-rest`, planId: "p", athleteId: "a", date, title: "Rest", type: "rest" });
+const rest = (date: string): PlannedWorkout => ({ id: `${date}-rest`, athleteId: "a", date, title: "Rest", type: "rest" });
 
 const log = (date: string, km: number): RunLog => ({
   id: `log-${date}-${km}`,
@@ -84,7 +83,7 @@ describe("progressSummary", () => {
 });
 
 describe("strength workouts are not runs (D-123)", () => {
-  const lift = { id: "lift", planId: "p", athleteId: "a", date: "2027-01-05", title: "Strength", type: "strength" as const, durationSeconds: 2700 };
+  const lift = { id: "lift", athleteId: "a", date: "2027-01-05", title: "Strength", type: "strength" as const, durationSeconds: 2700 };
 
   it("does not count a strength workout as a planned run, a done run or a due run", () => {
     const [week] = weeklyVolume(["2027-01-04"], [lift], []);

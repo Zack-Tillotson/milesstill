@@ -1,114 +1,76 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
-import { Alert, Anchor, Button, Group, Paper, Select, Stack, Text, Textarea, TextInput, Title } from "@mantine/core";
-import { EmptyState, ErrorState, LoadingState, PageHeader, icons } from "@milesstill/core";
+import { Alert, Button, Group, Paper, Stack, Text, Textarea, TextInput, Title } from "@mantine/core";
+import { ErrorState, LoadingState, PageHeader } from "@milesstill/core";
 import { useSession } from "@milesstill/identity";
 import { dateKeyOf } from "@milesstill/shared";
-import { useAsyncValue } from "../../hooks/useData";
+import { useAsyncValue, useLiveValue } from "../../hooks/useData";
 import { planRangeFor } from "../../model/planGrid";
 import { hasFormErrors, newFormValues, formValuesOf, toSavePlanInput, validatePlanForm, type PlanFormValues } from "../../model/planForm";
 import { initialPlanEditor, isDirty, planEditorReducer, type WorkoutInput } from "../../model/planEditor";
-import type { RosterAthlete } from "../../model/planList";
+import type { PlannedWorkout } from "../../model/records";
 import { useTrainingPorts } from "../../TrainingProvider";
-import { AthletePreview } from "./components/AthletePreview";
 import { PlanOverview } from "./components/PlanOverview";
 import { WeekStructureEditor } from "./components/WeekStructureEditor";
 
-export type PlanEditorViewProps = {
-  /** The draft to edit. Undefined starts a new plan. */
-  planId?: string;
-  /** The coach. Defaults to the signed-in user. */
-  coachId?: string;
-  /** The coach's athletes. A draft is saved for one of them, and the plan goes to an athlete when it is assigned. */
-  athletes: RosterAthlete[];
-  /** The link back to the plans list. */
-  listHref: string;
-  /** Called with the plan id after a save. The app can put it in the address, so a reload keeps the plan. */
-  onSaved?: (planId: string) => void;
-};
-
-// The plan editor (FR-005): the plan's details, its weeks of workouts, and a preview of what the athlete will see.
-// Saves a draft. Assigning is on the plans list.
-export function PlanEditorView({ planId, coachId: coachIdProp, athletes, listHref, onSaved }: PlanEditorViewProps) {
+// The owner's plan (FR-005): its dates, its description, and its weeks of workouts. There is one plan, and it is edited
+// in place. Saving writes the plan and makes the owner's workouts the ones on this page.
+export function PlanEditorView() {
   const ports = useTrainingPorts();
   const session = useSession();
-  const coachId = coachIdProp ?? session.uid;
-  // The plan this editor opened with. A save changes the form's plan id, not this, so the form does not reload.
-  const [openedPlanId] = useState(planId);
+  const athleteId = session.uid;
   const [today] = useState(() => dateKeyOf(new Date()));
-  const draft = useAsyncValue(
-    () => ports.authoring.getDraft(coachId, openedPlanId ?? ""),
-    openedPlanId ? `draft|${coachId}|${openedPlanId}` : null,
+  const plan = useAsyncValue(() => ports.plans.getPlan(athleteId), athleteId);
+  // The workouts of the stored plan, read over its dates. They are read once, when the form opens with them.
+  const range = plan.data ? { from: plan.data.startDate, to: plan.data.endDate } : null;
+  const workouts = useLiveValue<PlannedWorkout[]>(
+    (onData, onError) => (range ? ports.plans.subscribeWorkouts(athleteId, range.from, range.to, onData, onError) : () => undefined),
+    range ? `plan-workouts|${athleteId}|${range.from}|${range.to}` : null,
   );
 
-  const header = (
-    <PageHeader title={openedPlanId ? "Edit plan" : "New plan"} back={<Anchor href={listHref}>Back to plans</Anchor>} />
-  );
+  const header = <PageHeader title="Plan" description="Write the plan's weeks, then save it. Saving changes your week straight away." />;
 
-  if (openedPlanId) {
-    if (draft.loading) {
-      return (
-        <Stack gap="lg">
-          {header}
-          <LoadingState label="Loading the plan" />
-        </Stack>
-      );
-    }
-    if (draft.error) {
-      return (
-        <Stack gap="lg">
-          {header}
-          <ErrorState message="The plan could not be loaded. Check your connection and try again." onRetry={draft.retry} />
-        </Stack>
-      );
-    }
-    if (draft.data === null) {
-      return (
-        <Stack gap="lg">
-          {header}
-          <EmptyState
-            icon={<icons.plan size={40} weight="duotone" />}
-            title="This plan was not found"
-            description="It may have been deleted. Go back to your plans and choose another."
-            action={
-              <Button component="a" href={listHref}>
-                Back to plans
-              </Button>
-            }
-          />
-        </Stack>
-      );
-    }
+  if (plan.loading || workouts.loading) {
+    return (
+      <Stack gap="xl">
+        {header}
+        <LoadingState label="Loading your plan" />
+      </Stack>
+    );
   }
 
-  const initial: PlanFormValues = draft.data
-    ? formValuesOf(draft.data)
-    : newFormValues(athletes[0]?.athleteId ?? "", today);
+  if (plan.error || workouts.error) {
+    return (
+      <Stack gap="xl">
+        {header}
+        <ErrorState
+          message="Your plan could not be loaded. Check your connection and try again."
+          onRetry={() => {
+            plan.retry();
+            workouts.retry();
+          }}
+        />
+      </Stack>
+    );
+  }
 
-  return (
-    <PlanEditorForm
-      key={openedPlanId ?? "new"}
-      initial={initial}
-      storedPlanId={openedPlanId}
-      athletes={athletes}
-      listHref={listHref}
-      onSaved={onSaved}
-    />
-  );
+  const initial: PlanFormValues = plan.data ? formValuesOf(plan.data, workouts.data ?? []) : newFormValues(today);
+  return <PlanEditorForm initial={initial} />;
 }
 
-type FormProps = {
-  initial: PlanFormValues;
-  storedPlanId?: string;
-  athletes: RosterAthlete[];
-  listHref: string;
-  onSaved?: (planId: string) => void;
-};
+/** The line that says how many runs lost their match when a save removed the workouts they were matched to (D-126). */
+function clearedRunsText(count: number): string {
+  if (count === 0) return "Saved.";
+  return `Saved. ${count === 1 ? "1 run is" : `${count} runs are`} no longer matched to a planned workout.`;
+}
 
-function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: FormProps) {
+type FormProps = { initial: PlanFormValues };
+
+function PlanEditorForm({ initial }: FormProps) {
   const ports = useTrainingPorts();
-  const [state, dispatch] = useReducer(planEditorReducer, undefined, () => initialPlanEditor(initial, storedPlanId));
+  const [state, dispatch] = useReducer(planEditorReducer, initial, initialPlanEditor);
+  const [savedText, setSavedText] = useState<string | null>(null);
   const { values } = state;
   const errors = validatePlanForm(values);
   const failed = state.submitted && hasFormErrors(errors);
@@ -132,21 +94,15 @@ function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: 
     if (hasFormErrors(validatePlanForm(values))) return;
     dispatch({ type: "saveStarted" });
     try {
-      const result = await ports.authoring.saveDraft(toSavePlanInput(values, state.planId));
-      dispatch({ type: "saveSucceeded", planId: result.planId });
-      onSaved?.(result.planId);
+      const result = await ports.planEdit.save(toSavePlanInput(values));
+      dispatch({ type: "saveSucceeded" });
+      setSavedText(clearedRunsText(result.clearedRunCount));
     } catch {
       dispatch({ type: "saveFailed", message: "The plan was not saved. Check your connection and try again." });
     }
   }
 
   const field = (message: string | undefined) => (state.submitted ? message : undefined);
-  const athleteOptions = athletes.map((a) => ({ value: a.athleteId, label: a.displayName }));
-  const rosterHasAthlete = athletes.some((a) => a.athleteId === values.athleteId);
-  if (values.athleteId && !rosterHasAthlete) {
-    athleteOptions.push({ value: values.athleteId, label: "An athlete no longer on your roster" });
-  }
-  const athleteError = errors.details.athleteId && athletes.length === 0 ? "Invite an athlete first. A plan is saved for one athlete." : errors.details.athleteId;
 
   const status =
     state.saveStatus === "saving"
@@ -154,16 +110,12 @@ function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: 
       : dirty
         ? "You have unsaved changes."
         : state.saveStatus === "saved"
-          ? "Saved. The athlete sees the plan only after you assign it from the plans list. If it is already assigned, assign it again to send these changes."
+          ? (savedText ?? "Saved.")
           : null;
 
   return (
     <Stack gap="xl">
-      <PageHeader
-        title={state.planId ? "Edit plan" : "New plan"}
-        description="Write the plan's weeks, then save it. The athlete sees it only after you assign it."
-        back={<Anchor href={listHref}>Back to plans</Anchor>}
-      />
+      <PageHeader title="Plan" description="Write the plan's weeks, then save it. Saving changes your week straight away." />
 
       {failed ? (
         <Alert color="error" variant="light" role="alert">
@@ -176,28 +128,9 @@ function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: 
           <Title order={2} size="h3" id="details-heading">
             Plan details
           </Title>
-          <Select
-            label="Athlete"
-            description={athletes.length > 0 ? "The draft is saved for this athlete. You can assign it to any athlete on your roster." : undefined}
-            placeholder="Choose an athlete"
-            data={athleteOptions}
-            value={values.athleteId || null}
-            onChange={(value) => dispatch({ type: "field", field: "athleteId", value: value ?? "" })}
-            allowDeselect={false}
-            disabled={athletes.length === 0}
-            required
-            error={field(athleteError)}
-          />
-          <TextInput
-            label="Plan name"
-            required
-            value={values.name}
-            onChange={(event) => dispatch({ type: "field", field: "name", value: event.currentTarget.value })}
-            error={field(errors.details.name)}
-          />
           <Textarea
             label="Description"
-            description="Optional. Shown to the athlete with the plan."
+            description="Optional."
             autosize
             minRows={2}
             value={values.description}
@@ -234,7 +167,7 @@ function PlanEditorForm({ initial, storedPlanId, athletes, listHref, onSaved }: 
             How the plan adds up
           </Title>
           <Text size="sm" c="dimmed">
-            The planned distance over the plan, and what is planned each week. The athlete sees the plan once you assign it.
+            The planned distance over the plan, and what is planned each week.
           </Text>
         </Stack>
         <PlanOverview startDate={values.startDate} endDate={values.endDate} workouts={values.workouts} />

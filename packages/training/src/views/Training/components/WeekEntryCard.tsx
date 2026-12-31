@@ -31,18 +31,17 @@ type Props = {
   /** The athlete whose week this is. Their notes' photos are opened on their behalf. */
   athleteId: string;
   entry: WeekEntry;
-  readOnly: boolean;
   logHref?: (workoutId: string) => string;
   editLogHref?: (logRef: string) => string;
-  /** The link to log or edit a strength session on this day (D-123). Not shown when readOnly. */
+  /** The link to log or edit a strength session on this day (D-123). */
   strengthHref?: (date: DateKey, sessionId?: string) => string;
   /** The athlete's notes on this day: how it felt, and a comment. They are shown apart from the run's figures. */
   notes?: DayNotes;
-  /** Saves the notes. Missing when the viewer cannot change them (a coach). */
+  /** Saves the notes. */
   onSaveNotes?: (notes: DayNotes | null) => Promise<void>;
 };
 
-// What the coach planned, in one line, for a workout that has only some of the figures (cross training may have none).
+// What was planned, in one line, for a workout that has only some of the figures (cross training may have none).
 function plannedFigures(workout: PlannedWorkout, unit: DistanceUnit): string[] {
   const figures: string[] = [];
   if (workout.distanceMetres !== undefined) figures.push(formatDistance(workout.distanceMetres, unit));
@@ -51,9 +50,9 @@ function plannedFigures(workout: PlannedWorkout, unit: DistanceUnit): string[] {
   return figures;
 }
 
-// One workout in the week: the day it falls on, its type and title, what was planned, the coach's note, and the run
+// One workout in the week: the day it falls on, its type and title, what was planned, its note, and the run
 // logged against it. Runs come from Garmin; when one is missing the athlete can add it by hand from here.
-export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref, strengthHref, notes = {}, onSaveNotes }: Props) {
+export function WeekEntryCard({ athleteId, entry, logHref, editLogHref, strengthHref, notes = {}, onSaveNotes }: Props) {
   const { workout, logs, sessions, date, status } = entry;
   // The figures show in the viewer's unit, and this workout can be flipped without changing that setting.
   const { unit, flip } = useWorkoutUnit();
@@ -62,7 +61,7 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
   const isRest = workout?.type === "rest";
   const isRun = workout !== null && isRunWorkout(workout);
   const isStrength = workout?.type === "strength";
-  const canLog = !readOnly && isRun && logs.length === 0 && Boolean(logHref);
+  const canLog = isRun && logs.length === 0 && Boolean(logHref);
   const title = workout?.title ?? (sessions.length > 0 ? "Strength session" : "Your run");
   // Notes belong to a run that has happened or is due: a planned run today or earlier, or any logged run. A future run has none.
   const notesApply = logs.length > 0 || (isRun && status !== "planned");
@@ -115,7 +114,7 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
               <LogSourceBadge source={session.source} edited={false} />
             </Group>
             <StrengthSessionFigures session={session} />
-            {strengthHref && !readOnly && session.source === "manual" ? (
+            {strengthHref && session.source === "manual" ? (
               <Anchor href={strengthHref(date, session.id)} size="sm">
                 Edit this session
               </Anchor>
@@ -132,7 +131,7 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
               <LogSourceBadge source={log.source} edited={isEdited(log)} />
             </Group>
             <RunFigures distanceMetres={log.distanceMetres} durationSeconds={log.durationSeconds} zone={log.zone} unit={unit} />
-            {editLogHref && !readOnly ? (
+            {editLogHref ? (
               <Anchor href={editLogHref(logRef(log.date, log.id))} size="sm">
                 Edit this run
               </Anchor>
@@ -142,7 +141,7 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
 
         {notesApply ? (
           <div style={{ borderTop: "1px solid var(--milesstill-rule)", paddingTop: "var(--mantine-spacing-sm)" }}>
-            <RunNotes athleteId={athleteId} notes={notes} onSave={readOnly ? undefined : onSaveNotes} runPending={logs.length === 0} />
+            <RunNotes athleteId={athleteId} notes={notes} onSave={onSaveNotes} runPending={logs.length === 0} />
           </div>
         ) : null}
 
@@ -154,12 +153,12 @@ export function WeekEntryCard({ athleteId, entry, readOnly, logHref, editLogHref
         ) : null}
 
         {/* A strength workout is done by a session on its day. Until one is logged, the athlete can log it from here. */}
-        {!readOnly && strengthHref && isStrength && sessions.length === 0 ? (
+        {strengthHref && isStrength && sessions.length === 0 ? (
           <Anchor href={strengthHref(date)} size="sm">
             Log this session
           </Anchor>
         ) : null}
-        {!readOnly && strengthHref && !isStrength && sessions.length === 0 && !isRun ? (
+        {strengthHref && !isStrength && sessions.length === 0 && !isRun ? (
           <Anchor href={strengthHref(date)} size="sm">
             Add a strength session
           </Anchor>

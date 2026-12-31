@@ -5,16 +5,15 @@ import {
   injuriesPath,
   injuryUpdatesPath,
   logsPath,
-  plansPath,
+  planPath,
   raceEventsPath,
   reflectionsPath,
   strengthSessionsPath,
   workoutsPath,
 } from "@milesstill/firebase/paths";
-import { activePlanFor, type Plan } from "@milesstill/training/model";
+import type { Plan } from "@milesstill/training/model";
 import type { DateKey } from "@milesstill/shared";
 import type { Deps } from "../../lib/deps";
-import { utcDateKey } from "../../lib/dates";
 import { readDated } from "./common";
 
 type Range = { from: DateKey; to: DateKey };
@@ -45,13 +44,10 @@ export async function readNotes(deps: Deps, athleteId: string, range: Range) {
     .map((date) => ({ date, ...byDate[date] }));
 }
 
-/** Every plan assigned to the athlete, and the one that covers today. */
-export async function readPlans(deps: Deps, athleteId: string) {
-  const stored = ((await deps.db.ref(plansPath(athleteId)).get()).val() ?? {}) as Record<string, Omit<Plan, "id" | "athleteId">>;
-  const plans = Object.entries(stored)
-    .map(([id, plan]) => ({ ...plan, id, athleteId }) as Plan)
-    .sort((a, b) => b.updatedAt - a.updatedAt);
-  return { plans, active: activePlanFor(plans, utcDateKey(deps.now())) };
+/** The owner's plan, or null when there is none yet. */
+export async function readPlan(deps: Deps, athleteId: string): Promise<{ plan: Plan | null }> {
+  const stored = (await deps.db.ref(planPath(athleteId)).get()).val() as Plan | null;
+  return { plan: stored ?? null };
 }
 
 /** The athlete's injuries with their history, open ones first. */

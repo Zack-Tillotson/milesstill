@@ -8,11 +8,11 @@ import { demoSeeds } from "./buildDemoPorts";
 
 const identityIds = new Set(demoIdentity.users.map((u) => u.uid));
 const seeds = demoSeeds("owner", new Date(2026, 11, 19, 10, 0));
-const athletes = [DEMO_IDS.athlete, DEMO_IDS.secondAthlete];
+const athletes = [DEMO_IDS.athlete];
 
 describe("demo ids", () => {
   it("are the ids the packages use", () => {
-    expect(DEMO_IDS).toEqual({ coach: "coach-sam", athlete: "athlete-alex", secondAthlete: "athlete-jo" });
+    expect(DEMO_IDS).toEqual({ athlete: "athlete-alex" });
   });
 });
 
@@ -24,12 +24,9 @@ describe("demo seeds agree across packages", () => {
     }
   });
 
-  it("every athlete in the training seed is a demo athlete", () => {
-    const seen = new Set<string>([
-      ...seeds.training.plans.map((p) => p.athleteId),
-      ...seeds.training.workouts.map((w) => w.athleteId),
-      ...seeds.training.logs.map((l) => l.athleteId),
-    ]);
+  it("the training seed is the owner's: one plan, and every workout and run is theirs", () => {
+    expect(seeds.training.owner).toBe(DEMO_IDS.athlete);
+    const seen = new Set<string>([...seeds.training.workouts.map((w) => w.athleteId), ...seeds.training.logs.map((l) => l.athleteId)]);
     for (const athleteId of seen) expect(athletes, athleteId).toContain(athleteId);
   });
 

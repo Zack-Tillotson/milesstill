@@ -63,7 +63,7 @@ describe("owner: a signed-in account that is not the owner is refused", () => {
 describe("owner: what no client may touch", () => {
   it("refuses the owner writing the plan and workouts, which only functions write", async () => {
     const owner = t.as(ATHLETE, claims.owner);
-    await assertFails(set(ref(owner, `plans/${ATHLETE}/p1`), { id: "p1", name: "Plan" }));
+    await assertFails(set(ref(owner, `plan/${ATHLETE}`), { startDate: "2026-12-20", endDate: "2027-01-31", createdAt: 1, updatedAt: 1 }));
     await assertFails(set(ref(owner, `workouts/${ATHLETE}/2026-12-21/w1`), { id: "w1" }));
   });
 

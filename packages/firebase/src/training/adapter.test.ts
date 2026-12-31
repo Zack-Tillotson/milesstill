@@ -8,16 +8,13 @@ import { toLogs, toStrengthSessions, toWorkouts } from "./mapping";
 const today = "2026-12-20";
 const athlete = "athlete-alex";
 
-const workout = (title: string, extra: Record<string, unknown> = {}) => ({ planId: "plan-1", title, ...extra });
+const workout = (title: string, extra: Record<string, unknown> = {}) => ({ title, ...extra });
 
 function setup(tree: Record<string, unknown> = {}) {
   const store = createFakeTrainingStore(tree);
-  const savePlan = vi.fn(async (input: { workouts: unknown[] }) => ({ planId: "plan-new", updatedAt: 5, workoutCount: input.workouts.length }));
-  const assignPlan = vi.fn(async () => ({ assignedAt: 6, workoutCount: 2 }));
-  const removePlan = vi.fn(async () => ({ removedAt: 7, workoutCount: 2, clearedRunCount: 1 }));
-  const deleteDraft = vi.fn(async () => ({ deletedAt: 8 }));
-  const ports = buildTrainingPorts({ store, savePlan, assignPlan, removePlan, deleteDraft, today: () => today, now: () => 1000 });
-  return { store, ports, savePlan, assignPlan, removePlan, deleteDraft };
+  const savePlan = vi.fn(async (input: { workouts: unknown[] }) => ({ savedAt: 5, workoutCount: input.workouts.length, clearedRunCount: 0 }));
+  const ports = buildTrainingPorts({ store, savePlan, now: () => 1000 });
+  return { store, ports, savePlan };
 }
 
 /** The first value a live subscription sends. */
@@ -48,9 +45,7 @@ describe("mapping", () => {
       },
       athlete,
     );
-    expect(workouts).toEqual([
-      { id: "w1", planId: "plan-1", athleteId: athlete, date: "2026-12-19", title: "Easy", type: "easy", distanceMetres: 8000, zone: 2 },
-    ]);
+    expect(workouts).toEqual([{ id: "w1", athleteId: athlete, date: "2026-12-19", title: "Easy", type: "easy", distanceMetres: 8000, zone: 2 }]);
   });
 
   it("drops a zone or feeling that is out of range, and keeps the rest of the log", () => {
@@ -109,18 +104,12 @@ describe("plans and workouts", () => {
     expect(await ports.plans.getWorkout(athlete, "nope")).toBeNull();
   });
 
-  it("gives the active plan that covers today, and lists plans newest first", async () => {
+  it("gives the owner's one plan, and none when there is none", async () => {
     const { ports } = setup({
-      plans: {
-        [athlete]: {
-          old: { name: "Old", startDate: "2026-01-05", endDate: "2026-03-01", coachId: "coach", createdAt: 1, updatedAt: 1 },
-          current: { name: "Marathon", startDate: "2026-12-07", endDate: "2027-02-28", coachId: "coach", createdAt: 2, updatedAt: 9 },
-        },
-      },
+      plan: { [athlete]: { startDate: "2026-12-07", endDate: "2027-02-28", description: "Spring", createdAt: 2, updatedAt: 9 } },
     });
-    expect((await ports.plans.getActivePlan(athlete))?.id).toBe("current");
-    expect((await ports.plans.listPlans(athlete)).map((p) => p.id)).toEqual(["current", "old"]);
-    expect(await ports.plans.getActivePlan("nobody")).toBeNull();
+    expect(await ports.plans.getPlan(athlete)).toEqual({ startDate: "2026-12-07", endDate: "2027-02-28", description: "Spring", createdAt: 2, updatedAt: 9 });
+    expect(await ports.plans.getPlan("nobody")).toBeNull();
   });
 });
 
@@ -205,52 +194,17 @@ describe("logs", () => {
   });
 });
 
-describe("authoring", () => {
-  const coachTree = {
-    planDrafts: {
-      "coach-sam": {
-        "draft-1": {
-          plan: { name: "Autumn 10 K", startDate: "2027-01-04", endDate: "2027-02-14", coachId: "coach-sam", athleteId: "athlete-jo", createdAt: 1, updatedAt: 2 },
-          workouts: { "wk-1": { date: "2027-01-05", title: "Easy", type: "easy", planId: "draft-1", athleteId: "athlete-jo", distanceMetres: 5000 } },
-        },
-      },
-      "coach-other": {
-        "draft-9": { plan: { name: "Not yours", startDate: "2027-01-04", endDate: "2027-02-14", coachId: "coach-other", athleteId: "x" }, workouts: {} },
-      },
-    },
-  };
-
-  it("lists only the coach's own drafts, with their workouts keyed by id", async () => {
-    const { ports } = setup(coachTree);
-    const drafts = await ports.authoring.listDrafts("coach-sam");
-    expect(drafts.map((d) => d.plan.id)).toEqual(["draft-1"]);
-    expect(Object.keys(drafts[0].workouts)).toEqual(["wk-1"]);
-    expect(drafts[0].workouts["wk-1"]).toMatchObject({ date: "2027-01-05", athleteId: "athlete-jo" });
-  });
-
-  it("gets one draft, or null when there is none", async () => {
-    const { ports } = setup(coachTree);
-    expect((await ports.authoring.getDraft("coach-sam", "draft-1"))?.plan.name).toBe("Autumn 10 K");
-    expect(await ports.authoring.getDraft("coach-sam", "missing")).toBeNull();
-  });
-
-  it("saves a draft through the savePlan callable and assigns through assignPlan", async () => {
-    const { ports, savePlan, assignPlan } = setup(coachTree);
+describe("the plan", () => {
+  it("saves the plan through the savePlan callable, and nothing else", async () => {
+    const { ports, savePlan, store } = setup();
     const input = {
-      athleteId: "athlete-jo",
-      plan: { name: "Spring", startDate: "2027-03-01", endDate: "2027-03-07" },
+      startDate: "2027-03-01",
+      endDate: "2027-03-07",
       workouts: [{ date: "2027-03-02", title: "Easy", type: "easy" as const }],
     };
-    expect(await ports.authoring.saveDraft(input)).toEqual({ planId: "plan-new", updatedAt: 5, workoutCount: 1 });
+    expect(await ports.planEdit.save(input)).toEqual({ savedAt: 5, workoutCount: 1, clearedRunCount: 0 });
     expect(savePlan).toHaveBeenCalledWith(input);
-
-    expect(await ports.authoring.assign("draft-1", "athlete-jo")).toEqual({ assignedAt: 6, workoutCount: 2 });
-    expect(assignPlan).toHaveBeenCalledWith({ planId: "draft-1", athleteId: "athlete-jo" });
-  });
-
-  it("lists the plans assigned to an athlete", async () => {
-    const { ports } = setup({ plans: { "athlete-jo": { "draft-1": { name: "Autumn", startDate: "2027-01-04", endDate: "2027-02-14", coachId: "coach-sam", createdAt: 1, updatedAt: 2 } } } });
-    expect((await ports.authoring.listAssigned("athlete-jo")).map((p) => p.id)).toEqual(["draft-1"]);
+    expect(store.writes).toEqual([]);
   });
 });
 
@@ -321,13 +275,5 @@ describe("strength sessions (D-123)", () => {
     const { ports } = setup({ strengthSessions: { [athlete]: { "2026-12-19": { g1: raw({ source: "garmin", externalId: "9", activityTypeKey: "strength_training" }) } } } });
     await expect(ports.strength.update(athlete, "2026-12-19", "missing", { durationSeconds: 5 })).rejects.toThrow(/not found/);
     await expect(ports.strength.update(athlete, "2026-12-19", "g1", { durationSeconds: 5 })).rejects.toThrow(/Garmin/);
-  });
-
-  it("removes an assigned plan through the removePlan callable, and deletes a draft through deleteDraft", async () => {
-    const { ports, removePlan, deleteDraft } = setup();
-    await expect(ports.authoring.removeAssigned("ath", "plan-1")).resolves.toEqual({ removedAt: 7, workoutCount: 2, clearedRunCount: 1 });
-    expect(removePlan).toHaveBeenCalledWith({ planId: "plan-1", athleteId: "ath" });
-    await expect(ports.authoring.deleteDraft("draft-1")).resolves.toEqual({ deletedAt: 8 });
-    expect(deleteDraft).toHaveBeenCalledWith({ planId: "draft-1" });
   });
 });

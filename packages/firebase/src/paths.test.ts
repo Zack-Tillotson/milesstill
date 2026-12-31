@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  athleteCoachPath,
   garminStatusPath,
   logPath,
   injuriesPath,
@@ -12,10 +11,7 @@ import {
   logsDayPath,
   notificationPath,
   notificationsPath,
-  planDraftPath,
-  planDraftsPath,
   planPath,
-  plansPath,
   privateGarminPath,
   raceCheckInPath,
   raceCheckInsPath,
@@ -24,8 +20,6 @@ import {
   raceEventPath,
   raceEventsPath,
   raceLinkPath,
-  relationshipPath,
-  relationshipsOfCoachPath,
   workoutPath,
   workoutsDayPath,
   workoutsPath,
@@ -33,26 +27,15 @@ import {
 
 const ids = {
   uid: "uid1",
-  coach: "coach1",
   athlete: "ath1",
-  plan: "plan1",
   log: "log1",
   comment: "c1",
   uuid: "6f1c2a3e-1111-4444-8888-aaaaaaaaaaaa",
 };
 
 describe("paths", () => {
-  it("builds the user, coaching, and application paths", () => {
-    expect(relationshipsOfCoachPath(ids.coach)).toBe("relationships/coach1");
-    expect(relationshipPath(ids.coach, ids.athlete)).toBe("relationships/coach1/ath1");
-    expect(athleteCoachPath(ids.athlete)).toBe("athleteCoach/ath1");
-  });
-
-  it("builds the plan, draft, and workout paths", () => {
-    expect(plansPath(ids.athlete)).toBe("plans/ath1");
-    expect(planPath(ids.athlete, ids.plan)).toBe("plans/ath1/plan1");
-    expect(planDraftsPath(ids.coach)).toBe("planDrafts/coach1");
-    expect(planDraftPath(ids.coach, ids.plan)).toBe("planDrafts/coach1/plan1");
+  it("builds the owner's plan and workout paths", () => {
+    expect(planPath(ids.athlete)).toBe("plan/ath1");
     expect(workoutsPath(ids.athlete)).toBe("workouts/ath1");
     expect(workoutsDayPath(ids.athlete, "2027-01-04")).toBe("workouts/ath1/2027-01-04");
     expect(workoutPath(ids.athlete, "2027-01-04", "w9")).toBe("workouts/ath1/2027-01-04/w9");
@@ -89,15 +72,16 @@ describe("paths", () => {
 
 describe("path safety", () => {
   it("refuses an empty id", () => {
-    expect(() => planPath("", "plan1")).toThrow(/athleteId/);
+    expect(() => planPath("")).toThrow(/uid/);
   });
 
   it("refuses ids that would change the path", () => {
-    expect(() => planPath("ath/1", "plan1")).toThrow(/athleteId/);
-    expect(() => planPath("ath1", "plan.1")).toThrow(/planId/);
-    expect(() => planPath("ath1", "$plan")).toThrow(/planId/);
-    expect(() => planPath("ath1", "[x]")).toThrow(/planId/);
-    expect(() => planPath("ath1", "a#b")).toThrow(/planId/);
+    expect(() => planPath("ath/1")).toThrow(/uid/);
+    expect(() => planPath("a.b")).toThrow(/uid/);
+    expect(() => planPath("$plan")).toThrow(/uid/);
+    expect(() => planPath("[x]")).toThrow(/uid/);
+    expect(() => planPath("a#b")).toThrow(/uid/);
+    expect(() => workoutPath("ath1", "2027-01-04", "w.9")).toThrow(/workoutId/);
   });
 
   it("refuses a date that is not a calendar day", () => {
