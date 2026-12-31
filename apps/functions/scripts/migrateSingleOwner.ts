@@ -676,5 +676,6 @@ async function main(): Promise<void> {
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  void main();
+  // The Admin SDK keeps the process open, so the command exits once the report is printed.
+  void main().finally(() => process.exit(process.exitCode ?? 0));
 }
