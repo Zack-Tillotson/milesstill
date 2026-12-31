@@ -172,7 +172,7 @@ describe("writing the athlete's own runs", () => {
   });
 });
 
-describe("injuries, notes and messages", () => {
+describe("injuries and notes", () => {
   it("reports an injury, and refuses an update once it is healed", async () => {
     const env = testEnv();
     athlete(env);
@@ -192,13 +192,6 @@ describe("injuries, notes and messages", () => {
     expect(env.db.value("reflections/ath/2027-01-09")).toMatchObject({ feeling: 6, comment: "Legs heavy." });
     expect((await call(env, "PUT", "/v1/me/notes/2027-01-09", { token, body: {} })).status).toBe(200);
     expect(env.db.value("reflections/ath/2027-01-09")).toBeNull();
-  });
-
-  it("refuses a message to a coach when the athlete has none", async () => {
-    const env = testEnv();
-    athlete(env);
-    const token = makeKey(env, "ath", ["messages:write"]);
-    expect((await call(env, "POST", "/v1/me/messages", { token, body: { text: "Hello" } })).status).toBe(403);
   });
 });
 

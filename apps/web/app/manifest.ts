@@ -34,7 +34,6 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Training", short_name: "Training", description: "This week's workouts and your progress", url: "/app/" },
       { name: "Check-in", short_name: "Check-in", description: "How you feel, and a note for your coach", url: "/app/check-in/" },
-      { name: "Messages", short_name: "Messages", description: "Your conversation with your coach", url: "/app/messages/" },
     ],
   };
 }

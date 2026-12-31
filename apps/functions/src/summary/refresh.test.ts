@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { athleteCoachPath, clientSummaryPath, conversationMessagesPath, injuryPath, logCommentPath, logPath, relationshipPath, workoutPath } from "@milesstill/firebase/paths";
+import { athleteCoachPath, clientSummaryPath, injuryPath, logPath, relationshipPath, workoutPath } from "@milesstill/firebase/paths";
 import { testEnv, type TestEnv } from "../lib/testing";
 import { refreshClientSummary, removeClientSummary } from "./refresh";
 import { utcDateKey } from "./clientSummary";
@@ -36,12 +36,6 @@ describe("refreshClientSummary", () => {
     env.db.seed(workoutPath("ath", twoDaysAgo, "w2"), { id: "w2", planId: "p", athleteId: "ath", date: twoDaysAgo, title: "Easy", type: "easy" });
     env.db.seed(logPath("ath", twoDaysAgo, "l2"), { id: "l2", athleteId: "ath", date: twoDaysAgo, source: "manual", distanceMetres: 1, durationSeconds: 1, createdAt: 1, updatedAt: 1 });
     env.db.seed(logPath("ath", today, "l3"), { id: "l3", athleteId: "ath", date: today, source: "manual", distanceMetres: 1, durationSeconds: 1, createdAt: 1, updatedAt: 1 });
-    env.db.seed(conversationMessagesPath("ath"), {
-      m1: { id: "m1", senderId: "ath", text: "Hi", sentAt: NOW - 1000 },
-      m2: { id: "m2", senderId: "coach", text: "Hello", sentAt: NOW - 500 },
-      m3: { id: "m3", senderId: "ath", text: "Question", sentAt: NOW - 100 },
-    });
-    env.db.seed(logCommentPath("ath", "l2", "c1"), { id: "c1", authorId: "ath", authorDisplayName: "Alex", text: "Felt good", createdAt: NOW - DAY });
 
     expect(await refreshClientSummary(env.deps, "ath")).toBe("updated");
 
@@ -52,8 +46,8 @@ describe("refreshClientSummary", () => {
       missedRuns7d: 1,
       plannedRuns7d: 2,
       completedRuns7d: 1,
-      unreadMessages: 1,
-      unreadComments: 1,
+      unreadMessages: 0,
+      unreadComments: 0,
       updatedAt: NOW,
     });
   });
@@ -65,18 +59,6 @@ describe("refreshClientSummary", () => {
     expect(env.db.value(clientSummaryPath("coach", "ath"))).toMatchObject({ displayName: "Alex Chen" });
   });
 
-  it("recomputes from the database each time, so a later change shows", async () => {
-    const env = testEnv(NOW);
-    withRelationship(env);
-    await refreshClientSummary(env.deps, "ath");
-    expect(env.db.value(clientSummaryPath("coach", "ath")).unreadMessages).toBe(0);
-    env.db.seed(conversationMessagesPath("ath"), { m1: { id: "m1", senderId: "ath", text: "Hi", sentAt: NOW } });
-    await refreshClientSummary(env.deps, "ath");
-    expect(env.db.value(clientSummaryPath("coach", "ath")).unreadMessages).toBe(1);
-  });
-});
-
-describe("removeClientSummary", () => {
   it("removes the coach's row for the athlete", async () => {
     const env = testEnv(NOW);
     withRelationship(env);

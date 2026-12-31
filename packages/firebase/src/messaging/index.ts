@@ -1,34 +1,9 @@
-// The messaging ports, on the Firebase Realtime Database (HLD 10.5, D-076). Sending is a direct write under the rules:
-// one multi-path update writes the message and the conversation meta together, so they cannot disagree.
+// The notification port, on the Firebase Realtime Database (HLD 10.5, D-076). Functions create notifications; the owner
+// only reads them and marks them read or dismissed, and the rules allow exactly those writes.
 import type { DataDeps } from "../data";
-import {
-  athleteCoachPath,
-  conversationMetaPath,
-  conversationMessagesPath,
-  logCommentPath,
-  logCommentsPath,
-  messagePath,
-  notificationPath,
-  notificationsPath,
-} from "../paths";
-import {
-  checkComment,
-  checkMessageText,
-  COMMENT_MAX_LENGTH,
-  MESSAGE_MAX_LENGTH,
-  isNotificationKind,
-  messageRecord,
-  metaAfterMessage,
-  type AppNotification,
-  type LogComment,
-  type Message,
-  type MessagingPorts,
-} from "@milesstill/messaging";
-import { attachmentsFromRecord, attachmentsToRecord } from "@milesstill/media/model";
+import { notificationPath, notificationsPath } from "../paths";
+import { isNotificationKind, type AppNotification, type MessagingPorts } from "@milesstill/messaging";
 import { databaseStore, type MessagingStore } from "./store";
-
-/** The display name stored on a comment is at most this long, the same limit as the rules. */
-const AUTHOR_NAME_MAX_LENGTH = 100;
 
 type Raw = { [key: string]: unknown };
 
@@ -48,27 +23,6 @@ function children<T>(value: unknown, parse: (id: string, raw: Raw) => T | null):
   return out;
 }
 
-function parseMessage(id: string, raw: Raw): Message | null {
-  if (typeof raw.senderId !== "string" || typeof raw.text !== "string" || typeof raw.sentAt !== "number") return null;
-  return { id, senderId: raw.senderId, text: raw.text, sentAt: raw.sentAt };
-}
-
-function parseComment(id: string, raw: Raw): LogComment | null {
-  if (typeof raw.authorId !== "string" || typeof raw.authorDisplayName !== "string" || typeof raw.createdAt !== "number") return null;
-  // The text is missing from a comment that is only photos.
-  const text = typeof raw.text === "string" ? raw.text : "";
-  const attachments = attachmentsFromRecord(raw.attachments);
-  if (text.length === 0 && attachments.length === 0) return null;
-  return {
-    id,
-    authorId: raw.authorId,
-    authorDisplayName: raw.authorDisplayName,
-    text,
-    ...(attachments.length > 0 ? { attachments } : {}),
-    createdAt: raw.createdAt,
-  };
-}
-
 function parseNotification(id: string, raw: Raw): AppNotification | null {
   if (!isNotificationKind(raw.kind) || typeof raw.title !== "string" || typeof raw.createdAt !== "number") return null;
   const notification: AppNotification = { id, kind: raw.kind, title: raw.title, createdAt: raw.createdAt };
@@ -80,82 +34,8 @@ function parseNotification(id: string, raw: Raw): AppNotification | null {
 }
 
 /** The messaging ports over a store, for the signed-in user `uid`. The app uses createMessagingPorts; tests use this. */
-export function messagingPortsOver(store: MessagingStore, uid: string): MessagingPorts {
+export function messagingPortsOver(store: MessagingStore, _uid: string): MessagingPorts {
   return {
-    conversations: {
-      async getCoachId(athleteId) {
-        const coachId = await store.read(athleteCoachPath(athleteId));
-        return typeof coachId === "string" && coachId.length > 0 ? coachId : null;
-      },
-
-      subscribeMessages(athleteId, limit, onMessages, onError) {
-        return store.watch(
-          conversationMessagesPath(athleteId),
-          { limit },
-          (value) => onMessages(children(value, parseMessage).sort((a, b) => a.sentAt - b.sentAt)),
-          onError ?? (() => undefined),
-        );
-      },
-
-      async send({ athleteId, text }) {
-        const checked = checkMessageText(text, MESSAGE_MAX_LENGTH);
-        if (!checked.ok) throw new Error(checked.reason === "empty" ? "Write a message first." : "That message is too long.");
-
-        // The coach is fixed for the athlete, so the meta can be written in full with the message.
-        const coachId = await store.read(athleteCoachPath(athleteId));
-        if (typeof coachId !== "string" || coachId.length === 0) {
-          throw new Error("This athlete has no coach yet, so there is nobody to message.");
-        }
-
-        const sentAt = Date.now();
-        const id = store.newKey(conversationMessagesPath(athleteId));
-        const message = messageRecord({ id, senderId: uid, text: checked.text, sentAt });
-        await store.write({
-          [messagePath(athleteId, id)]: message,
-          [conversationMetaPath(athleteId)]: metaAfterMessage({ athleteId, coachId }, uid, sentAt),
-        });
-        return message;
-      },
-    },
-
-    comments: {
-      subscribe(athleteId, logId, onComments, onError) {
-        return store.watch(
-          logCommentsPath(athleteId, logId),
-          {},
-          (value) => onComments(children(value, parseComment).sort((a, b) => a.createdAt - b.createdAt)),
-          onError ?? (() => undefined),
-        );
-      },
-
-      async add({ athleteId, logId, text, authorDisplayName, attachments = [] }) {
-        const checked = checkComment(text, attachments, COMMENT_MAX_LENGTH);
-        if (!checked.ok) throw new Error(checked.reason === "empty" ? "Write a comment, or add a photo." : "That comment is too long.");
-        const name = authorDisplayName.trim().slice(0, AUTHOR_NAME_MAX_LENGTH);
-        if (name.length === 0) throw new Error("A comment needs a name.");
-
-        const id = store.newKey(logCommentsPath(athleteId, logId));
-        const comment: LogComment = {
-          id,
-          authorId: uid,
-          authorDisplayName: name,
-          text: checked.text,
-          ...(attachments.length > 0 ? { attachments: [...attachments] } : {}),
-          createdAt: Date.now(),
-        };
-        // The text is left out when there is none, and the photos are stored as a map by slot, which the rules can check.
-        const { text: _text, attachments: _photos, ...rest } = comment;
-        await store.write({
-          [logCommentPath(athleteId, logId, id)]: {
-            ...rest,
-            ...(checked.text ? { text: checked.text } : {}),
-            ...(attachments.length > 0 ? { attachments: attachmentsToRecord(attachments) } : {}),
-          },
-        });
-        return comment;
-      },
-    },
-
     notifications: {
       subscribe(userId, onNotifications, onError) {
         return store.watch(

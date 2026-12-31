@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Anchor, Paper, Stack, Tabs, Text, Title } from "@mantine/core";
 import { ConfirmButton, EmptyState, ErrorState, LoadingState, PageHeader, icons } from "@milesstill/core";
 import { GarminStatusView } from "@milesstill/garmin";
-import { ConversationView } from "@milesstill/messaging";
 import { useCoachingPorts } from "@milesstill/coaching";
 import { useSession } from "@milesstill/identity";
 import { ProgressView, RecentNotesView, RunListView, WeekPlanView, type RunLog } from "@milesstill/training";
@@ -19,21 +18,19 @@ export type CoachAthleteViewProps = {
   athleteId: string | undefined;
   /** The tab to open on, from `?t=`. Anything that is not a tab is ignored. */
   initialTab?: string;
-  /** The coach's name, for the comments they write. */
-  viewerName: string;
   /** Called after the relationship ends. The route goes back to the athlete list. */
   onEnded: () => void;
 };
 
 const BACK_LINK = "/app/coach/";
 /** The tabs, by the value `?t=` uses. */
-const TABS = ["week", "progress", "runs", "health", "messages", "garmin"];
+const TABS = ["week", "progress", "runs", "health", "garmin"];
 /** The runs tab shows the last four weeks, today included. */
 const RUN_WINDOW_DAYS = 28;
 
 // C-01. One athlete, for their coach (PRD FR-006, FR-007, FR-018). A composition: the week, progress, runs,
-// messages and Garmin status come from their domain views, and the athlete's name from the coach's roster.
-export function CoachAthleteView({ athleteId, initialTab, viewerName, onEnded }: CoachAthleteViewProps) {
+// Garmin status comes from its domain view, and the athlete's name from the coach's roster.
+export function CoachAthleteView({ athleteId, initialTab, onEnded }: CoachAthleteViewProps) {
   const { uid: coachId } = useSession();
   const roster = useRoster(coachId);
   const ports = useCoachingPorts();
@@ -91,7 +88,7 @@ export function CoachAthleteView({ athleteId, initialTab, viewerName, onEnded }:
 
   return (
     <Stack gap="lg">
-      <PageHeader title={athlete.displayName} description="This week, progress, runs, health, messages and Garmin status." back={backLink} />
+      <PageHeader title={athlete.displayName} description="This week, progress, runs, health and Garmin status." back={backLink} />
 
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         <Tabs.List aria-label="Athlete sections" style={{ flexWrap: "nowrap", overflowX: "auto" }}>
@@ -99,7 +96,6 @@ export function CoachAthleteView({ athleteId, initialTab, viewerName, onEnded }:
           <Tabs.Tab value="progress">Progress</Tabs.Tab>
           <Tabs.Tab value="runs">Runs</Tabs.Tab>
           <Tabs.Tab value="health">Health</Tabs.Tab>
-          <Tabs.Tab value="messages">Messages</Tabs.Tab>
           <Tabs.Tab value="garmin">Garmin</Tabs.Tab>
         </Tabs.List>
 
@@ -120,9 +116,9 @@ export function CoachAthleteView({ athleteId, initialTab, viewerName, onEnded }:
               onSelect={(log) => setSelected(log)}
             />
             {selected ? (
-              <RunDetail athleteId={athleteId} log={selected} viewerName={viewerName} onClose={() => setSelected(null)} />
+              <RunDetail athleteId={athleteId} log={selected} onClose={() => setSelected(null)} />
             ) : (
-              <Text c="dimmed">Select a run to see its details and comments.</Text>
+              <Text c="dimmed">Select a run to see its details.</Text>
             )}
           </Stack>
         </Tabs.Panel>
@@ -138,10 +134,6 @@ export function CoachAthleteView({ athleteId, initialTab, viewerName, onEnded }:
           )}
         </Tabs.Panel>
 
-        <Tabs.Panel value="messages" pt="lg">
-          <ConversationView athleteId={athleteId} viewerRole="coach" otherPartyName={athlete.displayName} />
-        </Tabs.Panel>
-
         <Tabs.Panel value="garmin" pt="lg">
           <GarminStatusView athleteId={athleteId} />
         </Tabs.Panel>
@@ -151,7 +143,7 @@ export function CoachAthleteView({ athleteId, initialTab, viewerName, onEnded }:
         <Stack gap="sm" align="flex-start">
           <Title order={2} size="h4">End coaching</Title>
           <Text c="dimmed" size="sm">
-            {athlete.displayName} keeps their account, plans and runs. You will no longer see their week, runs or messages.
+            {athlete.displayName} keeps their account, plans and runs. You will no longer see their week or runs.
           </Text>
           {endError ? <ErrorState message={endError} /> : null}
           <ConfirmButton

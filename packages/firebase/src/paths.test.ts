@@ -3,14 +3,10 @@ import {
   applicationPath,
   athleteCoachPath,
   clientSummaryPath,
-  conversationMessagesPath,
-  conversationMetaPath,
   coachDashboardPath,
   coachProfilePath,
   garminStatusPath,
   invitationPath,
-  logCommentPath,
-  logCommentsPath,
   logPath,
   injuriesPath,
   injuryPath,
@@ -19,7 +15,6 @@ import {
   reflectionPath,
   reflectionsPath,
   logsDayPath,
-  messagePath,
   notificationPath,
   notificationsPath,
   planDraftPath,
@@ -84,11 +79,6 @@ describe("paths", () => {
     expect(injuryPath(ids.athlete, "i1")).toBe("injuries/ath1/i1");
     expect(injuryUpdatesPath(ids.athlete, "i1")).toBe("injuryUpdates/ath1/i1");
     expect(injuryUpdatePath(ids.athlete, "i1", "u1")).toBe("injuryUpdates/ath1/i1/u1");
-    expect(conversationMetaPath(ids.athlete)).toBe("conversations/ath1/meta");
-    expect(conversationMessagesPath(ids.athlete)).toBe("conversations/ath1/messages");
-    expect(messagePath(ids.athlete, "m1")).toBe("conversations/ath1/messages/m1");
-    expect(logCommentsPath(ids.athlete, ids.log)).toBe("comments/ath1/log1");
-    expect(logCommentPath(ids.athlete, ids.log, ids.comment)).toBe("comments/ath1/log1/c1");
     expect(notificationsPath(ids.uid)).toBe("notifications/uid1");
     expect(notificationPath(ids.uid, "n1")).toBe("notifications/uid1/n1");
   });

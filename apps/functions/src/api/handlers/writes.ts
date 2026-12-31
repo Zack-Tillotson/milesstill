@@ -2,12 +2,6 @@
 // record to the same path. The database rules are not consulted (the Admin SDK), so each rule the rules leave out is checked
 // here: the manual-only rule, the day, the relationship, and the field limits the rules are looser than.
 import {
-  checkComment,
-  checkMessageText,
-  messageRecord,
-  metaAfterMessage,
-} from "@milesstill/messaging/model";
-import {
   type Feeling,
   type NotesForm,
   editRunLog,
@@ -26,7 +20,7 @@ import {
 import { MAX_CHECK_IN_NOTE_LENGTH, MAX_CHECK_IN_PLACE_LENGTH } from "@milesstill/race-day/model/checkInForm";
 import { healInjury, isSeverity, reportInjury, updateInjury, validateReport, validateUpdate, type Injury, type InjuryUpdate, type Severity } from "@milesstill/wellbeing/model";
 import type { DateKey } from "@milesstill/shared";
-import { conversationMetaPath, injuryPath, injuryUpdatePath, logCommentPath, logPath, messagePath, raceCheckInPath, raceEventPath, reflectionPath, strengthSessionPath, userProfilePath } from "@milesstill/firebase/paths";
+import { injuryPath, injuryUpdatePath, logPath, raceCheckInPath, raceEventPath, reflectionPath, strengthSessionPath, userProfilePath } from "@milesstill/firebase/paths";
 import type { Deps } from "../../lib/deps";
 import { clean } from "../../lib/accounts";
 import { ApiError, underRules } from "../errors";
@@ -294,46 +288,6 @@ export async function healInjuryFor(deps: Deps, athleteId: string, injuryId: str
     [injuryUpdatePath(athleteId, injuryId, updateId)]: updateRecord(update),
   });
   return update;
-}
-
-// ---- Messages and comments ----------------------------------------------------------------------------------------------
-
-/** Sends a message in the athlete's conversation with their coach. The sender is the athlete or the coach. */
-export async function sendMessage(deps: Deps, athleteId: string, senderId: string, body: unknown): Promise<{ id: string; sentAt: number }> {
-  const input = objectBody(body);
-  const check = checkMessageText(typeof input.text === "string" ? input.text : "");
-  if (!check.ok) throw new ApiError(422, "invalid", check.reason === "empty" ? "text: Write a message first." : "text: That message is too long.");
-  const coachId = (await deps.db.ref(`athleteCoach/${athleteId}`).get()).val();
-  if (typeof coachId !== "string") throw new ApiError(403, "no-coach", "This athlete has no coach yet.");
-  await requireActiveRelationship(deps, coachId, athleteId);
-  const id = deps.newId();
-  const sentAt = deps.now();
-  const message = messageRecord({ id, senderId, text: check.text, sentAt });
-  await deps.db.ref().update({
-    [messagePath(athleteId, id)]: clean(message),
-    [conversationMetaPath(athleteId)]: metaAfterMessage({ athleteId, coachId }, senderId, sentAt),
-  });
-  return { id, sentAt };
-}
-
-/** Comments on one of the athlete's runs. The author is the athlete or the coach, with an active relationship. */
-export async function commentOnRun(deps: Deps, athleteId: string, logId: string, authorId: string, body: unknown): Promise<{ id: string; createdAt: number }> {
-  const input = objectBody(body);
-  const check = checkComment(typeof input.text === "string" ? input.text : "", []);
-  if (!check.ok) throw new ApiError(422, "invalid", check.reason === "empty" ? "text: Write a comment first." : "text: That comment is too long.");
-  const coachId = (await deps.db.ref(`athleteCoach/${athleteId}`).get()).val();
-  if (typeof coachId !== "string") throw new ApiError(403, "no-coach", "This athlete has no coach yet.");
-  await requireActiveRelationship(deps, coachId, athleteId);
-  const profile = (await deps.db.ref(userProfilePath(authorId)).get()).val() as { displayName?: string } | null;
-  const id = deps.newId();
-  const createdAt = deps.now();
-  await deps.db.ref(logCommentPath(athleteId, logId, id)).set({
-    authorId,
-    authorDisplayName: (profile?.displayName ?? "Member").slice(0, 100),
-    text: check.text,
-    createdAt,
-  });
-  return { id, createdAt };
 }
 
 // ---- Race check-ins -----------------------------------------------------------------------------------------------------

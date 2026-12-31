@@ -3,18 +3,16 @@
 import type { ReactNode } from "react";
 import { Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { Num, formatDistance, formatDuration } from "@milesstill/core";
-import { CommentThreadView } from "@milesstill/messaging";
 import { DayNotesView, LOG_SOURCE_LABELS, WorkoutUnitToggle, formatLongDate, formatPace, useWorkoutUnit, zoneLabel, type RunLog } from "@milesstill/training";
 
 type Props = {
   athleteId: string;
   log: RunLog;
-  viewerName: string;
   onClose: () => void;
 };
 
-// One run as the coach sees it, with its comment thread (C-01). Read only, apart from comments.
-export function RunDetail({ athleteId, log, viewerName, onClose }: Props) {
+// One run as the coach sees it. Read only.
+export function RunDetail({ athleteId, log, onClose }: Props) {
   // The coach's own unit, flipped for this run only (D-120). Pace is per the same unit as distance.
   const { unit, flip } = useWorkoutUnit();
   const pace = formatPace(log.distanceMetres, log.durationSeconds, unit);
@@ -40,11 +38,6 @@ export function RunDetail({ athleteId, log, viewerName, onClose }: Props) {
           <DayNotesView athleteId={athleteId} date={log.date} logs={[log]} />
         </Stack>
       </Paper>
-
-      <Stack gap="xs">
-        <Title order={3} size="h4">Comments on this run</Title>
-        <CommentThreadView athleteId={athleteId} logId={log.id} viewerName={viewerName} />
-      </Stack>
     </Stack>
   );
 }

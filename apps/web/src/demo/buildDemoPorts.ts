@@ -4,13 +4,7 @@ import { createMemoryCoachingPorts, demoCoaching, type CoachingPorts, type Coach
 import { createMemoryGarminPorts, demoGarmin, type GarminMemorySeed } from "@milesstill/garmin";
 import { createMemoryIdentityPorts, demoIdentity, type IdentitySeed } from "@milesstill/identity";
 import { createMemoryMediaPorts } from "@milesstill/media";
-import {
-  buildDemoMessaging,
-  createMemoryMessagingPorts,
-  type AppNotification,
-  type DemoLog,
-  type MessagingSeed,
-} from "@milesstill/messaging";
+import { buildDemoMessaging, createMemoryMessagingPorts, type AppNotification, type MessagingSeed } from "@milesstill/messaging";
 import { createMemoryRaceDayPorts, demoRaceDay, type RaceDayPublicPorts, type RaceDaySeed } from "@milesstill/race-day";
 import { createMemoryTrainingPorts, demoTrainingSeed, type DemoSeed as TrainingDemoSeed } from "@milesstill/training";
 import { dateKeyOf } from "@milesstill/shared";
@@ -34,14 +28,6 @@ const HOUR = 60 * 60 * 1000;
 function coachNotifications(now: number): AppNotification[] {
   return [
     {
-      id: "coach-n01",
-      kind: "message",
-      title: "Alex Chen sent you a message",
-      body: "Seen it. Thanks, I will keep the pace down on the first hill.",
-      link: `/app/coach/athlete/?a=${DEMO_IDS.athlete}`,
-      createdAt: now - 2 * HOUR,
-    },
-    {
       id: "coach-n02",
       kind: "import",
       title: "Alex Chen logged a run from Garmin",
@@ -52,21 +38,12 @@ function coachNotifications(now: number): AppNotification[] {
   ];
 }
 
-/**
- * The seed data for one demo role. Pure data, no ports, so the consistency tests can read it.
- * The comments and the comment link sit on the athlete's latest run, so they point at a run that exists.
- */
+/** The seed data for one demo role. Pure data, no ports, so the consistency tests can read it. */
 export function demoSeeds(role: DemoRole, now: Date = new Date()): DemoSeeds {
   const account = demoAccountFor(role);
   const today = dateKeyOf(now);
   const training = demoTrainingSeed(today, now.getTime());
-
-  const latest = training.logs.filter((log) => log.date < today).reduce<(typeof training.logs)[number] | null>(
-    (best, log) => (best === null || log.date > best.date ? log : best),
-    null,
-  );
-  const log: DemoLog | undefined = latest ? { id: latest.id, date: latest.date } : undefined;
-  const messaging = buildDemoMessaging(now, log);
+  const messaging = buildDemoMessaging(now);
 
   // Sam's roles follow the demo: the admin role appears only in the admin demo.
   const samRoles = demoAccountFor(role === "admin" ? "admin" : "coach").roles;
@@ -82,9 +59,6 @@ export function demoSeeds(role: DemoRole, now: Date = new Date()): DemoSeeds {
     messaging: {
       ...messaging,
       currentUserId: account.user.uid,
-      // Jo has a coach, and no messages yet.
-      coaches: { ...messaging.coaches, [DEMO_IDS.secondAthlete]: DEMO_IDS.coach },
-      conversations: { ...messaging.conversations, [DEMO_IDS.secondAthlete]: [] },
       notifications: { ...messaging.notifications, [DEMO_IDS.coach]: coachNotifications(now.getTime()) },
     },
     garmin: { ...demoGarmin, athleteId: DEMO_IDS.athlete },

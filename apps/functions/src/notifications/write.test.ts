@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { notificationsPath } from "@milesstill/firebase/paths";
 import { testEnv, type TestEnv } from "../lib/testing";
 import { writeNotification } from "./write";
-import { commentNotice, messageNotice, planNotice } from "./texts";
+import { planNotice, type NotificationDraft } from "./texts";
+
+/** A notification that collapses with the next one of its kind and link. */
+const collapsibleDraft = (senderName = "Sam Rivera"): NotificationDraft => ({
+  kind: "import",
+  link: "/app/",
+  collapsible: true,
+  text: { title: `${senderName} was imported` },
+  collapsedText: { title: "New runs were imported", body: "Open them to read them." },
+});
 
 const NOW = Date.UTC(2026, 11, 20, 12);
 const MINUTE = 60_000;
@@ -30,39 +39,32 @@ describe("writeNotification", () => {
 
   it("updates an unread notification of the same conversation within five minutes, instead of adding one", async () => {
     const env = testEnv(NOW);
-    await writeNotification(env.deps, "ath", messageNotice({ toCoach: false, athleteId: "ath", senderName: "Sam Rivera" }));
+    await writeNotification(env.deps, "ath", collapsibleDraft());
     env.setNow(NOW + 2 * MINUTE);
-    const outcome = await writeNotification(env.deps, "ath", messageNotice({ toCoach: false, athleteId: "ath", senderName: "Sam Rivera" }));
+    const outcome = await writeNotification(env.deps, "ath", collapsibleDraft());
 
     expect(outcome).toBe("collapsed");
     const records = list(env, "ath");
     expect(records).toHaveLength(1);
-    expect(records[0]).toMatchObject({ title: "New messages from Sam Rivera", body: "Open your messages to read them.", createdAt: NOW });
+    expect(records[0]).toMatchObject({ title: "New runs were imported", body: "Open them to read them.", createdAt: NOW });
   });
 
   it("adds a new notification once the five minutes have passed", async () => {
     const env = testEnv(NOW);
-    await writeNotification(env.deps, "ath", messageNotice({ toCoach: false, athleteId: "ath", senderName: "Sam Rivera" }));
+    await writeNotification(env.deps, "ath", collapsibleDraft());
     env.setNow(NOW + 5 * MINUTE);
-    const outcome = await writeNotification(env.deps, "ath", messageNotice({ toCoach: false, athleteId: "ath", senderName: "Sam Rivera" }));
+    const outcome = await writeNotification(env.deps, "ath", collapsibleDraft());
     expect(outcome).toBe("created");
     expect(list(env, "ath")).toHaveLength(2);
   });
 
   it("adds a new notification when the earlier one has been read", async () => {
     const env = testEnv(NOW);
-    await writeNotification(env.deps, "ath", messageNotice({ toCoach: false, athleteId: "ath", senderName: "Sam Rivera" }));
+    await writeNotification(env.deps, "ath", collapsibleDraft());
     const [first] = list(env, "ath");
     env.db.seed(`notifications/ath/${first.id}/readAt`, NOW);
     env.setNow(NOW + MINUTE);
-    expect(await writeNotification(env.deps, "ath", messageNotice({ toCoach: false, athleteId: "ath", senderName: "Sam Rivera" }))).toBe("created");
+    expect(await writeNotification(env.deps, "ath", collapsibleDraft())).toBe("created");
   });
 
-  it("does not collapse a comment into a message, or a comment on another run", async () => {
-    const env = testEnv(NOW);
-    await writeNotification(env.deps, "ath", messageNotice({ toCoach: false, athleteId: "ath", senderName: "Sam" }));
-    expect(await writeNotification(env.deps, "ath", commentNotice({ toCoach: false, athleteId: "ath", logId: "l1", date: "2026-12-18", authorName: "Sam" }))).toBe("created");
-    expect(await writeNotification(env.deps, "ath", commentNotice({ toCoach: false, athleteId: "ath", logId: "l2", date: "2026-12-18", authorName: "Sam" }))).toBe("created");
-    expect(list(env, "ath")).toHaveLength(3);
-  });
 });

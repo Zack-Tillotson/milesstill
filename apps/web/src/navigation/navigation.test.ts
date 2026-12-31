@@ -36,8 +36,8 @@ describe("mobileTabsFor", () => {
     expect(mobileTabsFor(["athlete"]).length).toBeGreaterThan(0);
   });
 
-  it("is Training, Check-in and Messages for an athlete: Garmin is the record, so adding a run by hand is not a tab", () => {
-    expect(mobileTabsFor(["athlete"]).map((route) => route.id)).toEqual(["training", "check-in", "messages"]);
+  it("is Training and Check-in for an athlete: Garmin is the record, so adding a run by hand is not a tab", () => {
+    expect(mobileTabsFor(["athlete"]).map((route) => route.id)).toEqual(["training", "check-in"]);
   });
 
   it("keeps adding a run by hand as a page, out of the navigation", () => {

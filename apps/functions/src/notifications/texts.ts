@@ -26,50 +26,10 @@ export function displayNameFor(name: unknown, fallback: string): string {
 }
 
 export const ATHLETE_HOME_LINK = "/app/";
-export const ATHLETE_MESSAGES_LINK = "/app/messages/";
 export const coachAthleteLink = (athleteId: string) => `/app/coach/athlete/?a=${athleteId}`;
 /** The athlete's page on its Health tab, where the coach reads injuries and notes. */
 export const coachHealthLink = (athleteId: string) => `${coachAthleteLink(athleteId)}&t=health`;
 export const logLink = (date: DateKey, logId: string) => `/app/log/?l=${logRef(date, logId)}`;
-
-/** A message. `toCoach` is true when the coach is the recipient, so the athlete is the sender. */
-export function messageNotice(input: { toCoach: boolean; athleteId: string; senderName: string }): NotificationDraft {
-  const name = input.senderName;
-  return {
-    kind: "message",
-    link: input.toCoach ? coachAthleteLink(input.athleteId) : ATHLETE_MESSAGES_LINK,
-    collapsible: true,
-    text: {
-      title: `${name} sent you a message`,
-      body: input.toCoach ? "Open the conversation to read it." : "Open your messages to read it.",
-    },
-    collapsedText: {
-      title: `New messages from ${name}`,
-      body: input.toCoach ? "Open the conversation to read them." : "Open your messages to read them.",
-    },
-  };
-}
-
-/** A comment on a run. The link opens the run for the athlete, and the athlete's page for the coach. */
-export function commentNotice(input: { toCoach: boolean; athleteId: string; logId: string; date?: DateKey; authorName: string }): NotificationDraft {
-  const name = input.authorName;
-  // The athlete's link goes to the run when its date is known. The coach's goes to the athlete's page.
-  const toRun = !input.toCoach && input.date !== undefined;
-  return {
-    kind: "comment",
-    link: toRun ? logLink(input.date as DateKey, input.logId) : input.toCoach ? coachAthleteLink(input.athleteId) : ATHLETE_HOME_LINK,
-    // Collapsing is keyed by link. A link shared by several runs (the home page, when the date is unknown) must not collapse.
-    collapsible: toRun || input.toCoach,
-    text: {
-      title: `${name} commented on a run`,
-      body: input.toCoach ? "Open the athlete's page to read it." : "Open the run to read the comment.",
-    },
-    collapsedText: {
-      title: `New comments from ${name} on a run`,
-      body: input.toCoach ? "Open the athlete's page to read them." : "Open the run to read them.",
-    },
-  };
-}
 
 /** A plan assigned to the athlete. */
 export function planNotice(input: { coachName: string; planName: string }): NotificationDraft {

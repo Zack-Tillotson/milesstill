@@ -82,29 +82,6 @@ describe("demo seeds agree across packages", () => {
     for (const log of seeds.training.logs) expect(log.athleteId, log.id).toBe(DEMO_IDS.athlete);
   });
 
-  it("messaging conversations are kept for athletes on the roster, with Sam as coach", () => {
-    const { conversations, coaches } = seeds.messaging;
-    for (const athleteId of Object.keys(conversations)) expect(roster).toContain(athleteId);
-    for (const [athleteId, coach] of Object.entries(coaches)) {
-      expect(roster, athleteId).toContain(athleteId);
-      expect(coach).toBe(coachId);
-    }
-    expect(Object.keys(coaches).sort()).toEqual([DEMO_IDS.athlete, DEMO_IDS.secondAthlete].sort());
-  });
-
-  it("every message's sender is one of the two people in that conversation", () => {
-    for (const [athleteId, messages] of Object.entries(seeds.messaging.conversations)) {
-      for (const message of messages) expect([athleteId, coachId], message.id).toContain(message.senderId);
-    }
-  });
-
-  it("comments sit on a run that exists in the training logs, of the same athlete", () => {
-    const logIds = new Set(seeds.training.logs.map((l) => `${l.athleteId}/${l.id}`));
-    const keys = Object.keys(seeds.messaging.comments);
-    expect(keys.length).toBeGreaterThan(0);
-    for (const key of keys) expect(logIds.has(key), key).toBe(true);
-  });
-
   it("notifications go to people in identity, and their links point at pages that exist", () => {
     for (const uid of Object.keys(seeds.messaging.notifications)) expect(identityIds.has(uid), uid).toBe(true);
     const links = Object.values(seeds.messaging.notifications).flat().map((n) => n.link).filter((l): l is string => Boolean(l));
@@ -114,7 +91,6 @@ describe("demo seeds agree across packages", () => {
 
   it("the signed-in messaging user is the demo role's user", () => {
     expect(demoSeeds("athlete").messaging.currentUserId).toBe(DEMO_IDS.athlete);
-    expect(demoSeeds("coach").messaging.currentUserId).toBe(DEMO_IDS.coach);
   });
 
   it("Garmin and Race Day seeds belong to Alex, who is on the roster", () => {

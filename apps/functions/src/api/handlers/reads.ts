@@ -1,12 +1,9 @@
-// What the API reads for an athlete (D-124): the week, the plan, runs, strength, notes, injuries, races and messages. The same
+// What the API reads for an athlete (D-124): the week, the plan, runs, strength, notes, injuries and races. The same
 // functions serve an athlete reading their own data and a coach reading an athlete's, once the relationship is checked.
 // Values are as stored: distances in meters, durations in seconds, times in epoch milliseconds, days as YYYY-MM-DD.
 import {
-  athleteCoachPath,
-  conversationMessagesPath,
   injuriesPath,
   injuryUpdatesPath,
-  logCommentsPath,
   logsPath,
   plansPath,
   raceEventsPath,
@@ -86,19 +83,3 @@ export async function readRaces(deps: Deps, athleteId: string) {
     .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
-/** The newest messages of the athlete's conversation with their coach, oldest first. */
-export async function readMessages(deps: Deps, athleteId: string, limit: number) {
-  const stored = ((await deps.db.ref(conversationMessagesPath(athleteId)).orderByKey().limitToLast(limit).get()).val() ?? {}) as Record<string, { sentAt?: number }>;
-  const coachId = (await deps.db.ref(athleteCoachPath(athleteId)).get()).val();
-  const messages = Object.entries(stored)
-    .map(([id, message]) => ({ ...message, id }))
-    .sort((a, b) => (a.sentAt ?? 0) - (b.sentAt ?? 0));
-  return { coachId: typeof coachId === "string" ? coachId : null, messages };
-}
-
-export async function readComments(deps: Deps, athleteId: string, logId: string) {
-  const stored = ((await deps.db.ref(logCommentsPath(athleteId, logId)).get()).val() ?? {}) as Record<string, { createdAt?: number }>;
-  return Object.entries(stored)
-    .map(([id, comment]) => ({ ...comment, id }))
-    .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
-}

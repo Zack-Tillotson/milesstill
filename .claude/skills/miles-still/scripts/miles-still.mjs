@@ -194,10 +194,6 @@ export const COMMANDS = {
     "heal-injury ID [--note TEXT]",
     ({ positional, flags }) => ({ method: "POST", path: `/v1/me/injuries/${positional[0]}/heal`, body: fields(flags, [["note", "note", "text"]]) }),
   ],
-  messages: ["messages [--limit N]", ({ flags }) => ({ method: "GET", path: "/v1/me/messages", query: flags.limit !== undefined ? { limit: flags.limit } : {} })],
-  "send-message": ["send-message --text TEXT", ({ flags }) => ({ method: "POST", path: "/v1/me/messages", body: { text: String(flags.text ?? "") } })],
-  comments: ["comments LOG_ID", ({ positional }) => ({ method: "GET", path: `/v1/me/logs/${positional[0]}/comments` })],
-  comment: ["comment LOG_ID --text TEXT", ({ positional, flags }) => ({ method: "POST", path: `/v1/me/logs/${positional[0]}/comments`, body: { text: String(flags.text ?? "") } })],
   races: ["races", () => ({ method: "GET", path: "/v1/me/races" })],
   "check-in": [
     "check-in EVENT_ID --note TEXT [--place TEXT]",
@@ -215,10 +211,6 @@ export const COMMANDS = {
       return { method: "GET", path: `/v1/coach/athletes/${athleteId}/${resource}`, query: dated ? range(positional.slice(2)) : {} };
     },
   ],
-  "athlete-messages": ["athlete-messages ATHLETE_ID [--limit N]", ({ positional, flags }) => ({ method: "GET", path: `/v1/coach/athletes/${positional[0]}/messages`, query: flags.limit !== undefined ? { limit: flags.limit } : {} })],
-  "athlete-send-message": ["athlete-send-message ATHLETE_ID --text TEXT", ({ positional, flags }) => ({ method: "POST", path: `/v1/coach/athletes/${positional[0]}/messages`, body: { text: String(flags.text ?? "") } })],
-  "athlete-comments": ["athlete-comments ATHLETE_ID LOG_ID", ({ positional }) => ({ method: "GET", path: `/v1/coach/athletes/${positional[0]}/logs/${positional[1]}/comments` })],
-  "athlete-comment": ["athlete-comment ATHLETE_ID LOG_ID --text TEXT", ({ positional, flags }) => ({ method: "POST", path: `/v1/coach/athletes/${positional[0]}/logs/${positional[1]}/comments`, body: { text: String(flags.text ?? "") } })],
   "save-plan": ["save-plan ATHLETE_ID (--file plan.json | --json '{...}')", ({ positional, flags }) => ({ method: "POST", path: `/v1/coach/athletes/${positional[0]}/plans`, body: bodyFrom(flags) })],
   "remove-plan": [
     "remove-plan ATHLETE_ID PLAN_ID --yes",

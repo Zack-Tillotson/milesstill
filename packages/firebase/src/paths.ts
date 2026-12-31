@@ -92,18 +92,6 @@ export const injuryUpdatesPath = (athleteId: string, injuryId: string) =>
 export const injuryUpdatePath = (athleteId: string, injuryId: string, updateId: string) =>
   `${injuryUpdatesPath(athleteId, injuryId)}/${id(updateId, "updateId")}`;
 
-// conversations/{athleteId}/meta and conversations/{athleteId}/messages/{messageId}
-export const conversationMetaPath = (athleteId: string) => `conversations/${id(athleteId, "athleteId")}/meta`;
-export const conversationMessagesPath = (athleteId: string) => `conversations/${id(athleteId, "athleteId")}/messages`;
-export const messagePath = (athleteId: string, messageId: string) =>
-  `${conversationMessagesPath(athleteId)}/${id(messageId, "messageId")}`;
-
-// comments/{athleteId}/{logId}/{commentId}
-export const logCommentsPath = (athleteId: string, logId: string) =>
-  `comments/${id(athleteId, "athleteId")}/${id(logId, "logId")}`;
-export const logCommentPath = (athleteId: string, logId: string, commentId: string) =>
-  `${logCommentsPath(athleteId, logId)}/${id(commentId, "commentId")}`;
-
 // notifications/{uid}/{notificationId}
 export const notificationsPath = (uid: string) => `notifications/${id(uid, "uid")}`;
 

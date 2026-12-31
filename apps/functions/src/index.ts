@@ -13,15 +13,11 @@ export { saveRaceEvent, setCommenting, hideComment, postRaceComment, getRacePubl
 // and the scheduled Garmin import (FR-015, ADR-009). See triggers.ts.
 export {
   importGarminActivities,
-  notifyOnComment,
   notifyOnInjuryUpdate,
-  notifyOnMessage,
   notifyOnNote,
-  refreshSummaryOnComment,
   refreshSummaryOnInjury,
   refreshSummaryOnStrength,
   refreshSummaryOnLog,
-  refreshSummaryOnMessage,
   refreshSummaryOnRelationship,
   refreshSummaryOnWorkout,
 } from "./triggers";

@@ -4,7 +4,7 @@ import { onValueCreated, onValueWritten } from "firebase-functions/v2/database";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { productionDeps } from "./lib/deps";
 import { refreshClientSummary, removeClientSummary } from "./summary/refresh";
-import { handleCommentCreated, handleInjuryUpdateCreated, handleMessageCreated, handleNoteWritten, type NoteValue } from "./notifications/handlers";
+import { handleInjuryUpdateCreated, handleNoteWritten, type NoteValue } from "./notifications/handlers";
 import { importConnectedAthletes } from "./garmin/importConnected";
 import type { Relationship } from "@milesstill/coaching";
 
@@ -30,14 +30,6 @@ export const refreshSummaryOnWorkout = onValueWritten("/workouts/{athleteId}/{da
   refreshFor(event.params.athleteId),
 );
 
-export const refreshSummaryOnMessage = onValueCreated("/conversations/{athleteId}/messages/{messageId}", (event) =>
-  refreshFor(event.params.athleteId),
-);
-
-export const refreshSummaryOnComment = onValueCreated("/comments/{athleteId}/{logId}/{commentId}", (event) =>
-  refreshFor(event.params.athleteId),
-);
-
 export const refreshSummaryOnInjury = onValueWritten("/injuries/{athleteId}/{injuryId}", (event) => refreshFor(event.params.athleteId));
 
 export const refreshSummaryOnStrength = onValueWritten("/strengthSessions/{athleteId}/{date}/{sessionId}", (event) =>
@@ -46,14 +38,6 @@ export const refreshSummaryOnStrength = onValueWritten("/strengthSessions/{athle
 
 export const refreshSummaryOnRelationship = onValueWritten("/relationships/{coachId}/{athleteId}", (event) =>
   handleRelationshipWritten(event.params, (event.data.after.val() ?? null) as Relationship | null, productionDeps()),
-);
-
-export const notifyOnMessage = onValueCreated("/conversations/{athleteId}/messages/{messageId}", (event) =>
-  handleMessageCreated(event.params, event.data.val(), productionDeps()),
-);
-
-export const notifyOnComment = onValueCreated("/comments/{athleteId}/{logId}/{commentId}", (event) =>
-  handleCommentCreated(event.params, event.data.val(), productionDeps()),
 );
 
 export const notifyOnInjuryUpdate = onValueCreated("/injuryUpdates/{athleteId}/{injuryId}/{updateId}", (event) =>

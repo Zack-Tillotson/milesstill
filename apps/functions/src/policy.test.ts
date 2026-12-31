@@ -20,14 +20,10 @@ const allNames = [
 /** Database triggers and the scheduled import. They run on events, not on a client's call, so they have no access rule. */
 const BACKGROUND = [
   "importGarminActivities",
-  "notifyOnComment",
   "notifyOnInjuryUpdate",
-  "notifyOnMessage",
   "notifyOnNote",
-  "refreshSummaryOnComment",
   "refreshSummaryOnInjury",
   "refreshSummaryOnLog",
-  "refreshSummaryOnMessage",
   "refreshSummaryOnRelationship",
   "refreshSummaryOnStrength",
   "refreshSummaryOnWorkout",
