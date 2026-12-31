@@ -1,5 +1,6 @@
 export { readFirebaseConfig, type FirebaseConfig, type FirebaseEnv } from "./config";
 export { getFirebaseApp } from "./app";
+export { EMULATOR_CONFIG, EMULATOR_PORTS, connectEmulators, emulatorsRequested } from "./emulators";
 export {
   describeSignInError,
   ensureProfileForUser,
