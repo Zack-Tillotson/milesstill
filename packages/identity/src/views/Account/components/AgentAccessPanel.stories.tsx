@@ -10,7 +10,7 @@ export default {
   component: AgentAccessPanel,
 };
 
-// An athlete with one working key and one revoked key. Only athlete scopes are offered.
+// The owner, with one working key and one revoked key. Every scope is offered.
 export const Athlete = {
   decorators: [withIdentity({ uid: "athlete-alex", ports: asAlex() })],
 };

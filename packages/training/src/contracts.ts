@@ -2,10 +2,10 @@
 import type { DateKey } from "@milesstill/shared";
 import type { PlannedWorkout, WorkoutType } from "./model/records";
 
-/** The plan's own fields. The owner sets the end until the race sets it (ADR-027). */
+/** The plan's own fields. The owner sets the end until the race sets it (ADR-027), so `endDate` is needed only before a race is saved. */
 export type PlanInput = {
   startDate: DateKey;
-  endDate: DateKey;
+  endDate?: DateKey;
   description?: string;
 };
 

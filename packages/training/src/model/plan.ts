@@ -17,12 +17,15 @@ export function buildPlan(
   input: SavePlanInput,
   options: { athleteId: string; createdAt: number; now: number; newWorkoutId: () => string },
 ): { plan: Plan; workouts: Record<string, PlannedWorkout> } {
-  if (!isValidPlanRange(input.startDate, input.endDate)) throw new RangeError("The plan must start on or before it ends.");
+  // The app always sends the end. The server may leave it out once a race sets it (ADR-027), and this model holds no race.
+  const endDate = input.endDate;
+  if (endDate === undefined) throw new RangeError("The plan needs an end date.");
+  if (!isValidPlanRange(input.startDate, endDate)) throw new RangeError("The plan must start on or before it ends.");
   if (input.workouts.length > MAX_WORKOUTS_PER_PLAN) throw new RangeError(`A plan can hold at most ${MAX_WORKOUTS_PER_PLAN} workouts.`);
 
   const plan: Plan = {
     startDate: input.startDate,
-    endDate: input.endDate,
+    endDate,
     createdAt: options.createdAt,
     updatedAt: options.now,
   };
@@ -31,7 +34,7 @@ export function buildPlan(
 
   const workouts: Record<string, PlannedWorkout> = {};
   for (const workout of input.workouts) {
-    if (!isDateKey(workout.date) || workout.date < input.startDate || workout.date > input.endDate) {
+    if (!isDateKey(workout.date) || workout.date < input.startDate || workout.date > endDate) {
       throw new RangeError(`A workout is dated outside the plan: ${String(workout.date)}.`);
     }
     if (!isWorkoutType(workout.type)) throw new RangeError(`Unknown workout type: ${String(workout.type)}.`);

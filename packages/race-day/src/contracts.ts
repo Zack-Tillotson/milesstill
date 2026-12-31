@@ -19,7 +19,8 @@ export type RaceDayCallables = {
       goalDistanceMetres?: number | null;
       /** The goal pace in seconds per kilometer. Null clears it. Omitted keeps what is stored. */
       goalPaceSecondsPerKm?: number | null;
-      shareFields: { notes: boolean; checkIns: boolean };
+      /** What the followers see. Each choice left out keeps the stored one; a new race shares neither. */
+      shareFields?: { notes?: boolean; checkIns?: boolean };
       commentsEnabled?: boolean;
       /** False deactivates the link. Its result is the same as the one-month expiry: the link stops working. */
       active?: boolean;

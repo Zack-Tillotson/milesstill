@@ -39,8 +39,9 @@ export const savePlan = define("savePlan", {
   parse: (data) => {
     const input = v.requireObject(data);
     const startDate = v.requireDateKey(input, "startDate");
-    const endDate = v.requireDateKey(input, "endDate");
-    if (!isValidPlanRange(startDate, endDate)) throw invalidArgument("endDate must not be before startDate.");
+    // Optional: once the owner has a race, its date is the end (ADR-027) and the request need not send one.
+    const endDate = input.endDate === undefined || input.endDate === null ? undefined : v.requireDateKey(input, "endDate");
+    if (endDate !== undefined && !isValidPlanRange(startDate, endDate)) throw invalidArgument("endDate must not be before startDate.");
     return {
       startDate,
       endDate,
@@ -56,6 +57,7 @@ export const savePlan = define("savePlan", {
     // editor cannot move the end away from the race.
     const race = (await deps.db.ref(racePath(uid)).get()).val() as { date?: unknown } | null;
     const endDate = typeof race?.date === "string" && isDateKey(race.date) ? race.date : requestedEnd;
+    if (endDate === undefined) throw invalidArgument("endDate is required until the owner has a race.");
     if (endDate < startDate) throw invalidArgument("The race is dated before the plan starts. Move the race or the plan's start.");
 
     // Keyed by id in a Map, so an id such as "__proto__" cannot reach an object's prototype.

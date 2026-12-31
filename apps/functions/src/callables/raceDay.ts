@@ -58,7 +58,8 @@ export const saveRaceEvent = define("saveRaceEvent", {
   access: access.saveRaceEvent,
   parse: (data) => {
     const input = v.requireObject(data);
-    const shareFields = v.requireObject(input.shareFields, "shareFields");
+    // Each sharing choice left out keeps what is stored; a new race shares neither.
+    const sharing = input.shareFields === undefined || input.shareFields === null ? {} : v.requireObject(input.shareFields, "shareFields");
     return {
       name: v.requireString(input, "name", { max: 120 }),
       date: v.requireDateKey(input, "date"),
@@ -67,8 +68,8 @@ export const saveRaceEvent = define("saveRaceEvent", {
       goalDistanceMetres: v.nullableNumber(input, "goalDistanceMetres", { min: 1, max: 1_000_000 }),
       goalPaceSecondsPerKm: v.nullableNumber(input, "goalPaceSecondsPerKm", { min: 1, max: 3600 }),
       shareFields: {
-        notes: v.requireBoolean(shareFields, "notes"),
-        checkIns: v.requireBoolean(shareFields, "checkIns"),
+        notes: v.optionalBoolean(sharing, "notes"),
+        checkIns: v.optionalBoolean(sharing, "checkIns"),
       },
       commentsEnabled: v.optionalBoolean(input, "commentsEnabled"),
       active: v.optionalBoolean(input, "active"),
@@ -90,7 +91,10 @@ export const saveRaceEvent = define("saveRaceEvent", {
       notes,
       ...settings,
       linkId,
-      shareFields: input.shareFields,
+      shareFields: {
+        notes: input.shareFields?.notes ?? existing?.shareFields?.notes ?? false,
+        checkIns: input.shareFields?.checkIns ?? existing?.shareFields?.checkIns ?? false,
+      },
       // A new race starts with commenting off. An update keeps what is stored unless the owner sent a value.
       commentsEnabled: input.commentsEnabled ?? existing?.commentsEnabled ?? false,
       active: input.active ?? existing?.active ?? true,

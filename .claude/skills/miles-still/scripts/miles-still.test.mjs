@@ -1,10 +1,11 @@
-// Run with: node --test .claude/skills/miles-still/scripts
+// Run with: node --test .claude/skills/miles-still/scripts/miles-still.test.mjs
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { UsageError, baseUrlFrom, buildRequest, distanceMetres, keyFrom, parseArgs, parseDuration, readEnvFile, run } from "./miles-still.mjs";
+import { fileURLToPath } from "node:url";
+import { COMMANDS, UsageError, baseUrlFrom, buildRequest, distanceMetres, keyFrom, parseArgs, parseDuration, readEnvFile, run } from "./miles-still.mjs";
 
 const KEY = "msk_0123456789abcdef_secretsecret";
 const ENV = { MILES_STILL_KEY: KEY };
@@ -45,6 +46,7 @@ describe("parsing", () => {
     assert.equal(distanceMetres({ km: "8" }), 8000);
     assert.equal(distanceMetres({ mi: "5" }), 8047);
     assert.equal(distanceMetres({ meters: "400" }), 400);
+    assert.equal(distanceMetres({ "goal-km": "10" }, "goal-"), 10000);
     assert.throws(() => distanceMetres({}), UsageError);
     assert.throws(() => distanceMetres({ km: "8", mi: "5" }), UsageError);
     assert.throws(() => distanceMetres({ km: "0" }), UsageError);
@@ -71,8 +73,8 @@ describe("building a request", () => {
     assert.throws(() => buildRequest(["edit-run", "2027-03-10", "abc", "--clear", "distanceMetres"]), UsageError);
   });
 
-  it("requires --yes to delete a run or a session, to clear notes, and to assign a plan", () => {
-    for (const argv of [["delete-run", "2027-03-10", "abc"], ["delete-strength", "2027-03-10", "abc"], ["clear-notes", "2027-03-10"], ["assign-plan", "ath", "plan"]]) {
+  it("requires --yes to delete a run or a session, and to clear a diary entry", () => {
+    for (const argv of [["delete-run", "2027-03-10", "abc"], ["delete-strength", "2027-03-10", "abc"], ["clear-diary", "2027-03-10"]]) {
       assert.throws(() => buildRequest(argv), /--yes/, argv.join(" "));
       assert.doesNotThrow(() => buildRequest([...argv, "--yes"]), argv.join(" "));
     }
@@ -83,25 +85,69 @@ describe("building a request", () => {
     assert.throws(() => buildRequest(["log-run", "yesterday", "--km", "5", "--duration", "30:00"]), UsageError);
   });
 
-  it("refuses set-notes with nothing to set", () => {
-    assert.throws(() => buildRequest(["set-notes", "2027-03-10"]), /clear-notes/);
+  it("builds the diary read, and a diary save on the day's path that sends only the fields given", () => {
+    const read = buildRequest(["diary", "2027-03-01", "2027-03-07"]);
+    assert.equal(read.method, "GET");
+    assert.equal(read.path, "/v1/me/diary");
+    assert.deepEqual(read.query, { from: "2027-03-01", to: "2027-03-07" });
+    const save = buildRequest(["set-diary", "2027-03-10", "--feeling", "6", "--comment", "Legs heavy."]);
+    assert.equal(save.method, "PUT");
+    assert.equal(save.path, "/v1/me/diary/2027-03-10");
+    assert.deepEqual(save.body, { feeling: 6, comment: "Legs heavy." });
+    assert.deepEqual(buildRequest(["set-diary", "2027-03-10", "--feeling", "6"]).body, { feeling: 6 });
+    assert.deepEqual(buildRequest(["clear-diary", "2027-03-10", "--yes"]).body, {});
   });
 
-  it("builds a coach read of one athlete, with dates only where the resource has them", () => {
-    assert.equal(buildRequest(["athlete", "ath-1", "logs", "2027-03-01", "2027-03-07"]).path, "/v1/coach/athletes/ath-1/logs");
-    assert.deepEqual(buildRequest(["athlete", "ath-1", "injuries"]).query, {});
-    assert.throws(() => buildRequest(["athlete", "ath-1", "logs"]), UsageError);
-    assert.throws(() => buildRequest(["athlete", "ath-1", "everything"]), UsageError);
+  it("refuses set-diary with nothing to set, and points to clear-diary", () => {
+    assert.throws(() => buildRequest(["set-diary", "2027-03-10"]), /clear-diary/);
   });
 
-  it("builds a plan removal and a draft delete, and needs --yes for both", () => {
-    assert.throws(() => buildRequest(["remove-plan", "ath", "plan"]), /--yes/);
-    assert.throws(() => buildRequest(["delete-draft", "plan"]), /--yes/);
-    assert.deepEqual(
-      { method: buildRequest(["remove-plan", "ath", "plan", "--yes"]).method, path: buildRequest(["remove-plan", "ath", "plan", "--yes"]).path },
-      { method: "DELETE", path: "/v1/coach/athletes/ath/plans/plan" },
-    );
-    assert.equal(buildRequest(["delete-draft", "plan", "--yes"]).path, "/v1/coach/plans/plan");
+  it("saves the plan from a file as one PUT, and sends no end date unless the file has one", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "ms-plan-")), "plan.json");
+    writeFileSync(path, JSON.stringify({ startDate: "2027-03-01", workouts: [{ date: "2027-03-02", title: "Easy 8", type: "easy" }] }));
+    const request = buildRequest(["set-plan", "--file", path]);
+    assert.equal(request.method, "PUT");
+    assert.equal(request.path, "/v1/me/plan");
+    assert.deepEqual(request.body, { startDate: "2027-03-01", workouts: [{ date: "2027-03-02", title: "Easy 8", type: "easy" }] });
+    assert.equal("endDate" in request.body, false);
+    assert.throws(() => buildRequest(["set-plan"]), UsageError);
+    assert.throws(() => buildRequest(["set-plan", "--json", "{nope"]), /not valid JSON/);
+  });
+
+  it("saves the race as one PUT with its name and date, and sends only the fields given", () => {
+    const request = buildRequest(["set-race", "--name", "City 10K", "--date", "2027-03-14", "--goal-km", "10", "--goal-pace", "5:00", "--units", "km", "--share-check-ins", "yes", "--comments", "on"]);
+    assert.equal(request.method, "PUT");
+    assert.equal(request.path, "/v1/me/race");
+    assert.deepEqual(request.body, {
+      name: "City 10K",
+      date: "2027-03-14",
+      goalDistanceMetres: 10000,
+      goalPaceSecondsPerKm: 300,
+      units: "km",
+      shareFields: { checkIns: true },
+      commentsEnabled: true,
+    });
+  });
+
+  it("clears a goal or a unit only when asked, and refuses a race save with no name or date", () => {
+    assert.deepEqual(buildRequest(["set-race", "--name", "City 10K", "--date", "2027-03-14", "--clear", "goal-pace,units"]).body, {
+      name: "City 10K",
+      date: "2027-03-14",
+      goalPaceSecondsPerKm: null,
+      units: null,
+    });
+    assert.throws(() => buildRequest(["set-race", "--date", "2027-03-14"]), /--name and --date/);
+    assert.throws(() => buildRequest(["set-race", "--name", "X", "--date", "2027-03-14", "--clear", "notes"]), /cannot clear/);
+    assert.throws(() => buildRequest(["set-race", "--name", "X", "--date", "2027-03-14", "--units", "km", "--clear", "units"]), /both name/);
+    assert.throws(() => buildRequest(["set-race", "--name", "X", "--date", "2027-03-14", "--share-notes", "maybe"]), UsageError);
+  });
+
+  it("posts a race check-in with its note and place, and reads the race from its own path", () => {
+    const request = buildRequest(["check-in", "--note", "Feeling good", "--place", "Mile 18"]);
+    assert.equal(request.method, "POST");
+    assert.equal(request.path, "/v1/me/race/check-ins");
+    assert.deepEqual(request.body, { note: "Feeling good", place: "Mile 18" });
+    assert.equal(buildRequest(["race"]).path, "/v1/me/race");
   });
 
   it("limits the generic request to the v1 API and to known methods", () => {
@@ -113,6 +159,55 @@ describe("building a request", () => {
   it("names the commands when the command is unknown or missing", () => {
     assert.throws(() => buildRequest(["nope"]), /Unknown command/);
     assert.throws(() => buildRequest([]), /MILES_STILL_KEY/);
+  });
+
+  it("has no coach, roster, message, race-by-id or notes commands", () => {
+    for (const name of ["roster", "athlete", "athlete-messages", "athlete-comments", "save-plan", "assign-plan", "remove-plan", "delete-draft", "races", "notes", "set-notes", "clear-notes", "send-message"]) {
+      assert.equal(Object.hasOwn(COMMANDS, name), false, name);
+    }
+  });
+});
+
+describe("the commands and the API's routes", () => {
+  const ROUTES_FILE = fileURLToPath(new URL("../../../../apps/functions/src/api/routes.ts", import.meta.url));
+  const ROUTES = [...readFileSync(ROUTES_FILE, "utf-8").matchAll(/method: "(\w+)", pattern: "([^"]+)"/g)].map(([, method, pattern]) => ({ method, pattern }));
+  const routeFor = (request) => ROUTES.find(({ method, pattern }) => method === request.method && new RegExp(`^${pattern.replace(/:\w+/g, "[^/]+")}$`).test(request.path));
+
+  // One call of every command the skill has that reaches the API, with concrete values.
+  const SAMPLES = [
+    ["plan"],
+    ["set-plan", "--json", '{"startDate":"2027-03-01","workouts":[]}'],
+    ["week", "2027-03-01", "2027-03-07"],
+    ["runs", "2027-03-01", "2027-03-07"],
+    ["log-run", "2027-03-10", "--km", "8", "--duration", "44:00"],
+    ["edit-run", "2027-03-10", "abc", "--feeling", "6"],
+    ["delete-run", "2027-03-10", "abc", "--yes"],
+    ["strength", "2027-03-01", "2027-03-07"],
+    ["log-strength", "2027-03-10", "--duration", "45:00"],
+    ["edit-strength", "2027-03-10", "abc", "--zone", "2"],
+    ["delete-strength", "2027-03-10", "abc", "--yes"],
+    ["diary", "2027-03-01", "2027-03-07"],
+    ["set-diary", "2027-03-10", "--feeling", "6"],
+    ["clear-diary", "2027-03-10", "--yes"],
+    ["injuries"],
+    ["report-injury", "--title", "Calf", "--severity", "noticed", "--started-on", "2027-03-08"],
+    ["injury-update", "inj1", "--note", "Better"],
+    ["heal-injury", "inj1"],
+    ["race"],
+    ["set-race", "--name", "City 10K", "--date", "2027-03-14"],
+    ["check-in", "--note", "Good"],
+  ];
+
+  it("sends every command to a route the API has, with the same method", () => {
+    for (const argv of SAMPLES) {
+      const request = buildRequest(argv);
+      assert.ok(routeFor(request), `${argv[0]} sends ${request.method} ${request.path}, which routes.ts does not have`);
+    }
+  });
+
+  it("has a command for every route the API has", () => {
+    const reached = new Set(SAMPLES.map((argv) => routeFor(buildRequest(argv))).map((route) => `${route.method} ${route.pattern}`));
+    for (const route of ROUTES) assert.ok(reached.has(`${route.method} ${route.pattern}`), `no command reaches ${route.method} ${route.pattern}`);
   });
 });
 
@@ -161,10 +256,10 @@ describe("sending", () => {
     assert.equal(limited.retryAfter, "30");
   });
 
-  it("adds a hint to a missing-scope refusal, so a coach key is steered to roster", async () => {
+  it("adds a hint to a missing-scope refusal that says where to add the scope", async () => {
     const result = await run(["plan"], ENV, fakeFetch(403, { error: { code: "missing-scope", message: 'This key does not have the "plan:read" scope.' } }).impl);
     assert.equal(result.status, 403);
-    assert.match(result.body.error.hint, /roster/);
+    assert.match(result.body.error.hint, /Agent access/);
     assert.equal(result.body.error.code, "missing-scope");
   });
 
