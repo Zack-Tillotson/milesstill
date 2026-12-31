@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logPath, planPath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
+import { logPath, planPath, racePath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
 import { asUser, asVisitor, expectCode, seedAccount, testEnv, uuidFor, type TestEnv } from "../lib/testing";
 import { savePlan } from "./training";
 
@@ -27,6 +27,18 @@ const plan = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe("savePlan", () => {
+  it("ends the plan on race day when there is a race, whatever end the request sends", async () => {
+    const env = ownerEnv();
+    env.db.seed(racePath("ath"), { name: "Harbor Marathon", date: "2027-02-14" });
+    await savePlan.handle(asUser("ath", plan({ endDate: "2027-03-01", workouts: [] })), env.deps);
+    expect(env.db.value(planPath("ath")).endDate).toBe("2027-02-14");
+  });
+
+  it("refuses a plan whose race is dated before the plan starts", async () => {
+    const env = ownerEnv();
+    env.db.seed(racePath("ath"), { name: "Harbor Marathon", date: "2027-01-10" });
+    await expectCode(savePlan.handle(asUser("ath", plan({ workouts: [] })), env.deps), "invalid-argument");
+  });
   it("refuses a signed-in account that is not the owner, and a signed-out request", async () => {
     const env = ownerEnv();
     await expectCode(savePlan.handle(asVisitor("ath", plan({ workouts: [] })), env.deps), "permission-denied");

@@ -3,7 +3,7 @@
 import type { TrainingCallables } from "@milesstill/training/contracts";
 import { HEART_RATE_ZONES, WORKOUT_TYPES, isHeartRateZone, isValidPlanRange, type Plan, type PlannedWorkout, type RunLog } from "@milesstill/training/model";
 import { isDateKey, type DateKey } from "@milesstill/shared";
-import { logsPath, planPath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
+import { logsPath, planPath, racePath, workoutPath, workoutsPath } from "@milesstill/firebase/paths";
 import { callableDefiner } from "../lib/callable";
 import { clean, uidOf } from "../lib/accounts";
 import { invalidArgument } from "../lib/errors";
@@ -48,10 +48,15 @@ export const savePlan = define("savePlan", {
       workouts: v.requireArray(input, "workouts", { max: MAX_WORKOUTS_PER_PLAN }, parseWorkout),
     };
   },
-  run: async ({ startDate, endDate, description, workouts }, caller, deps) => {
+  run: async ({ startDate, endDate: requestedEnd, description, workouts }, caller, deps) => {
     const uid = uidOf(caller);
     const now = deps.now();
     const existing = (await deps.db.ref(planPath(uid)).get()).val() as Plan | null;
+    // The plan ends on race day (ADR-027). When there is a race, its date is the end, whatever the request says, so a stale
+    // editor cannot move the end away from the race.
+    const race = (await deps.db.ref(racePath(uid)).get()).val() as { date?: unknown } | null;
+    const endDate = typeof race?.date === "string" && isDateKey(race.date) ? race.date : requestedEnd;
+    if (endDate < startDate) throw invalidArgument("The race is dated before the plan starts. Move the race or the plan's start.");
 
     // Keyed by id in a Map, so an id such as "__proto__" cannot reach an object's prototype.
     const records = new Map<string, PlannedWorkout>();

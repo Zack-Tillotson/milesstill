@@ -16,7 +16,7 @@ import { planPath, raceCommentLimitPath, raceCommentPath, raceCommentsPath, race
 import { callableDefiner } from "../lib/callable";
 import { clean, uidOf } from "../lib/accounts";
 import type { Deps } from "../lib/deps";
-import { failedPrecondition, notFound, resourceExhausted } from "../lib/errors";
+import { failedPrecondition, invalidArgument, notFound, resourceExhausted } from "../lib/errors";
 import * as v from "../lib/validate";
 import { access } from "../policy";
 
@@ -110,6 +110,7 @@ export const saveRaceEvent = define("saveRaceEvent", {
 
     // The plan ends on race day (ADR-027). Saving a race does not make a plan: the plan's end moves only when one exists.
     const plan = (await deps.db.ref(planPath(athleteId)).get()).val() as Plan | null;
+    if (plan && race.date < plan.startDate) throw invalidArgument("The race is dated before the plan starts. Move the race or the plan's start.");
     if (plan) {
       writes[`${planPath(athleteId)}/endDate`] = race.date;
       writes[`${planPath(athleteId)}/updatedAt`] = now;
