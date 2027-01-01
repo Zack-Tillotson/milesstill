@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { attachmentPath, type Attachment } from "@milesstill/media/model";
 import type { Injury, InjuryUpdate } from "@milesstill/wellbeing";
 import { wellbeingPortsOver } from "./index";
-import { toInjuries, toInjury, toUpdates } from "./mapping";
+import { toDrinks, toInjuries, toInjury, toUpdates } from "./mapping";
 import type { WellbeingStore } from "./store";
 
-/** A store over a plain object, applying multi-path writes the way the database does. */
+/** A store over a plain object, applying multi-path writes the way the database does: a null removes the path. */
 function fakeStore(initial: Record<string, unknown> = {}) {
   const root: Record<string, unknown> = JSON.parse(JSON.stringify(initial));
   const listeners = new Set<() => void>();
@@ -17,7 +17,8 @@ function fakeStore(initial: Record<string, unknown> = {}) {
     const keys = path.split("/");
     let node = root;
     for (const key of keys.slice(0, -1)) node = (node[key] ??= {}) as Record<string, unknown>;
-    node[keys.at(-1)!] = value;
+    if (value === null) delete node[keys.at(-1)!];
+    else node[keys.at(-1)!] = value;
   };
 
   const store: WellbeingStore = {
@@ -29,9 +30,18 @@ function fakeStore(initial: Record<string, unknown> = {}) {
       send();
       return () => listeners.delete(send);
     },
+    watchRange(path, from, to, deliver) {
+      const send = () => {
+        const children = (read(path) ?? {}) as Record<string, unknown>;
+        deliver(Object.fromEntries(Object.entries(children).filter(([key]) => key >= from && key <= to)));
+      };
+      listeners.add(send);
+      send();
+      return () => listeners.delete(send);
+    },
     async write(values) {
       writes.push(values);
-      for (const [path, value] of Object.entries(values)) set(path, JSON.parse(JSON.stringify(value)));
+      for (const [path, value] of Object.entries(values)) set(path, value === null ? null : JSON.parse(JSON.stringify(value)));
       listeners.forEach((send) => send());
     },
   };
@@ -135,5 +145,67 @@ describe("reading injuries from the database", () => {
     });
     expect(history.map((u) => u.id)).toEqual(["a", "b"]);
     expect(history[0]).toMatchObject({ injuryId: "i1", note: "Tight.", attachments: [] });
+  });
+});
+
+describe("the drinks port over the database", () => {
+  it("writes one day's count, with the time it was saved, under the athlete's drinks", async () => {
+    const { store, writes, root } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).drinks;
+    await port.save("2026-12-20", 3);
+
+    expect(writes).toEqual([{ "drinks/ath1/2026-12-20": { count: 3, updatedAt: NOW } }]);
+    expect(root.drinks).toEqual({ ath1: { "2026-12-20": { count: 3, updatedAt: NOW } } });
+  });
+
+  it("keeps a day with none, as a count of zero, distinct from a day not logged", async () => {
+    const { store, root } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).drinks;
+    await port.save("2026-12-20", 0);
+    expect(toDrinks((root.drinks as any).ath1)).toEqual(new Map([["2026-12-20", 0]]));
+  });
+
+  it("clears a day by removing its record, so the day is not logged", async () => {
+    const { store, writes, root } = fakeStore({ drinks: { ath1: { "2026-12-20": { count: 3, updatedAt: 1 } } } });
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).drinks;
+    await port.save("2026-12-20", null);
+
+    expect(writes).toEqual([{ "drinks/ath1/2026-12-20": null }]);
+    expect(toDrinks((root.drinks as any).ath1).size).toBe(0);
+  });
+
+  it("refuses a count that is not a whole number from 0 to 50, before it writes", async () => {
+    const { store, writes } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).drinks;
+    for (const count of [-1, 51, 2.5, Number.NaN]) {
+      await expect(port.save("2026-12-20", count)).rejects.toThrow();
+    }
+    expect(writes).toEqual([]);
+  });
+
+  it("subscribes to the days in a range, live, and leaves out a record that is not a count", async () => {
+    const { store } = fakeStore({
+      drinks: {
+        ath1: {
+          "2026-12-18": { count: 2, updatedAt: 1 },
+          "2026-12-19": { count: 9.5, updatedAt: 1 },
+          "2026-12-20": { count: 4, updatedAt: 1 },
+          "2026-12-30": { count: 1, updatedAt: 1 },
+        },
+      },
+    });
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).drinks;
+    const seen = await new Promise<Map<string, number>>((resolve) => port.subscribe("ath1", "2026-12-19", "2026-12-28", resolve));
+    expect([...seen]).toEqual([["2026-12-20", 4]]);
+
+    const later = new Promise<Map<string, number>>((resolve) => {
+      let first = true;
+      port.subscribe("ath1", "2026-12-19", "2026-12-28", (value) => {
+        if (first) first = false;
+        else resolve(value);
+      });
+    });
+    await port.save("2026-12-21", 1);
+    expect([...(await later)].map(([date]) => date)).toEqual(["2026-12-20", "2026-12-21"]);
   });
 });

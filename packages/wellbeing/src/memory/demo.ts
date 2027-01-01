@@ -43,7 +43,18 @@ export function buildDemoWellbeing(now: Date = new Date()): Required<WellbeingSe
     { id: "u-knee-1", injuryId: knee.id, kind: "reported", severity: "noticed", note: "A twinge on downhills.", attachments: [], createdAt: at(60) },
     { id: "u-knee-2", injuryId: knee.id, kind: "healed", severity: "noticed", note: "Gone for a fortnight.", attachments: [], createdAt: at(40) },
   ];
-  return { injuries: [calf, knee], updates };
+  return { injuries: [calf, knee], updates, drinks: buildDemoDrinks(today) };
+}
+
+/** The last twelve weeks of drinks: most days logged, some left out, some with none, and the end of the week heavier. */
+function buildDemoDrinks(today: string): Record<string, number> {
+  const drinks: Record<string, number> = {};
+  for (let daysAgo = 0; daysAgo < 84; daysAgo += 1) {
+    if (daysAgo % 4 === 3) continue;
+    const slot = daysAgo % 7;
+    drinks[addDays(today, -daysAgo)] = slot === 1 || slot === 2 ? 0 : slot >= 5 ? 4 : 2;
+  }
+  return drinks;
 }
 
 /** The demo seed for the day the module loads. */

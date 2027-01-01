@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v1.3. The single-owner build: sign-in and the owner claim, the shell and routes, the plan, the race, the diary, Garmin, the functions, the rules, the agent API, and demo mode. Open items are in section 10. |
-| **Version** | 1.3 |
+| **Status** | Draft v1.4. The single-owner build: sign-in and the owner claim, the shell and routes, the plan, the race, the diary, Garmin, the functions, the rules, the agent API, and demo mode. Open items are in section 10. |
+| **Version** | 1.4 |
 | **Date** | 2026-12-31 |
 | **Requirements** | `docs/prd.md` (v0.24), `docs/features.json` |
-| **Architecture** | `docs/high-level-design.md` (v0.30; sections 5, 7, 8, 9, 10, 12 and 14a) |
+| **Architecture** | `docs/high-level-design.md` (v0.31; sections 5, 7, 8, 9, 10, 12 and 14a) |
 
 ---
 
@@ -38,7 +38,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 | `/race/?t=` | Anyone with the link | The race page for followers (V-25). | None. |
 | `/app/` | Owner | Training (`TrainingView`): the countdown to the race (`RaceCountdown`), this week's workouts, and progress (`PlanProgressSection`). | Signed out: to `/sign-in/`. Signed in without the claim: the private-site page (V-03). |
 | `/app/plan/` | Owner | The one plan, edited in place (V-17). | As `/app/`. |
-| `/app/diary/` | Owner | The diary (V-32): the days, newest first. A day's entry (V-30), its injuries (V-28), and an injury (V-29). | As `/app/`. |
+| `/app/diary/` | Owner | The diary (V-32): the days, newest first, with the drinks panel under them (V-34). A day's entry (V-30), its injuries (V-28), and an injury (V-29). | As `/app/`. |
 | `/app/log/?w=` and `?l=` | Owner | Add a run by hand (V-13), or an existing or imported run (V-14) with its notes and photos. Not in the navigation. | As `/app/`. |
 | `/app/strength/?d=` and `?s=` | Owner | Log a strength session by hand, or change one (V-33). | As `/app/`. |
 | `/app/race-day/` | Owner | The race (V-24). One race, so no query. | As `/app/`. |
@@ -160,6 +160,7 @@ The database rules are in `database.rules.json`, and the Storage rules in `stora
 | Diary (`reflections`) | The owner | The owner: one entry a day, with a feeling, a comment or photos, or any of them. |
 | Injuries | The owner | The owner: create and change, never delete. A healed injury is final. The start day and creation time are fixed. |
 | Injury updates | The owner | The owner: create only. The first entry only with a new injury, and later ones only while it is open. |
+| Drinks (`drinks`) | The owner | The owner: one count a day, set, changed or cleared. Not deleted by anyone else. |
 | Photos on a record | Described in the record. The photo itself is not readable by a client (see Storage rules). | A map of slots 0 to 3, each `{ id, path, contentType, bytes, width, height, alt? }`. The path must be `photos/{the owner's uid}/{id}`, JPEG, PNG or WebP, 5 MB at most. |
 | Notifications | The owner | The owner sets `readAt` once, then `dismissedAt` once (after `readAt`). Functions create them. The owner cannot delete. |
 | Garmin status (`garminStatus/{uid}`) | The owner | None. |
@@ -173,7 +174,7 @@ The database rules are in `database.rules.json`, and the Storage rules in `stora
 
 **Storage rules.** `storage.rules` allows one write path, `photos/{uid}/{id}`, to its own `uid` when the token holds the owner claim, for a new object up to 5 MB of type JPEG, PNG or WebP. The owner can delete. No client reads, updates or overwrites. Everything else is refused. Readers use `getAttachmentUrls` (section 11.1).
 
-**Tests.** The rules tests are in `packages/firebase/rules/`, one file per area: `database`, `owner`, `identity`, `training`, `reflections`, `injuries`, `strength`, `garmin`, `race-day`, `messaging`, `agent-keys` and `storage`. They run against the Realtime Database and Storage emulators (`pnpm test:rules`). The emulator needs JDK 21 (section 8). The owner's claim is `{ owner: true }`, and the other accounts hold no claim (`rules/helpers.ts`).
+**Tests.** The rules tests are in `packages/firebase/rules/`, one file per area: `database`, `owner`, `identity`, `training`, `reflections`, `injuries`, `drinks`, `strength`, `garmin`, `race-day`, `messaging`, `agent-keys` and `storage`. They run against the Realtime Database and Storage emulators (`pnpm test:rules`). The emulator needs JDK 21 (section 8). The owner's claim is `{ owner: true }`, and the other accounts hold no claim (`rules/helpers.ts`).
 
 ## 6. Validation
 
@@ -196,6 +197,7 @@ The database rules are in `database.rules.json`, and the Storage rules in `stora
 | Injury severity | `noticed`, `managing` or `needs-attention` | Client, rule |
 | Injury start day | A real day, not in the future (client) | Client, rule |
 | Injury update note | 1 to 2,000 characters when present | Client, rule |
+| Drinks for a day | A whole number from 0 to 50. Zero is a day with none. | Client, rule |
 | Photos on one diary entry or injury update | 4 at most (slots 0 to 3) | Client, rule |
 | Photo size | 25 MB picked; resized to 2048 px on the longest side and re-encoded as a JPEG; 5 MB at most stored | Client, Storage rule |
 | Photo type | JPEG, PNG or WebP | Storage rule, database rule |
@@ -349,6 +351,7 @@ The items below are gathered from the build notes. Each one names what needs a d
 
 **Agent API (D-124, ADR-025)**
 - Photos are not in the API. Diary entries and injury updates are written without them.
+- Drinks are not in the API. They are logged in the app only.
 - `auditLog`, `idempotency` and `rateLimits` have no cleanup job, so they grow with use.
 - The owner's own key is tried first, against the deployed `/api/v1/me/week`, before a key is used by an agent.
 - No MCP server. The same routes can carry one later.
@@ -461,6 +464,7 @@ The views are in the domain packages (`packages/<domain>/src/views/<Name>/`). Ea
 | V-31 | `DayNotesView` | Inside `DayDetail` in the week components. Not mounted by a page. | training | Notes, photos, none (shows nothing) |
 | V-32 | `DiaryView` (was `RecentNotesView`) | `/app/diary/` | training | With entries and photos, no entries, loading, error |
 | V-33 | `StrengthLogView` | `/app/strength/` | training | See its story file. Added with D-123. |
+| V-34 | `DrinksView` | Under the days, on `/app/diary/` (the list) | wellbeing | Default, nothing logged, loading, error, save fails. Log form and the four-week chart. |
 
 Shared components: `AttachmentPicker` and `AttachmentGallery` (media), `SeverityBadge` and `SeverityPicker` (wellbeing), `RunNotes` (training), which holds the run's photos, and `RaceCountdown` (training), which shows on `/app/` and on the plan editor.
 
@@ -473,7 +477,7 @@ Composition views in `apps/web/src/views/`:
 | C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | The front page advertises one runner's race: the hero, the product screens (plan, diary and race page), what is different, the facts, and the closing band. Footer links to Why Miles Still and log in. Terms and privacy are not built. |
 | C-06 | `WhyMilesStillView`, `SiteHeader` | `/why-miles-still/` and the public header | none | The story page (FR-024): the page header, the story, the beliefs, the runner's voice, the people who follow the race, and the closing band. |
 | C-07 | `PlanView` | `/app/plan/` | V-17 | The one plan, edited in place. |
-| C-08 | `DiaryView` | `/app/diary/` | V-32, V-30, V-28, V-29 | The days, and a day's entry with its injuries. |
+| C-08 | `DiaryView` | `/app/diary/` | V-32, V-34, V-30, V-28, V-29 | The days, the drinks panel under them, and a day's entry with its injuries. |
 
 The earlier composition views C-01 (the coach's athlete page) and C-05 (the check-in page) are removed. Their parts are in the views above.
 
@@ -513,3 +517,4 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-21 | 1.1 | Web app manifest, install icons and Apple icon, iOS home screen metadata, and `scripts/build-app-icons.mjs` (section 2, D-115). |
 | 2026-12-21 | 1.2 | Check-in, injuries and photos (D-116 to D-118, ADR-024). New packages `media` and `wellbeing`, Storage rules and the photo rules, `getAttachmentUrls`, the injury triggers and notices, the Health tab, and Garmin-first logging (an import takes over a matching manual log). Sections 2, 5, 6, 7, 9, 11, 12 and 13 updated. |
 | 2026-12-31 | 1.3 | The single-owner build (D-127, ADR-026, ADR-027). Access is the owner claim, read from the ID token and checked by the rules and the functions. Sections 2 (routes and the shell), 3 (the owner claim), 4 (the profile), 5 (rules by area and the Storage rules), 6 (field limits for the plan, the race and the diary), 7 (configuration and script variables), 9 (test counts for this run, and the rules tests not run), 10 (open items), 11 (callables, the import notice, the agent API routes and scopes), 12 (views, with removed views marked), and 13 (demo mode) updated. The migration has not been run against production. |
+| 2026-12-31 | 1.4 | Drinks, logged and charted (FR-028): `drinks/{uid}/{date}` with its rules, the `DrinksPort` in wellbeing, the drinks log and the last-twelve-weeks chart under the diary list (V-34), and the demo drinks. Not in the agent API. Sections 2 (the diary route), 5 (rules), 6 (field limits), 12 (views) and 13 (demo) updated. |

@@ -1,16 +1,19 @@
 // The wellbeing ports over the Realtime Database (D-116). Injuries and their history are written by the athlete, directly,
-// under the rules: an injury and its first entry in one update, and each later entry with the injury's new severity. The
-// records are built by the pure functions in @milesstill/wellbeing/model, the same ones the memory ports use.
+// under the rules: an injury and its first entry in one update, and each later entry with the injury's new severity. Drinks
+// are one count per day, written by the athlete. The records are built by the pure functions in @milesstill/wellbeing/model,
+// the same ones the memory ports use.
 import {
   healInjury,
+  isDrinkCount,
   reportInjury,
   updateInjury,
+  type DrinksPort,
   type InjuryPort,
   type WellbeingPorts,
 } from "@milesstill/wellbeing";
 import type { DataDeps } from "../data";
-import { injuriesPath, injuryPath, injuryUpdatePath, injuryUpdatesPath } from "../paths";
-import { injuryRecord, toInjuries, toInjury, toUpdates, updateRecord } from "./mapping";
+import { drinkPath, drinksPath, injuriesPath, injuryPath, injuryUpdatePath, injuryUpdatesPath } from "../paths";
+import { drinkRecord, injuryRecord, toDrinks, toInjuries, toInjury, toUpdates, updateRecord } from "./mapping";
 import { databaseStore, type WellbeingStore } from "./store";
 
 /** The wellbeing ports over a store, for the signed-in athlete `uid`. The app uses createWellbeingPorts; tests use this. */
@@ -20,6 +23,17 @@ export function wellbeingPortsOver(store: WellbeingStore, uid: string, now: () =
     if (!injury) throw new Error("That injury was not found.");
     return injury;
   }
+
+  const drinks: DrinksPort = {
+    subscribe(athleteId, from, to, onDrinks, onError) {
+      return store.watchRange(drinksPath(athleteId), from, to, (value) => onDrinks(toDrinks(value)), onError ?? (() => undefined));
+    },
+
+    async save(date, count) {
+      if (count !== null && !isDrinkCount(count)) throw new Error("Enter a whole number from 0 to 50.");
+      await store.write({ [drinkPath(uid, date)]: count === null ? null : drinkRecord(count, now()) });
+    },
+  };
 
   const injuries: InjuryPort = {
     subscribe(athleteId, onInjuries, onError) {
@@ -66,7 +80,7 @@ export function wellbeingPortsOver(store: WellbeingStore, uid: string, now: () =
       return injury;
     },
   };
-  return { injuries };
+  return { injuries, drinks };
 }
 
 /** The wellbeing ports for the signed-in athlete. Mounted by apps/web (DataProviders). */

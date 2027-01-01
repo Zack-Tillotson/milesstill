@@ -1,5 +1,7 @@
 // In-memory wellbeing ports for tests, Storybook and the demo mode. The same rules as the database adapter, because both
 // build records with the functions in model/. Reads are live: a change reaches every subscriber. Calls resolve on the next tick.
+import type { DateKey } from "@milesstill/shared";
+import { isDrinkCount } from "../model/drinks";
 import { healInjury, reportInjury, updateInjury } from "../model/injury";
 import type { Injury, InjuryUpdate } from "../model/records";
 import type { WellbeingPorts, Unsubscribe } from "../ports";
@@ -7,6 +9,8 @@ import type { WellbeingPorts, Unsubscribe } from "../ports";
 export type WellbeingSeed = {
   injuries?: Injury[];
   updates?: InjuryUpdate[];
+  /** The drinks logged per day, by date. A day left out was not logged. */
+  drinks?: Record<DateKey, number>;
 };
 
 export type WellbeingMemoryOptions = {
@@ -23,6 +27,7 @@ export function createMemoryWellbeingPorts(seed: WellbeingSeed = {}, options: We
   const athleteId = options.athleteId ?? "athlete-alex";
   let injuries: Injury[] = [...(seed.injuries ?? [])];
   let updates: InjuryUpdate[] = [...(seed.updates ?? [])];
+  let drinks = new Map<DateKey, number>(Object.entries(seed.drinks ?? {}));
   const listeners = new Set<Listener>();
   let counter = 0;
   const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++counter}`;
@@ -91,6 +96,21 @@ export function createMemoryWellbeingPorts(seed: WellbeingSeed = {}, options: We
         updates = [...updates, update];
         changed();
         return injury;
+      },
+    },
+    drinks: {
+      subscribe: (id, from, to, onDrinks, onError) =>
+        watch(
+          () => new Map([...drinks].filter(([date]) => id === athleteId && date >= from && date <= to)),
+          onDrinks,
+          onError,
+        ),
+      async save(date, count) {
+        await guard();
+        if (count !== null && !isDrinkCount(count)) throw new Error("Enter a whole number from 0 to 50.");
+        if (count === null) drinks.delete(date);
+        else drinks.set(date, count);
+        changed();
       },
     },
   };
