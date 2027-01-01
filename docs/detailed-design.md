@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v1.6. The single-owner build: sign-in and the owner claim, the shell and routes, the plan, the race, the diary, Garmin, the functions, the rules, the agent API, and demo mode. Open items are in section 10. |
-| **Version** | 1.6 |
+| **Status** | Draft v1.7. The single-owner build: sign-in and the owner claim, the shell and routes, the plan, the race, the diary, Garmin, the functions, the rules, the agent API, and demo mode. Open items are in section 10. |
+| **Version** | 1.7 |
 | **Date** | 2026-12-31 |
 | **Requirements** | `docs/prd.md` (v0.24), `docs/features.json` |
 | **Architecture** | `docs/high-level-design.md` (v0.33; sections 5, 7, 8, 9, 10, 12 and 14a) |
@@ -477,7 +477,7 @@ Composition views in `apps/web/src/views/`:
 | --- | --- | --- | --- | --- |
 | C-02 | `LogEntryView` | `/app/log/` | V-13, V-14 | Form, saved (the saved date, back to this week, add another run), imported, not found. A run's notes are saved after the run, so a notes failure never makes a second run. |
 | C-03 | `ShellView` | Every `/app/` page | V-22, V-03 | Loading, private-site page, normal shell. Sections: Training and Account. |
-| C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | The front page advertises one runner's race: the hero, the product screens (plan, diary and race page), what is different, the facts, and the closing band. Footer links to Why Miles Still and log in. Terms and privacy are not built. |
+| C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | The front page advertises one runner's race: the text-only hero, the product screens (plan, diary and race page), what is different, the facts, and the closing band. Footer links to Why Miles Still and log in. Terms and privacy are not built. |
 | C-06 | `WhyMilesStillView`, `SiteHeader` | `/why-miles-still/` and the public header | none | The story page (FR-024): the page header, the story, the beliefs, the runner's voice, the people who follow the race, and the closing band. |
 | C-07 | `PlanView` | `/app/plan/` | V-17 | The one plan, edited in place. |
 | C-08 | `DiaryView` | `/app/diary/` | V-32, V-34, V-35, V-30, V-28, V-29 | The days, the drinks and weight panels under them, and a day's entry with its injuries. |
@@ -523,3 +523,4 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-31 | 1.4 | Drinks, logged and charted (FR-028): `drinks/{uid}/{date}` with its rules, the `DrinksPort` in wellbeing, the drinks log and the last-twelve-weeks chart under the diary list (V-34), and the demo drinks. Not in the agent API. Sections 2 (the diary route), 5 (rules), 6 (field limits), 12 (views) and 13 (demo) updated. |
 | 2026-12-31 | 1.5 | Weight check-in (FR-029): `weights/{uid}/{date}` with its rules, the `WeightPort` in wellbeing, the weight log and the twelve-week line chart under the diary list (V-35), shown in lb with miles and kg with kilometres, and the demo weights. Not in the agent API. Sections 2 (the diary route), 5 (rules), 6 (field limits), 12 (views) and 13 (demo) updated. |
 | 2026-12-31 | 1.6 | Weight is entered and shown in pounds and ounces (FR-029), not by the distance unit. The stored value is still kilograms in `weights/{uid}/{date}`, now to the gram instead of 0.1 kg, so an ounce reads back exactly. The rule and existing records are unchanged. Sections 6 (field limits) and 12 (views) updated. |
+| 2026-12-31 | 1.7 | The front page's hero is text only: its Open the app button is removed, and the one action is repeated between the sections and in the closing band (`Hero` takes no action). The test counts two actions. |

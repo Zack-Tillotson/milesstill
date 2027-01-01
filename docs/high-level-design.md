@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Status** | Draft v0.33. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
-| **Version** | 0.33 |
+| **Version** | 0.34 |
 | **Date** | 2026-12-31 |
 | **Requirements** | `docs/prd.md` (v0.24), `docs/features.json` |
 | **Detailed design** | `docs/detailed-design.md` (v1.3) |
@@ -635,3 +635,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-31 | 0.32 | Weight check-in (FR-029). A supplementary part of the diary, like drinks: the `weights` record, the weight log and line chart under the list (V-35), and the domain and data tables. Shown in pounds or kilograms by the distance unit. Not in the agent API. |
 | 2026-12-31 | 0.31 | Drinks, logged per day and charted by the week (FR-028). A secondary part of the diary: the `drinks` record, the drinks panel under the list (V-34), and the domain model and data tables. Not in the agent API. |
 | 2026-12-31 | 0.30 | One owner, one site (D-127). Access is the `owner` claim alone. Roles, status, the status gate, the last-admin lock, invitations, applications, relationships, messages, run comments, coach summaries, and the coach and admin pages are removed (ADR-026, which supersedes ADR-014, ADR-015, ADR-016 and ADR-023, and amends ADR-004, ADR-005, ADR-008, ADR-017, ADR-018, ADR-021, ADR-022, ADR-024 and ADR-025). One plan and one race: `plan/{uid}` ends on race day, `race/{uid}` replaces the event list, the diary (`reflections`) takes one entry a day, notifications are for imports only, and a one-off migration moves the database (ADR-027, section 10.13). Sections 1 to 10, 12, 13, 14 and 14a updated. The migration has not been run against production. |
+| 2026-12-31 | 0.34 | The front page's hero is text only. Its Open the app button is removed; the one action is repeated between the sections and in the closing band. |
