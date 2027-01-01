@@ -1,6 +1,6 @@
 // The few database operations the wellbeing adapter needs. The real one wraps the Firebase Realtime Database; the tests use a
 // fake with the same shape, so the mapping logic (records in, records out) is tested without the emulator.
-import { get, onValue, push, ref, update, type Database } from "firebase/database";
+import { endAt, get, onValue, orderByKey, push, query, ref, startAt, update, type Database } from "firebase/database";
 
 export type WellbeingStore = {
   /** A new unique child key under a path. Writes nothing. */
@@ -9,6 +9,8 @@ export type WellbeingStore = {
   read(path: string): Promise<unknown>;
   /** The value at a path, live. Returns the unsubscribe. */
   watch(path: string, deliver: (value: unknown) => void, fail: (error: Error) => void): () => void;
+  /** The children of a path whose keys (dates) fall between `from` and `to`, both included, live. Returns the unsubscribe. */
+  watchRange(path: string, from: string, to: string, deliver: (value: unknown) => void, fail: (error: Error) => void): () => void;
   /** Writes several values in one atomic update. Keys are paths from the database root. */
   write(values: Record<string, unknown>): Promise<void>;
 };
@@ -26,6 +28,13 @@ export function databaseStore(db: Database): WellbeingStore {
     watch(path, deliver, fail) {
       return onValue(
         ref(db, path),
+        (snapshot) => deliver(snapshot.val()),
+        (error) => fail(error),
+      );
+    },
+    watchRange(path, from, to, deliver, fail) {
+      return onValue(
+        query(ref(db, path), orderByKey(), startAt(from), endAt(to)),
         (snapshot) => deliver(snapshot.val()),
         (error) => fail(error),
       );

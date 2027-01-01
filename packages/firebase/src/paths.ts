@@ -62,6 +62,10 @@ export const injuryUpdatesPath = (athleteId: string, injuryId: string) =>
 export const injuryUpdatePath = (athleteId: string, injuryId: string, updateId: string) =>
   `${injuryUpdatesPath(athleteId, injuryId)}/${id(updateId, "updateId")}`;
 
+// drinks/{athleteId}/{date}: the drinks logged for a day, for the drinks chart in the diary. Written by the athlete.
+export const drinksPath = (athleteId: string) => `drinks/${id(athleteId, "athleteId")}`;
+export const drinkPath = (athleteId: string, day: DateKey) => `${drinksPath(athleteId)}/${date(day)}`;
+
 // notifications/{uid}/{notificationId}
 export const notificationsPath = (uid: string) => `notifications/${id(uid, "uid")}`;
 

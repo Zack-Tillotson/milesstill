@@ -1,9 +1,10 @@
 // Public API of @milesstill/wellbeing. See README.md for what this package owns.
 export { WellbeingProvider, useWellbeingPorts } from "./WellbeingProvider";
-export type { InjuryPort, WellbeingPorts, Unsubscribe } from "./ports";
+export type { DrinksPort, InjuryPort, WellbeingPorts, Unsubscribe } from "./ports";
 export { createMemoryWellbeingPorts, type WellbeingMemoryOptions, type WellbeingSeed } from "./memory/createMemoryWellbeingPorts";
 export { buildDemoWellbeing, demoWellbeing, demoIds as demoWellbeingIds } from "./memory/demo";
 export { WellbeingStory } from "./memory/StoryProviders";
+export { DrinksView, type DrinksViewProps } from "./views/Drinks/DrinksView";
 export { InjuriesView, type InjuriesViewProps } from "./views/Injuries/InjuriesView";
 export { InjuryDetailView, type InjuryDetailViewProps } from "./views/InjuryDetail/InjuryDetailView";
 export { SeverityBadge } from "./components/SeverityBadge/SeverityBadge";

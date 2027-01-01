@@ -238,6 +238,19 @@
           "status": "built"
         },
         {
+          "id": "FR-028",
+          "title": "Drinks, Logged and Charted",
+          "description": "The owner can log how many alcoholic drinks they had on a day, and see the count charted by the week. It is a secondary part of the diary, not a main feature.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "The owner can log a whole number from 0 to 50 for any day in the last twelve weeks, and change or clear it. A day with nothing logged counts as 0, and the form starts at 0.",
+            "Drinks are kept apart from the diary entry and from training, so logging them never changes an entry and an entry never changes them.",
+            "The chart shows the last twelve weeks in seven-day blocks. A day with nothing logged counts as 0, so a block with no records shows 0."
+          ],
+          "source": "user_input",
+          "status": "built"
+        },
+        {
           "id": "FR-010",
           "title": "View Training Progress and Volume",
           "description": "The owner can view training progress and training volume over time.",

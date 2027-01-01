@@ -81,3 +81,38 @@ describe("the memory injury port", () => {
     await expect(injuriesOf(createMemoryWellbeingPorts({}, { reads: "fail" }))).rejects.toThrow();
   });
 });
+
+const drinksIn = (ports: ReturnType<typeof createMemoryWellbeingPorts>, from: string, to: string, athleteId = "athlete-alex") =>
+  first<Map<string, number>>((onData, onError) => ports.drinks.subscribe(athleteId, from, to, onData, onError));
+
+describe("the drinks port in memory", () => {
+  it("reads the days in a range, from the seed, and leaves out the days outside it", async () => {
+    const ports = createMemoryWellbeingPorts({ drinks: { "2026-12-01": 2, "2026-12-05": 0, "2026-12-20": 4 } });
+    expect([...(await drinksIn(ports, "2026-12-02", "2026-12-20"))]).toEqual([
+      ["2026-12-05", 0],
+      ["2026-12-20", 4],
+    ]);
+  });
+
+  it("logs a day, and clears it, and each change reaches a live reader", async () => {
+    const ports = createMemoryWellbeingPorts({});
+    await ports.drinks.save("2026-12-21", 3);
+    expect((await drinksIn(ports, "2026-12-01", "2026-12-31")).get("2026-12-21")).toBe(3);
+
+    await ports.drinks.save("2026-12-21", null);
+    expect((await drinksIn(ports, "2026-12-01", "2026-12-31")).has("2026-12-21")).toBe(false);
+  });
+
+  it("refuses a count that is not in range, and shows nothing for another athlete", async () => {
+    const ports = createMemoryWellbeingPorts({ drinks: { "2026-12-20": 4 } });
+    await expect(ports.drinks.save("2026-12-21", 51)).rejects.toThrow();
+    expect((await drinksIn(ports, "2026-12-01", "2026-12-31", "someone-else")).size).toBe(0);
+  });
+
+  it("has a few weeks of demo drinks for Alex, and none for Jo", async () => {
+    const seed = buildDemoWellbeing(new Date(2026, 11, 21, 10));
+    const ports = createMemoryWellbeingPorts(seed, { athleteId: demoIds.athlete });
+    expect((await drinksIn(ports, "2026-09-01", "2026-12-21", demoIds.athlete)).size).toBeGreaterThan(40);
+    expect((await drinksIn(ports, "2026-09-01", "2026-12-21", demoIds.secondAthlete)).size).toBe(0);
+  });
+});
