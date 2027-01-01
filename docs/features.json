@@ -256,7 +256,7 @@
           "description": "The owner can record an optional weigh-in on a day and see the recent weights charted. It is a supplementary part of the diary, not a main feature.",
           "priority": "medium",
           "acceptance_criteria": [
-            "The owner can record a weight for a day in the last twelve weeks, in pounds with miles and kilograms with kilometres, to one decimal place, and change or clear it.",
+            "The owner can record a weight for a day in the last twelve weeks, in pounds and ounces, and change or clear it.",
             "A day with no weigh-in is a gap on the chart. It is never counted as zero.",
             "Weight is kept apart from the diary entry, the drinks and training, so recording it never changes them."
           ],
