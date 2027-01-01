@@ -7,6 +7,7 @@ import { useSession } from "@milesstill/identity";
 import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { RaceCountdown, type RaceSummary } from "../../components/RaceCountdown/RaceCountdown";
 import { useAsyncValue } from "../../hooks/useData";
+import { weekStartOf } from "../../model/week";
 import { useTrainingPorts } from "../../TrainingProvider";
 import { PlanProgressSection } from "./components/PlanProgressSection";
 import { ThisWeekSection } from "./components/ThisWeekSection";
@@ -29,14 +30,22 @@ export function TrainingView({ detailHref, strengthHref, initialDate, race }: Tr
   const athleteId = session.uid;
   const plan = useAsyncValue(() => ports.plans.getPlan(athleteId), `plan|${athleteId}`);
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
+  // The week on show. This week and the plan's week strip both move it, so they are one navigation.
+  const [anchor, setAnchor] = useState<DateKey>(initialDate ?? today);
 
   return (
     <Stack gap="xl">
       <PageHeader title="Training" />
       {race ? <RaceCountdown race={race} today={today} /> : null}
-      <ThisWeekSection detailHref={detailHref} strengthHref={strengthHref} initialDate={initialDate} hasPlan={plan.data !== null && plan.data !== undefined} />
+      <ThisWeekSection
+        detailHref={detailHref}
+        strengthHref={strengthHref}
+        anchor={anchor}
+        onAnchorChange={setAnchor}
+        hasPlan={plan.data !== null && plan.data !== undefined}
+      />
       <Stack component="section" gap="md" aria-label="Progress against the plan">
-        <PlanProgressSection athleteId={athleteId} plan={plan.data} detailHref={detailHref} strengthHref={strengthHref} />
+        <PlanProgressSection athleteId={athleteId} plan={plan.data} selectedWeekStart={weekStartOf(anchor)} onSelectWeek={(week) => setAnchor(week)} />
       </Stack>
     </Stack>
   );

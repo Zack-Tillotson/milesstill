@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { ActionIcon, Button, Group, Stack, Text, Title } from "@mantine/core";
 import { EmptyState, ErrorState, LoadingState, icons } from "@milesstill/core";
-import { useSession } from "@milesstill/identity";
+import { useSession, useUnits } from "@milesstill/identity";
 import { dateKeyOf, type DateKey } from "@milesstill/shared";
+import { feelingsText, weekSummaryText } from "../../../components/PlanWeekStrip/PlanWeekStrip";
 import { useLiveValue } from "../../../hooks/useData";
 import { useStrengthSessions } from "../../../hooks/useStrengthSessions";
 import { useTrainingPorts } from "../../../TrainingProvider";
 import type { PlannedWorkout, RunLog } from "../../../model/records";
-import type { DayNotes } from "../../../model/notes";
+import { feelingByDate, type DayNotes } from "../../../model/notes";
 import { dayNotesFor } from "../../../model/notes";
+import { planWeekRows } from "../../../model/planProgress";
 import { formatWeekRange, shiftWeek, weekDays, weekRange, weekStartOf } from "../../../model/week";
 import { foldEarlier, weekEntries, type WeekEntry } from "../../../model/weekList";
 import { WeekEntryCard } from "./WeekEntryCard";
@@ -18,12 +20,11 @@ import { WeekEntryCard } from "./WeekEntryCard";
 export type ThisWeekSectionProps = {
   /** Opens a workout in full (`/app/workout/`). */
   detailHref?: (workoutId: string) => string;
-  logHref?: (workoutId: string) => string;
-  editLogHref?: (logRef: string) => string;
   /** The link to log or edit a strength session on a day (D-123). */
   strengthHref?: (date: DateKey, sessionId?: string) => string;
-  /** The day to open on. Defaults to today. */
-  initialDate?: DateKey;
+  /** The day whose week is shown. The parent owns it, so the plan's week strip can move it too. */
+  anchor: DateKey;
+  onAnchorChange: (day: DateKey) => void;
   /** Whether the athlete has a plan at all. A week with nothing in it reads differently without one. */
   hasPlan: boolean;
 };
@@ -31,12 +32,12 @@ export type ThisWeekSectionProps = {
 // The week's workouts as a list, in date order, with the week before and after (FR-008). On the current week the days
 // before today fold into one line, so today and what is coming up are first; the line opens them. Live, so a run logged on
 // another device appears here. Days with nothing planned are not listed.
-export function ThisWeekSection({ detailHref, strengthHref, initialDate, hasPlan }: ThisWeekSectionProps) {
+export function ThisWeekSection({ detailHref, strengthHref, anchor, onAnchorChange, hasPlan }: ThisWeekSectionProps) {
   const ports = useTrainingPorts();
   const session = useSession();
+  const { units } = useUnits();
   const athleteId = session.uid;
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
-  const [anchor, setAnchor] = useState<DateKey>(initialDate ?? today);
   const [showEarlier, setShowEarlier] = useState(false);
   const weekStart = weekStartOf(anchor);
   const range = weekRange(weekStart);
@@ -63,17 +64,17 @@ export function ThisWeekSection({ detailHref, strengthHref, initialDate, hasPlan
         This week
       </Title>
       <Group gap="xs" wrap="nowrap">
-        <ActionIcon variant="default" size="lg" aria-label="Previous week" onClick={() => setAnchor((day) => shiftWeek(day, -1))}>
+        <ActionIcon variant="default" size="lg" aria-label="Previous week" onClick={() => onAnchorChange(shiftWeek(anchor, -1))}>
           <icons.back aria-hidden="true" size={18} weight="bold" />
         </ActionIcon>
         <Text fw={600} size="sm" style={{ minWidth: 96, textAlign: "center" }}>
           {formatWeekRange(weekStart)}
         </Text>
-        <ActionIcon variant="default" size="lg" aria-label="Next week" onClick={() => setAnchor((day) => shiftWeek(day, 1))}>
+        <ActionIcon variant="default" size="lg" aria-label="Next week" onClick={() => onAnchorChange(shiftWeek(anchor, 1))}>
           <icons.forward aria-hidden="true" size={18} weight="bold" />
         </ActionIcon>
         {!isCurrentWeek ? (
-          <Button variant="subtle" size="sm" onClick={() => setAnchor(today)}>
+          <Button variant="subtle" size="sm" onClick={() => onAnchorChange(today)}>
             Back to this week
           </Button>
         ) : null}
@@ -114,8 +115,17 @@ export function ThisWeekSection({ detailHref, strengthHref, initialDate, hasPlan
       const folded = isCurrentWeek ? foldEarlier(entries, today) : null;
       const folding = folded !== null && folded.earlier.length > 0 && !showEarlier;
       const shown: WeekEntry[] = folding ? folded.upcoming : entries;
+      // The week in one line: what was planned, and for a week that has started, what was done.
+      const row = hasPlan ? planWeekRows(range, workouts.data ?? [], dayLogs, today, { feelingByDate: feelingByDate(dayNotes, dayLogs), includeFuture: true }).find((r) => r.weekStart === weekStart) : undefined;
+      const started = weekStart <= weekStartOf(today);
       body = (
         <Stack gap="md">
+          {row && (row.planned > 0 || row.completed > 0) ? (
+            <Text size="sm" c="dimmed">
+              {weekSummaryText(row, started, units)}
+              {started && row.feelingCount > 0 ? `. ${feelingsText(row)}` : ""}
+            </Text>
+          ) : null}
           {folded && folded.earlier.length > 0 ? (
             <Group gap="sm" wrap="wrap" align="center">
               <Text size="sm" c="dimmed">
