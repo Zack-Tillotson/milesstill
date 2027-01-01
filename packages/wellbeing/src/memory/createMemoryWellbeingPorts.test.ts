@@ -109,6 +109,13 @@ describe("the drinks port in memory", () => {
     expect((await drinksIn(ports, "2026-12-01", "2026-12-31", "someone-else")).size).toBe(0);
   });
 
+  it("keeps weight apart from drinks, with a gap for a day not weighed", async () => {
+    const ports = createMemoryWellbeingPorts({ weights: { "2026-12-01": 78.4, "2026-12-20": 77.9 } });
+    const weights = await first<Map<string, number>>((onData, onError) => ports.weight.subscribe("athlete-alex", "2026-12-02", "2026-12-31", onData, onError));
+    expect([...weights]).toEqual([["2026-12-20", 77.9]]);
+    expect((await drinksIn(ports, "2026-12-01", "2026-12-31")).size).toBe(0);
+  });
+
   it("has a few weeks of demo drinks for Alex, and none for Jo", async () => {
     const seed = buildDemoWellbeing(new Date(2026, 11, 21, 10));
     const ports = createMemoryWellbeingPorts(seed, { athleteId: demoIds.athlete });

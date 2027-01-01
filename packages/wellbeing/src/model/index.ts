@@ -2,3 +2,4 @@
 export * from "./records";
 export * from "./injury";
 export * from "./drinks";
+export * from "./weight";

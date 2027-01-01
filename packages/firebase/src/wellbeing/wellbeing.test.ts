@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { attachmentPath, type Attachment } from "@milesstill/media/model";
 import type { Injury, InjuryUpdate } from "@milesstill/wellbeing";
 import { wellbeingPortsOver } from "./index";
-import { toDrinks, toInjuries, toInjury, toUpdates } from "./mapping";
+import { toDrinks, toInjuries, toInjury, toUpdates, toWeights } from "./mapping";
 import type { WellbeingStore } from "./store";
 
 /** A store over a plain object, applying multi-path writes the way the database does: a null removes the path. */
@@ -145,6 +145,51 @@ describe("reading injuries from the database", () => {
     });
     expect(history.map((u) => u.id)).toEqual(["a", "b"]);
     expect(history[0]).toMatchObject({ injuryId: "i1", note: "Tight.", attachments: [] });
+  });
+});
+
+describe("the weight port over the database", () => {
+  it("writes one day's weight in kilograms, with the time it was saved, under the athlete's weights", async () => {
+    const { store, writes, root } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).weight;
+    await port.save("2026-12-20", 78.4);
+
+    expect(writes).toEqual([{ "weights/ath1/2026-12-20": { kg: 78.4, updatedAt: NOW } }]);
+    expect(toWeights((root.weights as any).ath1)).toEqual(new Map([["2026-12-20", 78.4]]));
+  });
+
+  it("clears a day by removing its record, so the day has no weigh-in", async () => {
+    const { store, writes, root } = fakeStore({ weights: { ath1: { "2026-12-20": { kg: 78.4, updatedAt: 1 } } } });
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).weight;
+    await port.save("2026-12-20", null);
+
+    expect(writes).toEqual([{ "weights/ath1/2026-12-20": null }]);
+    expect(toWeights((root.weights as any).ath1).size).toBe(0);
+  });
+
+  it("refuses a weight outside 20 to 300 kilograms, before it writes", async () => {
+    const { store, writes } = fakeStore();
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).weight;
+    for (const kg of [0, 19.9, 300.1, Number.NaN]) {
+      await expect(port.save("2026-12-20", kg)).rejects.toThrow();
+    }
+    expect(writes).toEqual([]);
+  });
+
+  it("subscribes to the days in a range, and leaves out a record that is not a weight", async () => {
+    const { store } = fakeStore({
+      weights: {
+        ath1: {
+          "2026-12-18": { kg: 78.4, updatedAt: 1 },
+          "2026-12-20": { kg: 77.9, updatedAt: 1 },
+          "2026-12-22": { kg: "heavy", updatedAt: 1 },
+          "2026-12-30": { kg: 77.0, updatedAt: 1 },
+        },
+      },
+    });
+    const port = wellbeingPortsOver(store, "ath1", () => NOW).weight;
+    const seen = await new Promise<Map<string, number>>((resolve) => port.subscribe("ath1", "2026-12-19", "2026-12-28", resolve));
+    expect([...seen]).toEqual([["2026-12-20", 77.9]]);
   });
 });
 

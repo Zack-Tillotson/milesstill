@@ -4,6 +4,7 @@ import type { DateKey } from "@milesstill/shared";
 import { isDrinkCount } from "../model/drinks";
 import { healInjury, reportInjury, updateInjury } from "../model/injury";
 import type { Injury, InjuryUpdate } from "../model/records";
+import { isWeightKg } from "../model/weight";
 import type { WellbeingPorts, Unsubscribe } from "../ports";
 
 export type WellbeingSeed = {
@@ -11,6 +12,8 @@ export type WellbeingSeed = {
   updates?: InjuryUpdate[];
   /** The drinks logged per day, by date. A day left out counts as 0. */
   drinks?: Record<DateKey, number>;
+  /** The weigh-ins, by date, in kilograms. A day left out has none. */
+  weights?: Record<DateKey, number>;
 };
 
 export type WellbeingMemoryOptions = {
@@ -28,6 +31,7 @@ export function createMemoryWellbeingPorts(seed: WellbeingSeed = {}, options: We
   let injuries: Injury[] = [...(seed.injuries ?? [])];
   let updates: InjuryUpdate[] = [...(seed.updates ?? [])];
   let drinks = new Map<DateKey, number>(Object.entries(seed.drinks ?? {}));
+  let weights = new Map<DateKey, number>(Object.entries(seed.weights ?? {}));
   const listeners = new Set<Listener>();
   let counter = 0;
   const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++counter}`;
@@ -110,6 +114,21 @@ export function createMemoryWellbeingPorts(seed: WellbeingSeed = {}, options: We
         if (count !== null && !isDrinkCount(count)) throw new Error("Enter a whole number from 0 to 50.");
         if (count === null) drinks.delete(date);
         else drinks.set(date, count);
+        changed();
+      },
+    },
+    weight: {
+      subscribe: (id, from, to, onWeights, onError) =>
+        watch(
+          () => new Map([...weights].filter(([date]) => id === athleteId && date >= from && date <= to)),
+          onWeights,
+          onError,
+        ),
+      async save(date, kg) {
+        await guard();
+        if (kg !== null && !isWeightKg(kg)) throw new Error("Enter a weight from 20 to 300 kg.");
+        if (kg === null) weights.delete(date);
+        else weights.set(date, kg);
         changed();
       },
     },
