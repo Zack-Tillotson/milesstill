@@ -7,15 +7,11 @@ export { createMemoryTrainingPorts, type TrainingSeed } from "./memory/memoryTra
 export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory/demo";
 
 // Views. One line each (see docs/development/views-plan.md).
-export { WeekPlanView, type WeekPlanViewProps } from "./views/WeekPlan/WeekPlanView";
 export { LogRunView, type LogRunViewProps } from "./views/LogRun/LogRunView";
 export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/ImportedRunView";
-export { ProgressView, type ProgressViewProps } from "./views/Progress/ProgressView";
 export { TrainingView, type TrainingViewProps } from "./views/Training/TrainingView";
-export { DayNotesView, type DayNotesViewProps } from "./views/DayNotes/DayNotesView";
 export { DiaryDayView, type DiaryDayViewProps } from "./views/DiaryDay/DiaryDayView";
 export { DiaryView, type DiaryViewProps } from "./views/Diary/DiaryView";
-export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
 export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
 
 // Pure rules.

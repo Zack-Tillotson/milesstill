@@ -72,3 +72,18 @@ export function weekEntries(
   }
   return entries;
 }
+
+/**
+ * Splits a week's entries into the days before today, which are folded into a line, and today onward, which are shown.
+ * The folded line counts what was done and what was missed among the earlier entries. Pure.
+ */
+export function foldEarlier(entries: readonly WeekEntry[], today: DateKey): { earlier: WeekEntry[]; upcoming: WeekEntry[]; done: number; missed: number } {
+  const earlier = entries.filter((entry) => entry.date < today);
+  const upcoming = entries.filter((entry) => entry.date >= today);
+  return {
+    earlier,
+    upcoming,
+    done: earlier.filter((entry) => entry.status === "done").length,
+    missed: earlier.filter((entry) => entry.status === "missed").length,
+  };
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DateRange } from "./records";
-import { planWeekRows, progressSeries, type PlanWorkoutLike, type ProgressLog } from "./planProgress";
+import { planWeekRows, progressSeries, weekPlanTotals, type PlanWorkoutLike, type ProgressLog } from "./planProgress";
+import { weekDays } from "./week";
 
 // A three-week plan from Monday 4 January 2027 to Sunday 24 January 2027.
 const RANGE: DateRange = { from: "2027-01-04", to: "2027-01-24" };
@@ -92,5 +93,22 @@ describe("strength workouts are not runs in the plan's progress (D-123)", () => 
     const lift: PlanWorkoutLike = { date: "2027-01-05", type: "strength" };
     const rows = planWeekRows(RANGE, [lift], [], "2027-01-12");
     expect(rows[0]).toMatchObject({ planned: 0, completed: 0 });
+  });
+});
+
+describe("weekPlanTotals", () => {
+  const week = weekDays("2027-01-04");
+
+  it("counts the workouts in the week, not rest days, and adds up their distance", () => {
+    const totals = weekPlanTotals([run("2027-01-04", 10), run("2027-01-06", 6), run("2027-01-07", 0, "rest"), run("2027-01-11", 20)], week);
+    expect(totals).toEqual({ workouts: 2, metres: 16_000 });
+  });
+
+  it("is empty for a week with nothing planned", () => {
+    expect(weekPlanTotals([run("2027-01-11", 20)], week)).toEqual({ workouts: 0, metres: 0 });
+  });
+
+  it("counts a workout with no distance, such as cross training", () => {
+    expect(weekPlanTotals([{ date: "2027-01-05", type: "cross" }], week)).toEqual({ workouts: 1, metres: 0 });
   });
 });

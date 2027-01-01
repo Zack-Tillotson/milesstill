@@ -4,12 +4,18 @@ import { renderForTest } from "../../memory/renderForTest";
 import { TrainingView } from "./TrainingView";
 
 describe("TrainingView", () => {
-  it("has one page with Progress at the top, then This week", () => {
+  it("has one page with This week first, then the progress against the plan", () => {
     const html = renderForTest(createElement(TrainingView, { logHref: (id: string) => `/app/log/?w=${id}` }));
-    const progress = html.indexOf("Progress");
     const week = html.indexOf("This week");
-    expect(progress).toBeGreaterThan(-1);
-    expect(week).toBeGreaterThan(progress);
+    const progress = html.indexOf("Progress against the plan");
+    expect(week).toBeGreaterThan(-1);
+    expect(progress).toBeGreaterThan(week);
+  });
+
+  it("does not open with the plan's description, which lives on the Plan page", () => {
+    const html = renderForTest(createElement(TrainingView, { logHref: (id: string) => `/app/log/?w=${id}` }));
+    expect(html).not.toContain("You have no plan yet.");
+    expect(html).not.toContain('id="progress-heading"');
   });
 
   it("shows the loading state for the week before the data arrives", () => {

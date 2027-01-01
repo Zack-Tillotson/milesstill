@@ -12,7 +12,7 @@ import type { PlannedWorkout, RunLog } from "../../../model/records";
 import type { DayNotes } from "../../../model/notes";
 import { dayNotesFor } from "../../../model/notes";
 import { formatWeekRange, shiftWeek, weekDays, weekRange, weekStartOf } from "../../../model/week";
-import { weekEntries } from "../../../model/weekList";
+import { foldEarlier, weekEntries, type WeekEntry } from "../../../model/weekList";
 import { WeekEntryCard } from "./WeekEntryCard";
 
 export type ThisWeekSectionProps = {
@@ -26,7 +26,8 @@ export type ThisWeekSectionProps = {
   hasPlan: boolean;
 };
 
-// The week's workouts as a list, in date order, with the week before and after (FR-008). Live, so a run logged on
+// The week's workouts as a list, in date order, with the week before and after (FR-008). On the current week the days
+// before today fold into one line, so today and what is coming up are first; the line opens them. Live, so a run logged on
 // another device appears here. Days with nothing planned are not listed.
 export function ThisWeekSection({ logHref, editLogHref, strengthHref, initialDate, hasPlan }: ThisWeekSectionProps) {
   const ports = useTrainingPorts();
@@ -34,6 +35,7 @@ export function ThisWeekSection({ logHref, editLogHref, strengthHref, initialDat
   const athleteId = session.uid;
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
   const [anchor, setAnchor] = useState<DateKey>(initialDate ?? today);
+  const [showEarlier, setShowEarlier] = useState(false);
   const weekStart = weekStartOf(anchor);
   const range = weekRange(weekStart);
   const isCurrentWeek = weekStart === weekStartOf(today);
@@ -106,21 +108,41 @@ export function ThisWeekSection({ logHref, editLogHref, strengthHref, initialDat
         />
       );
     } else {
+      // Only the current week folds. A past week is read whole, and a week ahead has no earlier days to fold.
+      const folded = isCurrentWeek ? foldEarlier(entries, today) : null;
+      const folding = folded !== null && folded.earlier.length > 0 && !showEarlier;
+      const shown: WeekEntry[] = folding ? folded.upcoming : entries;
       body = (
-        <Stack component="ul" gap="md" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {entries.map((entry) => (
-            <li key={entry.key}>
-              <WeekEntryCard
-                athleteId={athleteId}
-                entry={entry}
-                logHref={logHref}
-                editLogHref={editLogHref}
-                strengthHref={strengthHref}
-                notes={dayNotesFor(entry.date, dayNotes, dayLogs)}
-                onSaveNotes={(value) => ports.diary.save(athleteId, entry.date, value)}
-              />
-            </li>
-          ))}
+        <Stack gap="md">
+          {folded && folded.earlier.length > 0 ? (
+            <Group gap="sm" wrap="wrap" align="center">
+              <Text size="sm" c="dimmed">
+                Earlier this week: {folded.done} done, {folded.missed} missed
+              </Text>
+              <Button variant="subtle" size="compact-sm" aria-expanded={showEarlier} onClick={() => setShowEarlier((open) => !open)}>
+                {showEarlier ? "Hide earlier days" : "Show earlier days"}
+              </Button>
+            </Group>
+          ) : null}
+          {shown.length === 0 ? (
+            <Text c="dimmed">Nothing else is planned for the rest of this week.</Text>
+          ) : (
+            <Stack component="ul" gap="md" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {shown.map((entry) => (
+                <li key={entry.key}>
+                  <WeekEntryCard
+                    athleteId={athleteId}
+                    entry={entry}
+                    logHref={logHref}
+                    editLogHref={editLogHref}
+                    strengthHref={strengthHref}
+                    notes={dayNotesFor(entry.date, dayNotes, dayLogs)}
+                    onSaveNotes={(value) => ports.diary.save(athleteId, entry.date, value)}
+                  />
+                </li>
+              ))}
+            </Stack>
+          )}
         </Stack>
       );
     }

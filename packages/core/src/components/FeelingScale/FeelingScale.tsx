@@ -6,6 +6,27 @@ import { Num } from "../Num/Num";
 import { nextRadioIndex } from "../../utils/roving";
 
 const OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+type Option = (typeof OPTIONS)[number];
+
+// What each number means, in words. 5 is a typical day: below it a bad day, above it a good one.
+const CAPTIONS: Record<Option, string> = {
+  1: "Awful day",
+  2: "Very bad day",
+  3: "Bad day",
+  4: "Below typical",
+  5: "Typical day",
+  6: "Above typical",
+  7: "Good day",
+  8: "Very good day",
+  9: "Great day",
+  10: "Best day",
+};
+
+/** "7 · Good day": the number and what it means. Empty before a choice. */
+export function feelingCaption(value: number | null): string {
+  if (value === null) return "";
+  return `${value} · ${CAPTIONS[value as Option]}`;
+}
 
 type Props = {
   /** 1 to 10, or null before the athlete chooses. */
@@ -15,9 +36,11 @@ type Props = {
   error?: string;
 };
 
-// How hard a run felt, from 1 (easy) to 10 (hard). A radio group: Tab reaches the selection, arrow keys move it.
+// How a day or a run felt, from 1 (awful) to 10 (best). 5 is typical, and the scale says so. The chosen number is named in
+// words too, so the meaning does not rest on position alone. A radio group: Tab reaches the selection, arrow keys move it.
 export function FeelingScale({ value, onChange, label = "How did it feel?", error }: Props) {
   const labelId = useId();
+  const hintId = useId();
   const errorId = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   // The one option in the tab order: the selection, or the first option when nothing is chosen.
@@ -36,13 +59,10 @@ export function FeelingScale({ value, onChange, label = "How did it feel?", erro
       <Text id={labelId} fw={600}>
         {label}
       </Text>
-      <SimpleGrid
-        role="radiogroup"
-        aria-labelledby={labelId}
-        aria-describedby={error ? errorId : undefined}
-        cols={{ base: 5, xs: 10 }}
-        spacing={6}
-      >
+      <Text id={hintId} size="sm" c="dimmed">
+        5 is a typical day. Below it is a bad day, above it a good one.
+      </Text>
+      <SimpleGrid role="radiogroup" aria-labelledby={labelId} aria-describedby={error ? `${hintId} ${errorId}` : hintId} cols={10} spacing={4}>
         {OPTIONS.map((option, index) => {
           const selected = value === option;
           return (
@@ -53,8 +73,9 @@ export function FeelingScale({ value, onChange, label = "How did it feel?", erro
               }}
               role="radio"
               aria-checked={selected}
+              aria-label={`${option}, ${CAPTIONS[option]}`}
               tabIndex={index === tabStop ? 0 : -1}
-              variant={selected ? "filled" : "default"}
+              variant={selected ? "filled" : option === 5 ? "light" : "default"}
               px={0}
               onClick={() => onChange(option)}
               onKeyDown={(event) => onKeyDown(event, index)}
@@ -65,9 +86,14 @@ export function FeelingScale({ value, onChange, label = "How did it feel?", erro
         })}
       </SimpleGrid>
       <Text component="div" size="sm" c="dimmed" style={{ display: "flex", justifyContent: "space-between" }}>
-        <span>Easy</span>
-        <span>Hard</span>
+        <span>Bad day</span>
+        <span>Great day</span>
       </Text>
+      {value !== null ? (
+        <Text size="sm" fw={600} role="status">
+          <Num>{feelingCaption(value)}</Num>
+        </Text>
+      ) : null}
       {error ? (
         <Text id={errorId} size="sm" c="error">
           {error}

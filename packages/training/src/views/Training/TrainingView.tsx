@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Stack, Title } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { PageHeader } from "@milesstill/core";
 import { useSession } from "@milesstill/identity";
 import { dateKeyOf, type DateKey } from "@milesstill/shared";
@@ -21,8 +21,8 @@ export type TrainingViewProps = {
   race?: RaceSummary | null;
 };
 
-// The owner's training on one page (FR-008, FR-010): the countdown to the race, progress over the whole plan, then this
-// week's workouts as a list.
+// The owner's training on one page (FR-008, FR-010). The week comes first, because it is what the owner opens the page
+// for: today and what is coming up. The plan's progress follows it. The plan's description is on the Plan page, not here.
 export function TrainingView({ logHref, editLogHref, strengthHref, initialDate, race }: TrainingViewProps) {
   const ports = useTrainingPorts();
   const session = useSession();
@@ -32,14 +32,8 @@ export function TrainingView({ logHref, editLogHref, strengthHref, initialDate, 
 
   return (
     <Stack gap="xl">
-      <PageHeader title="Training" description={plan.data ? plan.data.description : plan.loading ? undefined : "You have no plan yet."} />
+      <PageHeader title="Training" />
       {race ? <RaceCountdown race={race} today={today} /> : null}
-      <Stack component="section" gap="md" aria-labelledby="progress-heading">
-        <Title order={2} id="progress-heading" size="h2">
-          Progress
-        </Title>
-        <PlanProgressSection athleteId={athleteId} plan={plan.data} logHref={logHref} editLogHref={editLogHref} strengthHref={strengthHref} />
-      </Stack>
       <ThisWeekSection
         logHref={logHref}
         editLogHref={editLogHref}
@@ -47,6 +41,9 @@ export function TrainingView({ logHref, editLogHref, strengthHref, initialDate, 
         initialDate={initialDate}
         hasPlan={plan.data !== null && plan.data !== undefined}
       />
+      <Stack component="section" gap="md" aria-label="Progress against the plan">
+        <PlanProgressSection athleteId={athleteId} plan={plan.data} logHref={logHref} editLogHref={editLogHref} strengthHref={strengthHref} />
+      </Stack>
     </Stack>
   );
 }

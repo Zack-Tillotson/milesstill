@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Alert, Box, Button, Group, Paper, Stack, Text } from "@mantine/core";
-import { icons } from "@milesstill/core";
-import { isDateKey } from "@milesstill/shared";
-import { formatDayMonth, formatWeekRange, weekdayLabel } from "../../../model/week";
+import { formatDistance, icons, type DistanceUnit } from "@milesstill/core";
+import { useUnits } from "@milesstill/identity";
+import { isDateKey, type DateKey } from "@milesstill/shared";
+import { formatDayMonth, formatWeekRange, weekdayLabel, weekDays } from "../../../model/week";
 import { planWeeks, workoutsOn } from "../../../model/planGrid";
+import { weekPlanTotals } from "../../../model/planProgress";
 import type { DateRange } from "../../../model/records";
 import type { EditorWorkout, WorkoutErrors } from "../../../model/planForm";
 import type { WorkoutInput } from "../../../model/planEditor";
@@ -27,10 +29,20 @@ type Props = {
 
 type Dialog = { mode: "add"; date: string } | { mode: "edit"; workout: EditorWorkout };
 
+// "3 workouts, 24.0 km planned", or "Nothing planned", for the week's days. Rest days are not workouts.
+function weekTotalsText(workouts: readonly EditorWorkout[], days: readonly DateKey[], unit: DistanceUnit): string {
+  const planned = workouts.filter((w) => isDateKey(w.date)).map((w) => ({ date: w.date as DateKey, type: w.type, distanceMetres: w.distanceMetres }));
+  const totals = weekPlanTotals(planned, days);
+  if (totals.workouts === 0) return "Nothing planned";
+  const count = `${totals.workouts} ${totals.workouts === 1 ? "workout" : "workouts"}`;
+  return totals.metres > 0 ? `${count}, ${formatDistance(totals.metres, unit)} planned` : count;
+}
+
 // The plan's weeks, one block per week, with a day per row (FR-005). A workout is added to a day, edited in the
 // dialog, and removed from there. Workouts that do not fall on a day of the plan are listed below the weeks.
 export function WeekStructureEditor({ range, workouts, errors, showErrors, onSave, onRemove }: Props) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const { units } = useUnits();
 
   const weeks = range ? planWeeks(range) : [];
   const gridDays = new Set(weeks.flatMap((week) => week.days.map((day) => day.date)));
@@ -75,9 +87,14 @@ export function WeekStructureEditor({ range, workouts, errors, showErrors, onSav
       {weeks.map((week, index) => (
         <Paper key={week.weekStart} component="section" withBorder radius="md" p="sm" aria-label={`Week ${index + 1}, ${formatWeekRange(week.weekStart)}`}>
           <Stack gap="sm">
-            <Text fw={700} size="sm">
-              Week {index + 1}, {formatWeekRange(week.weekStart)}
-            </Text>
+            <Stack gap={2}>
+              <Text fw={700} size="sm">
+                Week {index + 1}, {formatWeekRange(week.weekStart)}
+              </Text>
+              <Text size="sm" c="dimmed">
+                {weekTotalsText(workouts, weekDays(week.weekStart), units)}
+              </Text>
+            </Stack>
             {week.days.map((day) => {
               const items = workoutsOn(workouts, day.date);
               return (
