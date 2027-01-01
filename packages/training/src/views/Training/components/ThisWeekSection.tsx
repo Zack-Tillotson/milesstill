@@ -16,6 +16,8 @@ import { foldEarlier, weekEntries, type WeekEntry } from "../../../model/weekLis
 import { WeekEntryCard } from "./WeekEntryCard";
 
 export type ThisWeekSectionProps = {
+  /** Opens a workout in full (`/app/workout/`). */
+  detailHref?: (workoutId: string) => string;
   logHref?: (workoutId: string) => string;
   editLogHref?: (logRef: string) => string;
   /** The link to log or edit a strength session on a day (D-123). */
@@ -29,7 +31,7 @@ export type ThisWeekSectionProps = {
 // The week's workouts as a list, in date order, with the week before and after (FR-008). On the current week the days
 // before today fold into one line, so today and what is coming up are first; the line opens them. Live, so a run logged on
 // another device appears here. Days with nothing planned are not listed.
-export function ThisWeekSection({ logHref, editLogHref, strengthHref, initialDate, hasPlan }: ThisWeekSectionProps) {
+export function ThisWeekSection({ detailHref, strengthHref, initialDate, hasPlan }: ThisWeekSectionProps) {
   const ports = useTrainingPorts();
   const session = useSession();
   const athleteId = session.uid;
@@ -130,15 +132,7 @@ export function ThisWeekSection({ logHref, editLogHref, strengthHref, initialDat
             <Stack component="ul" gap="md" style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {shown.map((entry) => (
                 <li key={entry.key}>
-                  <WeekEntryCard
-                    athleteId={athleteId}
-                    entry={entry}
-                    logHref={logHref}
-                    editLogHref={editLogHref}
-                    strengthHref={strengthHref}
-                    notes={dayNotesFor(entry.date, dayNotes, dayLogs)}
-                    onSaveNotes={(value) => ports.diary.save(athleteId, entry.date, value)}
-                  />
+                  <WeekEntryCard entry={entry} detailHref={detailHref} strengthHref={strengthHref} notes={dayNotesFor(entry.date, dayNotes, dayLogs)} />
                 </li>
               ))}
             </Stack>

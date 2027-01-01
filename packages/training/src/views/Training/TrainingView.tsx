@@ -12,8 +12,8 @@ import { PlanProgressSection } from "./components/PlanProgressSection";
 import { ThisWeekSection } from "./components/ThisWeekSection";
 
 export type TrainingViewProps = {
-  logHref?: (workoutId: string) => string;
-  editLogHref?: (logRef: string) => string;
+  /** Opens a workout in full (`/app/workout/`). */
+  detailHref?: (workoutId: string) => string;
   /** The link to log or edit a strength session on a day (D-123). */
   strengthHref?: (date: DateKey, sessionId?: string) => string;
   initialDate?: DateKey;
@@ -23,7 +23,7 @@ export type TrainingViewProps = {
 
 // The owner's training on one page (FR-008, FR-010). The week comes first, because it is what the owner opens the page
 // for: today and what is coming up. The plan's progress follows it. The plan's description is on the Plan page, not here.
-export function TrainingView({ logHref, editLogHref, strengthHref, initialDate, race }: TrainingViewProps) {
+export function TrainingView({ detailHref, strengthHref, initialDate, race }: TrainingViewProps) {
   const ports = useTrainingPorts();
   const session = useSession();
   const athleteId = session.uid;
@@ -34,15 +34,9 @@ export function TrainingView({ logHref, editLogHref, strengthHref, initialDate, 
     <Stack gap="xl">
       <PageHeader title="Training" />
       {race ? <RaceCountdown race={race} today={today} /> : null}
-      <ThisWeekSection
-        logHref={logHref}
-        editLogHref={editLogHref}
-        strengthHref={strengthHref}
-        initialDate={initialDate}
-        hasPlan={plan.data !== null && plan.data !== undefined}
-      />
+      <ThisWeekSection detailHref={detailHref} strengthHref={strengthHref} initialDate={initialDate} hasPlan={plan.data !== null && plan.data !== undefined} />
       <Stack component="section" gap="md" aria-label="Progress against the plan">
-        <PlanProgressSection athleteId={athleteId} plan={plan.data} logHref={logHref} editLogHref={editLogHref} strengthHref={strengthHref} />
+        <PlanProgressSection athleteId={athleteId} plan={plan.data} detailHref={detailHref} strengthHref={strengthHref} />
       </Stack>
     </Stack>
   );

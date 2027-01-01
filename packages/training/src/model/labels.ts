@@ -1,5 +1,6 @@
 // Words for the stored codes. The product says "run" and "athlete", and never "trainer".
 import type { HeartRateZone, LogSource, WorkoutType } from "./records";
+import type { DayStatus } from "./status";
 
 export const WORKOUT_TYPE_LABELS: Record<WorkoutType, string> = {
   easy: "Easy run",
@@ -11,6 +12,14 @@ export const WORKOUT_TYPE_LABELS: Record<WorkoutType, string> = {
   rest: "Rest",
   cross: "Cross training",
   strength: "Strength",
+};
+
+export const DAY_STATUS_LABELS: Record<DayStatus, string> = {
+  done: "Done",
+  missed: "Missed",
+  today: "Today",
+  planned: "Planned",
+  rest: "Rest",
 };
 
 export const LOG_SOURCE_LABELS: Record<LogSource, string> = {

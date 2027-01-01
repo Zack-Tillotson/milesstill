@@ -10,6 +10,7 @@ export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory
 export { LogRunView, type LogRunViewProps } from "./views/LogRun/LogRunView";
 export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/ImportedRunView";
 export { TrainingView, type TrainingViewProps } from "./views/Training/TrainingView";
+export { WorkoutDetailView, type WorkoutDetailViewProps } from "./views/WorkoutDetail/WorkoutDetailView";
 export { DiaryDayView, type DiaryDayViewProps } from "./views/DiaryDay/DiaryDayView";
 export { DiaryView, type DiaryViewProps } from "./views/Diary/DiaryView";
 export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
@@ -44,6 +45,7 @@ export {
 } from "./model/records";
 export { trainingCallableNames, type PlanInput, type PlannedWorkoutInput, type TrainingCallables } from "./contracts";
 export { DAY_STATUSES, dayStatusFor, weekStatusFor, type DayStatus } from "./model/status";
+export { CUT_SHORT_BELOW, ON_PLAN_TOLERANCE, comparePlan, type PlanComparison, type PlanVerdict } from "./model/compare";
 export { STRENGTH_LIMITS, newManualStrengthSession, strengthDayStatus, validateStrengthInput, type StrengthErrors, type StrengthInput } from "./model/strength";
 export { editStrengthSession, newStrengthSession, type StrengthCreateInput, type StrengthPatch } from "./model/strengthLog";
 export { isStrengthEntry, weekEntries, type WeekEntry } from "./model/weekList";
