@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Box } from "@mantine/core";
+import type { DateKey } from "@milesstill/shared";
 import { PlanProgressSection } from "./PlanProgressSection";
 import { TrainingStory } from "../../../memory/StoryProviders";
 import { createMemoryTrainingPorts } from "../../../memory/memoryTraining";
@@ -12,12 +13,10 @@ type Args = {
   ports: TrainingPorts;
   plan: Plan | null;
   athleteId: string;
-  logHref?: (workoutId: string) => string;
-  editLogHref?: (logRef: string) => string;
+  selectedWeekStart: DateKey;
+  onSelectWeek: (weekStart: DateKey) => void;
 };
 
-const logHref = (workoutId: string) => `/app/log/?w=${encodeURIComponent(workoutId)}`;
-const editLogHref = (ref: string) => `/app/log/?l=${encodeURIComponent(ref)}`;
 
 /** The ports and the plan for a 26-week plan, with today at a given point in it. */
 function atPosition(position: PlanPosition): Pick<Args, "ports" | "plan"> {
@@ -28,7 +27,7 @@ function atPosition(position: PlanPosition): Pick<Args, "ports" | "plan"> {
 const meta = {
   title: "Training/Views/Plan progress",
   component: PlanProgressSection,
-  args: { ...atPosition(LONG_PLAN_POSITIONS.justStarted), athleteId: demoIds.athlete, logHref, editLogHref },
+  args: { ...atPosition(LONG_PLAN_POSITIONS.justStarted), athleteId: demoIds.athlete, selectedWeekStart: "2026-12-28", onSelectWeek: () => undefined },
   argTypes: {
     ports: { control: false, table: { disable: true } },
     plan: { control: false, table: { disable: true } },

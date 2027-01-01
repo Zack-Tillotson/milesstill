@@ -1,33 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { Stack, Text } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { EmptyState, ErrorState, LoadingState, icons } from "@milesstill/core";
+import { useUnits } from "@milesstill/identity";
 import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useLiveValue } from "../../../hooks/useData";
-import { useStrengthSessions } from "../../../hooks/useStrengthSessions";
 import { useTrainingPorts } from "../../../TrainingProvider";
 import { PlanProgressChart } from "../../../components/PlanProgressChart/PlanProgressChart";
-import { PlanWeekCalendar } from "../../../components/PlanWeekCalendar/PlanWeekCalendar";
+import { PlanWeekStrip } from "../../../components/PlanWeekStrip/PlanWeekStrip";
 import type { Plan, PlannedWorkout, RunLog } from "../../../model/records";
-import { planWeekRows, progressSeries, type PlanWeekRow } from "../../../model/planProgress";
-import { weekEntries } from "../../../model/weekList";
-import { dayNotesFor, feelingByDate, type DayNotes } from "../../../model/notes";
-import { weekDays } from "../../../model/week";
-import { WeekEntryCard } from "./WeekEntryCard";
-import { useUnits } from "@milesstill/identity";
+import { planWeekRows, progressSeries } from "../../../model/planProgress";
+import { feelingByDate, type DayNotes } from "../../../model/notes";
 
 export type PlanProgressSectionProps = {
   athleteId: string;
   plan: Plan | null | undefined;
-  logHref?: (workoutId: string) => string;
-  editLogHref?: (logRef: string) => string;
-  strengthHref?: (date: DateKey, sessionId?: string) => string;
+  /** The week This week is showing. The strip marks it. */
+  selectedWeekStart: DateKey;
+  /** Shows a week in This week. The strip and This week are one navigation. */
+  onSelectWeek: (weekStart: DateKey) => void;
 };
 
-// The athlete's progress over the whole plan (FR-010): a graph of planned against completed distance by week, and a
-// calendar of the weeks, latest first. Opening a week shows its workouts.
-export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, strengthHref }: PlanProgressSectionProps) {
+// The athlete's progress over the whole plan (FR-010): the graph of planned against completed distance, and the plan's weeks
+// in a strip. Choosing a week shows it in This week, where its workouts are. The strip runs to the end of the plan, so the
+// weeks ahead can be looked at as well as the ones done.
+export function PlanProgressSection({ athleteId, plan, selectedWeekStart, onSelectWeek }: PlanProgressSectionProps) {
   const { units } = useUnits();
   const ports = useTrainingPorts();
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
@@ -42,13 +40,10 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
     (onData, onError) => (range ? ports.logs.subscribeLogs(athleteId, range.from, range.to, onData, onError) : () => undefined),
     `plan-logs|${athleteId}|${planKey}`,
   );
-
   const notes = useLiveValue<Map<DateKey, DayNotes>>(
     (onData, onError) => (range ? ports.diary.subscribe(athleteId, range.from, range.to, onData, onError) : () => undefined),
     `plan-diary|${athleteId}|${planKey}`,
   );
-  // Strength is an extra: if it cannot be read, the progress still shows the runs (see useStrengthSessions).
-  const sessions = useStrengthSessions(athleteId, range, "plan");
 
   if (!plan || !range) {
     return (
@@ -59,7 +54,7 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
       />
     );
   }
-  if (workouts.loading || logs.loading || notes.loading || sessions.loading) return <LoadingState label="Loading your progress" />;
+  if (workouts.loading || logs.loading || notes.loading) return <LoadingState label="Loading your progress" />;
   if (workouts.error || logs.error || notes.error) {
     return (
       <ErrorState
@@ -77,43 +72,12 @@ export function PlanProgressSection({ athleteId, plan, logHref, editLogHref, str
   const done = logs.data ?? [];
   const series = progressSeries(range, planned, done, today);
   const dayNotes = notes.data ?? new Map<DateKey, DayNotes>();
-  const rows = planWeekRows(range, planned, done, today, { feelingByDate: feelingByDate(dayNotes, done) });
-
-  const renderWeek = (row: PlanWeekRow) => {
-    const days = weekDays(row.weekStart);
-    const weekPlanned = planned.filter((w) => days.includes(w.date));
-    const weekDone = done.filter((l) => days.includes(l.date));
-    const weekSessions = sessions.sessions.filter((s) => days.includes(s.date));
-    const entries = weekEntries(weekPlanned, weekDone, days, today, weekSessions);
-    if (entries.length === 0) return <Text c="dimmed">Nothing was planned for this week.</Text>;
-    return (
-      <Stack gap="md" pt="sm">
-        {entries.map((entry) => (
-          <WeekEntryCard
-            athleteId={athleteId}
-            key={entry.key}
-            entry={entry}
-            logHref={logHref}
-            editLogHref={editLogHref}
-            strengthHref={strengthHref}
-            notes={dayNotesFor(entry.date, dayNotes, done)}
-            onSaveNotes={(value) => ports.diary.save(athleteId, entry.date, value)}
-          />
-        ))}
-      </Stack>
-    );
-  };
+  const rows = planWeekRows(range, planned, done, today, { feelingByDate: feelingByDate(dayNotes, done), includeFuture: true });
 
   return (
     <Stack gap="lg">
       <PlanProgressChart series={series} showActual unit={units} label="Planned and completed distance over the plan" />
-      <Stack gap="sm">
-        <Text component="h3" fw={700} m={0}>
-          By week
-        </Text>
-        <PlanWeekCalendar rows={rows} showActual unit={units} renderWeek={renderWeek} />
-      </Stack>
+      <PlanWeekStrip rows={rows} selectedWeekStart={selectedWeekStart} onSelect={onSelectWeek} showActual unit={units} />
     </Stack>
   );
 }
-

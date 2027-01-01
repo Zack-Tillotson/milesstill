@@ -5,37 +5,51 @@ import { WeekEntryCard } from "./WeekEntryCard";
 import type { PlannedWorkout, RunLog } from "../../../model/records";
 import type { WeekEntry } from "../../../model/weekList";
 
-const workout: PlannedWorkout = { id: "w1", athleteId: "ath", date: "2027-01-05", title: "Easy run", type: "easy", distanceMetres: 8000, durationSeconds: 2700 };
+const workout: PlannedWorkout = { id: "w1", athleteId: "ath", date: "2027-01-05", title: "Easy run", type: "easy", distanceMetres: 8000, durationSeconds: 2700, zone: 2 };
 const garminLog: RunLog = {
   id: "g1", athleteId: "ath", date: "2027-01-05", source: "garmin", distanceMetres: 8100, durationSeconds: 2680,
   externalId: "x", original: { distanceMetres: 8100, durationSeconds: 2680 }, createdAt: 1, updatedAt: 1,
 };
 const entry = (overrides: Partial<WeekEntry> = {}): WeekEntry => ({ key: "k", date: "2027-01-05", workout, logs: [], sessions: [], status: "today", ...overrides });
-const card = (e: WeekEntry, props: object = {}) =>
-  renderForTest(createElement(WeekEntryCard, { athleteId: "ath", entry: e, logHref: (id: string) => `/app/log/?w=${id}`, onSaveNotes: async () => undefined, ...props }));
+const detailHref = (id: string) => `/app/workout/?w=${id}`;
+const card = (e: WeekEntry, props: object = {}) => renderForTest(createElement(WeekEntryCard, { entry: e, detailHref, ...props }));
 
 describe("WeekEntryCard", () => {
-  it("offers adding a run by hand as a quiet link, not a button, because the run is expected from Garmin", () => {
+  it("opens the workout in full from the title and from a link, and keeps the run actions off the card", () => {
     const html = card(entry());
-    expect(html).toContain("Add this run by hand");
-    expect(html).toContain('href="/app/log/?w=w1"');
-    expect(html).not.toContain("Log this run");
-    expect(html).not.toMatch(/<button[^>]*>[^<]*Add this run by hand/);
+    expect(html).toContain('href="/app/workout/?w=w1"');
+    expect(html).toContain("Open workout");
+    expect(html).not.toContain("Add this run by hand");
+    expect(html).not.toContain("Edit this run");
+    expect(html).not.toContain("How did it feel?");
   });
 
-  it("does not offer it once a run is there, or for a rest day", () => {
-    expect(card(entry({ logs: [garminLog], status: "done" }))).not.toContain("by hand");
-    expect(card(entry({ workout: { ...workout, type: "rest" } }))).not.toContain("by hand");
+  it("shows what is planned, in one line, for a run that has not happened", () => {
+    const html = card(entry());
+    expect(html).toContain("Plan: ");
+    expect(html).toContain("Z2 Easy");
   });
 
-  it("leads with how it felt for a run that is due, so the athlete can say how it went before it arrives", () => {
-    const html = card(entry(), { onSaveNotes: async () => undefined });
-    expect(html).toContain("How it felt");
-    expect(html).toContain("The run is not imported yet");
+  it("says in one line whether a run matched its plan", () => {
+    const html = card(entry({ logs: [garminLog], status: "done" }));
+    expect(html).toContain("Ran ");
+    expect(html).toContain("On plan");
   });
 
-  it("says where a logged run came from", () => {
-    expect(card(entry({ logs: [garminLog], status: "done" }))).toContain("From Garmin");
+  it("calls a run that stops well short cut short", () => {
+    const short: RunLog = { ...garminLog, distanceMetres: 3000, durationSeconds: 1000 };
+    expect(card(entry({ logs: [short], status: "done" }))).toContain("Cut short");
+  });
+
+  it("only notes a different heart-rate zone, softly, and leaves the verdict alone", () => {
+    const html = card(entry({ logs: [{ ...garminLog, zone: 3 }], status: "done" }));
+    expect(html).toContain("On plan");
+    expect(html).toContain("The plan had zone 2");
+    expect(card(entry({ logs: [{ ...garminLog, zone: 2 }], status: "done" }))).not.toContain("The plan had zone");
+  });
+
+  it("shows how the day felt, read only, with the scale's words", () => {
+    expect(card(entry({ logs: [garminLog], status: "done" }), { notes: { feeling: 7 } })).toContain("7 · Good day");
   });
 });
 

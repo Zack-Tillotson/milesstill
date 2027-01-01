@@ -48,7 +48,7 @@ export function RaceEditorView({ raceUrlFor }: RaceEditorViewProps) {
         </>
       ) : (
         <Text c="dimmed" size="sm">
-          Check-ins and comments appear here once the race is saved.
+          Updates and comments appear here once the race is saved.
         </Text>
       )}
     </Stack>

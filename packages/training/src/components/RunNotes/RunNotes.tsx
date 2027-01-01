@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Alert, Button, Group, Stack, Text, Textarea } from "@mantine/core";
-import { FeelingScale, Num } from "@milesstill/core";
+import { FeelingScale, Num, feelingCaption } from "@milesstill/core";
 import { AttachmentGallery, AttachmentPicker } from "@milesstill/media";
 import { NOTE_LIMITS, hasNotes, notesFormOf, notesFromForm, validateNotes, type DayNotes, type NotesForm } from "../../model/notes";
 import { isFeeling } from "../../model/records";
@@ -40,7 +40,7 @@ export function RunNotes({ athleteId, notes, onSave, runPending = false, title =
     <Stack gap={4}>
       {notes.feeling !== undefined ? (
         <Text size="sm">
-          Felt <Num fw={700}>{notes.feeling}</Num> of 10
+          <Num fw={700}>{feelingCaption(notes.feeling)}</Num>
         </Text>
       ) : null}
       {notes.comment ? <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>{notes.comment}</Text> : null}

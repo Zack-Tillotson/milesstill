@@ -160,3 +160,12 @@ export function planWeekRows(
   return rows.reverse();
 }
 
+/** The planned workouts in a week, not counting rest days, and the distance they add up to. Pure. */
+export function weekPlanTotals(workouts: readonly PlanWorkoutLike[], days: readonly DateKey[]): { workouts: number; metres: number } {
+  const inWeek = workouts.filter((w) => days.includes(w.date) && w.type !== "rest");
+  return {
+    workouts: inWeek.length,
+    metres: inWeek.reduce((sum, w) => sum + Math.max(0, w.distanceMetres ?? 0), 0),
+  };
+}
+

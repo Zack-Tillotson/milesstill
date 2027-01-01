@@ -176,7 +176,7 @@ function PlanEditorForm({ initial, race }: FormProps) {
             How the plan adds up
           </Title>
           <Text size="sm" c="dimmed">
-            The planned distance over the plan, and what is planned each week.
+            The planned distance over the plan. Each week below shows its totals.
           </Text>
         </Stack>
         <PlanOverview startDate={values.startDate} endDate={values.endDate} workouts={values.workouts} />

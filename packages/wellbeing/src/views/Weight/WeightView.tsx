@@ -10,7 +10,6 @@ import { shortDate } from "../../model/injury";
 import { describeWeightChange, formatWeight, weightChangeOunces, weighInSummary, weighInsIn, weightWindowStart } from "../../model/weight";
 import { useWellbeingPorts } from "../../WellbeingProvider";
 import { WeightChart } from "./components/WeightChart";
-import { WeightLogForm } from "./components/WeightLogForm";
 
 export type WeightViewProps = {
   /** The athlete. Defaults to the signed-in user. */
@@ -21,8 +20,8 @@ export type WeightViewProps = {
 
 const DEFAULT_WEEKS = 12;
 
-// The weight check-in (FR-029): an optional weigh-in on a day, charted over the last weeks. It is a supplementary part of the diary.
-// Entered and shown in pounds and ounces. A day with no weigh-in is a gap, not a zero.
+// Weight over the last weeks (FR-029), charted from the check-in's daily entries. It only reads: a weigh-in is entered on the
+// check-in. Shown in pounds and ounces. A day with no weigh-in is a gap, not a zero.
 export function WeightView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: WeightViewProps) {
   const ports = useWellbeingPorts();
   const session = useSession();
@@ -39,42 +38,26 @@ export function WeightView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: 
   const summary = weighInSummary(weighIns);
 
   return (
-    <Stack gap="lg" component="section" aria-labelledby="weight-heading">
-      <Stack gap={4}>
-        <Title order={2} size="h3" id="weight-heading">
-          Weight
-        </Title>
-        <Text c="dimmed" size="sm">
-          An optional weigh-in on a day. Kept apart from your training and your diary entries.
-        </Text>
-      </Stack>
+    <Stack gap="sm" component="section" aria-labelledby="weight-heading">
+      <Title order={2} size="h3" id="weight-heading">
+        Weight
+      </Title>
 
       {weights.loading ? (
         <LoadingState label="Loading your weight" />
       ) : weights.error ? (
         <ErrorState message="Your weight could not be loaded. Check your connection and try again." onRetry={weights.retry} />
+      ) : summary === null ? (
+        <Text size="sm" c="dimmed">
+          {`No weigh-ins in the last ${weeks} weeks.`}
+        </Text>
       ) : (
         <>
-          <WeightLogForm weights={readings} from={from} today={today} onSave={(date, kg) => ports.weight.save(date, kg)} />
-
-          <Stack gap="xs">
-            <Text fw={600} size="sm">
-              {`Last ${weeks} weeks`}
-            </Text>
-            {summary === null ? (
-              <Text size="sm" c="dimmed">
-                {`No weigh-ins in the last ${weeks} weeks yet.`}
-              </Text>
-            ) : (
-              <>
-                <Text size="sm">
-                  {`Latest ${formatWeight(summary.latest.kg)} on ${shortDate(summary.latest.date)}.`}
-                  {weighIns.length > 1 ? ` ${describeWeightChange(weightChangeOunces(summary))} since ${shortDate(summary.first.date)}.` : ""}
-                </Text>
-                <WeightChart weighIns={weighIns} from={from} to={today} />
-              </>
-            )}
-          </Stack>
+          <Text size="sm">
+            {`Latest ${formatWeight(summary.latest.kg)} on ${shortDate(summary.latest.date)}.`}
+            {weighIns.length > 1 ? ` ${describeWeightChange(weightChangeOunces(summary))} since ${shortDate(summary.first.date)}.` : ""}
+          </Text>
+          <WeightChart weighIns={weighIns} from={from} to={today} />
         </>
       )}
     </Stack>

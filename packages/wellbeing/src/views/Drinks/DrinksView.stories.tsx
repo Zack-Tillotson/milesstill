@@ -12,7 +12,6 @@ const demo = createMemoryWellbeingPorts(buildDemoWellbeing());
 const empty = createMemoryWellbeingPorts({});
 const never = createMemoryWellbeingPorts({}, { reads: "never" });
 const failing = createMemoryWellbeingPorts({}, { reads: "fail" });
-const failingSave = createMemoryWellbeingPorts(buildDemoWellbeing(), { writes: "fail" });
 
 export default {
   title: "Wellbeing/Views/Drinks",
@@ -27,17 +26,14 @@ export default {
   ),
 };
 
-/** Twelve weeks of drinks, with most days logged. Today is on the form, and the chart is the last twelve weeks. */
+/** Twelve weeks of drinks, with most days logged. The chart is the last twelve weeks. */
 export const Default = {};
 
-/** Nothing is logged yet. The form is there, and the chart says so instead of showing empty bars. */
+/** Nothing is logged yet. The section says so instead of showing empty bars. */
 export const NothingLogged = { args: { ports: empty } };
 
 /** A shorter window, as on a small screen. */
 export const FourWeeks = { args: { weeks: 4 } };
-
-/** Saving fails, so the message shows under the form. Press Save to see it. */
-export const SaveFails = { args: { ports: failingSave } };
 
 export const Loading = { args: { ports: never } };
 

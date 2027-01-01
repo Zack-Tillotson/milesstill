@@ -8,7 +8,7 @@ export function InlineCta({ action }: { action: ReactNode }) {
     <section aria-label="Get started" className={`${classes.section} ${classes.divided}`}>
       <PageContainer>
         <div className={classes.inlineCta}>
-          <p className={classes.lead}>Open the app to see this week's plan and diary.</p>
+          <p className={classes.lead}>Open the app to see this week's plan and check-in.</p>
           {action}
         </div>
       </PageContainer>

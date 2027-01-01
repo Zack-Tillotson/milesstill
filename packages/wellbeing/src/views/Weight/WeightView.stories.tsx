@@ -12,7 +12,6 @@ const demo = createMemoryWellbeingPorts(buildDemoWellbeing());
 const empty = createMemoryWellbeingPorts({});
 const never = createMemoryWellbeingPorts({}, { reads: "never" });
 const failing = createMemoryWellbeingPorts({}, { reads: "fail" });
-const failingSave = createMemoryWellbeingPorts(buildDemoWellbeing(), { writes: "fail" });
 
 export default {
   title: "Wellbeing/Views/Weight",
@@ -30,14 +29,11 @@ export default {
 /** Twelve weeks of weigh-ins with some days skipped. The line runs across a skipped day, and the chart shows the latest and the change. */
 export const Default = {};
 
-/** Nothing is recorded yet. The form is there, and the chart says so instead of drawing an empty frame. */
+/** Nothing is recorded yet. The section says so instead of drawing an empty frame. */
 export const NothingRecorded = { args: { ports: empty } };
 
 /** A shorter window, as on a small screen. */
 export const FourWeeks = { args: { weeks: 4 } };
-
-/** Saving fails, so the message shows under the form. Enter a weight and press Save to see it. */
-export const SaveFails = { args: { ports: failingSave } };
 
 export const Loading = { args: { ports: never } };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlannedWorkout, RunLog } from "./records";
-import { isStrengthEntry, weekEntries } from "./weekList";
+import { foldEarlier, isStrengthEntry, weekEntries } from "./weekList";
 import { weekDays } from "./week";
 
 const DAYS = weekDays("2027-01-04"); // Monday to Sunday
@@ -85,5 +85,22 @@ describe("weekEntries with strength sessions (D-123)", () => {
     const entries = weekEntries([workout("easy", "2027-01-05")], [log("l1", "2027-01-05")], DAYS, TODAY, [session("s1", "2027-01-05")]);
     expect(entries).toHaveLength(2);
     expect(entries.filter(isStrengthEntry)).toHaveLength(1);
+  });
+});
+
+describe("foldEarlier", () => {
+  it("folds the days before today and counts what was done and missed among them", () => {
+    const entries = weekEntries([workout("mon", "2027-01-04"), workout("tue", "2027-01-05"), workout("wed", "2027-01-06"), workout("thu", "2027-01-07")], [log("l1", "2027-01-04")], DAYS, TODAY);
+    const folded = foldEarlier(entries, TODAY);
+    expect(folded.earlier.map((e) => e.key)).toEqual(["mon", "tue"]);
+    expect(folded.upcoming.map((e) => e.key)).toEqual(["wed", "thu"]);
+    expect(folded.done).toBe(1);
+    expect(folded.missed).toBe(1);
+  });
+
+  it("folds nothing on a week that is all ahead", () => {
+    const folded = foldEarlier(weekEntries([workout("mon", "2027-01-04")], [], DAYS, "2026-12-30"), "2026-12-30");
+    expect(folded.earlier).toHaveLength(0);
+    expect(folded.upcoming).toHaveLength(1);
   });
 });

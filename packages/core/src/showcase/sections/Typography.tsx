@@ -78,7 +78,7 @@ export function Typography() {
 
       <Example label="Blockquote, List">
         <Group align="flex-start" gap="xl">
-          <Blockquote cite="From the diary" color="interactive" maw={420}>
+          <Blockquote cite="From a check-in" color="interactive" maw={420}>
             Five miles in the rain, slower than planned. It still counts.
           </Blockquote>
           <Stack gap="md">

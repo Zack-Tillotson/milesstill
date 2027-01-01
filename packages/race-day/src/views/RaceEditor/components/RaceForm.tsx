@@ -137,8 +137,8 @@ export function RaceForm({ race, onSaved }: Props) {
           onChange={(e) => set("shareNotes", e.currentTarget.checked)}
         />
         <Switch
-          label="Share check-ins"
-          description="Followers see the check-ins you post."
+          label="Share updates"
+          description="Followers see the updates you post."
           checked={draft.shareCheckIns}
           onChange={(e) => set("shareCheckIns", e.currentTarget.checked)}
         />

@@ -1,7 +1,7 @@
 {
   "phase": "design",
   "epic_name": "miles still",
-  "summary": "A training site for one runner, the owner, who trains for one race, with the people who follow that race. The owner keeps one training plan that ends on race day, logs runs and strength sessions, keeps a diary, imports completed runs from Garmin, and shares the race with followers, who can read it and comment. An AI agent can act for the owner through a personal key with scopes the owner chooses.",
+  "summary": "A training site for one runner, the owner, who trains for one race, with the people who follow that race. The owner keeps one training plan that ends on race day, logs runs and strength sessions, keeps a daily check-in, imports completed runs from Garmin, and shares the race with followers, who can read it and comment. An AI agent can act for the owner through a personal key with scopes the owner chooses.",
   "features": [
     {
       "id": "FEAT-001",
@@ -166,7 +166,7 @@
       "id": "FEAT-003",
       "jira_key": "",
       "title": "Training Hub",
-      "description": "The owner's training: follow the plan, log runs and strength sessions, keep the diary, and track progress. Who may use it is set by the owner claim (ADR-026).",
+      "description": "The owner's training: follow the plan, log runs and strength sessions, keep the check-in, and track progress. Who may use it is set by the owner claim (ADR-026).",
       "priority": "high",
       "functional_requirements": [
         {
@@ -198,17 +198,17 @@
         },
         {
           "id": "FR-020",
-          "title": "Diary: How Each Day Felt",
+          "title": "Check-in: How Each Day Felt",
           "description": "The owner keeps a training journal with one entry a day: how the day felt, what was written, and photos. An entry can be made on any day, with or without a run.",
           "priority": "high",
           "acceptance_criteria": [
             "The owner can write an entry for a day: a feeling from 1 to 10, a comment of up to 2,000 characters, and up to four photos.",
             "An entry can be photos alone. It does not depend on a run, and a run's figures never overwrite it.",
-            "The diary lists the days, newest first. Opening a day shows its entry and its injuries."
+            "The check-in shows the day's form, with the recent days listed newest first beneath it. Choosing a day opens its entry, and its injuries are on the same page."
           ],
           "source": "user_input",
           "status": "built",
-          "status_note": "The diary replaces the check-in notes (ADR-027). The coach's reading and the coach's notifications are removed (ADR-026, D-127)."
+          "status_note": "The check-in replaces the earlier check-in notes page (ADR-027). The route is /app/check-in/, and /app/diary/ redirects to it. The coach's reading and the coach's notifications are removed (ADR-026, D-127)."
         },
         {
           "id": "FR-021",
@@ -240,7 +240,7 @@
         {
           "id": "FR-028",
           "title": "Drinks, Logged and Charted",
-          "description": "The owner can log how many alcoholic drinks they had on a day, and see the count charted by the week. It is a secondary part of the diary, not a main feature.",
+          "description": "The owner can log how many alcoholic drinks they had on a day, and see the count charted by the week. It is a secondary part of the check-in, not a main feature.",
           "priority": "medium",
           "acceptance_criteria": [
             "The owner can log a whole number from 0 to 50 for any day in the last twelve weeks, and change or clear it. A day with nothing logged counts as 0, and the form starts at 0.",
@@ -253,7 +253,7 @@
         {
           "id": "FR-029",
           "title": "Weight Check-in",
-          "description": "The owner can record an optional weigh-in on a day and see the recent weights charted. It is a supplementary part of the diary, not a main feature.",
+          "description": "The owner can record an optional weigh-in on a day and see the recent weights charted. It is a supplementary part of the check-in, not a main feature.",
           "priority": "medium",
           "acceptance_criteria": [
             "The owner can record a weight for a day in the last twelve weeks, in pounds and ounces, and change or clear it.",
@@ -553,7 +553,7 @@
         {
           "id": "FR-024",
           "title": "A public page explains Miles Still",
-          "description": "The front page says what the site is for: one runner's race, the plan and diary behind it, and the race page for followers. The story lives on a public page with no sign-in.",
+          "description": "The front page says what the site is for: one runner's race, the plan and check-in behind it, and the race page for followers. The story lives on a public page with no sign-in.",
           "priority": "medium",
           "acceptance_criteria": [
             "The front page says who the site is for, what it holds, and gives one action, which is repeated and opens the app.",

@@ -11,7 +11,7 @@ export { CopyLinkField } from "./components/CopyLinkField/CopyLinkField";
 export { DistanceField } from "./components/DistanceField/DistanceField";
 export { ProductFrame } from "./components/ProductFrame/ProductFrame";
 export { DurationField } from "./components/DurationField/DurationField";
-export { FeelingScale } from "./components/FeelingScale/FeelingScale";
+export { FeelingScale, feelingCaption } from "./components/FeelingScale/FeelingScale";
 export { HeartRateZonePicker } from "./components/HeartRateZonePicker/HeartRateZonePicker";
 export { WeekStrip, type WeekDay } from "./components/WeekStrip/WeekStrip";
 export { StatusBadge } from "./components/StatusBadge/StatusBadge";

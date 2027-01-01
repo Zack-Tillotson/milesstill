@@ -15,8 +15,9 @@ import { ProductShowcase } from "./components/ProductShowcase";
 import { SiteFooter } from "./components/SiteFooter";
 
 // The public front page (D-121): a light advert for one runner's race. It says what the app is, what the people who follow
-// will see, and gives one action, repeated: open the app. A signed-out visitor goes through sign-in from there. The story
-// lives on /why-miles-still/. The header follows the auth state (Log in, or Open app). The button is never disabled.
+// will see, and gives one action, repeated between sections and at the close: open the app. The hero is text only. A
+// signed-out visitor goes through sign-in from there. The story lives on /why-miles-still/. The header follows the auth
+// state (Log in, or Open app). The button is never disabled.
 export function LandingView() {
   const action = (
     <Button component={Link} href="/app/" size="lg" className={classes.cta}>
@@ -29,7 +30,7 @@ export function LandingView() {
       <SkipLink />
       <SiteHeader tone="ink" />
       <main id="main">
-        <Hero action={action} />
+        <Hero />
         <HowItWorks />
         <ProductShowcase />
         <InlineCta action={action} />

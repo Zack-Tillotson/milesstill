@@ -32,10 +32,17 @@ describe("LandingView", () => {
     expect(render("signed-in").match(/Open app/g)).toHaveLength(1);
   });
 
-  it("offers one action, Open the app, in the hero, between sections and at the close, and it goes to the app", () => {
+  it("offers one action, Open the app, between sections and at the close, and it goes to the app", () => {
     const html = render("signed-out");
-    expect(html.match(/>Open the app</g)).toHaveLength(3);
-    expect(links(html).filter((href) => href === "/app")).toHaveLength(3);
+    expect(html.match(/>Open the app</g)).toHaveLength(2);
+    expect(links(html).filter((href) => href === "/app")).toHaveLength(2);
+  });
+
+  it("does not repeat the action in the hero, which leads with the words alone", () => {
+    const html = render("signed-out");
+    const hero = html.slice(html.indexOf('id="hero-title"'), html.indexOf('id="how-title"'));
+    expect(hero).toContain("Miles Still is a training journal");
+    expect(hero).not.toContain("Open the app");
   });
 
   it("has a skip link, a main landmark it points to, and one h1", () => {

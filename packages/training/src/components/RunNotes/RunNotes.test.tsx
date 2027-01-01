@@ -26,7 +26,7 @@ describe("RunNotes", () => {
 
   it("shows the saved feeling and comment, with a way to edit them", () => {
     const out = html({ notes: { feeling: 6, comment: "Legs felt heavy." }, onSave: save });
-    expect(out).toContain("Felt");
+    expect(out).toContain("6 · Above typical");
     expect(out).toContain("Legs felt heavy.");
     expect(out).toContain('aria-label="Edit how it felt"');
   });

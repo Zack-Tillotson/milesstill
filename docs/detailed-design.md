@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v1.6. The single-owner build: sign-in and the owner claim, the shell and routes, the plan, the race, the diary, Garmin, the functions, the rules, the agent API, and demo mode. Open items are in section 10. |
-| **Version** | 1.6 |
+| **Status** | Draft v1.8. The single-owner build: sign-in and the owner claim, the shell and routes, the plan, the race, the diary, Garmin, the functions, the rules, the agent API, and demo mode. Open items are in section 10. |
+| **Version** | 1.8 |
 | **Date** | 2026-12-31 |
 | **Requirements** | `docs/prd.md` (v0.24), `docs/features.json` |
 | **Architecture** | `docs/high-level-design.md` (v0.33; sections 5, 7, 8, 9, 10, 12 and 14a) |
@@ -38,7 +38,9 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 | `/race/?t=` | Anyone with the link | The race page for followers (V-25). | None. |
 | `/app/` | Owner | Training (`TrainingView`): the countdown to the race (`RaceCountdown`), this week's workouts, and progress (`PlanProgressSection`). | Signed out: to `/sign-in/`. Signed in without the claim: the private-site page (V-03). |
 | `/app/plan/` | Owner | The one plan, edited in place (V-17). | As `/app/`. |
-| `/app/diary/` | Owner | The diary (V-32): the days, newest first, with the drinks and weight panels under them (V-34, V-35). A day's entry (V-30), its injuries (V-28), and an injury (V-29). | As `/app/`. |
+| `/app/check-in/` | Owner | The check-in (C-08): one day's form, with one Save for the diary entry, the drinks and the weight (V-30). The recent days (V-32), the injuries (V-28, V-29), and the drinks and weight charts (V-34, V-35). | As `/app/`. |
+| `/app/diary/` | Owner | The old address of the check-in. It redirects to `/app/check-in/`. | As `/app/`. |
+| `/app/workout/?w=` | Owner | One planned workout in full (V-36): the plan against the run, how it felt, and the links to log or edit the run. Opened from a card on Training. | As `/app/`. |
 | `/app/log/?w=` and `?l=` | Owner | Add a run by hand (V-13), or an existing or imported run (V-14) with its notes and photos. Not in the navigation. | As `/app/`. |
 | `/app/strength/?d=` and `?s=` | Owner | Log a strength session by hand, or change one (V-33). | As `/app/`. |
 | `/app/race-day/` | Owner | The race (V-24). One race, so no query. | As `/app/`. |
@@ -46,7 +48,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) lists every page. The t
 | `/app/account/` | Owner | Account details, the distance unit (D-120), agent keys (D-124, V-02), and sign-out. | As `/app/`. |
 | `/brand/` | Anyone | Storybook: the brand and component library. | None. |
 
-**Removed** (ADR-026, ADR-027): `/app/messages/`, `/app/coach/` and its pages, `/app/admin/` and its pages, `/app/apply/`, `/app/check-in/` (replaced by `/app/diary/`), `/invite/?i=`, and `/coaches/?c=`.
+**Removed** (ADR-026, ADR-027): `/app/messages/`, `/app/coach/` and its pages, `/app/admin/` and its pages, `/app/apply/`, the coach-era check-in page, `/invite/?i=`, and `/coaches/?c=`.
 
 Routes are static pages (ADR-003). Each route is pre-rendered, and decides what to show in the browser, after it knows whether the signed-in account holds the owner claim.
 
@@ -446,10 +448,10 @@ The views are in the domain packages (`packages/<domain>/src/views/<Name>/`). Ea
 | V-03 | `PrivateSiteView` | Shell, for a signed-in account without the owner claim | identity | The private-site page, with sign out. Replaces the earlier account status page. |
 | V-04, V-05, V-06 | Apply, admin applications, admin users | — | identity | Removed (ADR-026) |
 | V-07 to V-11 | Invitation, coach invitations, coach athletes, coach profile, public coach profile | — | coaching | Removed (ADR-026). The package is gone. |
-| V-12 | `WeekPlanView` | Not mounted. The week on `/app/` is in `TrainingView`. | training | Default, rest day, missed run, logged, no plan, loading, error |
+| V-12 | `WeekPlanView` | Removed. The week on `/app/` is `ThisWeekSection`, in `TrainingView`. | training | — |
 | V-13 | `LogRunView` | `/app/log/?w=` | training | Default, from a planned run, planned run not found, saved, loading, error |
 | V-14 | `ImportedRunView` | `/app/log/?l=` | training | Imported with edits, imported unedited, manual run, not found, loading, error |
-| V-15 | `ProgressView` | Not mounted. The progress on `/app/` is `PlanProgressSection`. | training | Default, empty, loading, error |
+| V-15 | `ProgressView` | Removed. The progress on `/app/` is `PlanProgressSection`, with the week strip (V-37). | training | — |
 | V-16 | `CoachPlansView` | — | training | Removed (ADR-026) |
 | V-17 | `PlanEditorView` | `/app/plan/` (through `PlanView`, C-07) | training | New plan, adding a workout, editing, validation errors, saving, saved, save error, not found, loading, error. The race date shows as the end, read only, when there is a race. |
 | V-18, V-19 | Templates | — | training | Deferred (D-075). Not built. |
@@ -458,18 +460,20 @@ The views are in the domain packages (`packages/<domain>/src/views/<Name>/`). Ea
 | V-23 | `GarminView` | `/app/garmin/` | garmin | Connected, connected with no import yet, key expiring soon, not connected, not connected after a failure, needs reconnect, loading, load error, connecting, connect refused, disconnect failed |
 | V-24 | `RaceEditorView` | `/app/race-day/` | race-day | New race, saved with link, ended race, moderation with hidden comments, loading, error |
 | V-25 | `RaceFollowerView` | `/race/?t=` | race-day | Loading, live race, comments off, not found, ended, rate limited, posting a comment |
-| V-26 | `RunListView` | Not mounted | training | Default, selectable, empty, loading, error |
+| V-26 | `RunListView` | Removed (not mounted) | training | — |
 | V-27 | `GarminStatusView` | Not mounted | garmin | Connected, needs reconnect, not connected, loading, load error, card only |
-| V-28 | `InjuriesView` | Inside the diary day (`/app/diary/`) | wellbeing | Default, no injuries, loading, error. Report form inside. |
-| V-29 | `InjuryDetailView` | Inside the diary day | wellbeing | Open, healed, not found, loading, error |
-| V-30 | `DiaryDayView` (was `DayCheckInView`) | `/app/diary/`, one day | training | Default with recent entries, first time |
-| V-31 | `DayNotesView` | Inside `DayDetail` in the week components. Not mounted by a page. | training | Notes, photos, none (shows nothing) |
-| V-32 | `DiaryView` (was `RecentNotesView`) | `/app/diary/` | training | With entries and photos, no entries, loading, error |
+| V-28 | `InjuriesView` | Under the day's form, on `/app/check-in/` | wellbeing | Default, no injuries, loading, error. Report form inside. |
+| V-29 | `InjuryDetailView` | In place of the check-in, from V-28 | wellbeing | Open, healed, not found, loading, error |
+| V-30 | `CheckInDay`: `DiaryFields`, `DrinkField`, `WeightField`, one Save | `/app/check-in/`, one day | apps/web, training, wellbeing | Blank day, a day with an entry, a day outside the trend window (drinks and weight read only), invalid drinks or weight, saved, a part not saved, loading, error |
+| V-31 | `DayNotesView` | Removed | training | — |
+| V-32 | Recent days (in `CheckInView`) | `/app/check-in/`, the last fourteen days | apps/web | With entries and photos, no entries (shows nothing), loading, error |
 | V-33 | `StrengthLogView` | `/app/strength/` | training | See its story file. Added with D-123. |
-| V-34 | `DrinksView` | Under the days, on `/app/diary/` (the list) | wellbeing | Default, nothing logged, loading, error, save fails. Log form and the four-week chart. |
-| V-35 | `WeightView` | Under the drinks panel, on `/app/diary/` (the list) | wellbeing | Default, nothing recorded, loading, error, save fails. Log form and the twelve-week line chart. |
+| V-34 | `DrinksView` | Under the check-in, on `/app/check-in/` | wellbeing | Default, nothing logged, loading, error. The twelve-week chart; the count is entered on the day's form. |
+| V-35 | `WeightView` | Under the drinks, on `/app/check-in/` | wellbeing | Default, nothing recorded, loading, error. The twelve-week line chart; the weigh-in is entered on the day's form. |
+| V-36 | `WorkoutDetailView` | `/app/workout/?w=` | training | Loading, not in the plan, not logged yet, rest day, on plan, longer, shorter, cut short (with a link to how it felt), zone differs, loading error |
+| V-37 | `PlanWeekStrip` (in `PlanProgressSection`, and the front page sample) | `/app/` (progress) | training | Selectable, read only, nothing planned, this week |
 
-Shared components: `AttachmentPicker` and `AttachmentGallery` (media), `SeverityBadge` and `SeverityPicker` (wellbeing), `RunNotes` (training), which holds the run's photos, and `RaceCountdown` (training), which shows on `/app/` and on the plan editor.
+Shared components: `AttachmentPicker` and `AttachmentGallery` (media), `SeverityBadge` and `SeverityPicker` (wellbeing), `RunNotes` (training), which holds the run's photos, and `RaceCountdown` (training), which shows on `/app/` and on the plan editor. `DiaryFields` (training), `DrinkField` and `WeightField` (wellbeing) are the check-in's controlled fields, and `WeekEntryCard` (training) is a week's card.
 
 Composition views in `apps/web/src/views/`:
 
@@ -477,10 +481,10 @@ Composition views in `apps/web/src/views/`:
 | --- | --- | --- | --- | --- |
 | C-02 | `LogEntryView` | `/app/log/` | V-13, V-14 | Form, saved (the saved date, back to this week, add another run), imported, not found. A run's notes are saved after the run, so a notes failure never makes a second run. |
 | C-03 | `ShellView` | Every `/app/` page | V-22, V-03 | Loading, private-site page, normal shell. Sections: Training and Account. |
-| C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | The front page advertises one runner's race: the hero, the product screens (plan, diary and race page), what is different, the facts, and the closing band. Footer links to Why Miles Still and log in. Terms and privacy are not built. |
+| C-04 | `LandingView`, `SiteHeader` | `/` and the public header | none | The front page advertises one runner's race: the text-only hero, the product screens (plan, check-in and race page), what is different, the facts, and the closing band. Footer links to Why Miles Still and log in. Terms and privacy are not built. |
 | C-06 | `WhyMilesStillView`, `SiteHeader` | `/why-miles-still/` and the public header | none | The story page (FR-024): the page header, the story, the beliefs, the runner's voice, the people who follow the race, and the closing band. |
 | C-07 | `PlanView` | `/app/plan/` | V-17 | The one plan, edited in place. |
-| C-08 | `DiaryView` | `/app/diary/` | V-32, V-34, V-35, V-30, V-28, V-29 | The days, the drinks and weight panels under them, and a day's entry with its injuries. |
+| C-08 | `CheckInView`, `CheckInDay` (`apps/web/src/views/CheckIn/`) | `/app/check-in/` | V-30, V-32, V-28, V-29, V-34, V-35 | The day's form with one Save, the recent days, the injuries, and the drinks and weight charts under them. Drinks and weight are read only for a day older than twelve weeks. `/app/diary/` redirects here. |
 
 The earlier composition views C-01 (the coach's athlete page) and C-05 (the check-in page) are removed. Their parts are in the views above.
 
@@ -523,3 +527,5 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-31 | 1.4 | Drinks, logged and charted (FR-028): `drinks/{uid}/{date}` with its rules, the `DrinksPort` in wellbeing, the drinks log and the last-twelve-weeks chart under the diary list (V-34), and the demo drinks. Not in the agent API. Sections 2 (the diary route), 5 (rules), 6 (field limits), 12 (views) and 13 (demo) updated. |
 | 2026-12-31 | 1.5 | Weight check-in (FR-029): `weights/{uid}/{date}` with its rules, the `WeightPort` in wellbeing, the weight log and the twelve-week line chart under the diary list (V-35), shown in lb with miles and kg with kilometres, and the demo weights. Not in the agent API. Sections 2 (the diary route), 5 (rules), 6 (field limits), 12 (views) and 13 (demo) updated. |
 | 2026-12-31 | 1.6 | Weight is entered and shown in pounds and ounces (FR-029), not by the distance unit. The stored value is still kilograms in `weights/{uid}/{date}`, now to the gram instead of 0.1 kg, so an ounce reads back exactly. The rule and existing records are unchanged. Sections 6 (field limits) and 12 (views) updated. |
+| 2026-12-31 | 1.8 | The check-in: one daily form at `/app/check-in/` (C-08, V-30), with one Save for the diary entry, the drinks and the weight, the recent days, and the injuries and trends under it. Drinks and weight are entered on that form, and only for the last twelve weeks; the drinks and weight views (V-34, V-35) are charts. `/app/diary/` redirects to it. The race follower's check-ins are called updates. Workout detail at `/app/workout/?w=` (V-36). The Plan page's and Training's By week lists are the week strip (V-37). The training views that nothing mounted are removed (V-12, V-15, V-26, V-31). |
+| 2026-12-31 | 1.7 | The front page's hero is text only: its Open the app button is removed, and the one action is repeated between the sections and in the closing band (`Hero` takes no action). The test counts two actions. |

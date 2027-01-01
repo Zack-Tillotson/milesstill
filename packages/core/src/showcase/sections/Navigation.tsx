@@ -23,7 +23,7 @@ export function Navigation() {
             <Tabs.List>
               <Tabs.Tab value="week" leftSection={<Calendar size={16} />}>Week</Tabs.Tab>
               <Tabs.Tab value="log" leftSection={<Timer size={16} />}>Log</Tabs.Tab>
-              <Tabs.Tab value="diary" leftSection={<NotePencil size={16} />}>Diary</Tabs.Tab>
+              <Tabs.Tab value="diary" leftSection={<NotePencil size={16} />}>Check-in</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="week" pt="md"><Text size="sm">This week's planned runs.</Text></Tabs.Panel>
             <Tabs.Panel value="log" pt="md"><Text size="sm">Log a run.</Text></Tabs.Panel>
@@ -55,7 +55,7 @@ export function Navigation() {
       <Example label="NavLink: label, description, leftSection, active, children for a nested menu">
         <Stack gap={2} maw={280}>
           <NavLink label="This week" leftSection={<Calendar size={18} />} active />
-          <NavLink label="Diary" description="Today" leftSection={<NotePencil size={18} />} />
+          <NavLink label="Check-in" description="Today" leftSection={<NotePencil size={18} />} />
           <NavLink label="Races" leftSection={<Flag size={18} />} defaultOpened>
             <NavLink label="Ridge 50" />
             <NavLink label="Autumn 100" />

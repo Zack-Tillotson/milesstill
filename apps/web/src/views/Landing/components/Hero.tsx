@@ -3,13 +3,12 @@ import { useState } from "react";
 import { ActionIcon, Button, Title } from "@mantine/core";
 import { HeroScene, ghostOnInk, icons } from "@milesstill/core";
 import type { CSSProperties } from "react";
-import type { ReactNode } from "react";
 import { PageContainer } from "../../Shared/PageContainer";
 import classes from "../Landing.module.css";
 import { Eyebrow } from "./Eyebrow";
 
-// The front page opens on an ink band (identity.md, section 5a: "Frame"). It is text: it says who the app is for and what
-// it does, and gives one action (D-121). The product screens come below it. Behind the foot of the band is the dusk scene,
+// The front page opens on an ink band (identity.md, section 5a: "Frame"). It is text only: it says who the app is for and
+// what it does. The one action is repeated further down (D-121), so the hero does not repeat it. The product screens come below it. Behind the foot of the band is the dusk scene,
 // two ridges and one yellow sun (D-113, D-114). No text lies on the ridges.
 // A quiet outline for the pause control on the ink: lilac, like the ridge lines.
 const toggleOnInk = {
@@ -18,7 +17,7 @@ const toggleOnInk = {
   "--ai-hover": "rgba(255, 255, 255, 0.12)",
 } as CSSProperties;
 
-export function Hero({ action }: { action: ReactNode }) {
+export function Hero() {
   // The scene scrolls for ever, so the visitor can stop it (WCAG 2.2.2). It starts moving, as the brand asks.
   const [paused, setPaused] = useState(false);
   const Toggle = paused ? icons.play : icons.pause;
@@ -49,9 +48,6 @@ export function Hero({ action }: { action: ReactNode }) {
               You keep going.
             </Title>
             <p className={classes.heroLead}>Miles Still is a training journal and plan for one runner and one race. It records each run and how it felt, along with the weeks before race day. The people following the race can read the race page.</p>
-            <div className={classes.heroActions}>
-              {action}
-            </div>
           </div>
         </div>
       </PageContainer>

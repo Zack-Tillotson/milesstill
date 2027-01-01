@@ -7,15 +7,11 @@ export { createMemoryTrainingPorts, type TrainingSeed } from "./memory/memoryTra
 export { demoIds, demoTraining, demoTrainingSeed, type DemoSeed } from "./memory/demo";
 
 // Views. One line each (see docs/development/views-plan.md).
-export { WeekPlanView, type WeekPlanViewProps } from "./views/WeekPlan/WeekPlanView";
 export { LogRunView, type LogRunViewProps } from "./views/LogRun/LogRunView";
 export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/ImportedRunView";
-export { ProgressView, type ProgressViewProps } from "./views/Progress/ProgressView";
 export { TrainingView, type TrainingViewProps } from "./views/Training/TrainingView";
-export { DayNotesView, type DayNotesViewProps } from "./views/DayNotes/DayNotesView";
-export { DiaryDayView, type DiaryDayViewProps } from "./views/DiaryDay/DiaryDayView";
-export { DiaryView, type DiaryViewProps } from "./views/Diary/DiaryView";
-export { RunListView, type RunListViewProps } from "./views/RunList/RunListView";
+export { WorkoutDetailView, type WorkoutDetailViewProps } from "./views/WorkoutDetail/WorkoutDetailView";
+export { DiaryFields } from "./components/DiaryFields/DiaryFields";
 export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
 
 // Pure rules.
@@ -48,6 +44,7 @@ export {
 } from "./model/records";
 export { trainingCallableNames, type PlanInput, type PlannedWorkoutInput, type TrainingCallables } from "./contracts";
 export { DAY_STATUSES, dayStatusFor, weekStatusFor, type DayStatus } from "./model/status";
+export { CUT_SHORT_BELOW, ON_PLAN_TOLERANCE, comparePlan, type PlanComparison, type PlanVerdict } from "./model/compare";
 export { STRENGTH_LIMITS, newManualStrengthSession, strengthDayStatus, validateStrengthInput, type StrengthErrors, type StrengthInput } from "./model/strength";
 export { editStrengthSession, newStrengthSession, type StrengthCreateInput, type StrengthPatch } from "./model/strengthLog";
 export { isStrengthEntry, weekEntries, type WeekEntry } from "./model/weekList";
@@ -77,6 +74,7 @@ export {
   type NotesErrors,
   type NotesForm,
 } from "./model/notes";
+export { diaryRowsFor, type DiaryRow } from "./model/diary";
 export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./model/logValidation";
 export { MAX_WORKOUTS_PER_PLAN, buildPlan, type SavePlanInput } from "./model/plan";
 export { logRef, parseLogRef } from "./model/logRef";
