@@ -1,13 +1,15 @@
 // Reads what the database holds into the wellbeing records, and builds what to store. The database is not trusted: a value
 // that does not have the right shape is left out, so bad data shows as missing, never as a crash or a wrong figure.
-import { isDateKey } from "@milesstill/shared";
+import { isDateKey, type DateKey } from "@milesstill/shared";
 import { attachmentsFromRecord, attachmentsToRecord } from "@milesstill/media/model";
 import {
   INJURY_LIMITS,
+  isDrinkCount,
   isInjuryStatus,
   isSeverity,
   isTrend,
   isUpdateKind,
+  type DrinkRecord,
   type Injury,
   type InjuryUpdate,
 } from "@milesstill/wellbeing/model";
@@ -74,4 +76,19 @@ export function injuryRecord(injury: Injury): Record<string, unknown> {
 export function updateRecord(update: InjuryUpdate): Record<string, unknown> {
   const { id: _id, injuryId: _injuryId, attachments, ...rest } = update;
   return attachments.length > 0 ? { ...rest, attachments: attachmentsToRecord(attachments) } : rest;
+}
+
+/** The drinks logged on each day, from the records of a range of days. A day whose record holds no valid count is left out. */
+export function toDrinks(value: unknown): Map<DateKey, number> {
+  const byDate = new Map<DateKey, number>();
+  if (!isObject(value)) return byDate;
+  for (const [date, raw] of Object.entries(value)) {
+    if (isDateKey(date) && isObject(raw) && isDrinkCount(raw.count)) byDate.set(date, raw.count);
+  }
+  return byDate;
+}
+
+/** The record to store for a day's drinks. The athlete and the day are the path. */
+export function drinkRecord(count: number, updatedAt: number): DrinkRecord {
+  return { count, updatedAt };
 }

@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.30. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
-| **Version** | 0.30 |
+| **Status** | Draft v0.31. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
+| **Version** | 0.31 |
 | **Date** | 2026-12-31 |
 | **Requirements** | `docs/prd.md` (v0.24), `docs/features.json` |
 | **Detailed design** | `docs/detailed-design.md` (v1.3) |
@@ -98,7 +98,7 @@ milesstill/
 │   ├── training/             The one plan, planned workouts, logs, strength sessions, the diary, the race countdown, progress. Views V-12 to V-15, V-17, V-26, and V-30 to V-33.
 │   ├── messaging/            Notifications: the bell and the import notice. Views V-22.
 │   ├── media/                Photos on diary entries and injuries: the rules, the picker and gallery, the media port.
-│   ├── wellbeing/            Injuries: reported, updated over time, healed. Views V-28 and V-29.
+│   ├── wellbeing/            Injuries: reported, updated over time, healed. Views V-28 and V-29. Drinks by day, charted by the week (FR-028). View V-34.
 │   ├── garmin/               Personal API client, connection, import source. Views V-23 and V-27.
 │   └── race-day/             The one race, its check-ins, the follower page, comments. Views V-24 and V-25.
 ├── scripts/                  Hosting build, rules tests, and the package boundary check.
@@ -160,7 +160,7 @@ The route registry (`apps/web/src/navigation/routes.ts`) is the one list of page
 | Public | `/race/?t=` | Race page for followers: read the race, and comment (FR-011). `t` is the link UUID. | Anyone with the link | 3 | Built |
 | Owner | `/app/` | Training: the countdown to the race, this week's workouts as a list, and progress over the last twelve weeks (FR-008, FR-010). | Owner | 1 | Built |
 | Owner | `/app/plan/` | The one plan, edited in place. Its end is the race date (FR-005, ADR-027). | Owner | 1 | Built |
-| Owner | `/app/diary/` | Diary: one entry a day, with how the day felt, what was written, photos, and the injuries panel (FR-020 to FR-022). Replaces the check-in page (ADR-027). | Owner | 1 | Built |
+| Owner | `/app/diary/` | Diary: one entry a day, with how the day felt, what was written, photos, the injuries panel (FR-020 to FR-022), and the drinks panel under the list (FR-028). Replaces the check-in page (ADR-027). | Owner | 1 | Built |
 | Owner | `/app/log/?w=` and `?l=` | Add a run by hand, or open a run (FR-009). `w` is a planned workout. `l` is an existing or imported log, `<date>_<logId>`. Not in the navigation: Garmin is the record (D-118). | Owner | 1 | Built |
 | Owner | `/app/strength/?d=` and `?s=` | Log a strength session by hand (`d`, the day), or change one (`s`, the session) (FR-025). | Owner | 1 | Built |
 | Owner | `/app/race-day/` | The race: its name, date and notes, its unit and goals, the follower link, what is shared with followers, check-ins, and follower comments to hide or show (FR-011). One race, so no query (ADR-027). | Owner | 3 | Built |
@@ -235,6 +235,7 @@ Realtime Database is a single JSON tree. Data is organized by who reads it. Clie
 | `reflections/{uid}/{date}` | The diary entry for a day (ADR-027): how the day felt (1 to 10), a comment, and up to four photos. One entry a day. Written before or after a run is imported; the import never changes it (D-111, D-116). The path name predates the diary, and is kept so no data moves. | Owner | Owner, under rules, and the agent API |
 | `injuries/{uid}/{injuryId}` | An injury as it stands: title, severity (`noticed`, `managing`, `needs-attention`), `open` or `healed`, the day it started, the trend of its last update. Never deleted; a healed injury is final. | Owner | Owner, under rules |
 | `injuryUpdates/{uid}/{injuryId}/{updateId}` | One entry in an injury's history: reported, update or healed, with severity, a note and up to four photos. Written once, in the same update as the injury's new severity. | Owner | Owner, create only |
+| `drinks/{uid}/{date}` | How many drinks the owner had on a day: a whole number from 0 to 50, and when it was saved. A day with no record counts as 0. Kept apart from the diary entry and the run. | Owner | Owner, under rules |
 | `logs/{uid}/{date}/{logId}` | Run logs, manual or Garmin. Imported logs keep `original`. | Owner | Owner (manual logs, and edits to own logs). Functions (import). |
 | `strengthSessions/{uid}/{date}/{sessionId}` | Strength sessions, manual or Garmin (D-123). No distance. Imported sessions keep the Garmin id and the activity type key. | Owner | Owner creates, edits and deletes manual sessions. Functions write Garmin sessions. |
 | `garminStatus/{uid}` | Connection state, last import, last failure. No secrets (D-076). Indexed by `state`. | Owner | Functions |
@@ -274,6 +275,7 @@ Realtime Database is a single JSON tree. Data is organized by who reads it. Clie
 | Diary entry | day, feeling 1 to 10, comment up to 2,000 characters, up to four photos | One per day (ADR-027). |
 | Injury | title, severity, status, start day, trend, healed time | Has a history of updates. |
 | Injury update | kind (reported, update, healed), severity, note up to 2,000 characters, up to four photos, time | Belongs to one injury. Never edited or removed. |
+| Drinks for a day | count from 0 to 50, time | One per day. Kept apart from the diary entry. |
 | Attachment | id, Storage path, type (JPEG, PNG or WebP), size, width, height, alt text | On a diary entry or an injury update. |
 | In-app notification | kind (`import` only), title, body, link, read time, dismissed time | To the owner. |
 | Agent key | name, scopes, lifetime, hashed secret, last used time, revoked time | Belongs to the owner. At most ten live keys. |
@@ -627,4 +629,5 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-24 | 0.27 | Strength training (D-123, FR-025, FR-026): `strengthSessions` beside `logs`, with its own rules. Garmin's strength activities import as sessions. A strength workout never matches, completes or misses a run. |
 | 2026-12-24 | 0.28 | Agent access (D-124, D-125, ADR-025): a personal HTTP API at `/api/v1`, behind a Hosting rewrite, with scoped, hashed, revocable keys that athletes and coaches make on the Account view. The Claude skill `miles-still` is its first client. Sections 4, 8, 11, 12, 13 and 14 updated. ADR-020's no-HTTP consequence is superseded. |
 | 2026-12-25 | 0.29 | A coach can remove a plan from an athlete, and delete a draft (D-126). Removing deletes the plan's workouts and clears matches to them, and keeps the runs. Section 7 and the agent API section are updated. |
+| 2026-12-31 | 0.31 | Drinks, logged per day and charted by the week (FR-028). A secondary part of the diary: the `drinks` record, the drinks panel under the list (V-34), and the domain model and data tables. Not in the agent API. |
 | 2026-12-31 | 0.30 | One owner, one site (D-127). Access is the `owner` claim alone. Roles, status, the status gate, the last-admin lock, invitations, applications, relationships, messages, run comments, coach summaries, and the coach and admin pages are removed (ADR-026, which supersedes ADR-014, ADR-015, ADR-016 and ADR-023, and amends ADR-004, ADR-005, ADR-008, ADR-017, ADR-018, ADR-021, ADR-022, ADR-024 and ADR-025). One plan and one race: `plan/{uid}` ends on race day, `race/{uid}` replaces the event list, the diary (`reflections`) takes one entry a day, notifications are for imports only, and a one-off migration moves the database (ADR-027, section 10.13). Sections 1 to 10, 12, 13, 14 and 14a updated. The migration has not been run against production. |

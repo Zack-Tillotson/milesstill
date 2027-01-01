@@ -83,3 +83,6 @@ export type InjuryUpdate = {
 };
 
 export const INJURY_LIMITS = { maxTitleLength: 80, maxNoteLength: 2000 } as const;
+
+/** `drinks/{athleteId}/{date}`. The drinks logged for a day, a whole number from 0 to 50. Written by the athlete. */
+export type DrinkRecord = { count: number; updatedAt: number };
