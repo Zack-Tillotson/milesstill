@@ -5,7 +5,7 @@ import { Alert, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useSession } from "@milesstill/identity";
 import type { DateKey } from "@milesstill/shared";
 import { DiaryFields, formatLongDate, useTrainingPorts, type DayNotes } from "@milesstill/training";
-import { DrinkField, WeightField, useWellbeingPorts } from "@milesstill/wellbeing";
+import { DrinkField, WeightField, drinkWindowStart, useWellbeingPorts } from "@milesstill/wellbeing";
 import { changesFor, checkInErrors, draftFrom, hasCheckInErrors, type CheckInDraft, type CheckInErrors } from "../draft";
 import { useSubscription } from "../useSubscription";
 
@@ -19,6 +19,9 @@ type Saved = { kind: "saved" } | { kind: "failed"; sections: string[] } | null;
 
 const SECTION_NAMES = ["the diary entry", "the drinks", "the weight"] as const;
 
+/** Drinks and weight are kept for the last twelve weeks. A diary entry can be made on any day. */
+const TREND_WEEKS = 12;
+
 // One day's check-in (FR-020, FR-028, FR-029): how the day felt, the notes and photos, the drinks and the weight, and one Save for
 // all of them. Each part is saved on its own, so a failure names the part that did not save and the rest are kept.
 export function CheckInDay({ day, today }: Props) {
@@ -26,6 +29,8 @@ export function CheckInDay({ day, today }: Props) {
   const athleteId = session.uid;
   const training = useTrainingPorts();
   const wellbeing = useWellbeingPorts();
+  // A day older than the trend window keeps its diary entry, but its drinks and weight are read only.
+  const inTrendWindow = day >= drinkWindowStart(today, TREND_WEEKS);
 
   const diary = useSubscription<Map<DateKey, DayNotes>>(
     (onData, onError) => training.diary.subscribe(athleteId, day, day, onData, onError),
@@ -83,7 +88,9 @@ export function CheckInDay({ day, today }: Props) {
 
   async function save() {
     if (!draft || saving) return;
-    const found = checkInErrors(draft);
+    const checked = checkInErrors(draft);
+    // Outside the trend window the drinks and weight are not written, so they are not checked either.
+    const found = inTrendWindow ? checked : { ...checked, drinks: undefined, weight: undefined };
     setErrors(found);
     if (hasCheckInErrors(found)) return;
     const changes = changesFor(draft);
@@ -91,8 +98,8 @@ export function CheckInDay({ day, today }: Props) {
     setSaved(null);
     const results = await Promise.allSettled([
       training.diary.save(athleteId, day, changes.notes),
-      wellbeing.drinks.save(day, changes.drinks),
-      wellbeing.weight.save(day, changes.kg),
+      inTrendWindow ? wellbeing.drinks.save(day, changes.drinks) : Promise.resolve(),
+      inTrendWindow ? wellbeing.weight.save(day, changes.kg) : Promise.resolve(),
     ]);
     const failed = SECTION_NAMES.filter((_, index) => results[index].status === "rejected");
     setSaving(false);
@@ -119,16 +126,26 @@ export function CheckInDay({ day, today }: Props) {
             Drinks and weight
           </Text>
           <Group align="flex-start" gap="md" wrap="wrap">
-            <DrinkField value={draft.drinks} onChange={(value) => update({ ...draft, drinks: String(value) })} error={errors.drinks} disabled={saving} />
+            <DrinkField
+              value={draft.drinks}
+              onChange={(value) => update({ ...draft, drinks: String(value) })}
+              error={errors.drinks}
+              disabled={saving || !inTrendWindow}
+            />
             <WeightField
               pounds={draft.pounds}
               ounces={draft.ounces}
               onPoundsChange={(value) => update({ ...draft, pounds: String(value) })}
               onOuncesChange={(value) => update({ ...draft, ounces: String(value) })}
               error={errors.weight}
-              disabled={saving}
+              disabled={saving || !inTrendWindow}
             />
           </Group>
+          {!inTrendWindow ? (
+            <Text size="sm" c="dimmed">
+              {`Drinks and weight are kept for the last ${TREND_WEEKS} weeks, so they cannot be changed for this day.`}
+            </Text>
+          ) : null}
         </Stack>
 
         {saved?.kind === "failed" ? (

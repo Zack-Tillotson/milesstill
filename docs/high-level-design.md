@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.33. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
-| **Version** | 0.34 |
+| **Status** | Draft v0.35. Decisions marked *Accepted* are settled. Others are *Proposed* and need review. |
+| **Version** | 0.35 |
 | **Date** | 2026-12-31 |
 | **Requirements** | `docs/prd.md` (v0.24), `docs/features.json` |
 | **Detailed design** | `docs/detailed-design.md` (v1.3) |
@@ -160,14 +160,14 @@ The route registry (`apps/web/src/navigation/routes.ts`) is the one list of page
 | Public | `/race/?t=` | Race page for followers: read the race, and comment (FR-011). `t` is the link UUID. | Anyone with the link | 3 | Built |
 | Owner | `/app/` | Training: the countdown to the race, this week's workouts as a list, and progress over the last twelve weeks (FR-008, FR-010). | Owner | 1 | Built |
 | Owner | `/app/plan/` | The one plan, edited in place. Its end is the race date (FR-005, ADR-027). | Owner | 1 | Built |
-| Owner | `/app/diary/` | Diary: one entry a day, with how the day felt, what was written, photos, the injuries panel (FR-020 to FR-022), and the drinks panel under the list (FR-028). Replaces the check-in page (ADR-027). | Owner | 1 | Built |
+| Owner | `/app/check-in/` | Check-in: one form a day, with how the day felt, notes, photos, drinks and weight, saved together; the injuries and the trends under it (FR-020 to FR-022, FR-028, FR-029). `/app/diary/` redirects here. | Owner | 1 | Built |
 | Owner | `/app/log/?w=` and `?l=` | Add a run by hand, or open a run (FR-009). `w` is a planned workout. `l` is an existing or imported log, `<date>_<logId>`. Not in the navigation: Garmin is the record (D-118). | Owner | 1 | Built |
 | Owner | `/app/strength/?d=` and `?s=` | Log a strength session by hand (`d`, the day), or change one (`s`, the session) (FR-025). | Owner | 1 | Built |
 | Owner | `/app/race-day/` | The race: its name, date and notes, its unit and goals, the follower link, what is shared with followers, check-ins, and follower comments to hide or show (FR-011). One race, so no query (ADR-027). | Owner | 3 | Built |
 | Owner | `/app/garmin/` | Connect, status, disconnect Garmin (FR-014, FR-019). | Owner | 2 | Built |
 | Owner | `/app/account/` | Account: the distance unit (D-120), agent keys (D-124), and sign-out (FR-013). | Owner | 1 | Built |
 
-**Removed** in the single-owner refactor (ADR-026, ADR-027): `/app/messages/`, the coach pages under `/app/coach/`, the admin pages under `/app/admin/`, `/app/apply/`, `/app/check-in/` (replaced by `/app/diary/`), `/invite/?i=`, and `/coaches/?c=`. The coach profile and the invitation page are gone.
+**Removed** in the single-owner refactor (ADR-026, ADR-027): `/app/messages/`, the coach pages under `/app/coach/`, the admin pages under `/app/admin/`, `/app/apply/`, the coach-era check-in page, `/invite/?i=`, and `/coaches/?c=`. The coach profile and the invitation page are gone.
 
 Routes are enforced twice. The shell shows the private-site page to any signed-in account without the owner claim, and the database rules and functions refuse its data. The shell is for usability only. It is not a security control.
 
@@ -175,8 +175,8 @@ Dynamic records are chosen by query parameter. Each route names its parameter in
 
 ### 7.2 Navigation
 
-- **Signed-in shell.** Every `/app/` page sits in one shell: a header with the wordmark and an account menu (Account, Sign out), and a side navigation built from the registry. The side navigation has two sections: **Training** (Training, Plan, Diary, Garmin and Race) and **Account** (Account). Under 48em the side navigation opens from a menu button.
-- **Phone bottom bar.** The owner's four main places sit in a bottom bar: Training, Plan, Diary and Race. Adding a run by hand is a link from a workout, not a tab, because Garmin is the record (D-118). This supports NFR-006.
+- **Signed-in shell.** Every `/app/` page sits in one shell: a header with the wordmark and an account menu (Account, Sign out), and a side navigation built from the registry. The side navigation has two sections: **Training** (Training, Plan, Check-in, Garmin and Race) and **Account** (Account). Under 48em the side navigation opens from a menu button.
+- **Phone bottom bar.** The owner's four main places sit in a bottom bar: Training, Plan, Check-in and Race. Adding a run by hand is a link from a workout, not a tab, because Garmin is the record (D-118). This supports NFR-006.
 - **Access.** A signed-in account without the owner claim sees the private-site page (`PrivateSiteView`) in place of the app. The shell waits until the claim is known, so no page flashes before the check is made.
 - **Skip link.** The first focusable element moves focus to the main content (NFR-002).
 - **Footer.** The public pages' footer is the wordmark and links to the story and to log in. Terms of Service, Privacy, the accessibility statement and a support contact are required for the dispute process (RISK-001) and for NFR-004, and are not built yet; they join the footer when their pages exist.
@@ -198,7 +198,7 @@ The site has a web app manifest (`apps/web/app/manifest.ts`, built to `/manifest
 - **Opens on Training.** `start_url` is `/app/`, and the shell sends a signed-out visitor to sign-in. `scope` is `/`, so the front page, sign-in and race links stay inside the app window. The app opens `standalone`, with no browser bar.
 - **Brand.** The window color and the splash screen are the brand's ink (`#12161A`). The name and short name are "Miles Still".
 - **Icons.** 192 and 512 px icons as drawn, and a 512 px maskable icon with the mark inside the safe zone, so Android can crop it to any shape. They are rendered from `docs/brand/logo/icon-mi-ink.svg` by `scripts/build-app-icons.mjs`, which also renders the 180 px Apple icon. The PNGs are committed.
-- **Shortcuts.** Press and hold the icon for Training, Plan, Diary and Race, the owner's four main places (D-118).
+- **Shortcuts.** Press and hold the icon for Training, Plan, Check-in and Race, the owner's four main places (D-118).
 - **iPhone.** `appleWebApp` metadata makes the home screen entry open as an app, with a translucent status bar over the ink.
 - **No service worker.** The app has none, so it works only with a connection. Chrome's installability check reports no errors without one. Offline use is not specified in the PRD, so it is a possible later addition, not a gap against a requirement.
 
@@ -636,3 +636,4 @@ This HLD and the detailed design are the source of truth for design. `docs/prd.m
 | 2026-12-31 | 0.31 | Drinks, logged per day and charted by the week (FR-028). A secondary part of the diary: the `drinks` record, the drinks panel under the list (V-34), and the domain model and data tables. Not in the agent API. |
 | 2026-12-31 | 0.30 | One owner, one site (D-127). Access is the `owner` claim alone. Roles, status, the status gate, the last-admin lock, invitations, applications, relationships, messages, run comments, coach summaries, and the coach and admin pages are removed (ADR-026, which supersedes ADR-014, ADR-015, ADR-016 and ADR-023, and amends ADR-004, ADR-005, ADR-008, ADR-017, ADR-018, ADR-021, ADR-022, ADR-024 and ADR-025). One plan and one race: `plan/{uid}` ends on race day, `race/{uid}` replaces the event list, the diary (`reflections`) takes one entry a day, notifications are for imports only, and a one-off migration moves the database (ADR-027, section 10.13). Sections 1 to 10, 12, 13, 14 and 14a updated. The migration has not been run against production. |
 | 2026-12-31 | 0.34 | The front page's hero is text only. Its Open the app button is removed; the one action is repeated between the sections and in the closing band. |
+| 2026-12-31 | 0.35 | The check-in: one daily form at `/app/check-in/`, with one Save for the diary entry, the drinks and the weight (drinks and weight only for the last twelve weeks). The Diary name is retired in the navigation and shortcuts; `/app/diary/` redirects. Plan and Training show the week as a strip, and the week's card opens the workout in full. |
