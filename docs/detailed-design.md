@@ -197,7 +197,7 @@ The database rules are in `database.rules.json`, and the Storage rules in `stora
 | Injury severity | `noticed`, `managing` or `needs-attention` | Client, rule |
 | Injury start day | A real day, not in the future (client) | Client, rule |
 | Injury update note | 1 to 2,000 characters when present | Client, rule |
-| Drinks for a day | A whole number from 0 to 50. Zero is a day with none. | Client, rule |
+| Drinks for a day | A whole number from 0 to 50. A day with no record counts as 0. | Client, rule |
 | Photos on one diary entry or injury update | 4 at most (slots 0 to 3) | Client, rule |
 | Photo size | 25 MB picked; resized to 2048 px on the longest side and re-encoded as a JPEG; 5 MB at most stored | Client, Storage rule |
 | Photo type | JPEG, PNG or WebP | Storage rule, database rule |

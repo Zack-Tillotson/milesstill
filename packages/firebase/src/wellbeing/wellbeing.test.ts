@@ -158,14 +158,14 @@ describe("the drinks port over the database", () => {
     expect(root.drinks).toEqual({ ath1: { "2026-12-20": { count: 3, updatedAt: NOW } } });
   });
 
-  it("keeps a day with none, as a count of zero, distinct from a day not logged", async () => {
+  it("stores a day with none as a count of zero", async () => {
     const { store, root } = fakeStore();
     const port = wellbeingPortsOver(store, "ath1", () => NOW).drinks;
     await port.save("2026-12-20", 0);
     expect(toDrinks((root.drinks as any).ath1)).toEqual(new Map([["2026-12-20", 0]]));
   });
 
-  it("clears a day by removing its record, so the day is not logged", async () => {
+  it("clears a day by removing its record, so the day counts as 0", async () => {
     const { store, writes, root } = fakeStore({ drinks: { ath1: { "2026-12-20": { count: 3, updatedAt: 1 } } } });
     const port = wellbeingPortsOver(store, "ath1", () => NOW).drinks;
     await port.save("2026-12-20", null);

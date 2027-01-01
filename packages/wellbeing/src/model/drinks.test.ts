@@ -39,7 +39,7 @@ describe("the drinks chart's weeks", () => {
     ]);
   });
 
-  it("totals the counts in each block, and counts only the days that were logged", () => {
+  it("totals the counts in each block, and counts the records as the days logged", () => {
     const drinks = new Map([
       ["2026-12-25", 0],
       ["2026-12-27", 4],
@@ -50,7 +50,7 @@ describe("the drinks chart's weeks", () => {
     expect(last).toEqual({ from: "2026-12-25", to: "2026-12-31", total: 6, daysLogged: 3 });
   });
 
-  it("shows a block with no logged days as not logged, with no total", () => {
+  it("gives a block with no records a total of 0 and no days logged", () => {
     const [only] = drinkWeeks(new Map([["2026-11-01", 5]]), today, 1);
     expect(only).toEqual({ from: "2026-12-25", to: "2026-12-31", total: 0, daysLogged: 0 });
   });

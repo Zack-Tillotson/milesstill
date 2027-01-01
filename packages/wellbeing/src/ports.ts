@@ -21,9 +21,9 @@ export interface InjuryPort {
 }
 
 export interface DrinksPort {
-  /** The drinks logged on each day of a range, both ends included, updated live. A day with no count was not logged. */
+  /** The drinks logged on each day of a range, both ends included, updated live. A day with no count is absent, and counts as 0. */
   subscribe(athleteId: string, from: DateKey, to: DateKey, onDrinks: (drinks: Map<DateKey, number>) => void, onError?: (error: Error) => void): Unsubscribe;
-  /** Logs the drinks for a day as the signed-in athlete. Zero is a day with none. Null clears the day, so it is not logged. */
+  /** Logs the drinks for a day as the signed-in athlete. Null clears the day, which then counts as 0. */
   save(date: DateKey, count: number | null): Promise<void>;
 }
 

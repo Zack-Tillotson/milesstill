@@ -9,7 +9,7 @@ import type { WellbeingPorts, Unsubscribe } from "../ports";
 export type WellbeingSeed = {
   injuries?: Injury[];
   updates?: InjuryUpdate[];
-  /** The drinks logged per day, by date. A day left out was not logged. */
+  /** The drinks logged per day, by date. A day left out counts as 0. */
   drinks?: Record<DateKey, number>;
 };
 

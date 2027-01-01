@@ -1,6 +1,6 @@
 // Drinks logged per day, for the drinks chart in the diary (a secondary feature). A day's count is a whole number from 0 to 50.
-// Zero is a day logged with none. A day with no record was not logged, so it is left out of the totals rather than counted as
-// none. Pure: the memory and database ports use the same functions.
+// A day with no record counts as 0, so the totals are the sum of the records and the form starts at 0. Pure: the memory and
+// database ports use the same functions.
 import { addDays, type DateKey } from "@milesstill/shared";
 
 export const DRINK_LIMITS = { maxPerDay: 50 } as const;
@@ -28,7 +28,7 @@ export function drinkWindowStart(today: DateKey, weeks: number): DateKey {
   return addDays(today, -(7 * weeks - 1));
 }
 
-/** The seven-day blocks that end on `today`, oldest first. A day with no record adds nothing and is not counted as logged. */
+/** The seven-day blocks that end on `today`, oldest first. A day with no record adds 0 to its block. `daysLogged` counts the records. */
 export function drinkWeeks(drinks: ReadonlyMap<DateKey, number>, today: DateKey, weeks: number): DrinkWeek[] {
   return Array.from({ length: weeks }, (_, index) => {
     const to = addDays(today, -7 * (weeks - 1 - index));

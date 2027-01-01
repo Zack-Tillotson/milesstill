@@ -16,7 +16,7 @@ describe("drinks: the drinks logged for a day", () => {
     await assertSucceeds(remove(ref(t.as(ATHLETE, claims.athlete), path())));
   });
 
-  it("allows zero, which is a day logged with none", async () => {
+  it("allows zero", async () => {
     await assertSucceeds(set(ref(t.as(ATHLETE, claims.athlete), path()), record({ count: 0 })));
   });
 

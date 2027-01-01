@@ -11,11 +11,7 @@ type Props = { weeks: DrinkWeek[] };
 export function DrinksChart({ weeks }: Props) {
   const peak = Math.max(1, ...weeks.map((week) => week.total));
   const summary = weeks
-    .map((week) =>
-      week.daysLogged === 0
-        ? `${shortDate(week.from)} to ${shortDate(week.to)}: not logged`
-        : `${shortDate(week.from)} to ${shortDate(week.to)}: ${week.total} ${week.total === 1 ? "drink" : "drinks"} over ${week.daysLogged} logged ${week.daysLogged === 1 ? "day" : "days"}`,
-    )
+    .map((week) => `${shortDate(week.from)} to ${shortDate(week.to)}: ${week.total} ${week.total === 1 ? "drink" : "drinks"}`)
     .join("; ");
 
   return (
@@ -42,7 +38,7 @@ export function DrinksChart({ weeks }: Props) {
         {weeks.map((week) => (
           <Box key={week.to} ta="center" style={{ minWidth: 0 }}>
             <Text size="xs" fw={600} style={{ lineHeight: 1.2 }}>
-              {week.daysLogged > 0 ? week.total : "–"}
+              {week.total}
             </Text>
             <Text size="xs" c="dimmed" style={{ lineHeight: 1.2 }}>
               {week.to.slice(8)}

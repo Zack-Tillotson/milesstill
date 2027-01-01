@@ -68,7 +68,7 @@ export function DrinksView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: 
             ) : (
               <>
                 <Text size="xs" c="dimmed">
-                  Each bar is seven days, labelled with the last day of the seven. Days not logged are not counted.
+                  Each bar is seven days, labelled with the last day of the seven. A day you did not log counts as 0.
                 </Text>
                 <DrinksChart weeks={weekly} />
               </>

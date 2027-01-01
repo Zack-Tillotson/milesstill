@@ -16,11 +16,11 @@ type Props = {
   onSave: (date: DateKey, count: number | null) => Promise<void>;
 };
 
-// Logs how many drinks the athlete had on one day in the window. It starts on today, with what is logged for it. A day with
-// none is logged as zero, which is not the same as a day left unlogged.
+// Logs how many drinks the athlete had on one day in the window. It starts on today, with what is logged for it, or 0: a day
+// with nothing logged counts as no drinks, so there is nothing to enter on a day without any.
 export function DrinkLogForm({ counts, from, today, onSave }: Props) {
   const [day, setDay] = useState<DateKey>(today);
-  const [value, setValue] = useState<number | string>(counts.get(today) ?? "");
+  const [value, setValue] = useState<number | string>(counts.get(today) ?? 0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export function DrinkLogForm({ counts, from, today, onSave }: Props) {
     setError(null);
     try {
       await onSave(day, count);
-      if (count === null) setValue("");
+      if (count === null) setValue(0);
       setSaved(true);
     } catch {
       setError("Your drinks were not saved. Check your connection and try again.");
@@ -57,7 +57,7 @@ export function DrinkLogForm({ counts, from, today, onSave }: Props) {
             const next = event.currentTarget.value;
             if (!isDateKey(next) || next < from || next > today) return;
             setDay(next);
-            setValue(counts.get(next) ?? "");
+            setValue(counts.get(next) ?? 0);
             setSaved(false);
             setError(null);
           }}
@@ -65,7 +65,7 @@ export function DrinkLogForm({ counts, from, today, onSave }: Props) {
         />
         <NumberInput
           label="Drinks"
-          description={`Whole number, 0 to ${DRINK_LIMITS.maxPerDay}. 0 means none.`}
+          description={`Whole number, 0 to ${DRINK_LIMITS.maxPerDay}. A day you do not log counts as 0.`}
           value={value}
           min={0}
           max={DRINK_LIMITS.maxPerDay}
