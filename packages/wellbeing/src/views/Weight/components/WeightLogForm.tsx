@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Alert, Button, Group, NumberInput, Stack, Text, TextInput } from "@mantine/core";
-import type { DistanceUnit } from "@milesstill/core/units";
 import { isDateKey, type DateKey } from "@milesstill/shared";
-import { kgFromInput, shownWeight, weightError, weightUnitOf } from "../../../model/weight";
+import { kgFromPoundsOunces, poundsAndOunces, weightError } from "../../../model/weight";
 
 type Props = {
   /** The weigh-ins in the window, in kilograms, by day. */
@@ -13,21 +12,30 @@ type Props = {
   from: DateKey;
   /** The last day that can be logged, and the day the form starts on. */
   today: DateKey;
-  /** The distance unit: pounds with miles, kilograms with kilometres. */
-  unit: DistanceUnit;
   /** Saves a day's weight in kilograms, or clears the day when null. Rejects when the save fails. */
   onSave: (date: DateKey, kg: number | null) => Promise<void>;
 };
 
-// Records one weigh-in on a day in the window. A day with none starts blank, not at zero: a missing weigh-in is a gap on the chart.
-export function WeightLogForm({ weights, from, today, unit, onSave }: Props) {
-  const label = weightUnitOf(unit);
+type Fields = { pounds: number | string; ounces: number | string };
+
+/** The fields for a day: its weigh-in as pounds and ounces, or blank when it has none. A day with none is a gap, not 0. */
+function fieldsFor(weights: ReadonlyMap<DateKey, number>, day: DateKey): Fields {
+  const kg = weights.get(day);
+  if (kg === undefined) return { pounds: "", ounces: "" };
+  const { pounds, ounces } = poundsAndOunces(kg);
+  return { pounds, ounces };
+}
+
+// Records one weigh-in on a day in the window, in pounds and ounces. A day with none starts blank, not at zero: a missing weigh-in
+// is a gap on the chart. Blank ounces count as 0.
+export function WeightLogForm({ weights, from, today, onSave }: Props) {
   const [day, setDay] = useState<DateKey>(today);
-  const [value, setValue] = useState<number | string>(() => (weights.has(today) ? shownWeight(weights.get(today)!, unit) : ""));
+  const [fields, setFields] = useState<Fields>(() => fieldsFor(weights, today));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const valid = kgFromInput(value, unit) !== null;
+  const valid = kgFromPoundsOunces(fields.pounds, fields.ounces) !== null;
+  const problem = weightError(fields.pounds, fields.ounces);
   const logged = weights.has(day);
 
   async function save(kg: number | null) {
@@ -36,7 +44,7 @@ export function WeightLogForm({ weights, from, today, unit, onSave }: Props) {
     setError(null);
     try {
       await onSave(day, kg);
-      if (kg === null) setValue("");
+      if (kg === null) setFields({ pounds: "", ounces: "" });
       setSaved(true);
     } catch {
       setError("Your weight was not saved. Check your connection and try again.");
@@ -52,11 +60,11 @@ export function WeightLogForm({ weights, from, today, unit, onSave }: Props) {
       aria-label="Log weight"
       onSubmit={(event) => {
         event.preventDefault();
-        const kg = kgFromInput(value, unit);
+        const kg = kgFromPoundsOunces(fields.pounds, fields.ounces);
         if (kg !== null) void save(kg);
       }}
     >
-      <Group align="flex-end" gap="sm" wrap="wrap">
+      <Group align="flex-start" gap="sm" wrap="wrap">
         <TextInput
           label="Day"
           type="date"
@@ -68,29 +76,45 @@ export function WeightLogForm({ weights, from, today, unit, onSave }: Props) {
             const next = event.currentTarget.value;
             if (!isDateKey(next) || next < from || next > today) return;
             setDay(next);
-            setValue(weights.has(next) ? shownWeight(weights.get(next)!, unit) : "");
+            setFields(fieldsFor(weights, next));
             setSaved(false);
             setError(null);
           }}
           style={{ flex: "1 1 160px", maxWidth: 220 }}
         />
         <NumberInput
-          label="Weight"
+          label="Pounds"
           description="Optional. Leave a day blank to skip it."
-          value={value}
-          decimalScale={1}
+          value={fields.pounds}
+          allowDecimal={false}
           allowNegative={false}
-          rightSection={label}
+          rightSection="lb"
           disabled={saving}
-          error={weightError(value, unit) ?? undefined}
-          onChange={(next) => {
-            setValue(next);
+          onChange={(pounds) => {
+            setFields((current) => ({ ...current, pounds }));
             setSaved(false);
           }}
-          style={{ flex: "1 1 140px", maxWidth: 180 }}
+          style={{ flex: "1 1 130px", maxWidth: 170 }}
+        />
+        <NumberInput
+          label="Ounces"
+          description="0 to 15."
+          value={fields.ounces}
+          min={0}
+          max={15}
+          allowDecimal={false}
+          allowNegative={false}
+          rightSection="oz"
+          disabled={saving}
+          onChange={(ounces) => {
+            setFields((current) => ({ ...current, ounces }));
+            setSaved(false);
+          }}
+          style={{ flex: "1 1 110px", maxWidth: 140 }}
         />
       </Group>
 
+      {problem ? <Text size="sm" c="error" role="alert">{problem}</Text> : null}
       {error ? <Alert color="error" variant="light" role="alert">{error}</Alert> : null}
       {saved ? <Text size="sm" role="status">Weight saved.</Text> : null}
 

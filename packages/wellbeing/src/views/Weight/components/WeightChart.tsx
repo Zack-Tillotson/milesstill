@@ -1,10 +1,9 @@
 "use client";
 
 import { Box } from "@mantine/core";
-import type { DistanceUnit } from "@milesstill/core/units";
 import type { DateKey } from "@milesstill/shared";
 import { shortDate } from "../../../model/injury";
-import { daysBetween, formatWeight, shownWeight, weightUnitOf, type WeighIn } from "../../../model/weight";
+import { daysBetween, formatWeight, poundsOf, type WeighIn } from "../../../model/weight";
 
 type Props = {
   /** The weigh-ins in the window, oldest first. At least one. */
@@ -12,7 +11,6 @@ type Props = {
   /** The first and last day of the window, so the line is placed by date and a gap stays a gap. */
   from: DateKey;
   to: DateKey;
-  unit: DistanceUnit;
 };
 
 const WIDTH = 640;
@@ -22,11 +20,11 @@ const RIGHT = 12;
 const TOP = 12;
 const BOTTOM = 26;
 
-// Weight over the window, as dots joined by a line, placed by date. A day with no weigh-in is a gap, and the line runs across
-// it: weight is never drawn as 0. Hand-built SVG, no chart library. The chart is also described in its label, so the figures are
-// never only in the picture.
-export function WeightChart({ weighIns, from, to, unit }: Props) {
-  const values = weighIns.map((weighIn) => shownWeight(weighIn.kg, unit));
+// Weight over the window, as dots joined by a line, placed by date. The scale is in pounds. A day with no weigh-in is a gap, and
+// the line runs across it: weight is never drawn as 0. Hand-built SVG, no chart library. The chart is also described in its
+// label in pounds and ounces, so the figures are never only in the picture.
+export function WeightChart({ weighIns, from, to }: Props) {
+  const values = weighIns.map((weighIn) => poundsOf(weighIn.kg));
   const low = Math.min(...values);
   const high = Math.max(...values);
   const pad = Math.max(0.5, (high - low) * 0.15);
@@ -46,7 +44,7 @@ export function WeightChart({ weighIns, from, to, unit }: Props) {
       component="svg"
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       role="img"
-      aria-label={`Line chart of weight, ${label} from ${shortDate(from)} to ${shortDate(to)}, between ${low.toFixed(1)} and ${high.toFixed(1)} ${weightUnitOf(unit)}. First ${formatWeight(first.kg, unit)} on ${shortDate(first.date)}, latest ${formatWeight(last.kg, unit)} on ${shortDate(last.date)}.`}
+      aria-label={`Line chart of weight in pounds, ${label} from ${shortDate(from)} to ${shortDate(to)}. First ${formatWeight(first.kg)} on ${shortDate(first.date)}, latest ${formatWeight(last.kg)} on ${shortDate(last.date)}.`}
       style={{ width: "100%", height: "auto", display: "block" }}
     >
       {[top, middle, bottom].map((tick) => (

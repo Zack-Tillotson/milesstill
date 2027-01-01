@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { Stack, Text, Title } from "@mantine/core";
 import { ErrorState, LoadingState } from "@milesstill/core";
-import type { DistanceUnit } from "@milesstill/core/units";
-import { useSession, useUnits } from "@milesstill/identity";
+import { useSession } from "@milesstill/identity";
 import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useLive } from "../../hooks/useLive";
 import { shortDate } from "../../model/injury";
-import { formatWeight, weightChange, weighInSummary, weighInsIn, weightUnitOf, weightWindowStart } from "../../model/weight";
+import { describeWeightChange, formatWeight, weightChangeOunces, weighInSummary, weighInsIn, weightWindowStart } from "../../model/weight";
 import { useWellbeingPorts } from "../../WellbeingProvider";
 import { WeightChart } from "./components/WeightChart";
 import { WeightLogForm } from "./components/WeightLogForm";
@@ -22,12 +21,11 @@ export type WeightViewProps = {
 
 const DEFAULT_WEEKS = 12;
 
-// The weight check-in (FR-029): an optional weigh-in on a day, charted over the last weeks. It is a supplementary part of the
-// diary. Shown in pounds with miles and kilograms with kilometres. A day with no weigh-in is a gap, not a zero.
+// The weight check-in (FR-029): an optional weigh-in on a day, charted over the last weeks. It is a supplementary part of the diary.
+// Entered and shown in pounds and ounces. A day with no weigh-in is a gap, not a zero.
 export function WeightView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: WeightViewProps) {
   const ports = useWellbeingPorts();
   const session = useSession();
-  const { units } = useUnits();
   const athleteId = athleteIdProp ?? session.uid;
   const [today] = useState<DateKey>(() => dateKeyOf(new Date()));
   const from = weightWindowStart(today, weeks);
@@ -57,13 +55,7 @@ export function WeightView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: 
         <ErrorState message="Your weight could not be loaded. Check your connection and try again." onRetry={weights.retry} />
       ) : (
         <>
-          <WeightLogForm
-            weights={readings}
-            from={from}
-            today={today}
-            unit={units}
-            onSave={(date, kg) => ports.weight.save(date, kg)}
-          />
+          <WeightLogForm weights={readings} from={from} today={today} onSave={(date, kg) => ports.weight.save(date, kg)} />
 
           <Stack gap="xs">
             <Text fw={600} size="sm">
@@ -76,10 +68,10 @@ export function WeightView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: 
             ) : (
               <>
                 <Text size="sm">
-                  {`Latest ${formatWeight(summary.latest.kg, units)} on ${shortDate(summary.latest.date)}.`}
-                  {weighIns.length > 1 ? ` ${describeChange(weightChange(summary, units), units)} since ${shortDate(summary.first.date)}.` : ""}
+                  {`Latest ${formatWeight(summary.latest.kg)} on ${shortDate(summary.latest.date)}.`}
+                  {weighIns.length > 1 ? ` ${describeWeightChange(weightChangeOunces(summary))} since ${shortDate(summary.first.date)}.` : ""}
                 </Text>
-                <WeightChart weighIns={weighIns} from={from} to={today} unit={units} />
+                <WeightChart weighIns={weighIns} from={from} to={today} />
               </>
             )}
           </Stack>
@@ -87,10 +79,4 @@ export function WeightView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: 
       )}
     </Stack>
   );
-}
-
-function describeChange(change: number, unit: DistanceUnit): string {
-  if (change === 0) return "No change";
-  const amount = `${Math.abs(change).toFixed(1)} ${weightUnitOf(unit)}`;
-  return change < 0 ? `Down ${amount}` : `Up ${amount}`;
 }

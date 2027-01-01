@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v1.5. The single-owner build: sign-in and the owner claim, the shell and routes, the plan, the race, the diary, Garmin, the functions, the rules, the agent API, and demo mode. Open items are in section 10. |
-| **Version** | 1.5 |
+| **Status** | Draft v1.6. The single-owner build: sign-in and the owner claim, the shell and routes, the plan, the race, the diary, Garmin, the functions, the rules, the agent API, and demo mode. Open items are in section 10. |
+| **Version** | 1.6 |
 | **Date** | 2026-12-31 |
 | **Requirements** | `docs/prd.md` (v0.24), `docs/features.json` |
-| **Architecture** | `docs/high-level-design.md` (v0.32; sections 5, 7, 8, 9, 10, 12 and 14a) |
+| **Architecture** | `docs/high-level-design.md` (v0.33; sections 5, 7, 8, 9, 10, 12 and 14a) |
 
 ---
 
@@ -199,7 +199,7 @@ The database rules are in `database.rules.json`, and the Storage rules in `stora
 | Injury start day | A real day, not in the future (client) | Client, rule |
 | Injury update note | 1 to 2,000 characters when present | Client, rule |
 | Drinks for a day | A whole number from 0 to 50. A day with no record counts as 0. | Client, rule |
-| Weight for a day | 20 to 300 kg, to one decimal place. Shown in lb with miles and kg with kilometres. | Client, rule |
+| Weight for a day | Entered in whole pounds and whole ounces (ounces 0 to 15), from 44 lb 1 oz to 661 lb 6 oz. Stored as 20 to 300 kg, to the gram. | Client, rule (the rule checks the kilograms) |
 | Photos on one diary entry or injury update | 4 at most (slots 0 to 3) | Client, rule |
 | Photo size | 25 MB picked; resized to 2048 px on the longest side and re-encoded as a JPEG; 5 MB at most stored | Client, Storage rule |
 | Photo type | JPEG, PNG or WebP | Storage rule, database rule |
@@ -522,3 +522,4 @@ Demo mode runs the whole app on in-memory data, with no Firebase (D-077). It is 
 | 2026-12-31 | 1.3 | The single-owner build (D-127, ADR-026, ADR-027). Access is the owner claim, read from the ID token and checked by the rules and the functions. Sections 2 (routes and the shell), 3 (the owner claim), 4 (the profile), 5 (rules by area and the Storage rules), 6 (field limits for the plan, the race and the diary), 7 (configuration and script variables), 9 (test counts for this run, and the rules tests not run), 10 (open items), 11 (callables, the import notice, the agent API routes and scopes), 12 (views, with removed views marked), and 13 (demo mode) updated. The migration has not been run against production. |
 | 2026-12-31 | 1.4 | Drinks, logged and charted (FR-028): `drinks/{uid}/{date}` with its rules, the `DrinksPort` in wellbeing, the drinks log and the last-twelve-weeks chart under the diary list (V-34), and the demo drinks. Not in the agent API. Sections 2 (the diary route), 5 (rules), 6 (field limits), 12 (views) and 13 (demo) updated. |
 | 2026-12-31 | 1.5 | Weight check-in (FR-029): `weights/{uid}/{date}` with its rules, the `WeightPort` in wellbeing, the weight log and the twelve-week line chart under the diary list (V-35), shown in lb with miles and kg with kilometres, and the demo weights. Not in the agent API. Sections 2 (the diary route), 5 (rules), 6 (field limits), 12 (views) and 13 (demo) updated. |
+| 2026-12-31 | 1.6 | Weight is entered and shown in pounds and ounces (FR-029), not by the distance unit. The stored value is still kilograms in `weights/{uid}/{date}`, now to the gram instead of 0.1 kg, so an ounce reads back exactly. The rule and existing records are unchanged. Sections 6 (field limits) and 12 (views) updated. |
