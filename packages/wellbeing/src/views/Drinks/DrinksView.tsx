@@ -8,7 +8,6 @@ import { dateKeyOf, type DateKey } from "@milesstill/shared";
 import { useLive } from "../../hooks/useLive";
 import { drinkWeeks, drinkWindowStart } from "../../model/drinks";
 import { useWellbeingPorts } from "../../WellbeingProvider";
-import { DrinkLogForm } from "./components/DrinkLogForm";
 import { DrinksChart } from "./components/DrinksChart";
 
 export type DrinksViewProps = {
@@ -20,9 +19,8 @@ export type DrinksViewProps = {
 
 const DEFAULT_WEEKS = 12;
 
-// Drinks logged per day, and charted by the week (FR-028). It is a secondary part of the diary, kept apart from training and from
-// the diary entry: a count never changes an entry, and an entry never changes a count. The form can log any day in the weeks the
-// chart shows, so the form and the chart read the same days.
+// Drinks by the week (FR-028), charted from the check-in's daily entries. It only reads: a day's count is entered on the check-in,
+// so the chart and the day it came from always agree.
 export function DrinksView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: DrinksViewProps) {
   const ports = useWellbeingPorts();
   const session = useSession();
@@ -39,41 +37,25 @@ export function DrinksView({ athleteId: athleteIdProp, weeks = DEFAULT_WEEKS }: 
   const loggedDays = weekly.reduce((sum, week) => sum + week.daysLogged, 0);
 
   return (
-    <Stack gap="lg" component="section" aria-labelledby="drinks-heading">
-      <Stack gap={4}>
-        <Title order={2} size="h3" id="drinks-heading">
-          Drinks
-        </Title>
-        <Text c="dimmed" size="sm">
-          Log how many drinks you had on a day. It is kept apart from your training and your diary entries.
-        </Text>
-      </Stack>
+    <Stack gap="sm" component="section" aria-labelledby="drinks-heading">
+      <Title order={2} size="h3" id="drinks-heading">
+        Drinks
+      </Title>
 
       {drinks.loading ? (
         <LoadingState label="Loading your drinks" />
       ) : drinks.error ? (
         <ErrorState message="Your drinks could not be loaded. Check your connection and try again." onRetry={drinks.retry} />
+      ) : loggedDays === 0 ? (
+        <Text size="sm" c="dimmed">
+          {`No drinks logged in the last ${weeks} weeks.`}
+        </Text>
       ) : (
         <>
-          <DrinkLogForm counts={counts} from={from} today={today} onSave={(date, count) => ports.drinks.save(date, count)} />
-
-          <Stack gap="xs">
-            <Text fw={600} size="sm">
-              {`Last ${weeks} weeks`}
-            </Text>
-            {loggedDays === 0 ? (
-              <Text size="sm" c="dimmed">
-                {`Nothing is logged in the last ${weeks} weeks yet.`}
-              </Text>
-            ) : (
-              <>
-                <Text size="xs" c="dimmed">
-                  Each bar is seven days, labelled with the last day of the seven. A day you did not log counts as 0.
-                </Text>
-                <DrinksChart weeks={weekly} />
-              </>
-            )}
-          </Stack>
+          <Text size="xs" c="dimmed">
+            {`Last ${weeks} weeks, seven days to a bar. A day with nothing logged counts as 0.`}
+          </Text>
+          <DrinksChart weeks={weekly} />
         </>
       )}
     </Stack>

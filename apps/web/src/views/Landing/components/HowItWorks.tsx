@@ -5,7 +5,7 @@ import { SplitSection } from "./SplitSection";
 const steps: { icon: IconName; title: string; body: string }[] = [
   { icon: "plan", title: "Set the plan", body: "The plan runs from its first week to race day. Easy days are marked as easy, and the race date sets the end." },
   { icon: "garmin", title: "Log the runs", body: "Garmin brings in each run. A run Garmin did not record takes about a minute to add by hand, with how it felt on a scale of 1 to 10." },
-  { icon: "log", title: "Write the diary", body: "Each day has one entry: how it felt, a few notes, and a photo if it helps. Injuries go in the same diary, with the day they started." },
+  { icon: "log", title: "Check in each day", body: "Each day has one check-in: how it felt, a few notes, and a photo if it helps. Drinks and weight go on the same day, and injuries are reported with the day they started." },
 ];
 
 // How it works, for one runner's week (D-007, D-121). White, with violet icons: one color per context (identity.md, section 4).

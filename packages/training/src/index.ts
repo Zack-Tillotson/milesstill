@@ -11,8 +11,7 @@ export { LogRunView, type LogRunViewProps } from "./views/LogRun/LogRunView";
 export { ImportedRunView, type ImportedRunViewProps } from "./views/ImportedRun/ImportedRunView";
 export { TrainingView, type TrainingViewProps } from "./views/Training/TrainingView";
 export { WorkoutDetailView, type WorkoutDetailViewProps } from "./views/WorkoutDetail/WorkoutDetailView";
-export { DiaryDayView, type DiaryDayViewProps } from "./views/DiaryDay/DiaryDayView";
-export { DiaryView, type DiaryViewProps } from "./views/Diary/DiaryView";
+export { DiaryFields } from "./components/DiaryFields/DiaryFields";
 export { PlanEditorView, type PlanEditorViewProps } from "./views/PlanEditor/PlanEditorView";
 
 // Pure rules.
@@ -75,6 +74,7 @@ export {
   type NotesErrors,
   type NotesForm,
 } from "./model/notes";
+export { diaryRowsFor, type DiaryRow } from "./model/diary";
 export { LOG_LIMITS, hasErrors, validateRunLog, type LogErrors, type LogFormField, type LogFormInput } from "./model/logValidation";
 export { MAX_WORKOUTS_PER_PLAN, buildPlan, type SavePlanInput } from "./model/plan";
 export { logRef, parseLogRef } from "./model/logRef";

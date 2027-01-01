@@ -37,10 +37,10 @@ export function RaceBody({ race, linkId, onPosted, onGone }: Props) {
 
       <Stack component="section" gap="sm" aria-labelledby="race-check-ins">
         <Title order={2} size="h3" id="race-check-ins">
-          Check-ins
+          Updates
         </Title>
         {race.checkIns.length === 0 ? (
-          <Text c="dimmed">No check-ins yet.</Text>
+          <Text c="dimmed">No updates yet.</Text>
         ) : (
           <Stack component="ul" gap="md" style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {race.checkIns.map((checkIn) => (

@@ -26,6 +26,8 @@ export type AppRoute = {
   mobileTab?: boolean;
   /** Dynamic records are chosen by query parameter, because a static export cannot pre-render every id. One letter each. */
   query?: readonly string[];
+  /** An old address: the page sends the visitor on to this path, which is the page that replaced it. */
+  redirectTo?: string;
   /** One line on what the page is for. Shown on the placeholder until the feature is built. */
   summary: string;
 };
@@ -34,7 +36,8 @@ export const appRoutes: AppRoute[] = [
   // The owner: follow the plan, log runs, keep the diary, race.
   { id: "training", path: "/app/", label: "Training", icon: "week", section: "athlete", requirements: ["FR-008", "FR-010"], phase: 1, nav: true, mobileTab: true, summary: "This week's workouts as a list, and progress over the last twelve weeks." },
   { id: "plan", path: "/app/plan/", label: "Plan", icon: "plan", section: "athlete", requirements: ["FR-005"], phase: 1, nav: true, mobileTab: true, summary: "The one plan, edited in place." },
-  { id: "diary", path: "/app/diary/", label: "Diary", icon: "feeling", section: "athlete", requirements: ["FR-020", "FR-021"], phase: 1, nav: true, mobileTab: true, summary: "The training journal: one entry a day, with how it felt, what was written, photos, and any injuries." },
+  { id: "check-in", path: "/app/check-in/", label: "Check-in", icon: "feeling", section: "athlete", requirements: ["FR-020", "FR-021", "FR-028", "FR-029"], phase: 1, nav: true, mobileTab: true, summary: "One entry a day: how it felt, notes, photos, drinks and weight, with injuries and the trends under it." },
+  { id: "diary", path: "/app/diary/", label: "Check-in", icon: "feeling", section: "athlete", requirements: ["FR-020"], phase: 1, nav: false, redirectTo: "/app/check-in/", summary: "The old address of Check-in. It sends the visitor on." },
   { id: "workout", path: "/app/workout/", label: "Workout", icon: "week", section: "athlete", requirements: ["FR-008", "FR-009"], phase: 1, nav: false, query: ["w"], summary: "One planned workout in full: what was planned, the run against it, how it felt, and the links to log or edit the run. `w` is the planned workout." },
   { id: "log", path: "/app/log/", label: "Add a run by hand", icon: "log", section: "athlete", requirements: ["FR-009"], phase: 1, nav: false, query: ["w", "l"], summary: "Record a run Garmin did not, or open a run to edit it and read its comments. `w` is a planned workout; `l` is an existing or imported log." },
   { id: "strength", path: "/app/strength/", label: "Add a strength session", icon: "strength", section: "athlete", requirements: ["FR-025"], phase: 1, nav: false, query: ["d", "s"], summary: "Log a strength session by hand, or open one to change it. Garmin sessions arrive from the import." },
@@ -54,5 +57,5 @@ export const publicRoutes: PublicRoute[] = [
   { id: "landing", path: "/", label: "Home", requirements: [], summary: "The public landing page." },
   { id: "why", path: "/why-miles-still/", label: "Why Miles Still", requirements: ["FR-024"], summary: "The story behind the app, for anyone deciding whether it is for them. No sign-in." },
   { id: "sign-in", path: "/sign-in/", label: "Log in", requirements: ["FR-012", "FR-013"], summary: "Sign in with Google." },
-  { id: "race", path: "/race/", label: "Race", requirements: ["FR-011"], query: ["t"], summary: "A follower's view of a race: read check-ins, leave a comment." },
+  { id: "race", path: "/race/", label: "Race", requirements: ["FR-011"], query: ["t"], summary: "A follower's view of a race: read the updates, leave a comment." },
 ];

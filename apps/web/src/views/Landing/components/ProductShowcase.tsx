@@ -20,9 +20,9 @@ export function ProductShowcase() {
         </ProductFrame>
       </SplitSection>
 
-      <SplitSection id="diary" titleId="diary-title" eyebrow="The diary" title="A diary for every day.">
-        <p className={classes.lead}>One entry a day, with a score from 1 to 10, a few notes, and a photo if you want one. Injuries are recorded in the same diary, so the training and the body stay in one place.</p>
-        <ProductFrame title="Diary" badge="Sample" caption="A sample diary entry. Nothing here is saved." decorative>
+      <SplitSection id="diary" titleId="diary-title" eyebrow="Check-in" title="A check-in for every day.">
+        <p className={classes.lead}>One entry a day, with a score from 1 to 10, a few notes, and a photo if you want one. Injuries are recorded on the same page, so the training and the body stay in one place.</p>
+        <ProductFrame title="Check-in" badge="Sample" caption="A sample check-in. Nothing here is saved." decorative>
           <FeelingScale label="How did it feel?" value={6} onChange={noop} />
           <Text size="sm">The legs were heavy for the first mile and loosened up after that. The hills on the way back were hard.</Text>
           <Stack gap="xs">
@@ -35,7 +35,7 @@ export function ProductShowcase() {
       </SplitSection>
 
       <SplitSection id="race" titleId="race-title" eyebrow="The race" title="The race, to the start line.">
-        <p className={classes.lead}>The countdown sits at the top of the training page. The race page shows the goal, the check-ins from race day and the comments of the people following. Share the link so they can read it.</p>
+        <p className={classes.lead}>The countdown sits at the top of the training page. The race page shows the goal, the updates from race day and the comments of the people following. Share the link so they can read it.</p>
         <ProductFrame title="Race" badge="Sample" caption="A sample countdown. Not a real race." decorative>
           <RaceCountdown race={{ name: "Sample race", date: "2027-04-18" }} today="2027-03-07" />
         </ProductFrame>

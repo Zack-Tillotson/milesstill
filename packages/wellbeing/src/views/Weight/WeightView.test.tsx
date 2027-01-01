@@ -6,16 +6,14 @@ import { renderForTest } from "../../memory/renderForTest";
 const html = (props: WeightViewProps = {}) => renderForTest(createElement(WeightView, props));
 
 describe("WeightView", () => {
-  it("is a section named Weight, that says it is optional and kept apart", () => {
+  it("is the weight section, a chart that reads the check-in and does not enter anything", () => {
     const out = html();
     expect(out).toContain('aria-labelledby="weight-heading"');
-    expect(out).toContain("An optional weigh-in on a day.");
-    expect(out).toContain("Kept apart from your training and your diary entries.");
+    expect(out).toContain("<h2");
+    expect(out).not.toContain("<input");
   });
 
-  it("shows the loading state before the weigh-ins arrive, and not the form", () => {
-    const out = html();
-    expect(out).toContain("Loading your weight");
-    expect(out).not.toContain("Clear this day");
+  it("shows the loading state before the weigh-ins arrive", () => {
+    expect(html()).toContain("Loading your weight");
   });
 });

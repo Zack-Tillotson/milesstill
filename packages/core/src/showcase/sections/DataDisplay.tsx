@@ -75,7 +75,7 @@ export function DataDisplay() {
           <Timeline.Item title="Run logged">
             <Text size="sm" c="dimmed">Tue 22 Dec</Text>
           </Timeline.Item>
-          <Timeline.Item title="Diary note">
+          <Timeline.Item title="Check-in note">
             <Text size="sm" c="dimmed">Not yet</Text>
           </Timeline.Item>
         </Timeline>

@@ -6,16 +6,13 @@ import { renderForTest } from "../../memory/renderForTest";
 const html = (props: DrinksViewProps = {}) => renderForTest(createElement(DrinksView, props));
 
 describe("DrinksView", () => {
-  it("is a section named Drinks, which says what it is for and that it is kept apart", () => {
+  it("is the drinks section, a chart that reads the check-in and does not enter anything", () => {
     const out = html();
     expect(out).toContain('aria-labelledby="drinks-heading"');
-    expect(out).toContain("Log how many drinks you had on a day.");
-    expect(out).toContain("kept apart from your training and your diary entries");
+    expect(out).not.toContain("<input");
   });
 
-  it("shows the loading state before the days arrive, and not the form or the chart", () => {
-    const out = html();
-    expect(out).toContain("Loading your drinks");
-    expect(out).not.toContain("Clear this day");
+  it("shows the loading state before the days arrive", () => {
+    expect(html()).toContain("Loading your drinks");
   });
 });

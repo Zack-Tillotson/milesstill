@@ -10,12 +10,15 @@ import type { TrainingPorts } from "../../ports";
 
 const today = dateKeyOf(new Date());
 const yesterday = addDays(today, -1);
+// The sample workouts' names. Named here, not inline, so the sample data is not read as a story title.
+const EASY_NAME = "Easy run";
+const REST_NAME = "Rest";
 
 const workout = (id: string, date: string, overrides: Partial<PlannedWorkout> = {}): PlannedWorkout => ({
   id,
   athleteId: demoIds.athlete,
   date: date as PlannedWorkout["date"],
-  title: "Easy run",
+  title: EASY_NAME,
   type: "easy",
   distanceMetres: 10_000,
   durationSeconds: 3600,
@@ -43,7 +46,7 @@ const ports = createMemoryTrainingPorts({
     workout("zone", addDays(today, -2)),
     workout("cut", addDays(today, -3)),
     workout("due", today),
-    workout("rest", addDays(today, 1), { title: "Rest", type: "rest", distanceMetres: undefined, durationSeconds: undefined, zone: undefined }),
+    workout("rest", addDays(today, 1), { title: REST_NAME, type: "rest", distanceMetres: undefined, durationSeconds: undefined, zone: undefined }),
   ],
   logs: [
     run("r1", yesterday),

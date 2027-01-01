@@ -7,7 +7,7 @@ export function RunnerVoice() {
   return (
     <SplitSection titleId="voice-title" eyebrow="The voice" title="Plain entries, in the runner's own words.">
       <p className={classes.lead}>
-        The diary is written by the runner, in plain words. An entry says what happened and how it felt. A hard week is recorded
+        The check-in is written by the runner, in plain words. An entry says what happened and how it felt. A hard week is recorded
         as a hard week, and nothing is hyped.
       </p>
       <p className={classes.muted}>A sample entry, written for this page. It is not anyone's record.</p>
