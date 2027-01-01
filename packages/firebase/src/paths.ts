@@ -66,6 +66,10 @@ export const injuryUpdatePath = (athleteId: string, injuryId: string, updateId: 
 export const drinksPath = (athleteId: string) => `drinks/${id(athleteId, "athleteId")}`;
 export const drinkPath = (athleteId: string, day: DateKey) => `${drinksPath(athleteId)}/${date(day)}`;
 
+// weights/{athleteId}/{date}: the weight on a day, in kilograms (the weight check-in in the diary). Written by the athlete.
+export const weightsPath = (athleteId: string) => `weights/${id(athleteId, "athleteId")}`;
+export const weightPath = (athleteId: string, day: DateKey) => `${weightsPath(athleteId)}/${date(day)}`;
+
 // notifications/{uid}/{notificationId}
 export const notificationsPath = (uid: string) => `notifications/${id(uid, "uid")}`;
 

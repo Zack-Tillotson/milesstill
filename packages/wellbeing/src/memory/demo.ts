@@ -43,7 +43,19 @@ export function buildDemoWellbeing(now: Date = new Date()): Required<WellbeingSe
     { id: "u-knee-1", injuryId: knee.id, kind: "reported", severity: "noticed", note: "A twinge on downhills.", attachments: [], createdAt: at(60) },
     { id: "u-knee-2", injuryId: knee.id, kind: "healed", severity: "noticed", note: "Gone for a fortnight.", attachments: [], createdAt: at(40) },
   ];
-  return { injuries: [calf, knee], updates, drinks: buildDemoDrinks(today) };
+  return { injuries: [calf, knee], updates, drinks: buildDemoDrinks(today), weights: buildDemoWeights(today) };
+}
+
+/** Twelve weeks of weigh-ins, drifting down from about 78 kg, most days recorded with some left out. Not every day has one. */
+function buildDemoWeights(today: string): Record<string, number> {
+  const weights: Record<string, number> = {};
+  for (let daysAgo = 0; daysAgo < 84; daysAgo += 1) {
+    if (daysAgo % 3 === 2) continue;
+    const drift = ((83 - daysAgo) / 83) * 1.6;
+    const wobble = (daysAgo % 5) * 0.2 - 0.4;
+    weights[addDays(today, -daysAgo)] = Math.round((78.4 - drift + wobble) * 10) / 10;
+  }
+  return weights;
 }
 
 /** The last twelve weeks of drinks: most days logged, some left out, some with none, and the end of the week heavier. */

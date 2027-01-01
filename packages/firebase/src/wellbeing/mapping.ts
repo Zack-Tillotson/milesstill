@@ -5,6 +5,7 @@ import { attachmentsFromRecord, attachmentsToRecord } from "@milesstill/media/mo
 import {
   INJURY_LIMITS,
   isDrinkCount,
+  isWeightKg,
   isInjuryStatus,
   isSeverity,
   isTrend,
@@ -12,6 +13,7 @@ import {
   type DrinkRecord,
   type Injury,
   type InjuryUpdate,
+  type WeightRecord,
 } from "@milesstill/wellbeing/model";
 
 type Json = Record<string, unknown>;
@@ -86,6 +88,21 @@ export function toDrinks(value: unknown): Map<DateKey, number> {
     if (isDateKey(date) && isObject(raw) && isDrinkCount(raw.count)) byDate.set(date, raw.count);
   }
   return byDate;
+}
+
+/** The weigh-ins on each day, in kilograms, from the records of a range of days. A day whose record holds no valid weight is left out. */
+export function toWeights(value: unknown): Map<DateKey, number> {
+  const byDate = new Map<DateKey, number>();
+  if (!isObject(value)) return byDate;
+  for (const [date, raw] of Object.entries(value)) {
+    if (isDateKey(date) && isObject(raw) && isWeightKg(raw.kg)) byDate.set(date, raw.kg);
+  }
+  return byDate;
+}
+
+/** The record to store for a day's weight. The athlete and the day are the path. */
+export function weightRecord(kg: number, updatedAt: number): WeightRecord {
+  return { kg, updatedAt };
 }
 
 /** The record to store for a day's drinks. The athlete and the day are the path. */

@@ -1,19 +1,21 @@
 // The wellbeing ports over the Realtime Database (D-116). Injuries and their history are written by the athlete, directly,
 // under the rules: an injury and its first entry in one update, and each later entry with the injury's new severity. Drinks
-// are one count per day, written by the athlete. The records are built by the pure functions in @milesstill/wellbeing/model,
+// are one count per day, and weight is one weigh-in a day in kilograms, both written by the athlete. The records are built by the pure functions in @milesstill/wellbeing/model,
 // the same ones the memory ports use.
 import {
   healInjury,
   isDrinkCount,
+  isWeightKg,
   reportInjury,
   updateInjury,
   type DrinksPort,
   type InjuryPort,
+  type WeightPort,
   type WellbeingPorts,
 } from "@milesstill/wellbeing";
 import type { DataDeps } from "../data";
-import { drinkPath, drinksPath, injuriesPath, injuryPath, injuryUpdatePath, injuryUpdatesPath } from "../paths";
-import { drinkRecord, injuryRecord, toDrinks, toInjuries, toInjury, toUpdates, updateRecord } from "./mapping";
+import { drinkPath, drinksPath, injuriesPath, injuryPath, injuryUpdatePath, injuryUpdatesPath, weightPath, weightsPath } from "../paths";
+import { drinkRecord, injuryRecord, toDrinks, toInjuries, toInjury, toUpdates, toWeights, updateRecord, weightRecord } from "./mapping";
 import { databaseStore, type WellbeingStore } from "./store";
 
 /** The wellbeing ports over a store, for the signed-in athlete `uid`. The app uses createWellbeingPorts; tests use this. */
@@ -32,6 +34,17 @@ export function wellbeingPortsOver(store: WellbeingStore, uid: string, now: () =
     async save(date, count) {
       if (count !== null && !isDrinkCount(count)) throw new Error("Enter a whole number from 0 to 50.");
       await store.write({ [drinkPath(uid, date)]: count === null ? null : drinkRecord(count, now()) });
+    },
+  };
+
+  const weight: WeightPort = {
+    subscribe(athleteId, from, to, onWeights, onError) {
+      return store.watchRange(weightsPath(athleteId), from, to, (value) => onWeights(toWeights(value)), onError ?? (() => undefined));
+    },
+
+    async save(date, kg) {
+      if (kg !== null && !isWeightKg(kg)) throw new Error("Enter a weight from 20 to 300 kg.");
+      await store.write({ [weightPath(uid, date)]: kg === null ? null : weightRecord(kg, now()) });
     },
   };
 
@@ -80,7 +93,7 @@ export function wellbeingPortsOver(store: WellbeingStore, uid: string, now: () =
       return injury;
     },
   };
-  return { injuries, drinks };
+  return { injuries, drinks, weight };
 }
 
 /** The wellbeing ports for the signed-in athlete. Mounted by apps/web (DataProviders). */

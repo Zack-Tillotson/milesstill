@@ -27,7 +27,15 @@ export interface DrinksPort {
   save(date: DateKey, count: number | null): Promise<void>;
 }
 
+export interface WeightPort {
+  /** The weigh-ins on each day of a range, in kilograms, both ends included, updated live. A day with none is absent: it is a gap, never 0. */
+  subscribe(athleteId: string, from: DateKey, to: DateKey, onWeights: (weights: Map<DateKey, number>) => void, onError?: (error: Error) => void): Unsubscribe;
+  /** Records the weight for a day as the signed-in athlete, in kilograms to one decimal. Null clears the day. */
+  save(date: DateKey, kg: number | null): Promise<void>;
+}
+
 export type WellbeingPorts = {
   injuries: InjuryPort;
   drinks: DrinksPort;
+  weight: WeightPort;
 };

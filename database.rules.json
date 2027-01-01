@@ -282,6 +282,24 @@
         }
       }
     },
+    "weights": {
+      "$athleteId": {
+        ".read": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
+        "$date": {
+          ".write": "auth != null && auth.token.owner === true && auth.uid === $athleteId",
+          ".validate": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.hasChildren(['kg', 'updatedAt'])",
+          "kg": {
+            ".validate": "newData.isNumber() && newData.val() >= 20 && newData.val() <= 300"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "notifications": {
       "$uid": {
         ".read": "auth != null && auth.token.owner === true && auth.uid === $uid",

@@ -86,3 +86,6 @@ export const INJURY_LIMITS = { maxTitleLength: 80, maxNoteLength: 2000 } as cons
 
 /** `drinks/{athleteId}/{date}`. The drinks logged for a day, a whole number from 0 to 50. Written by the athlete. */
 export type DrinkRecord = { count: number; updatedAt: number };
+
+/** `weights/{athleteId}/{date}`. The weight on a day, in kilograms to one decimal, from 20 to 300. Written by the athlete. */
+export type WeightRecord = { kg: number; updatedAt: number };
