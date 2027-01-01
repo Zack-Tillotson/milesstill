@@ -77,7 +77,8 @@ export function WeekEntryCard({ entry, detailHref, strengthHref, notes = {} }: P
                 {opensDetail && workout && detailHref ? <Anchor href={detailHref(workout.id)} c="inherit" underline="hover">{title}</Anchor> : title}
               </Text>
             </Group>
-            {workout ? (
+            {/* The type is shown when it says more than the title does: "Rest" under "Rest" would only repeat it. */}
+            {workout && WORKOUT_TYPE_LABELS[workout.type].toLowerCase() !== workout.title.trim().toLowerCase() ? (
               <Text size="sm" c="dimmed">
                 {WORKOUT_TYPE_LABELS[workout.type]}
               </Text>
